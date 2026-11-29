@@ -2,12 +2,11 @@ import OMAReductions.R_Erdos396_erdos_396_R1_H2_R1
 import Mathlib
 
 /-!
-Quarter the aligned modulus from R2 at the propagation step. The prime 7 already
-in the odd part forces two additional carry positions in binary, because no sum
-of two powers of two is a multiple of 7.
-
-The odd-prime alignment follows the R2 reduction and @futurum-dev’s checked
-small-prime argument.
+Shrink the aligned modulus using a Mersenne divisor of the odd part of the
+window factorial. With `k = log₂(L+1)`, the modulus needs `k−1` fewer powers of
+two. The boundary congruence forces at least `k−1` high binary carries, and the
+other prime thresholds are unchanged. The odd-prime alignment follows R2 and
+@futurum-dev's checked small-prime argument.
 -/
 
 open Finset
@@ -47,104 +46,226 @@ private lemma mirrorNat {p a L n : ℕ} (hp : p.Prime) (hn : L ≤ n)
   exact sum_congr rfl fun i hi => reflectVal hp (by have := mem_range.mp hi; omega)
     (by have := mem_range.mp hi; omega) ha
 
-private lemma carryCount {p n b : ℕ} (hp : p.Prime) (hb : 2 * n < p ^ b) (hn : 2 * n ≠ 0) :
-    n.centralBinom.factorization p = ((Ico 1 b).filter fun j => p ^ j ≤ 2 * (n % p ^ j)).card := by
-  rw [Nat.centralBinom, Nat.factorization_choose hp (by omega : n ≤ 2 * n)
-    (Nat.log_lt_of_lt_pow hn hb)]
-  rw [show 2 * n - n = n by omega]
-  simp only [two_mul]
-
-private lemma no_two_powers_seven (a m : ℕ) : ¬ 7 ∣ (2 : ℕ) ^ a + 2 ^ m := by
-  have residues (k : ℕ) : (2 : ZMod 7) ^ k = 1 ∨ (2 : ZMod 7) ^ k = 2 ∨ (2 : ZMod 7) ^ k = 4 := by
-    have he : k = 3 * (k / 3) + k % 3 := by omega
-    have hpow : (2 : ZMod 7) ^ k = (2 : ZMod 7) ^ (k % 3) := by
-      calc
-        _ = (2 : ZMod 7) ^ (3 * (k / 3) + k % 3) := congrArg _ he
-        _ = _ := by rw [pow_add, pow_mul, show (2 : ZMod 7) ^ 3 = 1 by decide, one_pow, one_mul]
-    rw [hpow]
-    generalize hk : k % 3 = r
-    have hr : r < 3 := by omega
-    interval_cases r <;> decide
-  intro hd
-  have hz := (ZMod.natCast_eq_zero_iff _ 7).mpr hd
-  push_cast at hz
-  rcases residues a with h | h | h <;> rcases residues m with g | g | g <;>
-    rw [h, g] at hz <;> exact (by decide : _ ≠ (0 : ZMod 7)) hz
-
-private lemma binary_low {n a i : ℕ} (ha : 2 ^ a ∣ n + 1) (hi : 1 ≤ i) (hia : i ≤ a) :
-    2 ^ i ≤ 2 * (n % 2 ^ i) := by
-  obtain ⟨t, ht⟩ := (pow_dvd_pow 2 hia).trans ha
-  have hpos : 0 < (2 : ℕ) ^ i := pow_pos (by decide) _
-  have hpbig : 2 ≤ (2 : ℕ) ^ i := by
-    simpa using Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) hi
-  cases t with
-  | zero => simp at ht
-  | succ t =>
-    rw [Nat.mul_succ] at ht
-    have heq : n = 2 ^ i * t + (2 ^ i - 1) := by omega
-    rw [heq, Nat.add_mod, Nat.mod_eq_zero_of_dvd (dvd_mul_right _ _), zero_add, Nat.mod_mod,
-      Nat.mod_eq_of_lt (by omega : (2 : ℕ) ^ i - 1 < 2 ^ i)]
+private lemma sum_two_pows (t : ℕ) : ∑ i ∈ range t, 2 ^ i = 2 ^ t - 1 := by
+  induction t with
+  | zero => simp
+  | succ t ih =>
+    rw [sum_range_succ, ih, pow_succ]
+    have : 0 < (2 : ℕ) ^ t := pow_pos (by decide) _
     omega
 
-private lemma binary_extra {n a : ℕ} (ha : 2 ^ a ∣ n + 1) (h7 : 7 ∣ n + 1) :
-    a + 2 ≤ n.centralBinom.factorization 2 := by
-  let m := Nat.log 2 n
-  let r := n - 2 ^ m
-  let j := Nat.log 2 r + 1
-  have hna : (2 : ℕ) ^ a < n + 1 := by
-    have h := Nat.le_of_dvd (by omega) ha
-    refine lt_of_le_of_ne h (fun he => ?_)
-    rw [← he] at h7
-    exact (by decide : ¬ Nat.Coprime 7 7) (((by decide : Nat.Coprime 7 2).pow_right a).coprime_dvd_right h7)
-  have hn : n ≠ 0 := by have := pow_pos (by decide : 0 < (2 : ℕ)) a; omega
-  have hmlow : 2 ^ m ≤ n := Nat.pow_log_le_self 2 hn
-  have hmhigh : n < 2 ^ (m + 1) := Nat.lt_pow_succ_log_self (by decide) n
-  have ham : a ≤ m := by
-    by_contra! h
-    have hp := Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) (show m + 1 ≤ a by omega)
-    omega
-  have hnrr : n = r + 2 ^ m := by dsimp [r]; omega
-  have hrdiv : 2 ^ a ∣ r + 1 := by
-    have := Nat.dvd_sub ha (pow_dvd_pow 2 ham)
-    rwa [show n + 1 - 2 ^ m = r + 1 by omega] at this
-  have hra : 2 ^ a < r + 1 := by
-    refine lt_of_le_of_ne (Nat.le_of_dvd (by omega) hrdiv) (fun he => ?_)
-    exact no_two_powers_seven a m ((show n + 1 = 2 ^ a + 2 ^ m by omega) ▸ h7)
-  have hr : r ≠ 0 := by have := pow_pos (by decide : 0 < (2 : ℕ)) a; omega
-  have hrlt : r < 2 ^ m := by rw [pow_succ] at hmhigh; omega
-  have hja : a < j := by
-    have hbound : r < 2 ^ j := Nat.lt_pow_succ_log_self (by decide) r
-    by_contra! h
-    have hpow := Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) h
-    omega
-  have hjm : j ≤ m := Nat.log_lt_of_lt_pow hr hrlt
-  have hhigh : 2 * n < 2 ^ (m + 2) := by rw [show m + 2 = (m + 1) + 1 by omega, pow_succ]; omega
-  rw [carryCount Nat.prime_two hhigh (by omega)]
-  have hsub : insert (m + 1) (insert j (Icc 1 a)) ⊆
-      ((Ico 1 (m + 2)).filter fun i => 2 ^ i ≤ 2 * (n % 2 ^ i)) := by
-    intro i hi
-    rcases mem_insert.mp hi with rfl | hi
-    · refine mem_filter.mpr ⟨mem_Ico.mpr (by omega), ?_⟩
-      rw [Nat.mod_eq_of_lt hmhigh, pow_succ]
+private lemma pow_wrap {t : ℕ} (k : ℕ) :
+    (2 : ℕ) ^ (k % t) ≡ 2 ^ k [MOD (2 ^ t - 1)] := by
+  have hpow : (2 : ℕ) ^ t ≡ 1 [MOD 2 ^ t - 1] := by
+    have e : 2 ^ t = 1 + (2 ^ t - 1) := by
+      have : 0 < (2 : ℕ) ^ t := pow_pos (by decide) _
       omega
-    rcases mem_insert.mp hi with rfl | hi
-    · refine mem_filter.mpr ⟨mem_Ico.mpr (by omega), ?_⟩
-      rw [show n % 2 ^ j = r % 2 ^ j by
-        rw [hnrr, Nat.add_mod, Nat.mod_eq_zero_of_dvd (pow_dvd_pow 2 hjm), add_zero, Nat.mod_mod]]
-      rw [Nat.mod_eq_of_lt (Nat.lt_pow_succ_log_self (by decide) r)]
-      change 2 ^ (Nat.log 2 r + 1) ≤ 2 * r
-      rw [pow_succ]
-      have := Nat.pow_log_le_self 2 hr
+    conv_lhs => rw [e]
+    simpa only [add_zero] using (Nat.ModEq.refl 1).add
+      (Nat.modulus_modEq_zero (n := 2 ^ t - 1))
+  calc
+    (2 : ℕ) ^ (k % t) ≡ 2 ^ (k % t) * (2 ^ t) ^ (k / t) [MOD 2 ^ t - 1] := by
+      simpa only [one_pow, mul_one] using
+        (((Nat.ModEq.refl ((2 : ℕ) ^ (k % t))).mul (hpow.pow (k / t)))).symm
+    _ = 2 ^ k := by rw [← pow_mul, ← pow_add, Nat.mod_add_div]
+
+private lemma weight_le_of_distinct {t : ℕ} (ht : 2 ≤ t) (s : Multiset (Fin t)) (hnd : s.Nodup)
+    (h : (s.map (fun i : Fin t => (2 : ℕ) ^ (i : ℕ))).sum ≡ 2 ^ t - 2 [MOD 2 ^ t - 1]) :
+    t - 1 ≤ s.card := by
+  classical
+  let T := s.toFinset
+  have hsum : ∑ i ∈ (univ : Finset (Fin t)), (2 : ℕ) ^ (i : ℕ) = 2 ^ t - 1 := by
+    rw [Fin.sum_univ_eq_sum_range]
+    exact sum_two_pows t
+  have hc : T.card = s.card := Multiset.toFinset_card_of_nodup hnd
+  have he : (∑ i ∈ T, (2 : ℕ) ^ (i : ℕ)) = (s.map (fun i : Fin t => (2 : ℕ) ^ (i : ℕ))).sum := by
+    unfold T
+    simp [Finset.sum, Multiset.dedup_eq_self.mpr hnd]
+  rw [← he] at h
+  have hle : (∑ i ∈ T, (2 : ℕ) ^ (i : ℕ)) ≤ 2 ^ t - 1 := by
+    rw [← hsum]
+    exact sum_le_sum_of_subset (subset_univ T)
+  have hpow : 4 ≤ (2 : ℕ) ^ t := by
+    simpa using Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) ht
+  have hsumT : (∑ i ∈ T, (2 : ℕ) ^ (i : ℕ)) = 2 ^ t - 2 := by
+    rcases lt_or_eq_of_le hle with hlt | heq
+    · simpa only [Nat.ModEq, Nat.mod_eq_of_lt hlt,
+        Nat.mod_eq_of_lt (by omega : (2 : ℕ)^t-2 < 2^t-1)] using h
+    · rw [heq, Nat.ModEq, Nat.mod_self,
+        Nat.mod_eq_of_lt (by omega : (2 : ℕ)^t-2 < 2^t-1)] at h
       omega
-    have ⟨hi₁, hi₂⟩ := mem_Icc.mp hi
-    exact mem_filter.mpr ⟨mem_Ico.mpr (by omega), binary_low ha hi₁ hi₂⟩
-  have hc := card_le_card hsub
-  rw [card_insert_of_notMem (fun h => by
-    rcases mem_insert.mp h with h | h
-    · omega
-    · have := (mem_Icc.mp h).2
-      omega), card_insert_of_notMem (fun h => (not_le_of_gt hja) (mem_Icc.mp h).2)] at hc
-  simpa [Nat.add_assoc] using hc
+  have hcomp := sum_sdiff (f := fun i : Fin t => (2 : ℕ) ^ (i : ℕ)) (subset_univ T)
+  rw [hsum, hsumT] at hcomp
+  have hbound : ((univ : Finset (Fin t)) \ T).card ≤
+      ∑ i ∈ ((univ : Finset (Fin t)) \ T), (2 : ℕ) ^ (i : ℕ) := by
+    simpa using (sum_le_sum (s := (univ : Finset (Fin t)) \ T)
+      (fun i _ => (show 1 ≤ (2 : ℕ) ^ (i : ℕ) from pow_pos (by decide : (0 : ℕ) < 2) _)))
+  rw [card_sdiff_of_subset (subset_univ T), card_univ, Fintype.card_fin, hc] at hbound
+  omega
+
+/-- Any representation of `−1 mod 2^t−1` by powers of two has at least `t−1` terms. -/
+theorem mersenne_weight {t : ℕ} (ht : 2 ≤ t) (s : Multiset (Fin t))
+    (h : (s.map (fun i : Fin t => (2 : ℕ) ^ (i : ℕ))).sum ≡ 2 ^ t - 2 [MOD 2 ^ t - 1]) :
+    t - 1 ≤ s.card := by
+  classical
+  induction hs : s.card using Nat.strong_induction_on generalizing s with
+  | h n ih =>
+    by_cases hnd : s.Nodup
+    · exact (weight_le_of_distinct ht s hnd h).trans_eq hs
+    · obtain ⟨i, hi⟩ := not_forall.mp (fun hh => hnd (Multiset.nodup_iff_count_le_one.mpr hh))
+      have hi₁ : i ∈ s := Multiset.count_pos.mp (by omega)
+      have hicount := Multiset.count_erase_self i s
+      have hi₂ : i ∈ s.erase i := Multiset.count_pos.mp (by omega)
+      let j : Fin t := ⟨((i : ℕ) + 1) % t, Nat.mod_lt _ (by omega)⟩
+      let r := (s.erase i).erase i
+      let q := j ::ₘ r
+      have eq : i ::ₘ i ::ₘ r = s := by
+        dsimp [r]
+        rw [Multiset.cons_erase hi₂, Multiset.cons_erase hi₁]
+      have qlt : q.card < n := by
+        have hcards := congrArg Multiset.card eq
+        simp only [Multiset.card_cons] at hcards
+        have hq : q.card = r.card + 1 := by simp [q]
+        omega
+      have hsum : (q.map (fun i : Fin t => (2 : ℕ) ^ (i : ℕ))).sum ≡
+          (s.map (fun i : Fin t => (2 : ℕ) ^ (i : ℕ))).sum [MOD 2 ^ t - 1] := by
+        rw [← eq]
+        simp only [q, Multiset.map_cons, Multiset.sum_cons]
+        rw [← Nat.add_assoc, ← two_mul]
+        have hrot := pow_wrap (t := t) ((i : ℕ) + 1)
+        rw [pow_succ, Nat.mul_comm] at hrot
+        exact hrot.add (Nat.ModEq.refl _)
+      exact (ih q.card qlt q (hsum.trans h) rfl).trans qlt.le
+
+/-- The sharp Mersenne residue restriction expressed as binary population count. -/
+theorem bits_mersenne_weight {t n : ℕ} (ht : 2 ≤ t)
+    (hn : n ≡ 2 ^ t - 2 [MOD 2 ^ t - 1]) : t - 1 ≤ n.bitIndices.length := by
+  let f (i : ℕ) : Fin t := ⟨i % t, Nat.mod_lt _ (by omega)⟩
+  have hmod (s : Multiset ℕ) :
+      (s.map (fun i => (2 : ℕ) ^ ((f i : Fin t) : ℕ))).sum ≡
+      (s.map (fun i => (2 : ℕ) ^ i)).sum [MOD 2 ^ t - 1] := by
+    induction s using Multiset.induction_on with
+    | empty => simp [Nat.ModEq]
+    | cons i s ih =>
+      simp only [Multiset.map_cons, Multiset.sum_cons]
+      exact (pow_wrap i).add ih
+  let s : Multiset ℕ := n.bitIndices
+  have hs := hmod s
+  have hsum : (s.map (fun i => (2 : ℕ) ^ i)).sum = n := by simp [s]
+  change (s.map ((fun i : Fin t => (2 : ℕ) ^ (i : ℕ)) ∘ f)).sum ≡ _ [MOD _] at hs
+  rw [hsum, ← Multiset.map_map] at hs
+  have h := mersenne_weight ht (s.map f) (hs.trans hn)
+  simpa [s] using h
+
+private lemma bit_append_length (a u : ℕ) :
+    (u * 2 ^ a + (2 ^ a - 1)).bitIndices.length = a + u.bitIndices.length := by
+  induction a with
+  | zero => simp
+  | succ a ih =>
+    have h1 : 0 < (2 : ℕ) ^ a := pow_pos (by decide) _
+    have hm : u * 2 ^ (a + 1) = 2 * (u * 2 ^ a) := by rw [pow_succ]; ring
+    have he : u * 2 ^ (a + 1) + (2 ^ (a + 1) - 1) = 2 * (u * 2 ^ a + (2 ^ a - 1)) + 1 := by
+      rw [hm, pow_succ]
+      omega
+    rw [he, Nat.bitIndices_two_mul_add_one, List.length_cons, List.length_map, ih]
+    omega
+
+private lemma digit_sum_step (n : ℕ) : (Nat.digits 2 n).sum = n % 2 + (Nat.digits 2 (n / 2)).sum := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp
+  · rw [Nat.digits_def' (by decide) hn, List.sum_cons]
+
+private lemma digit_sum_eq_bits (n : ℕ) : (Nat.digits 2 n).sum = n.bitIndices.length := by
+  induction n using Nat.binaryRec with
+  | zero => simp
+  | bit b n ih =>
+    cases b
+    · rw [Nat.bit_false, Nat.bitIndices_two_mul, List.length_map, digit_sum_step]
+      simpa [show 2 * n % 2 = 0 by omega, show 2 * n / 2 = n by omega] using ih
+    · rw [Nat.bit_true, Nat.bitIndices_two_mul_add_one, List.length_cons, List.length_map,
+        digit_sum_step, show (2 * n + 1) % 2 = 1 by omega, show (2 * n + 1) / 2 = n by omega,
+        ih, Nat.add_comm]
+
+private lemma binary_factorial (n : ℕ) : n.factorial.factorization 2 + n.bitIndices.length = n := by
+  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have h := sub_one_mul_padicValNat_factorial (p := 2) n
+  have hle := Nat.digit_sum_le 2 n
+  simp only [show (2 : ℕ) - 1 = 1 by decide, one_mul] at h
+  rw [Nat.factorization_def _ Nat.prime_two, ← digit_sum_eq_bits]
+  omega
+
+private lemma central_binom_bits (n : ℕ) : n.centralBinom.factorization 2 = n.bitIndices.length := by
+  have hm : n.centralBinom * n.factorial * n.factorial = (2 * n).factorial := by
+    rw [Nat.centralBinom_eq_two_mul_choose]
+    have := Nat.choose_mul_factorial_mul_factorial (n := 2 * n) (k := n) (by omega)
+    rwa [show 2 * n - n = n by omega] at this
+  have h := congrArg (fun x : ℕ => x.factorization 2) hm
+  rw [Nat.factorization_mul (mul_ne_zero (Nat.centralBinom_ne_zero n) (Nat.factorial_ne_zero n))
+        (Nat.factorial_ne_zero n), Finsupp.add_apply,
+      Nat.factorization_mul (Nat.centralBinom_ne_zero n) (Nat.factorial_ne_zero n), Finsupp.add_apply] at h
+  have h₁ := binary_factorial n
+  have h₂ := binary_factorial (2 * n)
+  rw [Nat.bitIndices_two_mul, List.length_map] at h₂
+  omega
+
+/-- With an aligned low block, a Mersenne condition guarantees extra binary carries. -/
+theorem mersenne_carries {a t n : ℕ} (ht : 2 ≤ t) (ha : 2 ^ a ∣ n + 1)
+    (hM : 2 ^ t - 1 ∣ n + 1) : a + (t - 1) ≤ n.centralBinom.factorization 2 := by
+  obtain ⟨v, hv⟩ := ha
+  have hvpos : 0 < v := by by_contra! h; simp [Nat.eq_zero_of_le_zero h] at hv
+  let u := v - 1
+  have hu : v = u + 1 := by dsimp [u]; omega
+  have haP : 0 < (2 : ℕ) ^ a := pow_pos (by decide) _
+  have hn : n = u * 2 ^ a + (2 ^ a - 1) := by rw [hu, Nat.mul_add, mul_one, mul_comm _ u] at hv; omega
+  have hpow : 2 ≤ (2 : ℕ) ^ t := by
+    simpa using Nat.pow_le_pow_right (by decide : (0 : ℕ) < 2) (show 1 ≤ t by omega)
+  have hM_odd : Odd (2 ^ t - 1) := by
+    obtain ⟨k, hk⟩ : 2 ∣ (2 : ℕ) ^ t := dvd_pow_self _ (by omega)
+    exact Nat.odd_iff.mpr (by omega)
+  have hCP : Nat.Coprime (2 ^ t - 1) 2 :=
+    ((Nat.prime_two.coprime_iff_not_dvd).mpr (fun h => (Nat.not_even_iff_odd.mpr hM_odd)
+      (even_iff_two_dvd.mpr h))).symm
+  rw [hv, hu] at hM
+  have hu_dvd := (hCP.pow_right a).dvd_of_dvd_mul_left hM
+  have hrem : u ≡ 2 ^ t - 2 [MOD 2 ^ t - 1] := by
+    apply Nat.ModEq.add_right_cancel' (c := 1)
+    rw [show 2 ^ t - 2 + 1 = (2 : ℕ) ^ t - 1 by omega]
+    exact (Nat.modEq_zero_iff_dvd.mpr hu_dvd).trans Nat.modulus_modEq_zero.symm
+  rw [central_binom_bits, hn, bit_append_length]
+  exact Nat.add_le_add_left (bits_mersenne_weight ht hrem) a
+
+private lemma four_log_steps {k : ℕ} (hk : 5 ≤ k) : 4 * k + 1 ≤ 2 ^ k := by
+  induction k, hk using Nat.le_induction with
+  | base => decide
+  | succ k hk ih => rw [pow_succ]; omega
+
+private lemma factorial_two_half {L : ℕ} (hL : 1 ≤ L) : L / 2 ≤ L.factorial.factorization 2 := by
+  have hlog := (Nat.log_le_self 2 L).trans_lt (Nat.lt_succ_self L)
+  rw [Nat.factorization_factorial Nat.prime_two hlog]
+  have h := single_le_sum (f := fun i : ℕ => L / 2 ^ i) (fun i _ => Nat.zero_le _)
+    (mem_Ico.mpr (show 1 ≤ 1 ∧ 1 < L + 1 by omega))
+  simpa using h
+
+private lemma log_alignment_depth {L : ℕ} (hL : 16 ≤ L) :
+    let k := Nat.log 2 (L + 1)
+    4 ≤ k ∧ 2 * k ≤ L.factorial.factorization 2 ∧
+      2 ^ k - 1 ≤ L ∧ L < 2 ^ (L.factorial.factorization 2 - (k - 1)) := by
+  let k := Nat.log 2 (L + 1)
+  change 4 ≤ k ∧ 2 * k ≤ L.factorial.factorization 2 ∧ 2 ^ k - 1 ≤ L ∧
+    L < 2 ^ (L.factorial.factorization 2 - (k - 1))
+  have hk : 4 ≤ k := (Nat.le_log_iff_pow_le (by decide) (Nat.succ_ne_zero L)).mpr (by norm_num; omega)
+  have hkL : 2 ^ k ≤ L + 1 := Nat.pow_log_le_self 2 (Nat.succ_ne_zero L)
+  have hhalf : 2 * k ≤ L / 2 := by
+    by_cases hk4 : k = 4
+    · rw [hk4]
+      omega
+    · have hpow := four_log_steps (show 5 ≤ k by omega)
+      omega
+  have hfac := hhalf.trans (factorial_two_half (show 1 ≤ L by omega))
+  have hbig : L + 1 < 2 ^ (k + 1) := Nat.lt_pow_succ_log_self (by decide) (L + 1)
+  refine ⟨hk, hfac, by omega, ?_⟩
+  refine (Nat.lt_of_succ_lt hbig).trans_le (Nat.pow_le_pow_right (by decide) ?_)
+  omega
 
 private lemma two_rows_dvd_factorial {x y L : ℕ} (hx : 1 ≤ x) (hxL : x ≤ L)
     (hy : 1 ≤ y) (hyL : y ≤ L) (hxy : x ≠ y) : x * y ∣ L.factorial := by
@@ -157,24 +278,14 @@ private lemma two_rows_dvd_factorial {x y L : ℕ} (hx : 1 ≤ x) (hxL : x ≤ L
   simp only [mem_insert, mem_singleton] at hz
   exact mem_range.mpr (by omega)
 
-private lemma two_depth {L : ℕ} (hL : 16 ≤ L) : L < 2 ^ (L.factorial.factorization 2 - 2) := by
-  let m := Nat.log 2 L
-  have hm : 4 ≤ m := (Nat.le_log_iff_pow_le (by decide) (by omega)).mpr (by simpa)
-  have hp := Nat.pow_log_le_self 2 (show L ≠ 0 by omega)
-  have hb : 16 ≤ (2 : ℕ) ^ m := by
-    simpa using Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) hm
-  have hdvd : (2 : ℕ) ^ (m + 3) ∣ L.factorial := by
-    rw [pow_add]
-    exact two_rows_dvd_factorial (by omega) hp (by decide) (by omega) (by omega)
-  have hv := (Nat.prime_two.pow_dvd_iff_le_factorization (Nat.factorial_ne_zero L)).mp hdvd
-  exact (Nat.lt_pow_succ_log_self (by decide : 1 < (2 : ℕ)) L).trans_le
-    (Nat.pow_le_pow_right (by decide) (by omega : m + 1 ≤ L.factorial.factorization 2 - 2))
+private theorem factorial_split {L : ℕ} (hL : 16 ≤ L) :
+    2 ^ (Nat.log 2 (L + 1) - 1) * (L.factorial / 2 ^ (Nat.log 2 (L + 1) - 1)) = L.factorial := by
+  have hdepth := (log_alignment_depth hL).2.1
+  exact Nat.mul_div_cancel' ((Nat.prime_two.pow_dvd_iff_le_factorization (Nat.factorial_ne_zero L)).mpr
+    ((Nat.sub_le _ _).trans ((by omega : Nat.log 2 (L + 1) ≤ 2 * Nat.log 2 (L + 1)).trans hdepth)))
 
-private lemma factorial_split {L : ℕ} (hL : 4 ≤ L) : 4 * (L.factorial / 4) = L.factorial :=
-  Nat.mul_div_cancel' (Nat.dvd_factorial (by decide) hL)
-
-private lemma small_pow_odd {p L : ℕ} (hp : p.Prime) (hp₂ : p ≠ 2) (hL : 4 ≤ L) (hpL : p ≤ L) :
-    p ^ (max (L.factorial.factorization p) (Nat.log p L + 1)) ∣ (L.factorial / 4 * ∏ p ∈ (Ioc (L / 2) L).filter Nat.Prime, p) := by
+private lemma small_pow_odd {p L : ℕ} (hp : p.Prime) (hp₂ : p ≠ 2) (hL : 16 ≤ L) (hpL : p ≤ L) :
+    p ^ (max (L.factorial.factorization p) (Nat.log p L + 1)) ∣ (L.factorial / 2 ^ (Nat.log 2 (L + 1) - 1) * ∏ p ∈ (Ioc (L / 2) L).filter Nat.Prime, p) := by
   let m := Nat.log p L
   let P := ∏ q ∈ (Ioc (L / 2) L).filter Nat.Prime, q
   have hf := factorial_split hL
@@ -205,50 +316,64 @@ private lemma small_pow_odd {p L : ℕ} (hp : p.Prime) (hp₂ : p ≠ 2) (hL : 4
       have hprod : p ∣ P := dvd_prod_of_mem _ (mem_filter.mpr
         ⟨mem_Ioc.mpr ⟨by omega, hpL⟩, hp⟩)
       simpa [he, pow_two] using mul_dvd_mul (Nat.dvd_factorial hp.pos hpL) hprod
-  have hfull : p ^ max (L.factorial.factorization p) (m + 1) ∣ 4 * (L.factorial / 4 * ∏ p ∈ (Ioc (L / 2) L).filter Nat.Prime, p) := by
+  have hfull : p ^ max (L.factorial.factorization p) (m + 1) ∣ 2 ^ (Nat.log 2 (L + 1) - 1) * (L.factorial / 2 ^ (Nat.log 2 (L + 1) - 1) * ∏ p ∈ (Ioc (L / 2) L).filter Nat.Prime, p) := by
     rw [← mul_assoc, hf]
     rcases max_choice (L.factorial.factorization p) (m + 1) with e | e
     · simpa only [e] using hF
     · simpa only [e] using hF'
   have hcp : p.Coprime 2 := hp.coprime_iff_not_dvd.mpr (fun h => hp₂
     (le_antisymm (Nat.le_of_dvd (by decide) h) hp.two_le))
-  have hc₄ : p.Coprime 4 := hcp.pow_right 2
-  exact (hc₄.pow_left _).dvd_of_dvd_mul_left hfull
+  exact ((hcp.pow_right _).pow_left _).dvd_of_dvd_mul_left hfull
 
 private lemma binary_alignment {n L : ℕ} (hL : 16 ≤ L) (hn : L ≤ n)
-    (hdiv : (L.factorial / 4 * ∏ p ∈ (Ioc (L / 2) L).filter Nat.Prime, p) ∣ n + 1) :
+    (hdiv : (L.factorial / 2 ^ (Nat.log 2 (L + 1) - 1) * ∏ p ∈ (Ioc (L / 2) L).filter Nat.Prime, p) ∣ n + 1) :
     (n.descFactorial L).factorization 2 ≤ n.centralBinom.factorization 2 := by
-  let a := L.factorial.factorization 2 - 2
-  have hf := factorial_split (by omega : 4 ≤ L)
-  have hfne : L.factorial / 4 ≠ 0 := by
+  let k := Nat.log 2 (L + 1)
+  let d := k - 1
+  let a := L.factorial.factorization 2 - d
+  have ⟨hk, hdepth, hM, ha⟩ := log_alignment_depth hL
+  change 4 ≤ k at hk
+  change 2 * k ≤ L.factorial.factorization 2 at hdepth
+  change 2 ^ k - 1 ≤ L at hM
+  change L < 2 ^ a at ha
+  have hf : 2 ^ d * (L.factorial / 2 ^ d) = L.factorial := factorial_split hL
+  have hfne : L.factorial / 2 ^ d ≠ 0 := by
     intro hz
     exact Nat.factorial_ne_zero L (by simpa [hz] using hf.symm)
-  have hval : 2 + (L.factorial / 4).factorization 2 = L.factorial.factorization 2 := by
+  have hval : d + (L.factorial / 2 ^ d).factorization 2 = L.factorial.factorization 2 := by
     have hv := congrArg (fun x : ℕ => x.factorization 2) hf
-    rw [Nat.factorization_mul (by decide) hfne, Finsupp.add_apply] at hv
-    rw [show (Nat.factorization 4) 2 = 2 from Nat.factorization_pow_self (n := 2) Nat.prime_two] at hv
-    exact hv
+    rwa [Nat.factorization_mul (pow_ne_zero _ (by decide)) hfne, Finsupp.add_apply,
+      Nat.factorization_pow_self Nat.prime_two] at hv
   have hdiv₂ : 2 ^ a ∣ n + 1 :=
     (((Nat.prime_two.pow_dvd_iff_le_factorization hfne).mpr (by dsimp [a]; omega)).mul_right _).trans hdiv
-  have h₇ : 7 ∣ n + 1 := by
-    have h : 7 ∣ 4 * (L.factorial / 4) := by
-      rw [hf]
-      exact Nat.dvd_factorial (by decide) (by omega)
-    exact (((by decide : Nat.Coprime 7 4).dvd_of_dvd_mul_left h).mul_right _).trans hdiv
-  rw [mirrorNat Nat.prime_two hn (two_depth hL) hdiv₂]
-  have hs := binary_extra hdiv₂ h₇
-  dsimp [a] at hs
+  have hmpositive : 0 < 2 ^ k - 1 := by
+    have hp : (2 : ℕ) ^ 2 ≤ 2 ^ k := Nat.pow_le_pow_right (by decide) (by omega)
+    omega
+  have hmOdd : Odd (2 ^ k - 1) := by
+    obtain ⟨v, hv⟩ : 2 ∣ (2 : ℕ) ^ k := dvd_pow_self _ (by omega)
+    exact Nat.odd_iff.mpr (by omega)
+  have hcp : Nat.Coprime (2 ^ k - 1) 2 :=
+    ((Nat.prime_two.coprime_iff_not_dvd).mpr
+      (fun h => (Nat.not_even_iff_odd.mpr hmOdd) (even_iff_two_dvd.mpr h))).symm
+  have hmDvd : 2 ^ k - 1 ∣ 2 ^ d * (L.factorial / 2 ^ d) := by
+    rw [hf]
+    exact Nat.dvd_factorial hmpositive hM
+  have hmN : 2 ^ k - 1 ∣ n + 1 :=
+    (((hcp.pow_right d).dvd_of_dvd_mul_left hmDvd).mul_right _).trans hdiv
+  rw [mirrorNat Nat.prime_two hn ha hdiv₂]
+  have hs := mersenne_carries (by omega : 2 ≤ k) hdiv₂ hmN
+  dsimp [a, d] at hs
   omega
 
 /-- The weakened progression pays every prime up to the window length. -/
-def H1 : Prop := ∀ n L : ℕ, 16 ≤ L → L ≤ n → (L.factorial / 4 * ∏ p ∈ (Ioc (L / 2) L).filter Nat.Prime, p) ∣ n + 1 →
+def H1 : Prop := ∀ n L : ℕ, 16 ≤ L → L ≤ n → (L.factorial / 2 ^ (Nat.log 2 (L + 1) - 1) * ∏ p ∈ (Ioc (L / 2) L).filter Nat.Prime, p) ∣ n + 1 →
   ∀ p : ℕ, p.Prime → p ≤ L →
     (n.descFactorial L).factorization p ≤ n.centralBinom.factorization p
 
 /-- At the smaller alignment it remains to find an endpoint that pays the larger primes. -/
 def H2 : Prop := ∀ k : ℕ, 17 ≤ k →
     (∃ n : ℕ, n.descFactorial (k + 1) ∣ n.centralBinom) →
-    ∃ n : ℕ, k + 2 ≤ n ∧ ((k + 2).factorial / 4 * ∏ p ∈ (Ioc ((k + 2) / 2) (k + 2)).filter Nat.Prime, p) ∣ n + 1 ∧
+    ∃ n : ℕ, k + 2 ≤ n ∧ ((k + 2).factorial / 2 ^ (Nat.log 2 (k + 3) - 1) * ∏ p ∈ (Ioc ((k + 2) / 2) (k + 2)).filter Nat.Prime, p) ∣ n + 1 ∧
       ∀ p : ℕ, p.Prime → k + 2 < p →
         (n.descFactorial (k + 2)).factorization p ≤ n.centralBinom.factorization p
 
@@ -259,7 +384,7 @@ theorem payment : H1 := by
   · subst p
     exact binary_alignment hL hn hd
   · let a := max (L.factorial.factorization p) (Nat.log p L + 1)
-    have hpa : p ^ a ∣ n + 1 := (small_pow_odd hp he (by omega) hpL).trans hd
+    have hpa : p ^ a ∣ n + 1 := (small_pow_odd hp he hL hpL).trans hd
     have hb : L < p ^ a := (Nat.lt_pow_succ_log_self hp.one_lt L).trans_le
       (Nat.pow_le_pow_right hp.pos (le_max_right _ _))
     rw [mirrorNat hp hn hb hpa]
