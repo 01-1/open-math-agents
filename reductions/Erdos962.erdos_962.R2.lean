@@ -9,7 +9,7 @@ of the same explicitly prescribed smooth seeds. Each uses the square root
 of the fixed width as its threshold. The quotient identity below counts
 multiples in an aligned cell, and any counted cofactor is at most the width.
 
-This is a sufficient criterion. The earlier reduction by Oceanswave separates
+This is a sufficient criterion. The earlier reduction in PR #69900 separates
 the eventual exponent estimate from the construction of its vanishing error.
 The density versus remainder decomposition is the usual floor-sum identity.
 The original problem is due to P. Erdős, "Extremal problems in number theory"
