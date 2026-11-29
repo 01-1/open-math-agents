@@ -38,17 +38,14 @@ lemma OMA.pairCount_le {a b : ℕ → ℕ} {m m' : ℕ} (hm : m ≤ m')
 lemma OMA.le_pairCount (a : ℕ → ℕ) (x : ℕ) (h0 : a 0 = 0)
     (h : ∀ j, 1 ≤ j → j ≤ x → a j ≤ x) : x ≤ pairCount a x x := by
   unfold pairCount
-  let f : ℕ ↪ ℕ × ℕ := ⟨fun j => (0, j), fun _ _ e => congrArg Prod.snd e⟩
-  have included : (Finset.Icc 1 x).map f ⊆
-      (Finset.range (x + 1) ×ˢ Finset.range (x + 1)).filter
-        (fun p : ℕ × ℕ => p.1 ≤ p.2 ∧ 1 ≤ p.2 ∧ a p.1 + a p.2 ≤ x) := by
-    intro p hp
-    obtain ⟨j, hj, rfl⟩ := Finset.mem_map.mp hp
-    obtain ⟨hj₁, hj₂⟩ := Finset.mem_Icc.mp hj
-    change (0, j) ∈ _
-    simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_range, h0, Nat.zero_add]
-    exact ⟨⟨by omega, by omega⟩, Nat.zero_le _, hj₁, h j hj₁ hj₂⟩
-  simpa using Finset.card_le_card included
+  calc
+    x = (Finset.Icc 1 x).card := by simp
+    _ ≤ _ := Finset.card_le_card_of_injOn (fun j => (0, j))
+      (by
+        intro j hj
+        obtain ⟨h1, h2⟩ := Finset.mem_Icc.mp hj
+        simp [h0, h j h1 h2, h1, Nat.lt_succ_of_le h2])
+      (by intro i hi j hj e; exact congrArg Prod.snd e)
 
 theorem OMA.solution : type_of% @Erdos954.erdos_954.variants.lower := by
   intro x
