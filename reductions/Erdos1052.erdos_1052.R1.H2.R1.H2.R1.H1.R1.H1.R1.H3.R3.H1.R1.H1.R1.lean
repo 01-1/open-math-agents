@@ -1,17 +1,21 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R3_H1_R1
+import Mathlib.FieldTheory.Finite.Basic
 
 /-!
-For the direct-seed branch of Erdős 1052, write a for the exponent of 2
-in n. The repeated odd prime support has at most ten elements. When a
-is 256 times an odd integer, the forced large prime divisors and the
-finite menu for the remaining primes give a rate below 176/1000000,
-contradicting the strict lower bound from the parent reduction.
+In the lower direct-seed branch of Erdős 1052, let a be the exponent of
+two in n. The cases a = 64u and a = 256u with u odd are impossible.
+At index six the two prime factors of the sixth Fermat number repeat.
+Admissibility bounds the reciprocal sum of all repeated odd primes,
+and a finite order calculation controls the primes below 280000.
+At index eight the finite order calculation and forced large factors
+give a separate contradiction. Both upper bounds contradict the
+necessary rate of more than 176 parts per million in #57115.
 
-The three remaining steps concern a equal to 16, 64 or 128 times an
-odd integer. Each step records the extra arithmetic restrictions proved
-below. The direct-seed target and rate lower bound come from @rodolfoquint's
-#57115. We use its ten-prime bound, based on @drdedge's #43421 and
-@sanchan's #24494, and adapt the odd-order argument from #65535.
+The remaining steps concern a = 16u and a = 128u. We use the direct
+branch and rate inequality from @rodolfoquint's #57115, the ten-prime
+bound based on @drdedge's #43421 and @sanchan's #24494, and the order
+argument from #65535. The Lucas certificate for the larger Fermat
+factor is due to @adammcarter and is reproduced in #54736.
 -/
 
 namespace LowerDirectOrder
@@ -211,26 +215,26 @@ private theorem product_loss (S : Finset ℕ) (x : ℕ → ℚ) (hx : ∀ z ∈ 
     nlinarith only [ih h₀, extra]
 
 /-- Linear upper bound on the discounted rate. -/
-theorem linear_rate (S : Finset ℕ) (hcard : S.card ≤ 10) (hfloor : ∀ z ∈ S, 13313 ≤ z) :
+theorem linear_rate (S : Finset ℕ) (hcard : S.card ≤ 10) (hfloor : ∀ z ∈ S, 7000 ≤ z) :
     let c : ℚ := 4/3*(7866/7862)
     let d := fun z : ℕ => c/z-2/(3*(z:ℚ)-2)
-    let w := fun z : ℕ => (1001/1000)*c/((z:ℚ)-1) - (if z%3=2 then d z else 0)
+    let w := fun z : ℕ => (501/500)*c/((z:ℚ)-1) - (if z%3=2 then d z else 0)
     c*((∏ z ∈ S, (z:ℚ)/(z-1))-1) - (∑ z ∈ S.filter (fun z => z%3=2), d z) ≤
       ∑ z ∈ S, w z := by
   intro c d w
   let x := fun z : ℕ => (1:ℚ)/((z:ℚ)-1)
-  have floorQ (z : ℕ) (hz : z ∈ S) : (13313:ℚ) ≤ z := by exact_mod_cast hfloor z hz
+  have floorQ (z : ℕ) (hz : z ∈ S) : (7000:ℚ) ≤ z := by exact_mod_cast hfloor z hz
   have hnon (z : ℕ) (hz : z ∈ S) : 0 ≤ x z :=
     div_nonneg zero_le_one (by linarith only [floorQ z hz])
-  have bound (z : ℕ) (hz : z ∈ S) : x z ≤ 1/13312 :=
+  have bound (z : ℕ) (hz : z ∈ S) : x z ≤ 1/6999 :=
     div_le_div_of_nonneg_left zero_le_one (by norm_num) (by linarith only [floorQ z hz])
-  have hprod : (∏ z ∈ S, (1+x z)) ≤ (1001:ℚ)/1000 := by
+  have hprod : (∏ z ∈ S, (1+x z)) ≤ (501:ℚ)/500 := by
     calc
-      _ ≤ ∏ _z ∈ S, (1+(1:ℚ)/13312) :=
+      _ ≤ ∏ _z ∈ S, (1+(1:ℚ)/6999) :=
         Finset.prod_le_prod (fun z hz => by linarith only [hnon z hz])
           (fun z hz => by linarith only [bound z hz])
-      _ = (1+1/13312 : ℚ)^S.card := by simp
-      _ ≤ (1+1/13312 : ℚ)^10 := pow_le_pow_right₀ (by norm_num) hcard
+      _ = (1+1/6999 : ℚ)^S.card := by simp
+      _ ≤ (1+1/6999 : ℚ)^10 := pow_le_pow_right₀ (by norm_num) hcard
       _ ≤ _ := by norm_num
   have eqprod : (∏ z ∈ S, (z:ℚ)/(z-1)) = ∏ z ∈ S, (1+x z) := by
     apply Finset.prod_congr rfl
@@ -245,8 +249,8 @@ theorem linear_rate (S : Finset ℕ) (hcard : S.card ≤ 10) (hfloor : ∀ z ∈
   simp only [w, Finset.sum_sub_distrib, Finset.sum_filter]
   apply sub_le_sub_right
   calc
-    _ ≤ c*((1001/1000)*∑ z ∈ S, x z) := mul_le_mul_of_nonneg_left hb (by norm_num [c])
-    _ = ∑ z ∈ S, (1001/1000)*c/((z:ℚ)-1) := by
+    _ ≤ c*((501/500)*∑ z ∈ S, x z) := mul_le_mul_of_nonneg_left hb (by norm_num [c])
+    _ = ∑ z ∈ S, (501/500)*c/((z:ℚ)-1) := by
       rw [← mul_assoc, Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro z _
@@ -270,12 +274,12 @@ theorem slots (S Q : Finset ℕ) (w : ℕ → ℚ) (m : ℚ) (k : ℕ)
 
 theorem tail_weight (z L : ℕ) (hL : 2 ≤ L) (hz : L ≤ z) :
     let c : ℚ := 4/3*(7866/7862)
-    (1001/1000)*c/((z:ℚ)-1) - (if z%3=2 then c/z-2/(3*(z:ℚ)-2) else 0) ≤
-      (1001/1000)*c/((L:ℚ)-1) := by
+    (501/500)*c/((z:ℚ)-1) - (if z%3=2 then c/z-2/(3*(z:ℚ)-2) else 0) ≤
+      (501/500)*c/((L:ℚ)-1) := by
   intro c
   have h₁ : (2:ℚ) ≤ L := by exact_mod_cast hL
   have h₂ : (L:ℚ) ≤ z := by exact_mod_cast hz
-  have ht : (1001/1000)*c/((z:ℚ)-1) ≤ (1001/1000)*c/((L:ℚ)-1) :=
+  have ht : (501/500)*c/((z:ℚ)-1) ≤ (501/500)*c/((L:ℚ)-1) :=
     div_le_div_of_nonneg_left (by norm_num [c]) (by linarith) (by linarith)
   have hd : 2/(3*(z:ℚ)-2) ≤ c/z := by
     calc _ ≤ 1/(z:ℚ) := (div_le_div_iff₀ (by linarith) (by linarith)).2 (by linarith)
@@ -283,10 +287,9 @@ theorem tail_weight (z L : ℕ) (hL : 2 ≤ L) (hz : L ≤ z) :
   split_ifs <;> linarith
 
 end LowIndexRate
-
 namespace LowIndexRate
 
-private theorem reserve (S Q T : Finset ℕ) (w : ℕ → ℚ) (m : ℚ) (k : ℕ)
+theorem reserve (S Q T : Finset ℕ) (w : ℕ → ℚ) (m : ℚ) (k : ℕ)
     (hT : T ⊆ S) (hc : (S \ T).card ≤ k) (hm : 0 ≤ m)
     (cover : ∀ z ∈ S, z < 280000 → z ∉ T → z ∈ Q)
     (tail : ∀ z : ℕ, 280000 ≤ z → w z ≤ m) :
@@ -299,6 +302,10 @@ private theorem reserve (S Q T : Finset ℕ) (w : ℕ → ℚ) (m : ℚ) (k : �
   calc _ = (∑ z ∈ S \ T, w z) + ∑ z ∈ T, w z := (Finset.sum_sdiff hT).symm
        _ ≤ _ := add_le_add h (le_refl _)
 
+end LowIndexRate
+
+namespace LowIndexRate
+
 theorem eight_rate (S : Finset ℕ) (hc : S.card ≤ 10)
     (cover : ∀ z ∈ S, z < 280000 → z ∈
         ({13313,37889,39937,64513,76801,80897,83969,87041,95233,101377,119809,151553,187393,228353,242689} : Finset ℕ))
@@ -309,16 +316,16 @@ theorem eight_rate (S : Finset ℕ) (hc : S.card ≤ 10)
       (∑ z ∈ S.filter (fun z => z%3=2), (c/z-2/(3*(z:ℚ)-2))) < 176/1000000 := by
   intro c
   let M : Finset ℕ := {13313,37889,39937,64513,76801,80897,83969,87041,95233,101377,119809,151553,187393,228353,242689}
-  let w := fun z : ℕ => (1001/1000)*c/((z:ℚ)-1) -
+  let w := fun z : ℕ => (501/500)*c/((z:ℚ)-1) -
     (if z%3=2 then c/z-2/(3*(z:ℚ)-2) else 0)
   have low : ∀ z ∈ M, 13313 ≤ z := by dsimp only [M]; decide +kernel
   have floor (z : ℕ) (hz : z ∈ S) : 13313 ≤ z := by
     by_cases hl : z < 280000
     · exact low z (cover z hz hl)
     · exact (by decide : 13313 ≤ 280000).trans (Nat.le_of_not_gt hl)
-  apply lt_of_le_of_lt (linear_rate S hc floor)
+  apply lt_of_le_of_lt (linear_rate S hc (fun z hz => (by decide : 7000 ≤ 13313).trans (floor z hz)))
   change ∑ z ∈ S, w z < 176/1000000
-  have tail (z : ℕ) (hz : 280000 ≤ z) : w z ≤ (1001/1000)*c/279999 :=
+  have tail (z : ℕ) (hz : 280000 ≤ z) : w z ≤ (501/500)*c/279999 :=
     by simpa only [Nat.cast_ofNat, show (280000:ℚ)-1=279999 by norm_num] using (tail_weight z 280000 (by decide) hz)
   rcases cases8 with ⟨h13,h39,h119⟩ | ⟨r,hr,s,hs,hrs,hrL,hsL,hpartner⟩
   · let Q := ((M.erase 13313).erase 39937).erase 119809
@@ -331,7 +338,7 @@ theorem eight_rate (S : Finset ℕ) (hc : S.card ≤ 10)
           fun he => h13 (he ▸ hz),cover z hz hl⟩)
       (fun z hz => (tail z hz).trans (by norm_num [m,c]))
     exact h.trans_lt (by dsimp only [Q,M,m,w,c]; decide +kernel)
-  · let big : ℚ := (1001/1000)*c/999999
+  · let big : ℚ := (501/500)*c/999999
     have wr : w r ≤ big := by simpa only [Nat.cast_ofNat, show (1000000:ℚ)-1=999999 by norm_num] using (tail_weight r 1000000 (by decide) hrL)
     have ws : w s ≤ big := by simpa only [Nat.cast_ofNat, show (1000000:ℚ)-1=999999 by norm_num] using (tail_weight s 1000000 (by decide) hsL)
     by_cases h37889 : 37889 ∈ S
@@ -690,6 +697,302 @@ theorem six_not_three {n u : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) (h2 : 2 �
 
 end LowerDirect
 
+
+
+namespace SixLinear
+
+private theorem sum_lower (S : Finset ℕ) (x : ℕ → ℚ) (hx : ∀ z ∈ S, 0 ≤ x z) :
+    1 + ∑ z ∈ S, x z ≤ ∏ z ∈ S, (1 + x z) := by
+  induction S using Finset.induction_on with
+  | empty => simp
+  | @insert a s ha ih =>
+    have hs : ∀ z ∈ s, 0 ≤ x z := fun z hz => hx z (Finset.mem_insert_of_mem hz)
+    have hv := hx a (Finset.mem_insert_self ..)
+    rw [Finset.sum_insert ha, Finset.prod_insert ha]
+    calc
+      _ ≤ (1+x a)*(1+∑ z ∈ s, x z) := by nlinarith only [mul_nonneg hv (Finset.sum_nonneg hs)]
+      _ ≤ _ := mul_le_mul_of_nonneg_left (ih hs) (by linarith only [hv])
+
+/-- The admissibility product bounds the reciprocal sum with its actual cardinality. -/
+theorem reciprocal_budget {S : Finset ℕ}
+    (den : ∀ z ∈ S, S.card+3 ≤ z)
+    (fat : ∏ z ∈ S, ((z:ℚ)+1)/((z:ℚ)-2-S.card) ≤ 2101/2097) :
+    ((S.card:ℚ)+3) * (∑ z ∈ S, 1/(z:ℚ)) ≤ 4/2097 := by
+  let k : ℚ := S.card
+  have hk : 0 ≤ k := by positivity
+  have sum := sum_lower S (fun z => (k+3) * (1/(z:ℚ))) (fun z _ => by positivity)
+  rw [← Finset.mul_sum] at sum
+  have prod : (∏ z ∈ S, (1+(k+3)*(1/(z:ℚ)))) ≤ 2101/2097 := by
+    refine (Finset.prod_le_prod (fun z _ => by positivity) (fun z hz => ?_)).trans fat
+    have hzq : k+3 ≤ (z:ℚ) := by dsimp only [k]; exact_mod_cast den z hz
+    have hpos : (0:ℚ)<z-2-k := by linarith only [hzq]
+    have hfrac := div_le_div_of_nonneg_left (by linarith only [hk] : 0 ≤ k+3) hpos
+      (by linarith only [hk] : (z:ℚ)-2-k ≤ z)
+    change 1+(k+3)*(1/(z:ℚ)) ≤ (z+1)/(z-2-k)
+    calc
+      _ = 1+(k+3)/(z:ℚ) := by ring
+      _ ≤ 1+(k+3)/((z:ℚ)-2-k) := by linarith only [hfrac]
+      _ = _ := by field_simp; ring
+  change (k+3) * (∑ z ∈ S, 1/(z:ℚ)) ≤ 4/2097
+  linarith only [sum.trans prod]
+
+end SixLinear
+
+
+namespace SixMenu
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem rows : (List.range 2188).all (fun j : ℕ =>
+    let p := 128*j+1
+    let m := 78^11
+    let v := j / j.gcd m
+    decide (j ≠ 0 → v%2 = 1 ∧ p-1 ∣ 64*v*(2*m) ∧ (p ∣ 2^(64*v)+1 → p ∈ ({7937,11777,14081,40193,46337,57089,60161,75521,84737,91393,98561,100609,
+    107777,110849,112129,113921,119297,128257,129281,130817,134401,138497,143873,
+    158209,168193,169217,174337,176129,184577,193793,224513,239873,240641,244481,
+    257281,264961,269057,274177,275201,275969} : Finset ℕ)))) = true := by decide +kernel
+
+theorem cover {p u : ℕ} (hp : p.Prime) (hp2 : 2 < p) (hl : p < 280000)
+    (ho : Odd u) (h3 : ¬3∣u) (h13 : ¬13∣u) (hd : p ∣ 2^(64*u)+1) : p ∈ ({7937,11777,14081,40193,46337,57089,60161,75521,84737,91393,98561,100609,
+   107777,110849,112129,113921,119297,128257,129281,130817,134401,138497,143873,
+   158209,168193,169217,174337,176129,184577,193793,224513,239873,240641,244481,
+   257281,264961,269057,274177,275201,275969} : Finset ℕ) := by
+  have hd' : p ∣ (2^u)^(2^6)+1 := by simpa [← pow_mul, Nat.mul_comm u] using hd
+  obtain ⟨j,hj⟩ := Nat.pow_pow_add_primeFactors_one_lt hp (by omega) hd'
+  norm_num at hj
+  have he : p = 128*j+1 := by omega
+  have hr := List.all_eq_true.mp rows j (List.mem_range.mpr (by omega))
+  simp only [decide_eq_true_eq] at hr
+  rw [← he] at hr
+  have hj0 : j ≠ 0 := by omega
+  obtain ⟨hv, hm, hmenu⟩ := hr hj0
+  have hc : u.Coprime 78 := by
+    rw [show 78=2*(3*13) by decide, Nat.coprime_mul_iff_right, Nat.coprime_mul_iff_right]
+    exact ⟨Nat.coprime_two_right.mpr ho, ((by decide : Nat.Prime 3).coprime_iff_not_dvd.mpr h3).symm,
+      ((by decide : Nat.Prime 13).coprime_iff_not_dvd.mpr h13).symm⟩
+  exact hmenu (LowerDirectOrder.neg_one_at_odd_part hp hp2 ho ⟨(j / j.gcd (78^11))/2, by omega⟩ hm (hc.pow_right 11) hd)
+
+set_option maxRecDepth 4096 in
+theorem not_thirteen {u : ℕ} {S : Finset ℕ} (ho : Odd u)
+    (rep : ∀ p : ℕ, p.Prime → 5<p → p%3=2 → p ∣ 2^(64*u)+1 → p∈S)
+    (pointwise : ∀ p∈S, 2101*S.card+6299 ≤ 4*p)
+    (hb : 274177∈S) (hQ : 67280421310721∈S) : ¬ 13 ∣ u := by
+  rintro ⟨v, hv⟩
+  have ov : Odd v := (Nat.odd_mul.mp (hv ▸ ho)).2
+  have seed : 2^832+1 ∣ 2^(64*u)+1 := by
+    rw [hv, ← Nat.mul_assoc, show 64*13=832 by decide, pow_mul]
+    have h := Odd.nat_add_dvd_pow_add_pow (2^832 : ℕ) 1 ov
+    simpa only [one_pow] using h
+  let C : ℕ := (2^832+1)/(2^64+1)/3329
+  obtain ⟨r, hprime, hdiv, hmod⟩ :=
+    OMA.R_Erdos1052_erdos_1052_R1_H2_R1.exists_prime_mod3 C (by dsimp only [C]; decide +kernel)
+  have hr5 : 5 < r := by
+    by_contra! h
+    have he : r=2 ∨ r=5 := by omega
+    rcases he with rfl|rfl
+    · exact (by dsimp only [C]; decide +kernel : ¬2∣C) hdiv
+    · exact (by dsimp only [C]; decide +kernel : ¬5∣C) hdiv
+  have hr := rep r hprime hr5 hmod (hdiv.trans ((by dsimp only [C]; decide +kernel : C ∣ 2^832+1).trans seed))
+  have hs := rep 3329 (by norm_num) (by decide) (by decide) ((by decide +kernel : 3329 ∣ 2^832+1).trans seed)
+  have h3329 : r ≠ 3329 := by rintro rfl; exact (by dsimp only [C]; decide +kernel : ¬3329∣C) hdiv
+  have h274 : r ≠ 274177 := by omega
+  have hQn : r ≠ 67280421310721 := by rintro rfl; exact (by dsimp only [C]; decide +kernel : ¬67280421310721∣C) hdiv
+  let T : Finset ℕ := {r,3329,274177,67280421310721}
+  have hi : T ⊆ S := Finset.insert_subset hr (Finset.insert_subset hs
+    (Finset.insert_subset hb (Finset.singleton_subset_iff.mpr hQ)))
+  have h4 : T.card = 4 := by simp [T, h3329, h274, hQn]
+  have hcard := Finset.card_le_card hi
+  rw [h4] at hcard
+  have h := pointwise 3329 hs
+  omega
+
+end SixMenu
+
+/- The larger prime factor of the sixth Fermat number repeats at index six.
+The Lucas certificate for its primality is due to adammcarter and is
+reproduced in the 64-modulo-128 calculation in PR #54736.
+-/
+
+namespace SixWitness
+
+private theorem zmod_ne_one {p c : ℕ} (h : c % p ≠ 1 % p) : ((c : ℕ) : ZMod p) ≠ 1 := by
+  intro h'
+  apply h
+  have h2 : ((c : ℕ) : ZMod p) = ((1 : ℕ) : ZMod p) := by simpa using h'
+  exact (ZMod.natCast_eq_natCast_iff' c 1 p).mp h2
+
+theorem prime_Q : Nat.Prime 67280421310721 := by
+  refine lucas_primality 67280421310721 (3 : ZMod 67280421310721) ?_ (fun q hq hd => ?_)
+  · rw [show 67280421310721 - 1 = 67280421310720 from by norm_num]
+    reduce_mod_char
+  · have e : 67280421310721 - 1 = [2 ^ 8, 5 ^ 1, 47 ^ 1, 373 ^ 1, 2998279 ^ 1].prod := by norm_num
+    rw [e] at hd
+    obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
+    rcases hx with rfl | rfl | rfl | rfl | rfl
+    · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
+      subst h1
+      rw [show (67280421310721 - 1) / 2 = 33640210655360 from by norm_num]
+      have h2 : (3 : ZMod 67280421310721) ^ 33640210655360 = ((67280421310720 : ℕ) : ZMod 67280421310721) := by
+        push_cast
+        reduce_mod_char
+      rw [h2]
+      exact zmod_ne_one (by norm_num)
+    · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
+      subst h1
+      rw [show (67280421310721 - 1) / 5 = 13456084262144 from by norm_num]
+      have h2 : (3 : ZMod 67280421310721) ^ 13456084262144 = ((8348471219631 : ℕ) : ZMod 67280421310721) := by
+        push_cast
+        reduce_mod_char
+      rw [h2]
+      exact zmod_ne_one (by norm_num)
+    · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
+      subst h1
+      rw [show (67280421310721 - 1) / 47 = 1431498325760 from by norm_num]
+      have h2 : (3 : ZMod 67280421310721) ^ 1431498325760 = ((29801263682154 : ℕ) : ZMod 67280421310721) := by
+        push_cast
+        reduce_mod_char
+      rw [h2]
+      exact zmod_ne_one (by norm_num)
+    · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
+      subst h1
+      rw [show (67280421310721 - 1) / 373 = 180376464640 from by norm_num]
+      have h2 : (3 : ZMod 67280421310721) ^ 180376464640 = ((65541179653181 : ℕ) : ZMod 67280421310721) := by
+        push_cast
+        reduce_mod_char
+      rw [h2]
+      exact zmod_ne_one (by norm_num)
+    · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
+      subst h1
+      rw [show (67280421310721 - 1) / 2998279 = 22439680 from by norm_num]
+      have h2 : (3 : ZMod 67280421310721) ^ 22439680 = ((61150258807256 : ℕ) : ZMod 67280421310721) := by
+        push_cast
+        reduce_mod_char
+      rw [h2]
+      exact zmod_ne_one (by norm_num)
+
+theorem common {S : Finset ℕ} {u : ℕ} (hu : Odd u)
+    (rep : ∀ p : ℕ, p.Prime → 5 < p → p % 3 = 2 → p ∣ 2^(64*u)+1 → p ∈ S) :
+    67280421310721 ∈ S := by
+  apply rep _ prime_Q (by decide) (by decide)
+  have h := Odd.nat_add_dvd_pow_add_pow (2^64 : ℕ) 1 hu
+  exact (by decide +kernel : 67280421310721 ∣ (2:ℕ)^64+1).trans
+    (by simpa only [one_pow, pow_mul] using h)
+
+end SixWitness
+
+namespace SixRate
+
+/-- Given the two forced Fermat factors, the reciprocal budget penalizes each
+menu prime by three fifths of its reciprocal when at least five primes repeat. -/
+theorem six_rate (S : Finset ℕ) (hc : S.card ≤ 10)
+    (cover : ∀ z ∈ S, z < 280000 → z ∈ ({7937,11777,14081,40193,46337,57089,60161,75521,84737,91393,98561,100609,107777,110849,112129,113921,119297,128257,129281,130817,134401,138497,143873,158209,168193,169217,174337,176129,184577,193793,224513,239873,240641,244481,257281,264961,269057,274177,275201,275969} : Finset ℕ))
+    (h274 : 274177 ∈ S) (hQ : 67280421310721 ∈ S)
+    (budget : ((S.card:ℚ)+3) * (∑ z ∈ S, 1/(z:ℚ)) ≤ 4/2097) :
+    let c : ℚ := 4/3*(7866/7862)
+    c*((∏ z ∈ S, (z:ℚ)/(z-1))-1) -
+      (∑ z ∈ S.filter (fun z => z%3=2), (c/z-2/(3*(z:ℚ)-2))) < 176/1000000 := by
+  intro c
+  let M : Finset ℕ := {7937,11777,14081,40193,46337,57089,60161,75521,84737,91393,98561,100609,107777,110849,112129,113921,119297,128257,129281,130817,134401,138497,143873,158209,168193,169217,174337,176129,184577,193793,224513,239873,240641,244481,257281,264961,269057,274177,275201,275969}
+  let w := fun z : ℕ => (501/500)*c/((z:ℚ)-1) -
+    (if z%3=2 then c/z-2/(3*(z:ℚ)-2) else 0)
+  let E := fun l m : ℚ => ∑ z ∈ M, max (w z-l*(1/(z:ℚ))-m) 0
+  have low : ∀ z ∈ M, 7000 ≤ z := by dsimp only [M]; decide +kernel
+  have floor (z : ℕ) (hz : z ∈ S) : 7000 ≤ z := by
+    by_cases hl : z < 280000
+    · exact low z (cover z hz hl)
+    · exact (by decide : 7000 ≤ 280000).trans (Nat.le_of_not_gt hl)
+  apply lt_of_le_of_lt (LowIndexRate.linear_rate S hc floor)
+  change ∑ z ∈ S, w z < 176/1000000
+  have tail (z : ℕ) (hz : 280000 ≤ z) : w z ≤ 5/1000000 :=
+    (LowIndexRate.tail_weight z 280000 (by decide) hz).trans (by norm_num)
+  let T : Finset ℕ := {274177, 67280421310721}
+  have hT : T ⊆ S := Finset.insert_subset h274 (Finset.singleton_subset_iff.mpr hQ)
+  have hcard : (S \ T).card = S.card - 2 := by
+    rw [Finset.card_sdiff_of_subset hT]; rfl
+  have fixed : ∑ z ∈ T, w z ≤ 5/1000000 := by dsimp only [T,w,c]; decide +kernel
+  have reciprocal : ∑ z ∈ S, 1/(z:ℚ) ≤ (4/2097)/((S.card:ℚ)+3) :=
+    (le_div_iff₀ (by positivity)).2 (by simpa only [mul_comm] using budget)
+  have bound (l m : ℚ) (hl : 0 ≤ l) (hm : 5/1000000 ≤ m) :
+      ∑ z ∈ S, w z ≤ (S.card-2:ℕ)*m + E l m + 5/1000000 + l*((4/2097)/((S.card:ℚ)+3)) := by
+    let v := fun z : ℕ => w z-l*(1/(z:ℚ))
+    have vw (z : ℕ) : v z ≤ w z := sub_le_self _ (mul_nonneg hl (by positivity))
+    have h := LowIndexRate.slots (S \ T) M v m (S.card-2) hcard.le
+      ((by norm_num : (0:ℚ) ≤ 5/1000000).trans hm) (by
+        intro z hz hM
+        apply (vw z).trans
+        apply (le_trans · hm)
+        apply tail
+        by_contra! hlt
+        exact hM (cover z (Finset.mem_sdiff.mp hz).1 hlt))
+    have sumv : ∑ z ∈ S, v z ≤ (S.card-2:ℕ)*m + E l m + 5/1000000 := by
+      rw [← Finset.sum_sdiff hT]
+      exact add_le_add h ((Finset.sum_le_sum (fun z _ => vw z)).trans fixed)
+    simp only [v, Finset.sum_sub_distrib, ←Finset.mul_sum] at sumv
+    linarith only [sumv, mul_le_mul_of_nonneg_left reciprocal hl]
+  by_cases hs : S.card ≤ 4
+  · have extra : E 0 (50/1000000) ≤ 42/1000000 := by dsimp only [E,M,w,c]; decide +kernel
+    have h := bound 0 (50/1000000) (by norm_num) (by norm_num)
+    have hsize : ((S.card-2:ℕ):ℚ) ≤ 2 := by exact_mod_cast (show S.card-2 ≤ 2 by omega)
+    linarith only [extra,h,hsize]
+  · have extra : E (3/5) (7/1000000) ≤ 4/1000000 := by dsimp only [E,M,w,c]; decide +kernel
+    have h := bound (3/5) (7/1000000) (by norm_num) (by norm_num)
+    have finite : ∀ j : Fin 11, 5 ≤ j.val →
+        ((j.val-2:ℕ):ℚ)*(7/1000000) + 4/1000000 + 5/1000000 +
+          (3/5)*((4/2097)/((j.val:ℚ)+3)) < 176/1000000 := by decide +kernel
+    have hsize := finite ⟨S.card, by omega⟩ (show 5 ≤ S.card by omega)
+    dsimp only at hsize
+    linarith only [h,extra,hsize]
+
+end SixRate
+
+namespace SixDirect
+
+theorem impossible {n u : ℕ} {S : Finset ℕ}
+    (hn : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p∈S ↔ p.Prime ∧ p≠2 ∧ p^2∣n)
+    (adm : ∀ z ∈ S, 128 ≤ z ∧ S.card+3 ≤ z)
+    (fat : ∏ z ∈ S, ((z:ℚ)+1)/((z:ℚ)-2-S.card) ≤ 2101/2097)
+    (h3 : 3∣n) (h5 : 5∣n) (h7 : 7∣n) (h19 : 19∣n) (h31 : 31∣n)
+    (small : ∀ q : ℕ, q.Prime → q∣n → q<1899 →
+      q=2 ∨ q=3 ∨ q=5 ∨ q=7 ∨ q=19 ∨ q=31 ∨ q=223 ∨ q=991 ∨ q=1783)
+    (h223 : 223∣n) (h991 : 991∣n) (h1783 : 1783∣n)
+    (ha : 48 ≤ padicValNat 2 n) (hc : S.card ≤ 10)
+    (pure : ∀ z∈S, z<280000 → z∣2^(padicValNat 2 n)+1)
+    (eqn : padicValNat 2 n = 64*u) (odd : Odd u) (h274 : 274177∈S) (h3u : ¬3∣u) : False := by
+  have h2 := dvd_of_one_le_padicValNat ((by decide : 1 ≤ 48).trans ha)
+  have hNS : ∀ z ∈ S, z.Prime ∧ 128 ≤ z ∧ S.card+3 ≤ z := fun z hz => ⟨((hS z).mp hz).1, adm z hz⟩
+  have floor := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1.adm_ge_2100 hNS fat
+  have hrep := DirectEight.seed_repeats hn hS h2 h5 floor
+  rw [eqn] at hrep
+  have hQ := SixWitness.common odd hrep
+  have h13 := SixMenu.not_thirteen odd hrep (KernelRestriction.kernel_min_card hNS fat) h274 hQ
+  have cover (z : ℕ) (hz : z∈S) (hl : z<280000) : z∈({7937,11777,14081,40193,46337,57089,60161,75521,84737,91393,98561,100609,
+   107777,110849,112129,113921,119297,128257,129281,130817,134401,138497,143873,
+   158209,168193,169217,174337,176129,184577,193793,224513,239873,240641,244481,
+   257281,264961,269057,274177,275201,275969} : Finset ℕ) := by
+    apply SixMenu.cover ((hS z).mp hz).1 ((by decide : 2<2100).trans_le (floor z hz)) hl odd h3u h13
+    simpa only [eqn] using pure z hz hl
+  have lower (z : ℕ) (hz : z∈S) : 7000 ≤ z := by
+    by_cases hl : z<280000
+    · exact (show ∀ p ∈ ({7937,11777,14081,40193,46337,57089,60161,75521,84737,91393,98561,100609,
+   107777,110849,112129,113921,119297,128257,129281,130817,134401,138497,143873,
+   158209,168193,169217,174337,176129,184577,193793,224513,239873,240641,244481,
+   257281,264961,269057,274177,275201,275969} : Finset ℕ), 7000 ≤ p by decide +kernel) z (cover z hz hl)
+    · exact (by decide : 7000 ≤ 280000).trans (Nat.le_of_not_gt hl)
+  have pair : ({274177,67280421310721} : Finset ℕ) ⊆ S :=
+    Finset.insert_subset h274 (Finset.singleton_subset_iff.mpr hQ)
+  have two : 2 ≤ S.card := (by decide : 2 ≤ ({274177,67280421310721} : Finset ℕ).card).trans
+    (Finset.card_le_card pair)
+  have upper := SixRate.six_rate S hc cover h274 hQ (SixLinear.reciprocal_budget (fun z hz => (adm z hz).2) fat)
+  have lo := KernelRestriction.necessary (L:=7000) (B:=S.filter (fun z => z%3=2))
+    hn hS adm fat h3 h5 h7 h19 h31 small h223 h991 h1783 ha two (Or.inr rfl) lower
+    (Finset.filter_subset _ _) (fun _ hz => (Finset.mem_filter.mp hz).2)
+  exact (not_lt_of_ge upper.le) ((LowerDirect.least_rate (7927∣n ∧ ¬7927^2∣n) (8191∣n ∧ ¬8191^2∣n)).trans_lt lo)
+
+end SixDirect
+
+
 namespace OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R3_H1_R1_H1_R1
 
 def H1 : Prop :=
@@ -731,36 +1034,14 @@ def H2 : Prop :=
     2501 / 2500 < ∏ z ∈ S, (1 + 5 / (z : ℚ)) →
     S.card ≤ 10 → r.val ∈ S →
     r.val < 250100 → (∀ q ∈ S, q < 280000 → q ∣ 2^(padicValNat 2 n)+1) →
-    ∀ u : ℕ, padicValNat 2 n = 64*u → Odd u →
-      (137089 ∉ S ∧ 274177 ∈ S ∧ ¬3∣u) → padicValNat 2 n ≤ A
-
-def H3 : Prop :=
-  ∀ r : Fin 280000, ∃ A : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → ¬ Squarefree (n / 2 ^ padicValNat 2 n) →
-    ∀ S : Finset ℕ, (∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n) →
-    (∀ z ∈ S, 128 ≤ z ∧ S.card + 3 ≤ z) →
-    ∏ z ∈ S, (((z : ℚ) + 1) / ((z : ℚ) - 2 - (S.card : ℚ))) ≤ 2101 / 2097 →
-    4 ∣ padicValNat 2 n → 3 ∣ n → 5 ∣ n → 7 ∣ n → 19 ∣ n →
-    (∀ N : Finset ℕ, S ⊆ N → (∀ z ∈ N, z.Prime ∧ 128 ≤ z ∧ N.card + 3 ≤ z) →
-      ∏ z ∈ N, (((z : ℚ) + 1) / ((z : ℚ) - 2 - (N.card : ℚ))) ≤ 2101 / 2097 →
-      (∃ z ∈ N, z ∣ 2 ^ padicValNat 2 n + 1 ∧ z % 3 = 2) ∧
-      ∀ z ∈ N, z % 3 = 2 → Even (n.factorization z)) →
-    16 ∣ padicValNat 2 n → padicValNat 2 n % 64 ≠ 32 →
-    31 ∣ n →
-    (∀ q : ℕ, q.Prime → q ∣ n → q < 1899 →
-      q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 19 ∨ q = 31 ∨ q = 223 ∨ q = 991 ∨ q = 1783) →
-    223 ∣ n → 991 ∣ n → 1783 ∣ n → 48 ≤ padicValNat 2 n →
-    2501 / 2500 < ∏ z ∈ S, (1 + 5 / (z : ℚ)) →
-    S.card ≤ 10 → r.val ∈ S →
-    r.val < 250100 → (∀ q ∈ S, q < 280000 → q ∣ 2^(padicValNat 2 n)+1) →
     ∀ u : ℕ, padicValNat 2 n = 128*u → Odd u →
       (7∣u ∨ 15∣u ∨ 9∣u ∨ 51∣u) → padicValNat 2 n ≤ A
 
-theorem main : H1 → H2 → H3 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R3_H1_R1.H1 := by
-  intro four six seven r
+theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R3_H1_R1.H1 := by
+  intro four seven r
   obtain ⟨A,hA⟩ := four r
-  obtain ⟨B,hB⟩ := six r
   obtain ⟨C,hC⟩ := seven r
-  refine ⟨max A (max B C), ?_⟩
+  refine ⟨max A C, ?_⟩
   intro n hn hsq S hS adm fat h4 h3 h5 h7 h19 hall h16 hmod h31 small
     h223 h991 h1783 ha thick _ hr hrlt pure _ h512
   have hc := Erdos1052HighCardinality.thick_card_ten hn hS adm fat h3 h5 h7 h19
@@ -774,13 +1055,14 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1
     exact (hA n hn hsq S hS adm fat h4 h3 h5 h7 h19 hall h16 hmod h31 small
       h223 h991 h1783 ha thick hc hr hrlt pure u he ho h).trans (le_max_left _ _)
   · have h := DirectIndexSix.forced_274177 hn hS (fun z hz => (adm z hz).1) h19 ha pure he ho
-    exact (hB n hn hsq S hS adm fat h4 h3 h5 h7 h19 hall h16 hmod h31 small
-      h223 h991 h1783 ha thick hc hr hrlt pure u he ho ⟨h.1, h.2, LowerDirect.six_not_three hn h2 small he ho⟩).trans ((le_max_left B C).trans (le_max_right _ _))
+    exact (SixDirect.impossible hn hS adm fat h3 h5 h7 h19 h31 small
+      h223 h991 h1783 ha hc pure he ho h.2 (LowerDirect.six_not_three hn h2 small he ho)).elim
   · have h := K7Direct.forced_k7_cases hn hS adm fat h3 h5 h7 h19 h31 small
       h223 h991 h1783 ha thick pure he ho
     exact (hC n hn hsq S hS adm fat h4 h3 h5 h7 h19 hall h16 hmod h31 small
-      h223 h991 h1783 ha thick hc hr hrlt pure u he ho h).trans ((le_max_right B C).trans (le_max_right _ _))
+      h223 h991 h1783 ha thick hc hr hrlt pure u he ho h).trans (le_max_right A C)
   · exact (LowerDirect.impossible_eight hn hS adm fat h3 h5 h7 h19 h31 small
       h223 h991 h1783 ha thick hc he ho pure).elim
 
 end OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R3_H1_R1_H1_R1
+
