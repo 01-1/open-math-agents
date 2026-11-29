@@ -99,6 +99,8 @@ lead
             (4, "use", "filtered"),
             (4, "use-slot-objects", "slots"),
             (4, "missing-slot", "group"),
+            (4, "other-slot", "filtered"),
+            (4, "invalid-slot-limit", "group"),
             (3, "use-slot-objects", "index"),
             (4, "disabled", "group"),
             (4, "incomplete-pack", "group pack-retry"),
@@ -117,7 +119,20 @@ lead
                 if case == "missing-slot":
                     mode = "use-slot-objects"
                 expiry = 1000000000 if case == "expired" else 4102444800
-                switch.write_text(f"{mode} 1 {expiry}\n")
+                if mode == "use-slot-objects":
+                    switch.write_text(f"{mode} 1 {expiry} 1\n")
+                elif case == "other-slot":
+                    switch.write_text(f"use-slot-objects 2 {expiry} 1\n")
+                elif case == "invalid-slot-limit":
+                    switch.write_text(f"use-slot-objects 1 {expiry} 2\n")
+                else:
+                    switch.write_text(f"{mode} 1 {expiry}\n")
+                if case == "other-slot":
+                    (policy / "merger-group-build").write_text("use 2 4102444800\n")
+                    target = root / "work_2"
+                    work.rename(target)
+                else:
+                    target = work
                 if case == "incomplete-pack":
                     switch.write_text("use 1 4102444800\n")
                     hook = remote / "hooks/pre-receive"
@@ -132,8 +147,11 @@ lead
                     fields[4] = str(os.getpid())
                     fields[6] = str(writer / ".git") if case not in ("missing-source", "missing-slot") else "-"
                     (self.req / str(i)).write_text("\t".join(fields) + "\n")
-                run = subprocess.run(["bash", "-u", "-c", script], cwd=work, text=True,
+                run = subprocess.run(["bash", "-u", "-c", script], cwd=target, text=True,
                                      env=dict(os.environ, GITHUB_WORKSPACE=str(root), Q=str(spool)), capture_output=True)
+                if case == "other-slot":
+                    target.rename(work)
+                    (policy / "merger-group-build").write_text("use 1 4102444800\n")
                 self.assertEqual(run.returncode, 0, run.stderr)
                 self.assertIn("builder=" + builder, run.stderr)
                 parent = self.main
