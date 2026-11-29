@@ -1,8 +1,6 @@
 import OMAStatements.S_oeis_a080693
 import Mathlib
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 800000 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a080693.main) := by
   intro h
   obtain ⟨p, q, r, s, hp, hq, hr, hs, he⟩ := h 68 (by decide)
