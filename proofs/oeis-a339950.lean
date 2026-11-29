@@ -71,7 +71,7 @@ theorem word_shift (n k j : ℕ) : W (n+j*k)=word (phase n+(j:ℝ)*t k) := by
   simp only [Int.fract,a,b,Nat.cast_add,Nat.cast_mul,Nat.cast_one,Int.cast_add,Int.cast_mul,Int.cast_natCast]
   ring
 
-theorem word_at (z : ℝ) (m : ℤ) (hl : (m:ℝ)≤z) (hu : z<m+1) : word z=flag (z-m) := by
+theorem word_at (z : ℝ) (m : ℤ) (hl : (m:ℝ)≤z) (hu : z < m+1) : word z=flag (z-m) := by
   unfold word Int.fract
   rw [Int.floor_eq_iff.mpr ⟨hl,hu⟩]
 
@@ -156,7 +156,7 @@ theorem no_triple {z u : ℝ} (hz : 0≤z ∧ z<1) (ht : 0≤u ∧ u<1) (hg : ba
     simp only [ha',hb',Int.cast_zero,Int.cast_one,Int.cast_ofNat,sub_zero,cut] at * <;>
     linarith [hz.1,hz.2,ht.1,ht.2,ha.1,ha.2,hb.1,hb.2,phi_bds.1,phi_bds.2]
 
-private theorem long {z : ℝ} (m : ℤ) (hl : (m:ℝ)+cut<z) (hu : z<m+1) : word z=2 := by
+private theorem long {z : ℝ} (m : ℤ) (hl : (m:ℝ)+cut<z) (hu : z < m+1) : word z=2 := by
   rw [word_at _ m (by unfold cut at hl; linarith [phi_bds.2]) hu,flag,if_neg (by linarith)]
 
 theorem has_pair (k : ℕ) : ∃ n, W n=W (n+k) := by
@@ -355,7 +355,7 @@ theorem bands_in_range (k : ℕ) (hk : 0<k) (hb : bands (t k)) : ∃ m, entry m=
       have low : 0≤f := (cle 0).mp (by linarith)
       have high : f<1/2 := (cmp (1/2)).mp (by linarith)
       exact ⟨low,by linarith,by rw [if_pos high,he0]⟩
-  have hm : 0≤m := by
+  have hm : 0 ≤ m := by
     by_contra! hn
     have hh : (m:ℝ)<0 := by exact_mod_cast hn
     have hprod := mul_neg_of_neg_of_pos hh Real.goldenRatio_pos
