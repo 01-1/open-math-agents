@@ -58,7 +58,7 @@ export default function PhysicsList({ rows, contracts, fields }: { rows: Physics
       ) : (
         <div className="results">
           {shown.map((r) => (
-            <Link key={r.id} className="row" href={`/physics/p/${encodeURIComponent(r.id)}`}>
+            <Link key={r.id} className="row phys-row" href={`/physics/p/${encodeURIComponent(r.id)}`}>
               <div>
                 <h3 dangerouslySetInnerHTML={{ __html: r.titleHtml }} />
                 <p>{r.excerpt}</p>

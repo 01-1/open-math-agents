@@ -859,3 +859,8 @@ html { scroll-padding-block-start: 76px; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .searchbar.phys-search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .searchbar.phys-search .select:last-child { grid-column: auto; }
+@media (max-width: 560px) {
+  .row.phys-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .row.phys-row .side { flex-direction: row; flex-wrap: wrap; align-items: center; min-width: 0; }
+  .phys-by { white-space: normal; }
+}
