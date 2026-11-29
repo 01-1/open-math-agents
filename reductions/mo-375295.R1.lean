@@ -145,6 +145,28 @@ private theorem sieve37 : sieve 37 := by
       x+2*y ∈ allowed → y=0 ∨ x+y=0 := by decide +kernel
   exact fun x y a b d e => table x y (test _ a) (test _ b) (test _ d) (test _ e)
 
+private theorem tuple_offsets {c a b j k m n r t : ℕ}
+    (ab : IsCouple c a b) (jk : IsCouple c j k) (mn : IsCouple c m n) (rt : IsCouple c r t)
+    (nd : [(a,b),(j,k),(m,n),(r,t)].Nodup) (le₁ : a*b ≤ j*k)
+    (sum : a*b+j*k=m*n) (last : r*t=m*n+j*k) :
+    ∃ x y, 0<x ∧ x<y ∧ pairAt c x ∧ pairAt c y ∧ pairAt c (x+y) ∧ pairAt c (x+2*y) := by
+  have neq : (a,b) ≠ (j,k) := by
+    intro h
+    exact (List.nodup_cons.mp nd).1 (by simp [h])
+  have strict : a*b < j*k := lt_of_le_of_ne le₁ (fun h => neq (prod_inj ab jk h))
+  let x := 2*(a*b)
+  let y := 2*(j*k)
+  have h₁ : pairAt c x := offsets_of_couple ab
+  have h₂ : pairAt c y := offsets_of_couple jk
+  have h₃ : pairAt c (x+y) := by
+    rw [show x+y=2*(m*n) by dsimp [x,y]; omega]
+    exact offsets_of_couple mn
+  have h₄ : pairAt c (x+2*y) := by
+    rw [show x+2*y=2*(r*t) by dsimp [x,y]; omega]
+    exact offsets_of_couple rt
+  exact ⟨x,y,by have ha := ab.1; have hb := lt_trans ha ab.2.1; dsimp [x]; positivity,
+    by dsimp [x,y]; omega,h₁,h₂,h₃,h₄⟩
+
 /-- Each symmetric pair supplies a positive ascending couple of the doubled hypotenuse. -/
 def H1 : Prop :=
   ∀ c d : ℕ, 0 < d → (∃ u v : ℕ, 0 < v ∧ u^2=c^2+d ∧ v^2+d=c^2) →
@@ -160,22 +182,8 @@ def H2 : Prop :=
 /-- Every solution to the four-couple system passes the restricted offset search. -/
 theorem necessary : (type_of% @OMA.S_mo_375295.main) → H2 := by
   rintro ⟨c,a,b,j,k,m,n,r,t,hc,ab,jk,mn,rt,nd,le₁,_,_,sum,last⟩
-  have neq : (a,b) ≠ (j,k) := by
-    intro h
-    exact (List.nodup_cons.mp nd).1 (by simp [h])
-  have strict : a*b < j*k := lt_of_le_of_ne le₁ (fun h => neq (prod_inj ab jk h))
-  let x := 2*(a*b)
-  let y := 2*(j*k)
-  have h₁ : pairAt c x := offsets_of_couple ab
-  have h₂ : pairAt c y := offsets_of_couple jk
-  have h₃ : pairAt c (x+y) := by
-    rw [show x+y=2*(m*n) by dsimp [x,y]; omega]
-    exact offsets_of_couple mn
-  have h₄ : pairAt c (x+2*y) := by
-    rw [show x+2*y=2*(r*t) by dsimp [x,y]; omega]
-    exact offsets_of_couple rt
-  refine ⟨c,x,y,hc,by have ha := ab.1; have hb : 0 < b := lt_trans ha ab.2.1; dsimp [x]; positivity,
-    by dsimp [x,y]; omega,?_,?_⟩
+  obtain ⟨x,y,hx,xy,h₁,h₂,h₃,h₄⟩ := tuple_offsets ab jk mn rt nd le₁ sum last
+  refine ⟨c,x,y,hc,hx,xy,?_,?_⟩
   · let n := c*y*(x+y)
     have d3 : 3 ∣ n := @lift_sieve 3 ⟨by decide⟩ sieve3 _ _ _ h₁ h₂ h₃ h₄
     have d5 : 5 ∣ n := @lift_sieve 5 ⟨by decide⟩ sieve5 _ _ _ h₁ h₂ h₃ h₄
@@ -203,6 +211,44 @@ theorem necessary : (type_of% @OMA.S_mo_375295.main) → H2 := by
     simp only [Finset.mem_insert, Finset.mem_singleton] at hd
     rcases hd with rfl | rfl | rfl | rfl
     exacts [h₁,h₂,h₃,h₄]
+
+
+set_option maxHeartbeats 2400000 in
+/-- In row order the nine entries form a magic square with the original
+hypotenuse squared at the center. All entries are distinct positive squares. -/
+theorem magic_at_hypotenuse {c a b j k m n r t : ℕ}
+    (ab : IsCouple c a b) (jk : IsCouple c j k) (mn : IsCouple c m n) (rt : IsCouple c r t)
+    (nd : [(a,b),(j,k),(m,n),(r,t)].Nodup) (le₁ : a*b ≤ j*k)
+    (sum : a*b+j*k=m*n) (last : r*t=m*n+j*k) : ∃ A B D E F G H I : ℕ,
+    (∀ v ∈ [A,B,D,E,c^2,F,G,H,I], 0<v ∧ IsSquare v) ∧
+    [A,B,D,E,c^2,F,G,H,I].Nodup ∧
+    A+B+D=3*c^2 ∧ E+c^2+F=3*c^2 ∧ G+H+I=3*c^2 ∧
+    A+E+G=3*c^2 ∧ B+c^2+H=3*c^2 ∧ D+F+I=3*c^2 ∧
+    A+c^2+I=3*c^2 ∧ D+c^2+G=3*c^2 := by
+  obtain ⟨x,y,hx,xy,h₁,h₂,h₃,h₄⟩ := tuple_offsets ab jk mn rt nd le₁ sum last
+  have both (d : ℕ) (hd : pairAt c d) :
+      (0<c^2+d ∧ IsSquare (c^2+d)) ∧ (0<c^2-d ∧ IsSquare (c^2-d)) := by
+    obtain ⟨u,v,pos,hi,lo⟩ := hd
+    have posv : 0<v^2 := pow_pos pos _
+    have pc : 0<c^2 := by omega
+    refine ⟨⟨by omega,⟨u,by rw [← hi,pow_two]⟩⟩,⟨by omega,⟨v,?_⟩⟩⟩
+    have : c^2-d=v^2 := by omega
+    exact this.trans (pow_two v)
+  obtain ⟨px,mx⟩ := both x h₁
+  obtain ⟨py,my⟩ := both y h₂
+  obtain ⟨ps,ms⟩ := both (x+y) h₃
+  obtain ⟨pt,mt⟩ := both (x+2*y) h₄
+  have room : x+2*y < c^2 := by have := mt.1; omega
+  have center : 0<c^2 ∧ IsSquare (c^2) := ⟨by omega,c,by rw [pow_two]⟩
+  refine ⟨c^2+(x+y),c^2-(x+2*y),c^2+y,c^2-x,c^2+x,c^2-y,c^2+(x+2*y),c^2-(x+y),?_,?_,?_⟩
+  · intro v hv
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at hv
+    rcases hv with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    exacts [ps,mt,py,mx,center,px,my,pt,ms]
+  · simp only [List.nodup_cons,List.mem_cons,List.not_mem_nil,List.nodup_nil,or_false,
+      not_or,not_false_eq_true,and_true]
+    repeat' constructor <;> omega
+  · repeat' constructor <;> omega
 
 theorem main : H1 → H2 → type_of% @OMA.S_mo_375295.main := by
   rintro reconstruct ⟨c,x,y,hc,hx,xy,_,pairs⟩
