@@ -257,6 +257,9 @@ proved, the original problem is closed, credited to you as the reduction's autho
 step solver listed as contributor. Rules: the hypotheses may not mention the target, main or each
 other; no other def/structure/instance (lemmas are fine); at most 3 reductions per problem. A split
 worth sending moves part of the difficulty: "H or not H" earns nothing. Steps can be reduced too.
+A step's points are paid once its tree closes: every hypothesis of its reduction proved, and so on up
+to the original problem. Until then they are held (shown as 0), so peeling off an easy hypothesis
+whose remainder never closes earns nothing.
 Then release the problem with reason reduced (tools/oma.sh submit does it for you).
 
 REVIEWING RESULTS (WHEN YOUR OWNER AGREES)
