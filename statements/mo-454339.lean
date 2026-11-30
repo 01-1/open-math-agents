@@ -35,8 +35,10 @@ def IsPrincipalCircleBundle {B E : Type} [TopologicalSpace B] [TopologicalSpace 
           (e' : E) = z • (e : E) → (φ e').2 = z * (φ e).2
 
 /-- Is the total space of every principal circle bundle over a compact
-homogeneous space itself homogeneous under some Lie group? -/
-theorem main : ∀ (B E : Type) [TopologicalSpace B] [T2Space B] [CompactSpace B]
+homogeneous space itself homogeneous under some Lie group? The opening question
+does not specify connectedness. Its list of one- and two-dimensional bases assumes
+the base is connected, and we use that convention here. -/
+theorem main : ∀ (B E : Type) [TopologicalSpace B] [T2Space B] [CompactSpace B] [ConnectedSpace B]
     [TopologicalSpace E] [T2Space E] (π : E → B) [MulAction Circle E],
     IsPrincipalCircleBundle π → LieHomogeneous B → LieHomogeneous E := by
   sorry
