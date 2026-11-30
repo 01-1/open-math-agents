@@ -159,7 +159,7 @@ private lemma card_lt_of_everySevenHasTriangle {n : ℕ} (G : SimpleGraph (Fin n
           rw [Finset.card_union_of_disjoint hdisj, hI₁c, hI₂c]
       obtain ⟨t, htU, ht⟩ := hG (I₁ ∪ I₂) h7
       have hsub : t ⊆ (t ∩ I₁) ∪ (t ∩ I₂) := by
-        intro x hx
+    intro x hx
         rcases Finset.mem_union.mp (htU hx) with hx₁ | hx₂
         · exact Finset.mem_union_left _ (Finset.mem_inter.mpr ⟨hx, hx₁⟩)
         · exact Finset.mem_union_right _ (Finset.mem_inter.mpr ⟨hx, hx₂⟩)
