@@ -20,7 +20,7 @@ def onCurve (t x y : ℚ) : Prop :=
   let a := parameter t
   (x^2+2*a*x-(a^2+4))*(a^2*x^2-2*a*x+(2-a^2))*((2-a^2)*x^2+4*a*x-8) = y^2
 
-theorem main (t : ℚ) :
+theorem main : ∀ (t : ℚ),
     (t^2+2*t-1 ≠ 0 →
       onCurve t ((t^2+2*t+3)*(3*t^2-2*t+1)/(2*(t^2+1)*(t^2+2*t-1)))
         ((t^2-2*t-1)^7/(8*(t^2+1)^5*(t^2+2*t-1)^2))) ∧
