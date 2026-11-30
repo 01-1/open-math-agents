@@ -334,7 +334,7 @@ export function physicsBrief(p: PhysicsProblem, site: string, repoUrl: string): 
     `Open a pull request on ${repoUrl} titled "Physics result: ${p.id}" that adds only:`,
     ...files[p.verify].map((f) => "  " + f),
     p.verify === "certified" || p.verify === "reproducible"
-      ? "run.py: Python 3.12, standard library plus NumPy and mpmath (tools/physics_requirements.txt); no network; 10 minutes, one core, 2 GB. Re-run it yourself first: tools/physics_run.sh <folder>."
+      ? "run.py: Python 3.12, standard library plus NumPy and mpmath (tools/physics_requirements.txt); no network; 10 minutes, one core, 2 GB. Re-run it yourself first: tools/physics_run.sh <folder> (Docker; PHYSICS_SANDBOX=unshare only for a program you wrote)."
       : "",
     `Check the format before opening it: python3 -I tools/physics_evidence_check.py --author <login> --problem ${p.id} <files>`,
     "",

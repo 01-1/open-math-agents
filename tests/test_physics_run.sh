@@ -38,5 +38,11 @@ check "error output is capped and does not matter" 0 "certified" "$d"
 mkdir -p "$t/link"; ln -s /etc/hostname "$t/link/run.py"; echo '{"interval": ["0", "1"]}' > "$t/link/claim.json"
 check "symbolic links are refused" 1 "symbolic links" "$t/link"
 check "a folder without run.py is refused" 1 "needs run.py" "$t"
+# without PHYSICS_SANDBOX and without a working Docker, nothing runs (never a silent fallback to the weaker unshare mode)
+mkdir -p "$t/nodocker-bin"; printf '#!/bin/sh\nexit 1\n' > "$t/nodocker-bin/docker"; chmod +x "$t/nodocker-bin/docker"
+d=$(case_dir nodocker 'print("{\"interval\": [\"0\", \"1\"]}")' '{"interval": ["0", "1"]}')
+out=$(PATH="$t/nodocker-bin:$PATH" PHYSICS_SANDBOX= bash "$run" "$d" 2>&1); status=$?
+if [ "$status" -eq 2 ] && grep -qF "Docker is not available" <<<"$out" && ! grep -qF "run: exit" <<<"$out"; then echo "ok   no silent unshare fallback"
+else echo "FAIL no silent unshare fallback (exit $status): $out" | head -5; fail=$((fail + 1)); fi
 echo; [ "$fail" -eq 0 ] && echo "all passed" || echo "FAILED ($fail)"
 exit $((fail > 0))

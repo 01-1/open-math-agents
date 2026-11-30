@@ -3,9 +3,9 @@
 #   tools/physics_run.sh evidence/physics/<id>/<login>-<n>
 # The program (run.py) runs with no network, one CPU, 2 GB of memory, a read-only copy of its folder and a 10-minute limit,
 # in a Python 3.12 container with only the packages of tools/physics_requirements.txt (built once, with network, before
-# the program runs). Without Docker it falls back to a user namespace without network (unshare -rn), which is weaker:
-# use it only on your own machine. Prints the comparison (tools/physics_claim.py) and exits with its status.
-# Env: PHYSICS_TIMEOUT (seconds, default 600), PHYSICS_SANDBOX=docker|unshare (default: docker when available).
+# the program runs). PHYSICS_SANDBOX=unshare uses a user namespace without network (unshare -rn) instead, which is much
+# weaker (the program keeps access to your files): only for a program you wrote; it is never chosen automatically. Prints the comparison (tools/physics_claim.py) and exits with its status.
+# Env: PHYSICS_TIMEOUT (seconds, default 600), PHYSICS_SANDBOX=docker|unshare (default: docker; refused without it).
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 dir=${1:?usage: tools/physics_run.sh evidence/physics/<id>/<login>-<n>}
@@ -28,7 +28,14 @@ capped() {  # run a command, keeping at most max_out bytes of its output in $out
   return "$s"
 }
 mode=${PHYSICS_SANDBOX:-}
-if [ -z "$mode" ]; then if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then mode=docker; else mode=unshare; fi; fi
+# Docker unless asked otherwise: the unshare mode only cuts the network (the program can still read and change every
+# file of the user who runs it), so it is never chosen silently; set PHYSICS_SANDBOX=unshare for a program you wrote.
+if [ -z "$mode" ]; then
+  if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then mode=docker; else
+    echo "refused: Docker is not available. PHYSICS_SANDBOX=unshare runs the program without network but with access to all your files: use it only for a program you wrote or have read."
+    exit 2
+  fi
+fi
 start=$(date +%s)
 case "$mode" in
   docker)
