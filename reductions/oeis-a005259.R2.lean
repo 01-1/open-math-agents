@@ -4,9 +4,11 @@ import OMAStatements.S_oeis_a005259
 -- Credit: @hafidh561
 -- The polynomial at n is P_n(x) = Sum_{k=0..n} binom(n,k)^2 binom(n+k,k)^2 x^k.
 -- Splitting by the multiplicative shape of n separates three genuinely different difficulties:
--- * H1, powers of two: the interior coefficients of P_{2^r} have 2-adic valuation at least 4 and
---   the leading coefficient exactly 2, so the reciprocal polynomial is not 2-Eisenstein (the
---   sparse argument below needs leading valuation 1). A different argument is required.
+-- * H1, powers of two: for N = 2^r every non-leading coefficient of P_N is divisible by 4 while
+--   the leading coefficient C(2N,N)^2 has 2-adic valuation exactly 2, so the reciprocal
+--   polynomial is x^N mod 4 and the leading residue is 0 mod 2; the sparse generalized-Eisenstein
+--   step below (which needs a unit leading residue mod p and p^2 dividing the interior
+--   coefficients) cannot reach these degrees. A different argument is required.
 -- * H2, odd prime powers p^(r+1) whose base 2 is Wieferich (2^(p-1) = 1 mod p^2): the sparse
 --   generalized-Eisenstein argument below needs the non-Wieferich hypothesis.
 -- * H3, degrees n > 1 with at least two prime divisors: no prime-power structure at all.
