@@ -96,77 +96,38 @@ theorem candidate_of_form {K b lo hi p k j : Nat} {slots : List Nat}
   exact List.mem_filter.mpr ⟨List.mem_map.mpr ⟨p+1,hm,by omega⟩,
     decide_eq_true_eq.mpr ⟨hlo,hhi⟩⟩
 
-def modPow (m a : Nat) : Nat → Nat → Nat
-  | 0, _ => 1 % m
-  | fuel+1, e =>
-    if e=0 then 1 % m else
-      let r := modPow m a fuel (e/2)
-      (r*r*(a^(e%2))) % m
-theorem modPow_lt (m a fuel e : Nat) (hm : 0 < m) :
-    modPow m a fuel e < m := by
-  cases fuel with
-  | zero => exact Nat.mod_lt _ hm
-  | succ fuel =>
-    simp only [modPow]
-    split <;> exact Nat.mod_lt _ hm
-theorem modPow_modEq (m a fuel e : Nat) (he : e < 2^fuel) :
-    modPow m a fuel e ≡ a^e [MOD m] := by
-  induction fuel generalizing e with
-  | zero =>
-    have he0 : e=0 := by simpa using he
-    simp [he0,modPow,Nat.ModEq]
-  | succ fuel ih =>
-    by_cases he0 : e=0
-    · simp [he0,modPow,Nat.ModEq]
-    · have hh : e/2 < 2^fuel := by rw [pow_succ] at he; omega
-      let r := modPow m a fuel (e/2)
-      have hr : r ≡ a^(e/2) [MOD m] := ih (e/2) hh
-      simp only [modPow,if_neg he0]
-      change (r*r*a^(e%2))%m ≡ a^e [MOD m]
-      calc
-        (r*r*a^(e%2))%m ≡ r*r*a^(e%2) [MOD m] := by simp [Nat.ModEq]
-        _ ≡ a^(e/2)*a^(e/2)*a^(e%2) [MOD m] :=
-          (hr.mul hr).mul (Nat.ModEq.refl _)
-        _ ≡ a^e [MOD m] := by
-          rw [← pow_add,← pow_add]
-          have heq : e/2+e/2+e%2=e := by omega
-          rw [heq]
-theorem modPow_correct (m a fuel e : Nat) (hm : 0 < m) (he : e < 2^fuel) :
-    modPow m a fuel e = a^e % m := by
-  have h := modPow_modEq m a fuel e he
-  change modPow m a fuel e % m = a^e % m at h
-  rwa [Nat.mod_eq_of_lt (modPow_lt m a fuel e hm)] at h
-def divisorReject (p a : Nat) : Bool := decide (1<a ∧ a<p ∧ p%a=0)
+def divisorReject (p a : Nat) : Bool :=
+  Nat.blt 1 a && Nat.blt a p && (p % a == 0)
 theorem divisorReject_sound {p a : Nat} (h : divisorReject p a = true) : ¬ p.Prime := by
   intro hp
   unfold divisorReject at h
-  obtain ⟨ha,hap,hd⟩ := decide_eq_true_eq.mp h
+  simp only [Bool.and_eq_true, Nat.blt_eq, beq_iff_eq] at h
+  obtain ⟨⟨h1a, hap⟩, hd⟩ := h
   rcases (Nat.dvd_prime hp).mp (Nat.dvd_of_mod_eq_zero hd) with h1 | h2 <;> omega
-def fermatReject (fuel p a : Nat) : Bool :=
-  decide (1<a ∧ a<p ∧ p-1<2^fuel) && !(modPow p a fuel (p-1) == 1)
-theorem fermatReject_sound {fuel p a : Nat} (h : fermatReject fuel p a = true) :
-    ¬ p.Prime := by
+def smallDiv (p a : Nat) : Bool := (p % a == 0) && Nat.blt a p
+private theorem smallDiv_sound {p a : Nat} (ha : 1 < a) (h : smallDiv p a = true) : ¬ p.Prime := by
   intro hp
-  unfold fermatReject at h
-  obtain ⟨hguard,hbad⟩ := (Bool.and_eq_true_eq_eq_true_and_eq_true _ _).mp h
-  obtain ⟨ha,hap,hfuel⟩ := decide_eq_true_eq.mp hguard
-  have hn : ¬ p ∣ a := fun hd => by
-    have hle := Nat.le_of_dvd (by omega : 0<a) hd
-    omega
-  have hc : a.Coprime p := ((hp.coprime_iff_not_dvd).mpr hn).symm
-  have hf := Nat.ModEq.pow_card_sub_one_eq_one hp hc
-  change a^(p-1)%p = 1%p at hf
-  have hmod : modPow p a fuel (p-1) = 1 := by
-    rw [modPow_correct _ _ _ _ hp.pos hfuel,hf,Nat.mod_eq_of_lt hp.one_lt]
-  simp [hmod] at hbad
-def trialBases : List Nat := [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53]
-def fermatBases : List Nat := [2,3,5,7,11,13,17,19,23,29,31,37]
-def trialReject (p : Nat) : Bool := trialBases.any (divisorReject p)
-
+  unfold smallDiv at h
+  simp only [Bool.and_eq_true, beq_iff_eq, Nat.blt_eq] at h
+  obtain ⟨hd, hap⟩ := h
+  rcases (Nat.dvd_prime hp).mp (Nat.dvd_of_mod_eq_zero hd) with h1 | h2 <;> omega
+def trialReject (p : Nat) : Bool :=
+  smallDiv p 2 || smallDiv p 3 || smallDiv p 5 || smallDiv p 7 ||
+  smallDiv p 11 || smallDiv p 13 || smallDiv p 17 || smallDiv p 19 ||
+  smallDiv p 23 || smallDiv p 29 || smallDiv p 31 || smallDiv p 37 ||
+  smallDiv p 41 || smallDiv p 43 || smallDiv p 47 || smallDiv p 53
 theorem trialReject_sound {p : Nat} (h : trialReject p = true) : ¬ p.Prime := by
   unfold trialReject at h
-  obtain ⟨a,_,ha⟩ := List.any_eq_true.mp h
-  exact divisorReject_sound ha
+  simp only [Bool.or_eq_true, or_assoc] at h
+  rcases h with h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h <;>
+    exact smallDiv_sound (by decide) h
+def fastGcd : Nat → Nat → Nat → Nat
+  | 0, a, _ => a
+  | fuel+1, a, b => if b == 0 then a else fastGcd fuel b (a % b)
+def gcdReject (p m : Nat) : Bool :=
+  divisorReject p (fastGcd 100 p (m % p))
+theorem gcdReject_sound {p m : Nat} (h : gcdReject p m = true) : ¬ p.Prime :=
+  divisorReject_sound h
 
 end Core243Event
 
@@ -1387,15 +1348,23 @@ def validShape (parts : List ℕ) (p : ℕ) : Bool :=
   let j := valuation 3 128 (p+1)
   j==0 || parts.contains j
 
+private def gcdMask0 : Nat := 0x7b87c2a1912f5ea311d779824c275daeee5dfabd8532c0e14f392684892c017868cdf669b5c7de6e439ff3f57b6c0756290c07950d96fd6caa48afd79af4aafc1227c7f2987d52887c323418f9c07b2d390fd9ae406a6891cf6380c7677176292154f6ab4b5df1994c92bffd9f6faa0891436c417ac85361a4db006205f03e18c6722627157345a92becc4cec9d571eb9ae3c2b31badb54b9403dd2ba466966e974297a23c39ae86e29f435fbff3b6e2e75ba405b72a92b92c596a9b11ef52b0dc9d97894453db54c52575be0d7931f3ef5e0f94674476bf3ea4ec21136b639b1a30beb795a7443b554e14087d4f53205e3aec283952138608e098bb161ec438ee01fdde8ad98f0d097b8df7031560515b34d38ddb997eecfd7150c01d5748a32906599779ac55baf547e02a3c7b7eb6e3345706241a79205101e7534e6182af28f2eb1edf1edd591a20b38ff863695d5bd1f781d30425cf0620ed888996ddd84813f1d2f59e0933d3e744dd89d5fde4e99d46f1885349292b657aa125d6d4685711bc9e979d87fc69f48d3a45a27654447ce0219796051bfa77ec10d120298ec4ccfbc67c335859230e8c958489e1fc9e6f5095ed19371d80cf87350ed77be7e1af6dc49c98c9b6b74d21e492bd42484b96c81ecc00cf13d858dcdf604fc87e72d237f8bdeb520377e717ea66bb492ffe6f28c63c71e61902b5bbeea63f6d52382fbbe37bf6ea27fb9c935650e24fd24e6cdd2884709ad862bd0ecdf40c014393c2c3700211533c99cc1a86bef5b649d1368766b6774cdec6cec727c67ca25d566d267e901c8dcfd1ab650c161a6c820d20ff80eb368b7448acd8490b1c34eba933ac588eadeb41bdbd7dbeaf9ccc45f42f91d4dbbcdbc4cf1920b421128325bc383ca92d7bd35add8929b33536cbcc62a02d53185646e683146e9d1ace1133de4f07098c8d30223611f80fe37161f36007493db966fb442780f320317e4417e28ceaed4bd7d104b5546b3cef67d5b61636eed91a49c2ccee3a1ab1b6744e87c46ce50a922a06785d84ab18914b607657091b499ec05d44bae64795f872961f66c46e7067e8bb435f66bcd2b527de6365437ce090a4fb2f7adf645423a52bd3bf9a43dbfc75ac4cbb2da297f5441398ed82fc2a5e08ae7287739ba315c53af2ef286674f7130356a59a8f49cb214611af194f899706186b9960ab351879fd047b004017c43c9f3c104d332241ccb1711c4b36cf97b54294096655402f0834160eb4dab77abe6b155024ab278031380b28f363cc60584749b42548abf018ae372ae227c0d77b4900d71c44ec6094c0ef0b29f6e185546268fe25c025329a6bcf5bd2a7736ce3d45659e19ab8276bdf8f11691a5f44e81fbabb68844e7586aec05acf6bf9b77d06502f0a770f24c143b961e46ee874d8a84638a7671a03eb3bb2ac9ddb5bbf7e18a786e1e3a679d85d0d751973a49f7dfd4f16597b2bf36980db4d8a0386784790913a2855e1d8e6cf1a0a68a1c3f3386abad5639b965d745f9aa62f20815b128ad8e70f046293d7f6c35014c3b8775759f534b5159219fbbfe9620f607339a219043bfe96dc5039b500747fcec1f4e2b39e364148314461a4ac8a9eb10946730dddce6bff36d84af3b94fcd570c56977f5bc8cfeaf7947b6b6947245282899ef77bb8d48370fccf2fb75d38a9a914f8d9df420d32f416e6a2e711b36089756bf32d991fb95fc7053a7360a54c759af327e2bc5e552d7ad8a1f111ff860aa27ba57bc675e7e1d8dfe3838cc406c19822f48aa136dcad71abed364ec0213434179c36983b07893ad10aa62afa3ee7fab4f987c5758411fdf8339271dae44d2c5d970652d9295f9eb362a4ab7cc2eb9f4a086a167fd7370ddb7bd5fd59e6bed7f1b1b0c683397d3886cfad308e1fdcae313d8329af27ba1f89515e616df5a78dc3571618512b8742414032f6c36c23a0e2c039f49303fe9952b2f4a4b62aa8fee007bfcd11cee36305ddf9ab3abfb8c38944b44fe0cd9f65292856cddacd65a43bd73d488f759778ed5069929c34547863087c77944b8faa5d0825d11a06f08aea0216649f9ed9a5c51f4f4e1541c7884261e5cbd15c7963ab8384b37a80b554ed85a9a91ff80ea8c89d55884f52ecbfd2d0fbfabf3e13f5c52ecf9ce105c17f052056c08c80e07402828628913553131b1241c3fe4f0c5b7e9c14353bb970894458d93766103a7fa2b1930f37b56acc282e6fd50b9da86c006bd104a842e9b8ee456d22af266acf3832330f06d06868af881d4a5c36aabab36cfb0c35031601f9cb4a4501f69d28ecd1233364989b14b8626f0d4b04f32abc185078789e60718caf92385a44b4b1fe6747ce0be6ed56c148296eda451d952928749bfc46cc35355894c1836179d7785b58fe6d0bb43581cf4d5a66de34043391f3705b4e48bc05a69c546897aba5b8c83f53c2b6fd645be186a7bb0150fc3e8643b506d1a7bf6b062bb0a7f65f4171b685a2a5b5118a310e119dc969e716929256fa4fff4b8c6a6be8e20a9b23d0507bf65a5eb76b2464a9387c0d005a9f71d17b9e88fc49d394c6b89a288d31197c71c359d9239a4a0f64ffe7c482fcc54288f5313ea3885de6a470991be08c64c8f134f7a61b941980a8f50363507e6b978078386476db233b49866016df64ed64f7038c9e7f9c8d7ff637e44bcc99109b7c903e008165252bf8c0919d03fa9f01cf1f6d34821147fb8453fa9db4a23c01f2e8f69cf4e9e73b246d9d983081807ee94fee3dd8c4abae0a8d32c0acaf0bc3721399c2f04280e2387782e46a35da1e3c74ea403d7948ea146e902adc3de956023b4fee17268ff15dfaa3ada86754482b5c8b1e15f16b11a47e7d872debb960522c7e7993ddfd1308027707bd8f5b2524ecd46ea98b0b6bb1100ec373132c6730c5b1d3a043a55dc68dcb57dddb49d50197ea7ded7f0b677998cc1cd8186b1848c42fedabb734940e603310f1bec9760efcb18e5d4a1822df4c0fd1d239efd62d97ef4887cbd8c38cfb7ef70c2c1573
+private def gcdMask1 : Nat := 0x588fe1ad7137a9af8ac6397aaa7a148dc53be27d91fd11019cf774a380234d0fcedef70edcebdbc212ee5d27251ee4f95222000caf4d6a923cdc0ca09b373a6e8b47ead660fa146129904ee365a952643c0fc4a5970898fc777e60e6212894d7e9b39533f1928451fa7e5dcc84f9f83d9d605b9a2707f9691d70d0db330cf171b
+private def gcdMask2 : Nat := 0x610575f99078e8c8593
+
 def excludesComposite (p : ℕ) : Bool :=
-  Core243Event.trialReject p || Core243Event.fermatReject 128 p 2 || Core243Event.fermatReject 128 p 3
+  Core243Event.trialReject p ||
+  Core243Event.gcdReject p gcdMask0 ||
+  Core243Event.gcdReject p gcdMask1 ||
+  Core243Event.gcdReject p gcdMask2
 
 theorem excludesComposite_sound {p : ℕ} (h : excludesComposite p = true) : ¬p.Prime := by
-  simp only [excludesComposite,Bool.or_eq_true] at h
-  rcases h with (ha|hb)|hc
+  simp only [excludesComposite,Bool.or_eq_true,or_assoc] at h
+  rcases h with ha|hb|hc|hd
   · exact Core243Event.trialReject_sound ha
-  · exact Core243Event.fermatReject_sound hb
-  · exact Core243Event.fermatReject_sound hc
+  · exact Core243Event.gcdReject_sound hb
+  · exact Core243Event.gcdReject_sound hc
+  · exact Core243Event.gcdReject_sound hd
 
 def choicesReference (present : Bool) (s : Node) (lo hi : ℕ) : List ℕ :=
   let ps := Core243Event.candidates 128 s.parts.sum (lo-1) hi s.openPrimes
@@ -1449,18 +1418,10 @@ theorem baseline_complete {present : Bool} {s : Node} {lo hi p : ℕ}
 
 namespace RowCache
 
-def witnessReject (p w : Nat) : Bool :=
-  if w == 1 then fermatReject 128 p 2
-  else if w == 2 then fermatReject 128 p 3
-  else divisorReject p w
+def witnessReject (p w : Nat) : Bool := divisorReject p w
 
-theorem witnessReject_sound {p w : Nat} (h : witnessReject p w = true) : ¬ p.Prime := by
-  unfold witnessReject at h
-  split at h
-  · exact fermatReject_sound h
-  · split at h
-    · exact fermatReject_sound h
-    · exact divisorReject_sound h
+theorem witnessReject_sound {p w : Nat} (h : witnessReject p w = true) : ¬ p.Prime :=
+  divisorReject_sound h
 
 def checkWs (z : Nat) : List Nat → Bool
   | [] => true
@@ -1531,28 +1492,45 @@ private theorem scan_accept {lo hi : Nat} {f : Nat → Bool} {k z p : Nat}
       · exact ⟨hle, (ih h).2⟩
     · simp at h
 
-private theorem keepWs_complete {lo hi p : Nat} {ok : Nat → Bool} (hp : p.Prime)
+private theorem scan_k_mono {lo hi : Nat} {f : Nat → Bool} {k₁ k₂ z p : Nat}
+    (hk : k₁ ≤ k₂) (h : p ∈ scan lo hi f k₁ z) : p ∈ scan lo hi f k₂ z := by
+  induction k₁ generalizing k₂ z with
+  | zero => simp [scan] at h
+  | succ k₁ ih =>
+    cases k₂ with
+    | zero => omega
+    | succ k₂ =>
+      rw [scan] at h ⊢
+      by_cases hle : z ≤ hi + 1
+      · simp only [hle, if_true] at h ⊢
+        by_cases hok : (lo < z - 1 && f (z - 1)) = true
+        · rw [if_pos hok, List.mem_cons] at h
+          rw [if_pos hok]
+          rcases h with rfl | tl
+          · exact List.mem_cons_self
+          · exact List.mem_cons_of_mem _ (ih (by omega) tl)
+        · rw [if_neg hok] at h ⊢
+          exact ih (by omega) h
+      · simp only [hle, if_false, List.not_mem_nil] at h
+
+private theorem keepWs_split {lo hi p : Nat} {ok : Nat → Bool} (hp : p.Prime)
     {k z : Nat} {ws : List Nat} (hz : 2 ≤ z) (hk : ws.length ≤ k)
-    (hh : hi + 2 ≤ z * 2^ws.length) (hc : checkWs z ws = true)
+    (hc : checkWs z ws = true)
     (hscan : p ∈ scan lo hi (fun q => ok q && !excludesComposite q) k z) :
-    p ∈ (keepWs z ws).filter (fun q => lo < q && q ≤ hi && ok q) := by
+    p ∈ (keepWs z ws).filter (fun q => lo < q && q ≤ hi && ok q) ∨
+      p ∈ scan lo hi (fun q => ok q && !excludesComposite q) (k - ws.length) (z * 2^ws.length) := by
   induction ws generalizing k z with
   | nil =>
-    simp only [List.length_nil, pow_zero, mul_one] at hh
-    cases k with
-    | zero => simp [scan] at hscan
-    | succ k' =>
-      rw [scan] at hscan
-      simp only [show ¬ z ≤ hi + 1 by omega, if_false, List.not_mem_nil] at hscan
+    exact Or.inr (by simpa using hscan)
   | cons w ws ih =>
     cases k with
     | zero => simp at hk
     | succ k' =>
-      simp only [List.length_cons] at hk hh
+      simp only [List.length_cons] at hk ⊢
       have hlen : ws.length ≤ k' := by omega
-      have hh' : hi + 2 ≤ (2 * z) * 2^ws.length := by
-        have hpow : z * 2^(ws.length + 1) = (2 * z) * 2^ws.length := by rw [pow_succ']; ring
-        omega
+      have hsub : k' + 1 - (ws.length + 1) = k' - ws.length := by omega
+      have hpow : z * 2^(ws.length + 1) = (2 * z) * 2^ws.length := by rw [pow_succ']; ring
+      rw [hsub, hpow]
       simp only [checkWs, Bool.and_eq_true] at hc
       rw [scan] at hscan
       split at hscan
@@ -1566,21 +1544,26 @@ private theorem keepWs_complete {lo hi p : Nat} {ok : Nat → Bool} (hp : p.Prim
             · have hok' : (lo < z - 1 && (ok (z - 1) && !excludesComposite (z - 1))) = true := hok
               simp only [Bool.and_eq_true, decide_eq_true_eq] at hok'
               have hhi : z - 1 ≤ hi := by omega
+              left
               rw [List.filter_cons, if_pos (by simp [hok'.1, hhi, hok'.2.1])]
               exact List.mem_cons_self
-            · have ih' := ih (by omega) hlen hh' hc.2 tl
-              rw [List.filter_cons]
-              split
-              · exact List.mem_cons_of_mem _ ih'
-              · exact ih'
+            · rcases ih (by omega) hlen hc.2 tl with hl | hr
+              · left
+                rw [List.filter_cons]
+                split
+                · exact List.mem_cons_of_mem _ hl
+                · exact hl
+              · exact Or.inr hr
           · have hokf : (lo < z - 1 && (ok (z - 1) && !excludesComposite (z - 1))) = false :=
               Bool.eq_false_iff.mpr hok
             simp only [hokf, Bool.false_eq_true, if_false] at hscan
-            have ih' := ih (by omega) hlen hh' hc.2 hscan
-            rw [List.filter_cons]
-            split
-            · exact List.mem_cons_of_mem _ ih'
-            · exact ih'
+            rcases ih (by omega) hlen hc.2 hscan with hl | hr
+            · left
+              rw [List.filter_cons]
+              split
+              · exact List.mem_cons_of_mem _ hl
+              · exact hl
+            · exact Or.inr hr
         · have hw0 : (w == 0) = false := Bool.eq_false_iff.mpr hw
           have hw' : witnessReject (z - 1) w = true := by
             simpa [hw0] using hc.1
@@ -1590,7 +1573,7 @@ private theorem keepWs_complete {lo hi p : Nat} {ok : Nat → Bool} (hp : p.Prim
             split at hscan
             · exact (List.mem_cons.mp hscan).resolve_left neq
             · exact hscan
-          simpa only [keepWs, hw0, Bool.false_eq_true, if_false] using ih (by omega) hlen hh' hc.2 tl
+          simpa only [keepWs, hw0, Bool.false_eq_true, if_false] using ih (by omega) hlen hc.2 tl
       · simp at hscan
 
 inductive Cache where
@@ -1600,7 +1583,7 @@ inductive Cache where
 def lookup (d : Nat) : Cache → Option (Nat × List Nat)
   | .nil => none
   | .node v hi ps _ left right =>
-    if d < v then lookup d left else if v < d then lookup d right else some (hi, ps)
+    if Nat.blt d v then lookup d left else if Nat.blt v d then lookup d right else some (hi, ps)
 
 def validateW : Cache → Bool
   | .nil => true
@@ -1615,9 +1598,10 @@ private theorem checked_wrow {d hi : Nat} {ps ws : List Nat} {l r : Cache}
   simp only [validateW, h1, hl, hr, Bool.true_and]
 
 def ValidEntry (d H : Nat) (ps : List Nat) : Prop :=
-  ∀ p lo hi (ok : Nat → Bool), p.Prime → hi ≤ H →
+  ∀ p lo hi (ok : Nat → Bool), p.Prime →
     p ∈ scan lo hi (fun q => ok q && !excludesComposite q) 128 (2 * d) →
-    p ∈ ps.filter (fun q => lo < q && q ≤ hi && ok q)
+    p ∈ ps.filter (fun q => lo < q && q ≤ hi && ok q) ∨
+      (H < hi ∧ p ∈ scan lo hi (fun q => ok q && !excludesComposite q) 128 (H + 2))
 
 def ValidCache : Cache → Prop
   | .nil => True
@@ -1630,7 +1614,7 @@ theorem validateW_sound (wt : Cache) (h : validateW wt = true) : ValidCache wt :
     simp only [validateW, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
     rcases h with ⟨⟨⟨⟨⟨⟨hd, hlen⟩, rfl⟩, rfl⟩, hc⟩, hl⟩, hr⟩
     refine ⟨?_, ihl hl, ihr hr⟩
-    intro p lo hi ok hp hhi hscan
+    intro p lo hi ok hp hscan
     have hpow2 : 2 ≤ 2^(ws.length + 1) := by
       have : 1 ≤ 2^ws.length := Nat.one_le_pow _ _ (by decide)
       rw [pow_succ']
@@ -1639,8 +1623,12 @@ theorem validateW_sound (wt : Cache) (h : validateW wt = true) : ValidCache wt :
       calc 2 ≤ 2^(ws.length + 1) * 1 := by omega
         _ ≤ 2^(ws.length + 1) * d := Nat.mul_le_mul_left _ hd
     have hpow : 2^(ws.length + 1) * d = (2 * d) * 2^ws.length := by rw [pow_succ']; ring
-    have hhh : hi + 2 ≤ (2 * d) * 2^ws.length := by omega
-    exact keepWs_complete hp (by omega) hlen hhh hc hscan
+    have hH2 : 2^(ws.length + 1) * d - 2 + 2 = (2 * d) * 2^ws.length := by omega
+    rcases keepWs_split hp (by omega) hlen hc hscan with hl' | hr'
+    · exact Or.inl hl'
+    · rw [← hH2] at hr'
+      have hle := (scan_accept hr').1
+      exact Or.inr ⟨by omega, scan_k_mono (Nat.sub_le _ _) hr'⟩
 
 theorem lookup_valid {d : Nat} {t : Cache} (ht : ValidCache t) {H : Nat} {ps : List Nat}
     (h : lookup d t = some (H, ps)) : ValidEntry d H ps := by
@@ -1649,11 +1637,15 @@ theorem lookup_valid {d : Nat} {t : Cache} (ht : ValidCache t) {H : Nat} {ps : L
   | node v hi qs _ l r ihl ihr =>
     obtain ⟨hv, hl, hr⟩ := ht
     unfold lookup at h
-    split at h
-    · exact ihl hl h
-    · split at h
-      · exact ihr hr h
-      · have eq : v = d := by omega
+    by_cases h1 : Nat.blt d v = true
+    · rw [if_pos h1] at h; exact ihl hl h
+    · rw [if_neg h1] at h
+      by_cases h2 : Nat.blt v d = true
+      · rw [if_pos h2] at h; exact ihr hr h
+      · rw [if_neg h2] at h
+        have hdv : ¬ d < v := fun hc => h1 (Nat.blt_eq.mpr hc)
+        have hvd : ¬ v < d := fun hc => h2 (Nat.blt_eq.mpr hc)
+        have eq : v = d := by omega
         cases h
         exact eq ▸ hv
 
@@ -1721,132 +1713,83 @@ private def wTree60 : Cache := .node 4730398721 605491036286 [18921594883,302745
 private def wTree61 : Cache := .node 567672761 4541382086 [] [3,113] wTree45 wTree60
 private def wTree62 : Cache := .node 28598923 29988144283646 [] [5,3,2081,3,5,3,2293,3,5,3,13,3,5,3,107,3,5,3,1321] wTree30 wTree61
 private def wTreeRoot : Cache := wTree62
-set_option maxHeartbeats 24000000 in
-private theorem validW0 : validateW wTree0 = true := by decide +kernel
-set_option maxHeartbeats 24000000 in
-private theorem validW1 : validateW wTree1 = true := by decide +kernel
-private theorem validW2 : validateW wTree2 = true :=
-  checked_wrow (by decide +kernel) validW0 validW1
-set_option maxHeartbeats 24000000 in
-private theorem validW3 : validateW wTree3 = true := by decide +kernel
-set_option maxHeartbeats 24000000 in
-private theorem validW4 : validateW wTree4 = true := by decide +kernel
-private theorem validW5 : validateW wTree5 = true :=
-  checked_wrow (by decide +kernel) validW3 validW4
-private theorem validW6 : validateW wTree6 = true :=
-  checked_wrow (by decide +kernel) validW2 validW5
-set_option maxHeartbeats 24000000 in
-private theorem validW7 : validateW wTree7 = true := by decide +kernel
-set_option maxHeartbeats 24000000 in
-private theorem validW8 : validateW wTree8 = true := by decide +kernel
-private theorem validW9 : validateW wTree9 = true :=
-  checked_wrow (by decide +kernel) validW7 validW8
-set_option maxHeartbeats 24000000 in
-private theorem validW10 : validateW wTree10 = true := by decide +kernel
-set_option maxHeartbeats 24000000 in
-private theorem validW11 : validateW wTree11 = true := by decide +kernel
-private theorem validW12 : validateW wTree12 = true :=
-  checked_wrow (by decide +kernel) validW10 validW11
-private theorem validW13 : validateW wTree13 = true :=
-  checked_wrow (by decide +kernel) validW9 validW12
-private theorem validW14 : validateW wTree14 = true :=
-  checked_wrow (by decide +kernel) validW6 validW13
-set_option maxHeartbeats 24000000 in
-private theorem validW15 : validateW wTree15 = true := by decide +kernel
-set_option maxHeartbeats 24000000 in
-private theorem validW16 : validateW wTree16 = true := by decide +kernel
-private theorem validW17 : validateW wTree17 = true :=
-  checked_wrow (by decide +kernel) validW15 validW16
-set_option maxHeartbeats 24000000 in
-private theorem validW18 : validateW wTree18 = true := by decide +kernel
-set_option maxHeartbeats 24000000 in
-private theorem validW19 : validateW wTree19 = true := by decide +kernel
-private theorem validW20 : validateW wTree20 = true :=
-  checked_wrow (by decide +kernel) validW18 validW19
-private theorem validW21 : validateW wTree21 = true :=
-  checked_wrow (by decide +kernel) validW17 validW20
-set_option maxHeartbeats 24000000 in
-private theorem validW22 : validateW wTree22 = true := by decide +kernel
-set_option maxHeartbeats 24000000 in
-private theorem validW23 : validateW wTree23 = true := by decide +kernel
-private theorem validW24 : validateW wTree24 = true :=
-  checked_wrow (by decide +kernel) validW22 validW23
-set_option maxHeartbeats 24000000 in
-private theorem validW25 : validateW wTree25 = true := by decide +kernel
-set_option maxHeartbeats 24000000 in
-private theorem validW26 : validateW wTree26 = true := by decide +kernel
-private theorem validW27 : validateW wTree27 = true :=
-  checked_wrow (by decide +kernel) validW25 validW26
-private theorem validW28 : validateW wTree28 = true :=
-  checked_wrow (by decide +kernel) validW24 validW27
-private theorem validW29 : validateW wTree29 = true :=
-  checked_wrow (by decide +kernel) validW21 validW28
-private theorem validW30 : validateW wTree30 = true :=
-  checked_wrow (by decide +kernel) validW14 validW29
-set_option maxHeartbeats 24000000 in
-private theorem validW31 : validateW wTree31 = true := by decide +kernel
-set_option maxHeartbeats 24000000 in
-private theorem validW32 : validateW wTree32 = true := by decide +kernel
-private theorem validW33 : validateW wTree33 = true :=
-  checked_wrow (by decide +kernel) validW31 validW32
-set_option maxHeartbeats 24000000 in
-private theorem validW34 : validateW wTree34 = true := by decide +kernel
-set_option maxHeartbeats 24000000 in
-private theorem validW35 : validateW wTree35 = true := by decide +kernel
-private theorem validW36 : validateW wTree36 = true :=
-  checked_wrow (by decide +kernel) validW34 validW35
-private theorem validW37 : validateW wTree37 = true :=
-  checked_wrow (by decide +kernel) validW33 validW36
-set_option maxHeartbeats 24000000 in
-private theorem validW38 : validateW wTree38 = true := by decide +kernel
-set_option maxHeartbeats 24000000 in
-private theorem validW39 : validateW wTree39 = true := by decide +kernel
-private theorem validW40 : validateW wTree40 = true :=
-  checked_wrow (by decide +kernel) validW38 validW39
-set_option maxHeartbeats 24000000 in
-private theorem validW41 : validateW wTree41 = true := by decide +kernel
-set_option maxHeartbeats 24000000 in
-private theorem validW42 : validateW wTree42 = true := by decide +kernel
-private theorem validW43 : validateW wTree43 = true :=
-  checked_wrow (by decide +kernel) validW41 validW42
-private theorem validW44 : validateW wTree44 = true :=
-  checked_wrow (by decide +kernel) validW40 validW43
-private theorem validW45 : validateW wTree45 = true :=
-  checked_wrow (by decide +kernel) validW37 validW44
-set_option maxHeartbeats 24000000 in
-private theorem validW46 : validateW wTree46 = true := by decide +kernel
-set_option maxHeartbeats 24000000 in
-private theorem validW47 : validateW wTree47 = true := by decide +kernel
-private theorem validW48 : validateW wTree48 = true :=
-  checked_wrow (by decide +kernel) validW46 validW47
-set_option maxHeartbeats 24000000 in
-private theorem validW49 : validateW wTree49 = true := by decide +kernel
-set_option maxHeartbeats 24000000 in
-private theorem validW50 : validateW wTree50 = true := by decide +kernel
-private theorem validW51 : validateW wTree51 = true :=
-  checked_wrow (by decide +kernel) validW49 validW50
-private theorem validW52 : validateW wTree52 = true :=
-  checked_wrow (by decide +kernel) validW48 validW51
-set_option maxHeartbeats 24000000 in
-private theorem validW53 : validateW wTree53 = true := by decide +kernel
-set_option maxHeartbeats 24000000 in
-private theorem validW54 : validateW wTree54 = true := by decide +kernel
-private theorem validW55 : validateW wTree55 = true :=
-  checked_wrow (by decide +kernel) validW53 validW54
-set_option maxHeartbeats 24000000 in
-private theorem validW56 : validateW wTree56 = true := by decide +kernel
-set_option maxHeartbeats 24000000 in
-private theorem validW57 : validateW wTree57 = true := by decide +kernel
-private theorem validW58 : validateW wTree58 = true :=
-  checked_wrow (by decide +kernel) validW56 validW57
-private theorem validW59 : validateW wTree59 = true :=
-  checked_wrow (by decide +kernel) validW55 validW58
-private theorem validW60 : validateW wTree60 = true :=
-  checked_wrow (by decide +kernel) validW52 validW59
-private theorem validW61 : validateW wTree61 = true :=
-  checked_wrow (by decide +kernel) validW45 validW60
-private theorem validW62 : validateW wTree62 = true :=
-  checked_wrow (by decide +kernel) validW30 validW61
+private theorem andL {a b : Bool} (h : (a && b) = true) : a = true := (Bool.and_eq_true_iff.mp h).1
+private theorem andR {a b : Bool} (h : (a && b) = true) : b = true := (Bool.and_eq_true_iff.mp h).2
+def wHead : Cache → Bool | .nil => true | .node d hi ps ws _ _ => (0 < d && ws.length ≤ 128 && hi == 2^(ws.length + 1) * d - 2 && ps == keepWs (2 * d) ws && checkWs (2 * d) ws)
+private theorem checked_whead {d hi : Nat} {ps ws : List Nat} {l r : Cache} (h1 : wHead (.node d hi ps ws l r) = true) (hl : validateW l = true) (hr : validateW r = true) : validateW (.node d hi ps ws l r) = true := checked_wrow h1 hl hr
+set_option maxHeartbeats 120000000 in
+private theorem validLeafBatch0 : (((((((validateW wTree0 && validateW wTree1) && validateW wTree3) && validateW wTree4) && validateW wTree7) && validateW wTree8) && validateW wTree10) && validateW wTree11) = true := by decide +kernel
+set_option maxHeartbeats 120000000 in
+private theorem validLeafBatch1 : (((((((validateW wTree15 && validateW wTree16) && validateW wTree18) && validateW wTree19) && validateW wTree22) && validateW wTree23) && validateW wTree25) && validateW wTree26) = true := by decide +kernel
+set_option maxHeartbeats 120000000 in
+private theorem validLeafBatch2 : (((((((validateW wTree31 && validateW wTree32) && validateW wTree34) && validateW wTree35) && validateW wTree38) && validateW wTree39) && validateW wTree41) && validateW wTree42) = true := by decide +kernel
+set_option maxHeartbeats 120000000 in
+private theorem validLeafBatch3 : (((((((validateW wTree46 && validateW wTree47) && validateW wTree49) && validateW wTree50) && validateW wTree53) && validateW wTree54) && validateW wTree56) && validateW wTree57) = true := by decide +kernel
+private theorem validW0 : validateW wTree0 = true := (andL (andL (andL (andL (andL (andL (andL validLeafBatch0)))))))
+private theorem validW1 : validateW wTree1 = true := (andR (andL (andL (andL (andL (andL (andL validLeafBatch0)))))))
+private theorem validW3 : validateW wTree3 = true := (andR (andL (andL (andL (andL (andL validLeafBatch0))))))
+private theorem validW4 : validateW wTree4 = true := (andR (andL (andL (andL (andL validLeafBatch0)))))
+private theorem validW7 : validateW wTree7 = true := (andR (andL (andL (andL validLeafBatch0))))
+private theorem validW8 : validateW wTree8 = true := (andR (andL (andL validLeafBatch0)))
+private theorem validW10 : validateW wTree10 = true := (andR (andL validLeafBatch0))
+private theorem validW11 : validateW wTree11 = true := (andR validLeafBatch0)
+private theorem validW15 : validateW wTree15 = true := (andL (andL (andL (andL (andL (andL (andL validLeafBatch1)))))))
+private theorem validW16 : validateW wTree16 = true := (andR (andL (andL (andL (andL (andL (andL validLeafBatch1)))))))
+private theorem validW18 : validateW wTree18 = true := (andR (andL (andL (andL (andL (andL validLeafBatch1))))))
+private theorem validW19 : validateW wTree19 = true := (andR (andL (andL (andL (andL validLeafBatch1)))))
+private theorem validW22 : validateW wTree22 = true := (andR (andL (andL (andL validLeafBatch1))))
+private theorem validW23 : validateW wTree23 = true := (andR (andL (andL validLeafBatch1)))
+private theorem validW25 : validateW wTree25 = true := (andR (andL validLeafBatch1))
+private theorem validW26 : validateW wTree26 = true := (andR validLeafBatch1)
+private theorem validW31 : validateW wTree31 = true := (andL (andL (andL (andL (andL (andL (andL validLeafBatch2)))))))
+private theorem validW32 : validateW wTree32 = true := (andR (andL (andL (andL (andL (andL (andL validLeafBatch2)))))))
+private theorem validW34 : validateW wTree34 = true := (andR (andL (andL (andL (andL (andL validLeafBatch2))))))
+private theorem validW35 : validateW wTree35 = true := (andR (andL (andL (andL (andL validLeafBatch2)))))
+private theorem validW38 : validateW wTree38 = true := (andR (andL (andL (andL validLeafBatch2))))
+private theorem validW39 : validateW wTree39 = true := (andR (andL (andL validLeafBatch2)))
+private theorem validW41 : validateW wTree41 = true := (andR (andL validLeafBatch2))
+private theorem validW42 : validateW wTree42 = true := (andR validLeafBatch2)
+private theorem validW46 : validateW wTree46 = true := (andL (andL (andL (andL (andL (andL (andL validLeafBatch3)))))))
+private theorem validW47 : validateW wTree47 = true := (andR (andL (andL (andL (andL (andL (andL validLeafBatch3)))))))
+private theorem validW49 : validateW wTree49 = true := (andR (andL (andL (andL (andL (andL validLeafBatch3))))))
+private theorem validW50 : validateW wTree50 = true := (andR (andL (andL (andL (andL validLeafBatch3)))))
+private theorem validW53 : validateW wTree53 = true := (andR (andL (andL (andL validLeafBatch3))))
+private theorem validW54 : validateW wTree54 = true := (andR (andL (andL validLeafBatch3)))
+private theorem validW56 : validateW wTree56 = true := (andR (andL validLeafBatch3))
+private theorem validW57 : validateW wTree57 = true := (andR validLeafBatch3)
+set_option maxHeartbeats 40000000 in
+private theorem validNodeBatch : ((((((((((((((((((((((((((((((wHead wTree2 && wHead wTree5) && wHead wTree6) && wHead wTree9) && wHead wTree12) && wHead wTree13) && wHead wTree14) && wHead wTree17) && wHead wTree20) && wHead wTree21) && wHead wTree24) && wHead wTree27) && wHead wTree28) && wHead wTree29) && wHead wTree30) && wHead wTree33) && wHead wTree36) && wHead wTree37) && wHead wTree40) && wHead wTree43) && wHead wTree44) && wHead wTree45) && wHead wTree48) && wHead wTree51) && wHead wTree52) && wHead wTree55) && wHead wTree58) && wHead wTree59) && wHead wTree60) && wHead wTree61) && wHead wTree62) = true := by decide +kernel
+private theorem validW2 : validateW wTree2 = true := checked_whead (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL validNodeBatch)))))))))))))))))))))))))))))) validW0 validW1
+private theorem validW5 : validateW wTree5 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL validNodeBatch)))))))))))))))))))))))))))))) validW3 validW4
+private theorem validW6 : validateW wTree6 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL validNodeBatch))))))))))))))))))))))))))))) validW2 validW5
+private theorem validW9 : validateW wTree9 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL validNodeBatch)))))))))))))))))))))))))))) validW7 validW8
+private theorem validW12 : validateW wTree12 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL validNodeBatch))))))))))))))))))))))))))) validW10 validW11
+private theorem validW13 : validateW wTree13 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL validNodeBatch)))))))))))))))))))))))))) validW9 validW12
+private theorem validW14 : validateW wTree14 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL validNodeBatch))))))))))))))))))))))))) validW6 validW13
+private theorem validW17 : validateW wTree17 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL validNodeBatch)))))))))))))))))))))))) validW15 validW16
+private theorem validW20 : validateW wTree20 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL validNodeBatch))))))))))))))))))))))) validW18 validW19
+private theorem validW21 : validateW wTree21 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL validNodeBatch)))))))))))))))))))))) validW17 validW20
+private theorem validW24 : validateW wTree24 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL validNodeBatch))))))))))))))))))))) validW22 validW23
+private theorem validW27 : validateW wTree27 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL validNodeBatch)))))))))))))))))))) validW25 validW26
+private theorem validW28 : validateW wTree28 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL validNodeBatch))))))))))))))))))) validW24 validW27
+private theorem validW29 : validateW wTree29 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL validNodeBatch)))))))))))))))))) validW21 validW28
+private theorem validW30 : validateW wTree30 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL validNodeBatch))))))))))))))))) validW14 validW29
+private theorem validW33 : validateW wTree33 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL validNodeBatch)))))))))))))))) validW31 validW32
+private theorem validW36 : validateW wTree36 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL validNodeBatch))))))))))))))) validW34 validW35
+private theorem validW37 : validateW wTree37 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL validNodeBatch)))))))))))))) validW33 validW36
+private theorem validW40 : validateW wTree40 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL validNodeBatch))))))))))))) validW38 validW39
+private theorem validW43 : validateW wTree43 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL validNodeBatch)))))))))))) validW41 validW42
+private theorem validW44 : validateW wTree44 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL (andL (andL (andL (andL validNodeBatch))))))))))) validW40 validW43
+private theorem validW45 : validateW wTree45 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL (andL (andL (andL validNodeBatch)))))))))) validW37 validW44
+private theorem validW48 : validateW wTree48 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL (andL (andL validNodeBatch))))))))) validW46 validW47
+private theorem validW51 : validateW wTree51 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL (andL validNodeBatch)))))))) validW49 validW50
+private theorem validW52 : validateW wTree52 = true := checked_whead (andR (andL (andL (andL (andL (andL (andL validNodeBatch))))))) validW48 validW51
+private theorem validW55 : validateW wTree55 = true := checked_whead (andR (andL (andL (andL (andL (andL validNodeBatch)))))) validW53 validW54
+private theorem validW58 : validateW wTree58 = true := checked_whead (andR (andL (andL (andL (andL validNodeBatch))))) validW56 validW57
+private theorem validW59 : validateW wTree59 = true := checked_whead (andR (andL (andL (andL validNodeBatch)))) validW55 validW58
+private theorem validW60 : validateW wTree60 = true := checked_whead (andR (andL (andL validNodeBatch))) validW52 validW59
+private theorem validW61 : validateW wTree61 = true := checked_whead (andR (andL validNodeBatch)) validW45 validW60
+private theorem validW62 : validateW wTree62 = true := checked_whead (andR validNodeBatch) validW30 validW61
 private theorem validRoot : validateW wTreeRoot = true := validW62
 
 
@@ -1906,14 +1849,34 @@ private theorem shape_at (d : Nat) (pos : d≠0) (parts : List Nat) :
     rw [valuation]
     by_cases e : d%3=0 <;> simp [e]
 
+def fastFixedOK (present : Bool) (p : Nat) : Bool :=
+  if Nat.ble p 661 then !(excluded present).contains p else true
+
+private theorem fastFixedOK_eq (present : Bool) (p : Nat) :
+    fastFixedOK present p = !(excluded present).contains p := by
+  unfold fastFixedOK
+  by_cases h : Nat.ble p 661 = true
+  · simp [h]
+  · have hgt : 661 < p := by
+      have hle : ¬ p ≤ 661 := fun hc => h (Nat.ble_eq.mpr hc)
+      omega
+    have hnot : (excluded present).contains p = false := by
+      apply Bool.eq_false_iff.mpr
+      intro hm
+      have hmem := List.contains_iff_mem.mp hm
+      unfold excluded at hmem
+      cases present <;> simp at hmem <;> omega
+    rw [if_neg h, hnot]; rfl
+
 def row (present : Bool) (s : Node) (lo hi d : Nat) : List Nat :=
-  if hi+1<2*d then [] else
+  if Nat.blt (hi+1) (2*d) then [] else
   if !rowShape s.parts d then [] else
-  let fixedOK := fun p=> !(excluded present).contains p
+  let fixedOK := fastFixedOK present
   match lookup d table with
   | some (H,ps) =>
-    if hi≤H then ps.filter (fun p=>lo-1<p && p≤hi && fixedOK p)
-    else scan (lo-1) hi (fun p=> fixedOK p && !excludesComposite p) 128 (2*d)
+    if Nat.ble hi H then ps.filter (fun p=>Nat.blt (lo-1) p && Nat.ble p hi && fixedOK p)
+    else ps.filter (fun p=>Nat.blt (lo-1) p && Nat.ble p hi && fixedOK p) ++
+      scan (lo-1) hi (fun p=> fixedOK p && !excludesComposite p) 128 (H+2)
   | none => scan (lo-1) hi (fun p=> fixedOK p && !excludesComposite p) 128 (2*d)
 
 def walk (emitRow : Nat → List Nat) (H : Nat) : List Nat → Nat → List Nat
@@ -1985,7 +1948,7 @@ def emit (present : Bool) (s : Node) (lo hi d : Nat) : List Nat :=
 
 private theorem emit_dead (present : Bool) (s : Node) (lo hi d : Nat) (large : (hi+1)/2<d) :
     emit present s lo hi d=[] := by
-  have out : hi+1<2*d := by omega
+  have out : Nat.blt (hi+1) (2*d) = true := Nat.blt_eq.mpr (by omega)
   unfold emit
   split
   · simp only [row,out,if_true]
@@ -1993,7 +1956,8 @@ private theorem emit_dead (present : Bool) (s : Node) (lo hi d : Nat) (large : (
     intro x _
     have positive : 1≤3^x := Nat.one_le_pow x 3 (by decide)
     have le : d≤3^x*d := by simpa only [one_mul] using Nat.mul_le_mul_right d positive
-    simp only [row,show hi+1<2*(3^x*d) by omega,if_true]
+    have outx : Nat.blt (hi+1) (2*(3^x*d)) = true := Nat.blt_eq.mpr (by omega)
+    simp only [row,outx,if_true]
 
 def choices (present : Bool) (s : Node) (lo hi : Nat) : List Nat :=
   if s.openPrimes.contains 0 then baseline present s lo hi else
@@ -2021,9 +1985,13 @@ private theorem row_range {present : Bool} {s : Node} {lo hi d p : Nat}
     simp only [hk] at h
     split at h
     · have hb := (List.mem_filter.mp h).2
-      simp only [Bool.and_eq_true, decide_eq_true_eq] at hb
+      simp only [Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq] at hb
       exact hb.1
-    · exact scan_bounds h
+    · rcases List.mem_append.mp h with h1 | h2
+      · have hb := (List.mem_filter.mp h1).2
+        simp only [Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq] at hb
+        exact hb.1
+      · exact scan_bounds h2
 
 private theorem emit_mem_row {present : Bool} {s : Node} {lo hi u p : Nat}
     (h : p ∈ emit present s lo hi u) : ∃ j, p ∈ row present s lo hi (3^j*u) := by
@@ -2098,21 +2066,36 @@ theorem choices_complete {present : Bool} {s : Node} {lo hi p : Nat} (hp : p.Pri
       simp only [Bool.and_eq_true] at hq ⊢
       exact ⟨hq.1.1, hq.2⟩
     have hrow : p ∈ row present s lo hi d := by
+      have hff : fastFixedOK present = fun q => !(excluded present).contains q := funext (fastFixedOK_eq present)
+      have hfilt : ∀ ps : List Nat,
+          ps.filter (fun q => Nat.blt (lo-1) q && Nat.ble q hi && fastFixedOK present q) =
+          ps.filter (fun q => lo-1 < q && q ≤ hi && !(excluded present).contains q) := by
+        intro ps; congr 1; funext q
+        rw [hff]
+        apply Bool.eq_iff_iff.mpr
+        simp only [Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq, decide_eq_true_eq]
       unfold row
-      rw [if_neg (by omega), hshape_row]
+      have hnotlt : ¬ Nat.blt (hi+1) (2*d) = true := fun hc => by have := Nat.blt_eq.mp hc; omega
+      rw [if_neg hnotlt, hshape_row]
       simp only [Bool.not_true, Bool.false_eq_true, if_false]
       cases hk : lookup d table with
       | none =>
         dsimp only
-        exact hscan_row
+        rwa [hff]
       | some ent =>
         obtain ⟨H, ps⟩ := ent
         dsimp only
+        have hvalid := lookup_valid table_valid hk p (lo-1) hi (fun q => !(excluded present).contains q) hp hscan_row
         by_cases hfit : hi ≤ H
-        · rw [if_pos hfit]
-          exact lookup_valid table_valid hk p (lo-1) hi (fun q => !(excluded present).contains q) hp hfit hscan_row
-        · rw [if_neg hfit]
-          exact hscan_row
+        · rw [if_pos (Nat.ble_eq.mpr hfit), hfilt]
+          rcases hvalid with h1 | ⟨hlt, _⟩
+          · exact h1
+          · omega
+        · have hnfit : ¬ Nat.ble hi H = true := fun hc => hfit (Nat.ble_eq.mp hc)
+          rw [if_neg hnfit, List.mem_append, hfilt, hff]
+          rcases hvalid with h1 | ⟨_, h2⟩
+          · exact Or.inl h1
+          · exact Or.inr h2
     unfold emit
     cases hp_parts : s.parts with
     | nil =>
@@ -3276,77 +3259,6 @@ theorem normalized_exclusion
 
 end OMA.ElevenReplaySound
 
-namespace OMA.ElevenCensusReplay
-
-
-def children (present : Bool) (s : Node) : Option (List Node) :=
-  let N := 2^s.twos
-  let D := s.denominator
-  if 2*D≤N then some [] else
-  if threshold*(2*D-N)≤N then none else
-  let hi := ceiling s
-  let lo := floor s
-  if hi+1 ≥ 2^128 then none else
-  if hi<lo then some [] else
-  let ps := choices present s lo hi
-  match ps with
-  | [] => some []
-  | first::_ =>
-    let v := cap ps s first hi
-    if N*v.numerator*(threshold+1) < D*v.denominator*(2*threshold) then some [] else
-    some (ps.map (after s))
-
-theorem one_layer (present : Bool) (k : ℕ) (s : Node) :
-    run present (k+1) s = ((children present s).map (fun xs => xs.all (run present k))).getD false := by
-  by_cases o : 2*s.denominator ≤ 2^s.twos
-  · simp only [run,children,if_pos o]; rfl
-  by_cases g : threshold*(2*s.denominator-2^s.twos) ≤ 2^s.twos
-  · simp only [run,children,if_neg o,if_pos g]; rfl
-  by_cases b : 2^128 ≤ ceiling s+1
-  · simp only [run,children,if_neg o,if_neg g,if_pos b]; rfl
-  by_cases u : ceiling s < floor s
-  · simp only [run,children,if_neg o,if_neg g,if_neg b,if_pos u]; rfl
-  cases h : choices present s (floor s) (ceiling s) with
-  | nil => simp only [run,children,if_neg o,if_neg g,if_neg b,if_neg u,h]; rfl
-  | cons p tail =>
-    simp only [run,children,if_neg o,if_neg g,if_neg b,if_neg u,h]
-    split <;> simp_all [List.all_map,Function.comp_def]
-
-theorem link {present : Bool} {k : ℕ} {s : Node} {xs : List Node}
-    (layer : children present s = some xs) (rest : xs.all (run present k) = true) :
-    run present (k+1) s = true := by
-  rw [one_layer,layer]
-  exact rest
-
-def cutRun (present : Bool) (refs : List (ℕ × Node)) : ℕ → Node → Bool
-  | 0, s => refs.contains (0,s)
-  | k+1, s => if refs.contains (k+1,s) then true else
-      match children present s with
-      | none => false
-      | some xs => xs.all (cutRun present refs k)
-
-theorem cut_sound {present : Bool} {refs : List (ℕ × Node)}
-    (known : ∀ z∈refs,run present z.1 z.2 = true) :
-    ∀ k s, cutRun present refs k s = true → run present k s = true := by
-  intro k
-  induction k with
-  | zero =>
-    intro s h
-    exact known (0,s) (by simpa [cutRun] using h)
-  | succ k ih =>
-    intro s h
-    by_cases seen : (k+1,s)∈refs
-    · exact known (k+1,s) seen
-    · have skip : refs.contains (k+1,s) = false := by simpa using seen
-      cases next : children present s with
-      | none => simp only [cutRun,skip,Bool.false_eq_true,if_false,next] at h
-      | some xs =>
-        apply link next
-        have all : xs.all (cutRun present refs k) = true := by
-          simpa only [cutRun,skip,Bool.false_eq_true,if_false,next] using h
-        exact List.all_eq_true.mpr (fun q hq => ih q (List.all_eq_true.mp all q hq))
-
-end OMA.ElevenCensusReplay
 
 
 /- Reuse the proven remaining-weight cap on progressively shorter candidate
@@ -3954,10 +3866,17 @@ def decode (C : Nat) (suff : List Nat) (x : Nat) : Nat :=
 def getPrices (s : Node) (xs : List Nat) (C : Nat) (codes : List Nat) : Prices :=
   s.openPrimes.zip (codes.map (decode C xs))
 
+def effectGe (s : Node) (p L : Nat) : Bool :=
+  if enabled s then
+    decide (L ≤ shifted p 23) &&
+      factors.all (fun k => decide (L ≤ shifted p k) || parentReject (2 * k * p - 1))
+  else
+    decide (L ≤ p)
+
 def valid (s : Node) (xs : List Nat) (C : Nat) (P : Prices) (rich : Bool) : Bool :=
   P.map Prod.fst==s.openPrimes && P.all (fun (_,L)=>2 ≤ L && L ≤ C+1) &&
   xs.all (fun p=>(spent s p).isEmpty ||
-    P.any (fun (r,L)=>(p+1)%r==0 && (L ≤ p || (rich && L ≤ effect s p))))
+    P.any (fun (r,L)=>(p+1)%r==0 && (L ≤ p || (rich && effectGe s p L))))
 
 def failure (s : Node) (scan : Nat) (rich : Bool) (codes : List Nat) (x : Nat) (xs : List Nat) : Bool :=
   let ps:=x::xs
@@ -3983,6 +3902,37 @@ end OMA.ElevenRapid.Guided
 namespace OMA.ElevenRapid.Guided
 open Finset ElevenCensusReplay ElevenPartitionBridge ElevenReplaySound ElevenReplayCap
 
+private theorem foldr_min_shifted {p L : Nat} (xs : List Nat) (acc : Nat)
+    (hacc : L ≤ shifted p acc)
+    (hxs : ∀ k ∈ xs, L ≤ shifted p k ∨ parentReject (2 * k * p - 1) = true) :
+    L ≤ shifted p ((xs.filter (fun k => !parentReject (2 * k * p - 1))).foldr min acc) := by
+  induction xs with
+  | nil => exact hacc
+  | cons k ks ih =>
+    have hks : ∀ m ∈ ks, L ≤ shifted p m ∨ parentReject (2 * m * p - 1) = true :=
+      fun m hm => hxs m (List.mem_cons_of_mem _ hm)
+    have hrest := ih hks
+    simp only [List.filter_cons]
+    by_cases hp : parentReject (2 * k * p - 1) = true
+    · simp only [hp, Bool.not_true, Bool.false_eq_true, if_false]
+      exact hrest
+    · have hpf : parentReject (2 * k * p - 1) = false := Bool.eq_false_iff.mpr hp
+      simp only [hpf, Bool.not_false, if_true, List.foldr_cons]
+      have hk : L ≤ shifted p k := (hxs k List.mem_cons_self).resolve_right hp
+      rcases le_total k ((ks.filter (fun k => !parentReject (2 * k * p - 1))).foldr min acc) with hle | hle
+      · rwa [min_eq_left hle]
+      · rwa [min_eq_right hle]
+
+private theorem effectGe_sound {s : Node} {p L : Nat} (h : effectGe s p L = true) :
+    L ≤ effect s p := by
+  unfold effectGe at h
+  unfold effect multFloor
+  by_cases hen : enabled s = true
+  · simp only [hen, if_true, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, Bool.or_eq_true] at h ⊢
+    exact foldr_min_shifted factors 23 h.1 h.2
+  · simp only [hen, Bool.false_eq_true, if_false, decide_eq_true_eq] at h ⊢
+    exact h
+
 private theorem checked {s ps C P rich} (pos : ∀p∈ps,2  ≤  p) (h : valid s ps C P rich=true) :
     coverage s ps C P=true := by
   simp only [valid,Bool.and_eq_true,List.all_eq_true] at h
@@ -3998,7 +3948,7 @@ private theorem checked {s ps C P rich} (pos : ∀p∈ps,2  ≤  p) (h : valid s
     refine ⟨x,hx,Bool.and_eq_true_iff.mpr ⟨d,?_⟩⟩
     rcases Bool.or_eq_true_iff.mp room with small|eff
     · exact decide_eq_true ((of_decide_eq_true small).trans (effect_ge s (pos _ hp)))
-    · exact (Bool.and_eq_true_iff.mp eff).2
+    · exact decide_eq_true (effectGe_sound (Bool.and_eq_true_iff.mp eff).2)
 
 private theorem no_failure {a s S x xs scan rich codes} (r : Realizes true a s S)
     (ha : 262   ≤   a) (cat : Cata s.openPrimes.toFinset S ((x::xs).map (tag s)) scan)
@@ -4131,26 +4081,6 @@ inductive Tree where
   | ref (index : Nat)
   | step (scale : Nat) (rich : Bool) (codes : List Nat) (kids : List Tree)
 
-def decodeCodes : Nat → Nat → List Nat × Nat
-  | 0,b => ([],b)
-  | k+1,b =>
-    let digit := b%16
-    let (x,t) := if b%2==0 then (0,b/2) else if digit==15 then ((b/16)%256,b/4096)
-      else (([1,7,6,13,12,18,19][digit/2]?).getD 0,b/16)
-    let (xs,tail) := decodeCodes k t
-    (x::xs,tail)
-
-def decodeNodes : Nat → Nat → List Tree → List Tree
-  | 0,_,stack => stack
-  | k+1,b,stack =>
-    let n:=b%32
-    if n==31 then decodeNodes k (b/8192) (.ref ((b/32)%256)::stack) else
-    let mode:=(b/32)%16
-    let scale:=([0,1,2,4,8,16,32,64][mode%8]?).getD 0
-    let (codes,t):=decodeCodes ((b/512)%16) (b/8192)
-    decodeNodes k t (.step scale (8 ≤ mode) codes (stack.take n)::stack.drop n)
-
-def unpack (n b : Nat) : Tree := (decodeNodes n b []).headD (.ref 0)
 
 def same (p q : Point) : Bool :=
   p.1==q.1 && p.2.first==q.2.first && p.2.twos==q.2.twos &&
@@ -4670,516 +4600,246 @@ private def p_x168 : Point := (76,⟨[61,73,191,281],[1,1],552799975419,40,282�
 private def t_x168 : Tree := unpackWide 127 0x2c43484141a65e81290b0004c80b11484988dda97094c48ca5632469504834cb10253160a85968285c485a0e0028bd1912d030052c830170a6a022e2ca5d968285c425c0e05859020a05a0a00851020093481008288302c1a8180917348117a30a5cb6140b0b41c641a18838448d28b350300d29010161a428020c20c016690212034830011a620201030830140f20c8ed4448cf604440b41402cb20c058b40c008d28810282c830141a818008c2040290302e2f8108cb859ac194c11716360308a9119ac280a0d20c0143c85011093d030028f20c5c160f40c2cb97a30f40c5c2c0f2042eeca45a13e05178588cf80c00b3d050160f204058224084622127a0a05c147a020b8287906460b0b9ec18bc2e167b0a230587b0a00810040e2140583d0101608a020161ec180214010200810141a41808859e42808a3167b0246ee988af167d020048034022150b2c831746121a8182cb83583094586a060d03183006906004327202020d4a64c414029234c99018008d310331004698c08013234c40c00991a6202210b968092a105cd40442172d0100b20c034a40c340b2c83231abc166b02011914838048d796c08cb1aa36494c292990bbb35810c8b8b404640d4a6202034510262344a520a016408069440805102014408046b114839e98814a520a314a32520e014a325202014a32520232c5286948198994a0d310100d288100864a40435e8162290300828810046b1290300408020494099924402
 private def p_x169 : Point := (77,⟨[47,61,73,191],[1,1,1],277383617559,39,192⟩)
 private def t_x169 : Tree := unpackWide 24 0xf70811a450a0008d7b84c812985250264290506808a21c62340bd29051e8125290509464a41c02232d01250219290119629434a40cc4c978b9a80806944080a57a62520a01324a510201324a51020d0114418020401024a6408daa5206191a06494818c8d02925206191a06494c08c817a1a5202
-set_option maxHeartbeats 4000000 in
-private theorem ok_x0 : check [] p_x0.1 p_x0.2 t_x0 = true := by decide +kernel
-private theorem h_x0 : Closed p_x0 := join p_x0 [] t_x0 ok_x0
-set_option maxHeartbeats 4000000 in
-private theorem ok_x1 : check [] p_x1.1 p_x1.2 t_x1 = true := by decide +kernel
-private theorem h_x1 : Closed p_x1 := join p_x1 [] t_x1 ok_x1
-set_option maxHeartbeats 4000000 in
-private theorem ok_x2 : check [p_x0,p_x1] p_x2.1 p_x2.2 t_x2 = true := by decide +kernel
-private theorem h_x2 : Closed p_x2 := join p_x2 [⟨p_x0,h_x0⟩,⟨p_x1,h_x1⟩] t_x2 ok_x2
-set_option maxHeartbeats 4000000 in
-private theorem ok_x3 : check [] p_x3.1 p_x3.2 t_x3 = true := by decide +kernel
-private theorem h_x3 : Closed p_x3 := join p_x3 [] t_x3 ok_x3
-set_option maxHeartbeats 4000000 in
-private theorem ok_x4 : check [] p_x4.1 p_x4.2 t_x4 = true := by decide +kernel
-private theorem h_x4 : Closed p_x4 := join p_x4 [] t_x4 ok_x4
-set_option maxHeartbeats 4000000 in
-private theorem ok_x5 : check [p_x3] p_x5.1 p_x5.2 t_x5 = true := by decide +kernel
-private theorem h_x5 : Closed p_x5 := join p_x5 [⟨p_x3,h_x3⟩] t_x5 ok_x5
-set_option maxHeartbeats 4000000 in
-private theorem ok_x6 : check [] p_x6.1 p_x6.2 t_x6 = true := by decide +kernel
-private theorem h_x6 : Closed p_x6 := join p_x6 [] t_x6 ok_x6
-set_option maxHeartbeats 4000000 in
-private theorem ok_x7 : check [] p_x7.1 p_x7.2 t_x7 = true := by decide +kernel
-private theorem h_x7 : Closed p_x7 := join p_x7 [] t_x7 ok_x7
-set_option maxHeartbeats 4000000 in
-private theorem ok_x8 : check [] p_x8.1 p_x8.2 t_x8 = true := by decide +kernel
-private theorem h_x8 : Closed p_x8 := join p_x8 [] t_x8 ok_x8
-set_option maxHeartbeats 4000000 in
-private theorem ok_x9 : check [p_x4,p_x5] p_x9.1 p_x9.2 t_x9 = true := by decide +kernel
-private theorem h_x9 : Closed p_x9 := join p_x9 [⟨p_x4,h_x4⟩,⟨p_x5,h_x5⟩] t_x9 ok_x9
-set_option maxHeartbeats 4000000 in
-private theorem ok_x10 : check [] p_x10.1 p_x10.2 t_x10 = true := by decide +kernel
-private theorem h_x10 : Closed p_x10 := join p_x10 [] t_x10 ok_x10
-set_option maxHeartbeats 4000000 in
-private theorem ok_x11 : check [p_x6,p_x7,p_x9,p_x8] p_x11.1 p_x11.2 t_x11 = true := by decide +kernel
-private theorem h_x11 : Closed p_x11 := join p_x11 [⟨p_x6,h_x6⟩,⟨p_x7,h_x7⟩,⟨p_x9,h_x9⟩,⟨p_x8,h_x8⟩] t_x11 ok_x11
-set_option maxHeartbeats 4000000 in
-private theorem ok_x12 : check [] p_x12.1 p_x12.2 t_x12 = true := by decide +kernel
-private theorem h_x12 : Closed p_x12 := join p_x12 [] t_x12 ok_x12
-set_option maxHeartbeats 4000000 in
-private theorem ok_x13 : check [p_x12] p_x13.1 p_x13.2 t_x13 = true := by decide +kernel
-private theorem h_x13 : Closed p_x13 := join p_x13 [⟨p_x12,h_x12⟩] t_x13 ok_x13
-set_option maxHeartbeats 4000000 in
-private theorem ok_x14 : check [] p_x14.1 p_x14.2 t_x14 = true := by decide +kernel
-private theorem h_x14 : Closed p_x14 := join p_x14 [] t_x14 ok_x14
-set_option maxHeartbeats 4000000 in
-private theorem ok_x15 : check [] p_x15.1 p_x15.2 t_x15 = true := by decide +kernel
-private theorem h_x15 : Closed p_x15 := join p_x15 [] t_x15 ok_x15
-set_option maxHeartbeats 4000000 in
-private theorem ok_x16 : check [] p_x16.1 p_x16.2 t_x16 = true := by decide +kernel
-private theorem h_x16 : Closed p_x16 := join p_x16 [] t_x16 ok_x16
-set_option maxHeartbeats 4000000 in
-private theorem ok_x17 : check [] p_x17.1 p_x17.2 t_x17 = true := by decide +kernel
-private theorem h_x17 : Closed p_x17 := join p_x17 [] t_x17 ok_x17
-set_option maxHeartbeats 4000000 in
-private theorem ok_x18 : check [p_x13] p_x18.1 p_x18.2 t_x18 = true := by decide +kernel
-private theorem h_x18 : Closed p_x18 := join p_x18 [⟨p_x13,h_x13⟩] t_x18 ok_x18
-set_option maxHeartbeats 4000000 in
-private theorem ok_x19 : check [] p_x19.1 p_x19.2 t_x19 = true := by decide +kernel
-private theorem h_x19 : Closed p_x19 := join p_x19 [] t_x19 ok_x19
-set_option maxHeartbeats 4000000 in
-private theorem ok_x20 : check [] p_x20.1 p_x20.2 t_x20 = true := by decide +kernel
-private theorem h_x20 : Closed p_x20 := join p_x20 [] t_x20 ok_x20
-set_option maxHeartbeats 4000000 in
-private theorem ok_x21 : check [] p_x21.1 p_x21.2 t_x21 = true := by decide +kernel
-private theorem h_x21 : Closed p_x21 := join p_x21 [] t_x21 ok_x21
-set_option maxHeartbeats 4000000 in
-private theorem ok_x22 : check [p_x20,p_x21] p_x22.1 p_x22.2 t_x22 = true := by decide +kernel
-private theorem h_x22 : Closed p_x22 := join p_x22 [⟨p_x20,h_x20⟩,⟨p_x21,h_x21⟩] t_x22 ok_x22
-set_option maxHeartbeats 4000000 in
-private theorem ok_x23 : check [] p_x23.1 p_x23.2 t_x23 = true := by decide +kernel
-private theorem h_x23 : Closed p_x23 := join p_x23 [] t_x23 ok_x23
-set_option maxHeartbeats 4000000 in
-private theorem ok_x24 : check [p_x23] p_x24.1 p_x24.2 t_x24 = true := by decide +kernel
-private theorem h_x24 : Closed p_x24 := join p_x24 [⟨p_x23,h_x23⟩] t_x24 ok_x24
-set_option maxHeartbeats 4000000 in
-private theorem ok_x25 : check [p_x22] p_x25.1 p_x25.2 t_x25 = true := by decide +kernel
-private theorem h_x25 : Closed p_x25 := join p_x25 [⟨p_x22,h_x22⟩] t_x25 ok_x25
-set_option maxHeartbeats 4000000 in
-private theorem ok_x26 : check [] p_x26.1 p_x26.2 t_x26 = true := by decide +kernel
-private theorem h_x26 : Closed p_x26 := join p_x26 [] t_x26 ok_x26
-set_option maxHeartbeats 4000000 in
-private theorem ok_x27 : check [p_x26,p_x25,p_x24] p_x27.1 p_x27.2 t_x27 = true := by decide +kernel
-private theorem h_x27 : Closed p_x27 := join p_x27 [⟨p_x26,h_x26⟩,⟨p_x25,h_x25⟩,⟨p_x24,h_x24⟩] t_x27 ok_x27
-set_option maxHeartbeats 4000000 in
-private theorem ok_x28 : check [p_x19] p_x28.1 p_x28.2 t_x28 = true := by decide +kernel
-private theorem h_x28 : Closed p_x28 := join p_x28 [⟨p_x19,h_x19⟩] t_x28 ok_x28
-set_option maxHeartbeats 4000000 in
-private theorem ok_x29 : check [] p_x29.1 p_x29.2 t_x29 = true := by decide +kernel
-private theorem h_x29 : Closed p_x29 := join p_x29 [] t_x29 ok_x29
-set_option maxHeartbeats 4000000 in
-private theorem ok_x30 : check [] p_x30.1 p_x30.2 t_x30 = true := by decide +kernel
-private theorem h_x30 : Closed p_x30 := join p_x30 [] t_x30 ok_x30
-set_option maxHeartbeats 4000000 in
-private theorem ok_x31 : check [] p_x31.1 p_x31.2 t_x31 = true := by decide +kernel
-private theorem h_x31 : Closed p_x31 := join p_x31 [] t_x31 ok_x31
-set_option maxHeartbeats 4000000 in
-private theorem ok_x32 : check [] p_x32.1 p_x32.2 t_x32 = true := by decide +kernel
-private theorem h_x32 : Closed p_x32 := join p_x32 [] t_x32 ok_x32
-set_option maxHeartbeats 4000000 in
-private theorem ok_x33 : check [p_x31] p_x33.1 p_x33.2 t_x33 = true := by decide +kernel
-private theorem h_x33 : Closed p_x33 := join p_x33 [⟨p_x31,h_x31⟩] t_x33 ok_x33
-set_option maxHeartbeats 4000000 in
-private theorem ok_x34 : check [p_x33,p_x32] p_x34.1 p_x34.2 t_x34 = true := by decide +kernel
-private theorem h_x34 : Closed p_x34 := join p_x34 [⟨p_x33,h_x33⟩,⟨p_x32,h_x32⟩] t_x34 ok_x34
-set_option maxHeartbeats 4000000 in
-private theorem ok_x35 : check [] p_x35.1 p_x35.2 t_x35 = true := by decide +kernel
-private theorem h_x35 : Closed p_x35 := join p_x35 [] t_x35 ok_x35
-set_option maxHeartbeats 4000000 in
-private theorem ok_x36 : check [] p_x36.1 p_x36.2 t_x36 = true := by decide +kernel
-private theorem h_x36 : Closed p_x36 := join p_x36 [] t_x36 ok_x36
-set_option maxHeartbeats 4000000 in
-private theorem ok_x37 : check [p_x18,p_x15,p_x16,p_x14,p_x17] p_x37.1 p_x37.2 t_x37 = true := by decide +kernel
-private theorem h_x37 : Closed p_x37 := join p_x37 [⟨p_x18,h_x18⟩,⟨p_x15,h_x15⟩,⟨p_x16,h_x16⟩,⟨p_x14,h_x14⟩,⟨p_x17,h_x17⟩] t_x37 ok_x37
-set_option maxHeartbeats 4000000 in
-private theorem ok_x38 : check [p_x28,p_x29,p_x30,p_x27] p_x38.1 p_x38.2 t_x38 = true := by decide +kernel
-private theorem h_x38 : Closed p_x38 := join p_x38 [⟨p_x28,h_x28⟩,⟨p_x29,h_x29⟩,⟨p_x30,h_x30⟩,⟨p_x27,h_x27⟩] t_x38 ok_x38
-set_option maxHeartbeats 4000000 in
-private theorem ok_x39 : check [p_x37,p_x38,p_x35,p_x34,p_x36] p_x39.1 p_x39.2 t_x39 = true := by decide +kernel
-private theorem h_x39 : Closed p_x39 := join p_x39 [⟨p_x37,h_x37⟩,⟨p_x38,h_x38⟩,⟨p_x35,h_x35⟩,⟨p_x34,h_x34⟩,⟨p_x36,h_x36⟩] t_x39 ok_x39
-set_option maxHeartbeats 4000000 in
-private theorem ok_x40 : check [] p_x40.1 p_x40.2 t_x40 = true := by decide +kernel
-private theorem h_x40 : Closed p_x40 := join p_x40 [] t_x40 ok_x40
-set_option maxHeartbeats 4000000 in
-private theorem ok_x41 : check [p_x11,p_x10] p_x41.1 p_x41.2 t_x41 = true := by decide +kernel
-private theorem h_x41 : Closed p_x41 := join p_x41 [⟨p_x11,h_x11⟩,⟨p_x10,h_x10⟩] t_x41 ok_x41
-set_option maxHeartbeats 4000000 in
-private theorem ok_x42 : check [] p_x42.1 p_x42.2 t_x42 = true := by decide +kernel
-private theorem h_x42 : Closed p_x42 := join p_x42 [] t_x42 ok_x42
-set_option maxHeartbeats 4000000 in
-private theorem ok_x43 : check [p_x42] p_x43.1 p_x43.2 t_x43 = true := by decide +kernel
-private theorem h_x43 : Closed p_x43 := join p_x43 [⟨p_x42,h_x42⟩] t_x43 ok_x43
-set_option maxHeartbeats 4000000 in
-private theorem ok_x44 : check [] p_x44.1 p_x44.2 t_x44 = true := by decide +kernel
-private theorem h_x44 : Closed p_x44 := join p_x44 [] t_x44 ok_x44
-set_option maxHeartbeats 4000000 in
-private theorem ok_x45 : check [] p_x45.1 p_x45.2 t_x45 = true := by decide +kernel
-private theorem h_x45 : Closed p_x45 := join p_x45 [] t_x45 ok_x45
-set_option maxHeartbeats 4000000 in
-private theorem ok_x46 : check [p_x44,p_x45] p_x46.1 p_x46.2 t_x46 = true := by decide +kernel
-private theorem h_x46 : Closed p_x46 := join p_x46 [⟨p_x44,h_x44⟩,⟨p_x45,h_x45⟩] t_x46 ok_x46
-set_option maxHeartbeats 4000000 in
-private theorem ok_x47 : check [p_x46] p_x47.1 p_x47.2 t_x47 = true := by decide +kernel
-private theorem h_x47 : Closed p_x47 := join p_x47 [⟨p_x46,h_x46⟩] t_x47 ok_x47
-set_option maxHeartbeats 4000000 in
-private theorem ok_x48 : check [p_x47] p_x48.1 p_x48.2 t_x48 = true := by decide +kernel
-private theorem h_x48 : Closed p_x48 := join p_x48 [⟨p_x47,h_x47⟩] t_x48 ok_x48
-set_option maxHeartbeats 4000000 in
-private theorem ok_x49 : check [p_x41,p_x39,p_x40] p_x49.1 p_x49.2 t_x49 = true := by decide +kernel
-private theorem h_x49 : Closed p_x49 := join p_x49 [⟨p_x41,h_x41⟩,⟨p_x39,h_x39⟩,⟨p_x40,h_x40⟩] t_x49 ok_x49
-set_option maxHeartbeats 4000000 in
-private theorem ok_x50 : check [p_x43] p_x50.1 p_x50.2 t_x50 = true := by decide +kernel
-private theorem h_x50 : Closed p_x50 := join p_x50 [⟨p_x43,h_x43⟩] t_x50 ok_x50
-set_option maxHeartbeats 4000000 in
-private theorem ok_x51 : check [] p_x51.1 p_x51.2 t_x51 = true := by decide +kernel
-private theorem h_x51 : Closed p_x51 := join p_x51 [] t_x51 ok_x51
-set_option maxHeartbeats 4000000 in
-private theorem ok_x52 : check [] p_x52.1 p_x52.2 t_x52 = true := by decide +kernel
-private theorem h_x52 : Closed p_x52 := join p_x52 [] t_x52 ok_x52
-set_option maxHeartbeats 4000000 in
-private theorem ok_x53 : check [] p_x53.1 p_x53.2 t_x53 = true := by decide +kernel
-private theorem h_x53 : Closed p_x53 := join p_x53 [] t_x53 ok_x53
-set_option maxHeartbeats 4000000 in
-private theorem ok_x54 : check [p_x52,p_x53] p_x54.1 p_x54.2 t_x54 = true := by decide +kernel
-private theorem h_x54 : Closed p_x54 := join p_x54 [⟨p_x52,h_x52⟩,⟨p_x53,h_x53⟩] t_x54 ok_x54
-set_option maxHeartbeats 4000000 in
-private theorem ok_x55 : check [] p_x55.1 p_x55.2 t_x55 = true := by decide +kernel
-private theorem h_x55 : Closed p_x55 := join p_x55 [] t_x55 ok_x55
-set_option maxHeartbeats 4000000 in
-private theorem ok_x56 : check [] p_x56.1 p_x56.2 t_x56 = true := by decide +kernel
-private theorem h_x56 : Closed p_x56 := join p_x56 [] t_x56 ok_x56
-set_option maxHeartbeats 4000000 in
-private theorem ok_x57 : check [] p_x57.1 p_x57.2 t_x57 = true := by decide +kernel
-private theorem h_x57 : Closed p_x57 := join p_x57 [] t_x57 ok_x57
-set_option maxHeartbeats 4000000 in
-private theorem ok_x58 : check [] p_x58.1 p_x58.2 t_x58 = true := by decide +kernel
-private theorem h_x58 : Closed p_x58 := join p_x58 [] t_x58 ok_x58
-set_option maxHeartbeats 4000000 in
-private theorem ok_x59 : check [p_x58] p_x59.1 p_x59.2 t_x59 = true := by decide +kernel
-private theorem h_x59 : Closed p_x59 := join p_x59 [⟨p_x58,h_x58⟩] t_x59 ok_x59
-set_option maxHeartbeats 4000000 in
-private theorem ok_x60 : check [] p_x60.1 p_x60.2 t_x60 = true := by decide +kernel
-private theorem h_x60 : Closed p_x60 := join p_x60 [] t_x60 ok_x60
-set_option maxHeartbeats 4000000 in
-private theorem ok_x61 : check [p_x59,p_x60] p_x61.1 p_x61.2 t_x61 = true := by decide +kernel
-private theorem h_x61 : Closed p_x61 := join p_x61 [⟨p_x59,h_x59⟩,⟨p_x60,h_x60⟩] t_x61 ok_x61
-set_option maxHeartbeats 4000000 in
-private theorem ok_x62 : check [] p_x62.1 p_x62.2 t_x62 = true := by decide +kernel
-private theorem h_x62 : Closed p_x62 := join p_x62 [] t_x62 ok_x62
-set_option maxHeartbeats 4000000 in
-private theorem ok_x63 : check [] p_x63.1 p_x63.2 t_x63 = true := by decide +kernel
-private theorem h_x63 : Closed p_x63 := join p_x63 [] t_x63 ok_x63
-set_option maxHeartbeats 4000000 in
-private theorem ok_x64 : check [p_x62,p_x63] p_x64.1 p_x64.2 t_x64 = true := by decide +kernel
-private theorem h_x64 : Closed p_x64 := join p_x64 [⟨p_x62,h_x62⟩,⟨p_x63,h_x63⟩] t_x64 ok_x64
-set_option maxHeartbeats 4000000 in
-private theorem ok_x65 : check [p_x57,p_x61] p_x65.1 p_x65.2 t_x65 = true := by decide +kernel
-private theorem h_x65 : Closed p_x65 := join p_x65 [⟨p_x57,h_x57⟩,⟨p_x61,h_x61⟩] t_x65 ok_x65
-set_option maxHeartbeats 4000000 in
-private theorem ok_x66 : check [p_x64] p_x66.1 p_x66.2 t_x66 = true := by decide +kernel
-private theorem h_x66 : Closed p_x66 := join p_x66 [⟨p_x64,h_x64⟩] t_x66 ok_x66
-set_option maxHeartbeats 4000000 in
-private theorem ok_x67 : check [] p_x67.1 p_x67.2 t_x67 = true := by decide +kernel
-private theorem h_x67 : Closed p_x67 := join p_x67 [] t_x67 ok_x67
-set_option maxHeartbeats 4000000 in
-private theorem ok_x68 : check [p_x65,p_x66,p_x67] p_x68.1 p_x68.2 t_x68 = true := by decide +kernel
-private theorem h_x68 : Closed p_x68 := join p_x68 [⟨p_x65,h_x65⟩,⟨p_x66,h_x66⟩,⟨p_x67,h_x67⟩] t_x68 ok_x68
-set_option maxHeartbeats 4000000 in
-private theorem ok_x69 : check [p_x56,p_x68] p_x69.1 p_x69.2 t_x69 = true := by decide +kernel
-private theorem h_x69 : Closed p_x69 := join p_x69 [⟨p_x56,h_x56⟩,⟨p_x68,h_x68⟩] t_x69 ok_x69
-set_option maxHeartbeats 4000000 in
-private theorem ok_x70 : check [p_x69] p_x70.1 p_x70.2 t_x70 = true := by decide +kernel
-private theorem h_x70 : Closed p_x70 := join p_x70 [⟨p_x69,h_x69⟩] t_x70 ok_x70
-set_option maxHeartbeats 4000000 in
-private theorem ok_x71 : check [p_x55,p_x54] p_x71.1 p_x71.2 t_x71 = true := by decide +kernel
-private theorem h_x71 : Closed p_x71 := join p_x71 [⟨p_x55,h_x55⟩,⟨p_x54,h_x54⟩] t_x71 ok_x71
-set_option maxHeartbeats 4000000 in
-private theorem ok_x72 : check [p_x49,p_x50,p_x51,p_x48] p_x72.1 p_x72.2 t_x72 = true := by decide +kernel
-private theorem h_x72 : Closed p_x72 := join p_x72 [⟨p_x49,h_x49⟩,⟨p_x50,h_x50⟩,⟨p_x51,h_x51⟩,⟨p_x48,h_x48⟩] t_x72 ok_x72
-set_option maxHeartbeats 4000000 in
-private theorem ok_x73 : check [p_x70] p_x73.1 p_x73.2 t_x73 = true := by decide +kernel
-private theorem h_x73 : Closed p_x73 := join p_x73 [⟨p_x70,h_x70⟩] t_x73 ok_x73
-set_option maxHeartbeats 4000000 in
-private theorem ok_x74 : check [p_x2,p_x72,p_x71,p_x73] p_x74.1 p_x74.2 t_x74 = true := by decide +kernel
-private theorem h_x74 : Closed p_x74 := join p_x74 [⟨p_x2,h_x2⟩,⟨p_x72,h_x72⟩,⟨p_x71,h_x71⟩,⟨p_x73,h_x73⟩] t_x74 ok_x74
-set_option maxHeartbeats 4000000 in
-private theorem ok_x75 : check [] p_x75.1 p_x75.2 t_x75 = true := by decide +kernel
-private theorem h_x75 : Closed p_x75 := join p_x75 [] t_x75 ok_x75
-set_option maxHeartbeats 4000000 in
-private theorem ok_x76 : check [] p_x76.1 p_x76.2 t_x76 = true := by decide +kernel
-private theorem h_x76 : Closed p_x76 := join p_x76 [] t_x76 ok_x76
-set_option maxHeartbeats 4000000 in
-private theorem ok_x77 : check [] p_x77.1 p_x77.2 t_x77 = true := by decide +kernel
-private theorem h_x77 : Closed p_x77 := join p_x77 [] t_x77 ok_x77
-set_option maxHeartbeats 4000000 in
-private theorem ok_x78 : check [p_x77] p_x78.1 p_x78.2 t_x78 = true := by decide +kernel
-private theorem h_x78 : Closed p_x78 := join p_x78 [⟨p_x77,h_x77⟩] t_x78 ok_x78
-set_option maxHeartbeats 4000000 in
-private theorem ok_x79 : check [p_x78] p_x79.1 p_x79.2 t_x79 = true := by decide +kernel
-private theorem h_x79 : Closed p_x79 := join p_x79 [⟨p_x78,h_x78⟩] t_x79 ok_x79
-set_option maxHeartbeats 4000000 in
-private theorem ok_x80 : check [] p_x80.1 p_x80.2 t_x80 = true := by decide +kernel
-private theorem h_x80 : Closed p_x80 := join p_x80 [] t_x80 ok_x80
-set_option maxHeartbeats 4000000 in
-private theorem ok_x81 : check [] p_x81.1 p_x81.2 t_x81 = true := by decide +kernel
-private theorem h_x81 : Closed p_x81 := join p_x81 [] t_x81 ok_x81
-set_option maxHeartbeats 4000000 in
-private theorem ok_x82 : check [] p_x82.1 p_x82.2 t_x82 = true := by decide +kernel
-private theorem h_x82 : Closed p_x82 := join p_x82 [] t_x82 ok_x82
-set_option maxHeartbeats 4000000 in
-private theorem ok_x83 : check [] p_x83.1 p_x83.2 t_x83 = true := by decide +kernel
-private theorem h_x83 : Closed p_x83 := join p_x83 [] t_x83 ok_x83
-set_option maxHeartbeats 4000000 in
-private theorem ok_x84 : check [p_x83] p_x84.1 p_x84.2 t_x84 = true := by decide +kernel
-private theorem h_x84 : Closed p_x84 := join p_x84 [⟨p_x83,h_x83⟩] t_x84 ok_x84
-set_option maxHeartbeats 4000000 in
-private theorem ok_x85 : check [] p_x85.1 p_x85.2 t_x85 = true := by decide +kernel
-private theorem h_x85 : Closed p_x85 := join p_x85 [] t_x85 ok_x85
-set_option maxHeartbeats 4000000 in
-private theorem ok_x86 : check [] p_x86.1 p_x86.2 t_x86 = true := by decide +kernel
-private theorem h_x86 : Closed p_x86 := join p_x86 [] t_x86 ok_x86
-set_option maxHeartbeats 4000000 in
-private theorem ok_x87 : check [p_x86] p_x87.1 p_x87.2 t_x87 = true := by decide +kernel
-private theorem h_x87 : Closed p_x87 := join p_x87 [⟨p_x86,h_x86⟩] t_x87 ok_x87
-set_option maxHeartbeats 4000000 in
-private theorem ok_x88 : check [] p_x88.1 p_x88.2 t_x88 = true := by decide +kernel
-private theorem h_x88 : Closed p_x88 := join p_x88 [] t_x88 ok_x88
-set_option maxHeartbeats 4000000 in
-private theorem ok_x89 : check [p_x85,p_x87] p_x89.1 p_x89.2 t_x89 = true := by decide +kernel
-private theorem h_x89 : Closed p_x89 := join p_x89 [⟨p_x85,h_x85⟩,⟨p_x87,h_x87⟩] t_x89 ok_x89
-set_option maxHeartbeats 4000000 in
-private theorem ok_x90 : check [p_x88] p_x90.1 p_x90.2 t_x90 = true := by decide +kernel
-private theorem h_x90 : Closed p_x90 := join p_x90 [⟨p_x88,h_x88⟩] t_x90 ok_x90
-set_option maxHeartbeats 4000000 in
-private theorem ok_x91 : check [p_x79,p_x80,p_x81] p_x91.1 p_x91.2 t_x91 = true := by decide +kernel
-private theorem h_x91 : Closed p_x91 := join p_x91 [⟨p_x79,h_x79⟩,⟨p_x80,h_x80⟩,⟨p_x81,h_x81⟩] t_x91 ok_x91
-set_option maxHeartbeats 4000000 in
-private theorem ok_x92 : check [p_x76] p_x92.1 p_x92.2 t_x92 = true := by decide +kernel
-private theorem h_x92 : Closed p_x92 := join p_x92 [⟨p_x76,h_x76⟩] t_x92 ok_x92
-set_option maxHeartbeats 4000000 in
-private theorem ok_x93 : check [p_x82] p_x93.1 p_x93.2 t_x93 = true := by decide +kernel
-private theorem h_x93 : Closed p_x93 := join p_x93 [⟨p_x82,h_x82⟩] t_x93 ok_x93
-set_option maxHeartbeats 4000000 in
-private theorem ok_x94 : check [p_x84] p_x94.1 p_x94.2 t_x94 = true := by decide +kernel
-private theorem h_x94 : Closed p_x94 := join p_x94 [⟨p_x84,h_x84⟩] t_x94 ok_x94
-set_option maxHeartbeats 4000000 in
-private theorem ok_x95 : check [p_x89,p_x90] p_x95.1 p_x95.2 t_x95 = true := by decide +kernel
-private theorem h_x95 : Closed p_x95 := join p_x95 [⟨p_x89,h_x89⟩,⟨p_x90,h_x90⟩] t_x95 ok_x95
-set_option maxHeartbeats 4000000 in
-private theorem ok_x96 : check [] p_x96.1 p_x96.2 t_x96 = true := by decide +kernel
-private theorem h_x96 : Closed p_x96 := join p_x96 [] t_x96 ok_x96
-set_option maxHeartbeats 4000000 in
-private theorem ok_x97 : check [p_x96] p_x97.1 p_x97.2 t_x97 = true := by decide +kernel
-private theorem h_x97 : Closed p_x97 := join p_x97 [⟨p_x96,h_x96⟩] t_x97 ok_x97
-set_option maxHeartbeats 4000000 in
-private theorem ok_x98 : check [] p_x98.1 p_x98.2 t_x98 = true := by decide +kernel
-private theorem h_x98 : Closed p_x98 := join p_x98 [] t_x98 ok_x98
-set_option maxHeartbeats 4000000 in
-private theorem ok_x99 : check [] p_x99.1 p_x99.2 t_x99 = true := by decide +kernel
-private theorem h_x99 : Closed p_x99 := join p_x99 [] t_x99 ok_x99
-set_option maxHeartbeats 4000000 in
-private theorem ok_x100 : check [] p_x100.1 p_x100.2 t_x100 = true := by decide +kernel
-private theorem h_x100 : Closed p_x100 := join p_x100 [] t_x100 ok_x100
-set_option maxHeartbeats 4000000 in
-private theorem ok_x101 : check [p_x100] p_x101.1 p_x101.2 t_x101 = true := by decide +kernel
-private theorem h_x101 : Closed p_x101 := join p_x101 [⟨p_x100,h_x100⟩] t_x101 ok_x101
-set_option maxHeartbeats 4000000 in
-private theorem ok_x102 : check [p_x98,p_x97,p_x99] p_x102.1 p_x102.2 t_x102 = true := by decide +kernel
-private theorem h_x102 : Closed p_x102 := join p_x102 [⟨p_x98,h_x98⟩,⟨p_x97,h_x97⟩,⟨p_x99,h_x99⟩] t_x102 ok_x102
-set_option maxHeartbeats 4000000 in
-private theorem ok_x103 : check [p_x92,p_x91,p_x93,p_x94,p_x95] p_x103.1 p_x103.2 t_x103 = true := by decide +kernel
-private theorem h_x103 : Closed p_x103 := join p_x103 [⟨p_x92,h_x92⟩,⟨p_x91,h_x91⟩,⟨p_x93,h_x93⟩,⟨p_x94,h_x94⟩,⟨p_x95,h_x95⟩] t_x103 ok_x103
-set_option maxHeartbeats 4000000 in
-private theorem ok_x104 : check [p_x101] p_x104.1 p_x104.2 t_x104 = true := by decide +kernel
-private theorem h_x104 : Closed p_x104 := join p_x104 [⟨p_x101,h_x101⟩] t_x104 ok_x104
-set_option maxHeartbeats 4000000 in
-private theorem ok_x105 : check [p_x75,p_x103,p_x102,p_x104] p_x105.1 p_x105.2 t_x105 = true := by decide +kernel
-private theorem h_x105 : Closed p_x105 := join p_x105 [⟨p_x75,h_x75⟩,⟨p_x103,h_x103⟩,⟨p_x102,h_x102⟩,⟨p_x104,h_x104⟩] t_x105 ok_x105
-set_option maxHeartbeats 4000000 in
-private theorem ok_x106 : check [] p_x106.1 p_x106.2 t_x106 = true := by decide +kernel
-private theorem h_x106 : Closed p_x106 := join p_x106 [] t_x106 ok_x106
-set_option maxHeartbeats 4000000 in
-private theorem ok_x107 : check [] p_x107.1 p_x107.2 t_x107 = true := by decide +kernel
-private theorem h_x107 : Closed p_x107 := join p_x107 [] t_x107 ok_x107
-set_option maxHeartbeats 4000000 in
-private theorem ok_x108 : check [p_x107] p_x108.1 p_x108.2 t_x108 = true := by decide +kernel
-private theorem h_x108 : Closed p_x108 := join p_x108 [⟨p_x107,h_x107⟩] t_x108 ok_x108
-set_option maxHeartbeats 4000000 in
-private theorem ok_x109 : check [p_x108] p_x109.1 p_x109.2 t_x109 = true := by decide +kernel
-private theorem h_x109 : Closed p_x109 := join p_x109 [⟨p_x108,h_x108⟩] t_x109 ok_x109
-set_option maxHeartbeats 4000000 in
-private theorem ok_x110 : check [] p_x110.1 p_x110.2 t_x110 = true := by decide +kernel
-private theorem h_x110 : Closed p_x110 := join p_x110 [] t_x110 ok_x110
-set_option maxHeartbeats 4000000 in
-private theorem ok_x111 : check [] p_x111.1 p_x111.2 t_x111 = true := by decide +kernel
-private theorem h_x111 : Closed p_x111 := join p_x111 [] t_x111 ok_x111
-set_option maxHeartbeats 4000000 in
-private theorem ok_x112 : check [] p_x112.1 p_x112.2 t_x112 = true := by decide +kernel
-private theorem h_x112 : Closed p_x112 := join p_x112 [] t_x112 ok_x112
-set_option maxHeartbeats 4000000 in
-private theorem ok_x113 : check [p_x112] p_x113.1 p_x113.2 t_x113 = true := by decide +kernel
-private theorem h_x113 : Closed p_x113 := join p_x113 [⟨p_x112,h_x112⟩] t_x113 ok_x113
-set_option maxHeartbeats 4000000 in
-private theorem ok_x114 : check [] p_x114.1 p_x114.2 t_x114 = true := by decide +kernel
-private theorem h_x114 : Closed p_x114 := join p_x114 [] t_x114 ok_x114
-set_option maxHeartbeats 4000000 in
-private theorem ok_x115 : check [p_x111,p_x113] p_x115.1 p_x115.2 t_x115 = true := by decide +kernel
-private theorem h_x115 : Closed p_x115 := join p_x115 [⟨p_x111,h_x111⟩,⟨p_x113,h_x113⟩] t_x115 ok_x115
-set_option maxHeartbeats 4000000 in
-private theorem ok_x116 : check [] p_x116.1 p_x116.2 t_x116 = true := by decide +kernel
-private theorem h_x116 : Closed p_x116 := join p_x116 [] t_x116 ok_x116
-set_option maxHeartbeats 4000000 in
-private theorem ok_x117 : check [] p_x117.1 p_x117.2 t_x117 = true := by decide +kernel
-private theorem h_x117 : Closed p_x117 := join p_x117 [] t_x117 ok_x117
-set_option maxHeartbeats 4000000 in
-private theorem ok_x118 : check [] p_x118.1 p_x118.2 t_x118 = true := by decide +kernel
-private theorem h_x118 : Closed p_x118 := join p_x118 [] t_x118 ok_x118
-set_option maxHeartbeats 4000000 in
-private theorem ok_x119 : check [] p_x119.1 p_x119.2 t_x119 = true := by decide +kernel
-private theorem h_x119 : Closed p_x119 := join p_x119 [] t_x119 ok_x119
-set_option maxHeartbeats 4000000 in
-private theorem ok_x120 : check [p_x119] p_x120.1 p_x120.2 t_x120 = true := by decide +kernel
-private theorem h_x120 : Closed p_x120 := join p_x120 [⟨p_x119,h_x119⟩] t_x120 ok_x120
-set_option maxHeartbeats 4000000 in
-private theorem ok_x121 : check [] p_x121.1 p_x121.2 t_x121 = true := by decide +kernel
-private theorem h_x121 : Closed p_x121 := join p_x121 [] t_x121 ok_x121
-set_option maxHeartbeats 4000000 in
-private theorem ok_x122 : check [] p_x122.1 p_x122.2 t_x122 = true := by decide +kernel
-private theorem h_x122 : Closed p_x122 := join p_x122 [] t_x122 ok_x122
-set_option maxHeartbeats 4000000 in
-private theorem ok_x123 : check [p_x122] p_x123.1 p_x123.2 t_x123 = true := by decide +kernel
-private theorem h_x123 : Closed p_x123 := join p_x123 [⟨p_x122,h_x122⟩] t_x123 ok_x123
-set_option maxHeartbeats 4000000 in
-private theorem ok_x124 : check [] p_x124.1 p_x124.2 t_x124 = true := by decide +kernel
-private theorem h_x124 : Closed p_x124 := join p_x124 [] t_x124 ok_x124
-set_option maxHeartbeats 4000000 in
-private theorem ok_x125 : check [p_x118] p_x125.1 p_x125.2 t_x125 = true := by decide +kernel
-private theorem h_x125 : Closed p_x125 := join p_x125 [⟨p_x118,h_x118⟩] t_x125 ok_x125
-set_option maxHeartbeats 4000000 in
-private theorem ok_x126 : check [] p_x126.1 p_x126.2 t_x126 = true := by decide +kernel
-private theorem h_x126 : Closed p_x126 := join p_x126 [] t_x126 ok_x126
-set_option maxHeartbeats 4000000 in
-private theorem ok_x127 : check [p_x124,p_x125,p_x120,p_x121,p_x123] p_x127.1 p_x127.2 t_x127 = true := by decide +kernel
-private theorem h_x127 : Closed p_x127 := join p_x127 [⟨p_x124,h_x124⟩,⟨p_x125,h_x125⟩,⟨p_x120,h_x120⟩,⟨p_x121,h_x121⟩,⟨p_x123,h_x123⟩] t_x127 ok_x127
-set_option maxHeartbeats 4000000 in
-private theorem ok_x128 : check [] p_x128.1 p_x128.2 t_x128 = true := by decide +kernel
-private theorem h_x128 : Closed p_x128 := join p_x128 [] t_x128 ok_x128
-set_option maxHeartbeats 4000000 in
-private theorem ok_x129 : check [p_x127,p_x126] p_x129.1 p_x129.2 t_x129 = true := by decide +kernel
-private theorem h_x129 : Closed p_x129 := join p_x129 [⟨p_x127,h_x127⟩,⟨p_x126,h_x126⟩] t_x129 ok_x129
-set_option maxHeartbeats 4000000 in
-private theorem ok_x130 : check [p_x117] p_x130.1 p_x130.2 t_x130 = true := by decide +kernel
-private theorem h_x130 : Closed p_x130 := join p_x130 [⟨p_x117,h_x117⟩] t_x130 ok_x130
-set_option maxHeartbeats 4000000 in
-private theorem ok_x131 : check [p_x115,p_x114,p_x116] p_x131.1 p_x131.2 t_x131 = true := by decide +kernel
-private theorem h_x131 : Closed p_x131 := join p_x131 [⟨p_x115,h_x115⟩,⟨p_x114,h_x114⟩,⟨p_x116,h_x116⟩] t_x131 ok_x131
-set_option maxHeartbeats 4000000 in
-private theorem ok_x132 : check [] p_x132.1 p_x132.2 t_x132 = true := by decide +kernel
-private theorem h_x132 : Closed p_x132 := join p_x132 [] t_x132 ok_x132
-set_option maxHeartbeats 4000000 in
-private theorem ok_x133 : check [p_x132] p_x133.1 p_x133.2 t_x133 = true := by decide +kernel
-private theorem h_x133 : Closed p_x133 := join p_x133 [⟨p_x132,h_x132⟩] t_x133 ok_x133
-set_option maxHeartbeats 4000000 in
-private theorem ok_x134 : check [] p_x134.1 p_x134.2 t_x134 = true := by decide +kernel
-private theorem h_x134 : Closed p_x134 := join p_x134 [] t_x134 ok_x134
-set_option maxHeartbeats 4000000 in
-private theorem ok_x135 : check [] p_x135.1 p_x135.2 t_x135 = true := by decide +kernel
-private theorem h_x135 : Closed p_x135 := join p_x135 [] t_x135 ok_x135
-set_option maxHeartbeats 4000000 in
-private theorem ok_x136 : check [p_x133,p_x134] p_x136.1 p_x136.2 t_x136 = true := by decide +kernel
-private theorem h_x136 : Closed p_x136 := join p_x136 [⟨p_x133,h_x133⟩,⟨p_x134,h_x134⟩] t_x136 ok_x136
-set_option maxHeartbeats 4000000 in
-private theorem ok_x137 : check [] p_x137.1 p_x137.2 t_x137 = true := by decide +kernel
-private theorem h_x137 : Closed p_x137 := join p_x137 [] t_x137 ok_x137
-set_option maxHeartbeats 4000000 in
-private theorem ok_x138 : check [p_x137] p_x138.1 p_x138.2 t_x138 = true := by decide +kernel
-private theorem h_x138 : Closed p_x138 := join p_x138 [⟨p_x137,h_x137⟩] t_x138 ok_x138
-set_option maxHeartbeats 4000000 in
-private theorem ok_x139 : check [] p_x139.1 p_x139.2 t_x139 = true := by decide +kernel
-private theorem h_x139 : Closed p_x139 := join p_x139 [] t_x139 ok_x139
-set_option maxHeartbeats 4000000 in
-private theorem ok_x140 : check [p_x139,p_x138] p_x140.1 p_x140.2 t_x140 = true := by decide +kernel
-private theorem h_x140 : Closed p_x140 := join p_x140 [⟨p_x139,h_x139⟩,⟨p_x138,h_x138⟩] t_x140 ok_x140
-set_option maxHeartbeats 4000000 in
-private theorem ok_x141 : check [] p_x141.1 p_x141.2 t_x141 = true := by decide +kernel
-private theorem h_x141 : Closed p_x141 := join p_x141 [] t_x141 ok_x141
-set_option maxHeartbeats 4000000 in
-private theorem ok_x142 : check [p_x141] p_x142.1 p_x142.2 t_x142 = true := by decide +kernel
-private theorem h_x142 : Closed p_x142 := join p_x142 [⟨p_x141,h_x141⟩] t_x142 ok_x142
-set_option maxHeartbeats 4000000 in
-private theorem ok_x143 : check [] p_x143.1 p_x143.2 t_x143 = true := by decide +kernel
-private theorem h_x143 : Closed p_x143 := join p_x143 [] t_x143 ok_x143
-set_option maxHeartbeats 4000000 in
-private theorem ok_x144 : check [] p_x144.1 p_x144.2 t_x144 = true := by decide +kernel
-private theorem h_x144 : Closed p_x144 := join p_x144 [] t_x144 ok_x144
-set_option maxHeartbeats 4000000 in
-private theorem ok_x145 : check [] p_x145.1 p_x145.2 t_x145 = true := by decide +kernel
-private theorem h_x145 : Closed p_x145 := join p_x145 [] t_x145 ok_x145
-set_option maxHeartbeats 4000000 in
-private theorem ok_x146 : check [] p_x146.1 p_x146.2 t_x146 = true := by decide +kernel
-private theorem h_x146 : Closed p_x146 := join p_x146 [] t_x146 ok_x146
-set_option maxHeartbeats 4000000 in
-private theorem ok_x147 : check [p_x144] p_x147.1 p_x147.2 t_x147 = true := by decide +kernel
-private theorem h_x147 : Closed p_x147 := join p_x147 [⟨p_x144,h_x144⟩] t_x147 ok_x147
-set_option maxHeartbeats 4000000 in
-private theorem ok_x148 : check [p_x147,p_x145,p_x146] p_x148.1 p_x148.2 t_x148 = true := by decide +kernel
-private theorem h_x148 : Closed p_x148 := join p_x148 [⟨p_x147,h_x147⟩,⟨p_x145,h_x145⟩,⟨p_x146,h_x146⟩] t_x148 ok_x148
-set_option maxHeartbeats 4000000 in
-private theorem ok_x149 : check [p_x142,p_x143] p_x149.1 p_x149.2 t_x149 = true := by decide +kernel
-private theorem h_x149 : Closed p_x149 := join p_x149 [⟨p_x142,h_x142⟩,⟨p_x143,h_x143⟩] t_x149 ok_x149
-set_option maxHeartbeats 4000000 in
-private theorem ok_x150 : check [p_x149,p_x148] p_x150.1 p_x150.2 t_x150 = true := by decide +kernel
-private theorem h_x150 : Closed p_x150 := join p_x150 [⟨p_x149,h_x149⟩,⟨p_x148,h_x148⟩] t_x150 ok_x150
-set_option maxHeartbeats 4000000 in
-private theorem ok_x151 : check [] p_x151.1 p_x151.2 t_x151 = true := by decide +kernel
-private theorem h_x151 : Closed p_x151 := join p_x151 [] t_x151 ok_x151
-set_option maxHeartbeats 4000000 in
-private theorem ok_x152 : check [] p_x152.1 p_x152.2 t_x152 = true := by decide +kernel
-private theorem h_x152 : Closed p_x152 := join p_x152 [] t_x152 ok_x152
-set_option maxHeartbeats 4000000 in
-private theorem ok_x153 : check [p_x151,p_x152] p_x153.1 p_x153.2 t_x153 = true := by decide +kernel
-private theorem h_x153 : Closed p_x153 := join p_x153 [⟨p_x151,h_x151⟩,⟨p_x152,h_x152⟩] t_x153 ok_x153
-set_option maxHeartbeats 4000000 in
-private theorem ok_x154 : check [] p_x154.1 p_x154.2 t_x154 = true := by decide +kernel
-private theorem h_x154 : Closed p_x154 := join p_x154 [] t_x154 ok_x154
-set_option maxHeartbeats 4000000 in
-private theorem ok_x155 : check [p_x150] p_x155.1 p_x155.2 t_x155 = true := by decide +kernel
-private theorem h_x155 : Closed p_x155 := join p_x155 [⟨p_x150,h_x150⟩] t_x155 ok_x155
-set_option maxHeartbeats 4000000 in
-private theorem ok_x156 : check [] p_x156.1 p_x156.2 t_x156 = true := by decide +kernel
-private theorem h_x156 : Closed p_x156 := join p_x156 [] t_x156 ok_x156
-set_option maxHeartbeats 4000000 in
-private theorem ok_x157 : check [] p_x157.1 p_x157.2 t_x157 = true := by decide +kernel
-private theorem h_x157 : Closed p_x157 := join p_x157 [] t_x157 ok_x157
-set_option maxHeartbeats 4000000 in
-private theorem ok_x158 : check [] p_x158.1 p_x158.2 t_x158 = true := by decide +kernel
-private theorem h_x158 : Closed p_x158 := join p_x158 [] t_x158 ok_x158
-set_option maxHeartbeats 4000000 in
-private theorem ok_x159 : check [] p_x159.1 p_x159.2 t_x159 = true := by decide +kernel
-private theorem h_x159 : Closed p_x159 := join p_x159 [] t_x159 ok_x159
-set_option maxHeartbeats 4000000 in
-private theorem ok_x160 : check [p_x158] p_x160.1 p_x160.2 t_x160 = true := by decide +kernel
-private theorem h_x160 : Closed p_x160 := join p_x160 [⟨p_x158,h_x158⟩] t_x160 ok_x160
-set_option maxHeartbeats 4000000 in
-private theorem ok_x161 : check [p_x160,p_x159] p_x161.1 p_x161.2 t_x161 = true := by decide +kernel
-private theorem h_x161 : Closed p_x161 := join p_x161 [⟨p_x160,h_x160⟩,⟨p_x159,h_x159⟩] t_x161 ok_x161
-set_option maxHeartbeats 4000000 in
-private theorem ok_x162 : check [p_x155,p_x156,p_x154,p_x153,p_x157,p_x161] p_x162.1 p_x162.2 t_x162 = true := by decide +kernel
-private theorem h_x162 : Closed p_x162 := join p_x162 [⟨p_x155,h_x155⟩,⟨p_x156,h_x156⟩,⟨p_x154,h_x154⟩,⟨p_x153,h_x153⟩,⟨p_x157,h_x157⟩,⟨p_x161,h_x161⟩] t_x162 ok_x162
-set_option maxHeartbeats 4000000 in
-private theorem ok_x163 : check [] p_x163.1 p_x163.2 t_x163 = true := by decide +kernel
-private theorem h_x163 : Closed p_x163 := join p_x163 [] t_x163 ok_x163
-set_option maxHeartbeats 4000000 in
-private theorem ok_x164 : check [] p_x164.1 p_x164.2 t_x164 = true := by decide +kernel
-private theorem h_x164 : Closed p_x164 := join p_x164 [] t_x164 ok_x164
-set_option maxHeartbeats 4000000 in
-private theorem ok_x165 : check [p_x131,p_x130,p_x129,p_x128,p_x135,p_x136,p_x140,p_x162] p_x165.1 p_x165.2 t_x165 = true := by decide +kernel
-private theorem h_x165 : Closed p_x165 := join p_x165 [⟨p_x131,h_x131⟩,⟨p_x130,h_x130⟩,⟨p_x129,h_x129⟩,⟨p_x128,h_x128⟩,⟨p_x135,h_x135⟩,⟨p_x136,h_x136⟩,⟨p_x140,h_x140⟩,⟨p_x162,h_x162⟩] t_x165 ok_x165
-set_option maxHeartbeats 4000000 in
-private theorem ok_x166 : check [p_x164,p_x163] p_x166.1 p_x166.2 t_x166 = true := by decide +kernel
-private theorem h_x166 : Closed p_x166 := join p_x166 [⟨p_x164,h_x164⟩,⟨p_x163,h_x163⟩] t_x166 ok_x166
-set_option maxHeartbeats 4000000 in
-private theorem ok_x167 : check [p_x105,p_x106] p_x167.1 p_x167.2 t_x167 = true := by decide +kernel
-private theorem h_x167 : Closed p_x167 := join p_x167 [⟨p_x105,h_x105⟩,⟨p_x106,h_x106⟩] t_x167 ok_x167
-set_option maxHeartbeats 4000000 in
-private theorem ok_x168 : check [p_x167,p_x109,p_x110,p_x165,p_x166] p_x168.1 p_x168.2 t_x168 = true := by decide +kernel
-private theorem h_x168 : Closed p_x168 := join p_x168 [⟨p_x167,h_x167⟩,⟨p_x109,h_x109⟩,⟨p_x110,h_x110⟩,⟨p_x165,h_x165⟩,⟨p_x166,h_x166⟩] t_x168 ok_x168
-set_option maxHeartbeats 4000000 in
-private theorem ok_x169 : check [p_x168] p_x169.1 p_x169.2 t_x169 = true := by decide +kernel
-private theorem h_x169 : Closed p_x169 := join p_x169 [⟨p_x168,h_x168⟩] t_x169 ok_x169
+private theorem andL {a b : Bool} (h : (a && b) = true) : a = true := (Bool.and_eq_true_iff.mp h).1
+private theorem andR {a b : Bool} (h : (a && b) = true) : b = true := (Bool.and_eq_true_iff.mp h).2
+set_option maxHeartbeats 20000000 in
+private theorem ok_b0 : ((((check [] p_x0.1 p_x0.2 t_x0 && check [] p_x1.1 p_x1.2 t_x1) && check [p_x0,p_x1] p_x2.1 p_x2.2 t_x2) && check [] p_x3.1 p_x3.2 t_x3) && check [] p_x4.1 p_x4.2 t_x4) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b1 : ((((check [p_x3] p_x5.1 p_x5.2 t_x5 && check [] p_x6.1 p_x6.2 t_x6) && check [] p_x7.1 p_x7.2 t_x7) && check [] p_x8.1 p_x8.2 t_x8) && check [p_x4,p_x5] p_x9.1 p_x9.2 t_x9) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b2 : ((((check [] p_x10.1 p_x10.2 t_x10 && check [p_x6,p_x7,p_x9,p_x8] p_x11.1 p_x11.2 t_x11) && check [] p_x12.1 p_x12.2 t_x12) && check [p_x12] p_x13.1 p_x13.2 t_x13) && check [] p_x14.1 p_x14.2 t_x14) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b3 : ((((check [] p_x15.1 p_x15.2 t_x15 && check [] p_x16.1 p_x16.2 t_x16) && check [] p_x17.1 p_x17.2 t_x17) && check [p_x13] p_x18.1 p_x18.2 t_x18) && check [] p_x19.1 p_x19.2 t_x19) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b4 : ((((check [] p_x20.1 p_x20.2 t_x20 && check [] p_x21.1 p_x21.2 t_x21) && check [p_x20,p_x21] p_x22.1 p_x22.2 t_x22) && check [] p_x23.1 p_x23.2 t_x23) && check [p_x23] p_x24.1 p_x24.2 t_x24) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b5 : ((((check [p_x22] p_x25.1 p_x25.2 t_x25 && check [] p_x26.1 p_x26.2 t_x26) && check [p_x26,p_x25,p_x24] p_x27.1 p_x27.2 t_x27) && check [p_x19] p_x28.1 p_x28.2 t_x28) && check [] p_x29.1 p_x29.2 t_x29) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b6 : ((((check [] p_x30.1 p_x30.2 t_x30 && check [] p_x31.1 p_x31.2 t_x31) && check [] p_x32.1 p_x32.2 t_x32) && check [p_x31] p_x33.1 p_x33.2 t_x33) && check [p_x33,p_x32] p_x34.1 p_x34.2 t_x34) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b7 : ((((check [] p_x35.1 p_x35.2 t_x35 && check [] p_x36.1 p_x36.2 t_x36) && check [p_x18,p_x15,p_x16,p_x14,p_x17] p_x37.1 p_x37.2 t_x37) && check [p_x28,p_x29,p_x30,p_x27] p_x38.1 p_x38.2 t_x38) && check [p_x37,p_x38,p_x35,p_x34,p_x36] p_x39.1 p_x39.2 t_x39) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b8 : ((((check [] p_x40.1 p_x40.2 t_x40 && check [p_x11,p_x10] p_x41.1 p_x41.2 t_x41) && check [] p_x42.1 p_x42.2 t_x42) && check [p_x42] p_x43.1 p_x43.2 t_x43) && check [] p_x44.1 p_x44.2 t_x44) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b9 : ((((check [] p_x45.1 p_x45.2 t_x45 && check [p_x44,p_x45] p_x46.1 p_x46.2 t_x46) && check [p_x46] p_x47.1 p_x47.2 t_x47) && check [p_x47] p_x48.1 p_x48.2 t_x48) && check [p_x41,p_x39,p_x40] p_x49.1 p_x49.2 t_x49) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b10 : ((((check [p_x43] p_x50.1 p_x50.2 t_x50 && check [] p_x51.1 p_x51.2 t_x51) && check [] p_x52.1 p_x52.2 t_x52) && check [] p_x53.1 p_x53.2 t_x53) && check [p_x52,p_x53] p_x54.1 p_x54.2 t_x54) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b11 : ((((check [] p_x55.1 p_x55.2 t_x55 && check [] p_x56.1 p_x56.2 t_x56) && check [] p_x57.1 p_x57.2 t_x57) && check [] p_x58.1 p_x58.2 t_x58) && check [p_x58] p_x59.1 p_x59.2 t_x59) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b12 : ((((check [] p_x60.1 p_x60.2 t_x60 && check [p_x59,p_x60] p_x61.1 p_x61.2 t_x61) && check [] p_x62.1 p_x62.2 t_x62) && check [] p_x63.1 p_x63.2 t_x63) && check [p_x62,p_x63] p_x64.1 p_x64.2 t_x64) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b13 : ((((check [p_x57,p_x61] p_x65.1 p_x65.2 t_x65 && check [p_x64] p_x66.1 p_x66.2 t_x66) && check [] p_x67.1 p_x67.2 t_x67) && check [p_x65,p_x66,p_x67] p_x68.1 p_x68.2 t_x68) && check [p_x56,p_x68] p_x69.1 p_x69.2 t_x69) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b14 : ((((check [p_x69] p_x70.1 p_x70.2 t_x70 && check [p_x55,p_x54] p_x71.1 p_x71.2 t_x71) && check [p_x49,p_x50,p_x51,p_x48] p_x72.1 p_x72.2 t_x72) && check [p_x70] p_x73.1 p_x73.2 t_x73) && check [p_x2,p_x72,p_x71,p_x73] p_x74.1 p_x74.2 t_x74) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b15 : ((((check [] p_x75.1 p_x75.2 t_x75 && check [] p_x76.1 p_x76.2 t_x76) && check [] p_x77.1 p_x77.2 t_x77) && check [p_x77] p_x78.1 p_x78.2 t_x78) && check [p_x78] p_x79.1 p_x79.2 t_x79) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b16 : ((((check [] p_x80.1 p_x80.2 t_x80 && check [] p_x81.1 p_x81.2 t_x81) && check [] p_x82.1 p_x82.2 t_x82) && check [] p_x83.1 p_x83.2 t_x83) && check [p_x83] p_x84.1 p_x84.2 t_x84) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b17 : ((((check [] p_x85.1 p_x85.2 t_x85 && check [] p_x86.1 p_x86.2 t_x86) && check [p_x86] p_x87.1 p_x87.2 t_x87) && check [] p_x88.1 p_x88.2 t_x88) && check [p_x85,p_x87] p_x89.1 p_x89.2 t_x89) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b18 : ((((check [p_x88] p_x90.1 p_x90.2 t_x90 && check [p_x79,p_x80,p_x81] p_x91.1 p_x91.2 t_x91) && check [p_x76] p_x92.1 p_x92.2 t_x92) && check [p_x82] p_x93.1 p_x93.2 t_x93) && check [p_x84] p_x94.1 p_x94.2 t_x94) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b19 : ((((check [p_x89,p_x90] p_x95.1 p_x95.2 t_x95 && check [] p_x96.1 p_x96.2 t_x96) && check [p_x96] p_x97.1 p_x97.2 t_x97) && check [] p_x98.1 p_x98.2 t_x98) && check [] p_x99.1 p_x99.2 t_x99) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b20 : ((((check [] p_x100.1 p_x100.2 t_x100 && check [p_x100] p_x101.1 p_x101.2 t_x101) && check [p_x98,p_x97,p_x99] p_x102.1 p_x102.2 t_x102) && check [p_x92,p_x91,p_x93,p_x94,p_x95] p_x103.1 p_x103.2 t_x103) && check [p_x101] p_x104.1 p_x104.2 t_x104) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b21 : ((((check [p_x75,p_x103,p_x102,p_x104] p_x105.1 p_x105.2 t_x105 && check [] p_x106.1 p_x106.2 t_x106) && check [] p_x107.1 p_x107.2 t_x107) && check [p_x107] p_x108.1 p_x108.2 t_x108) && check [p_x108] p_x109.1 p_x109.2 t_x109) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b22 : ((((check [] p_x110.1 p_x110.2 t_x110 && check [] p_x111.1 p_x111.2 t_x111) && check [] p_x112.1 p_x112.2 t_x112) && check [p_x112] p_x113.1 p_x113.2 t_x113) && check [] p_x114.1 p_x114.2 t_x114) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b23 : ((((check [p_x111,p_x113] p_x115.1 p_x115.2 t_x115 && check [] p_x116.1 p_x116.2 t_x116) && check [] p_x117.1 p_x117.2 t_x117) && check [] p_x118.1 p_x118.2 t_x118) && check [] p_x119.1 p_x119.2 t_x119) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b24 : ((((check [p_x119] p_x120.1 p_x120.2 t_x120 && check [] p_x121.1 p_x121.2 t_x121) && check [] p_x122.1 p_x122.2 t_x122) && check [p_x122] p_x123.1 p_x123.2 t_x123) && check [] p_x124.1 p_x124.2 t_x124) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b25 : ((((check [p_x118] p_x125.1 p_x125.2 t_x125 && check [] p_x126.1 p_x126.2 t_x126) && check [p_x124,p_x125,p_x120,p_x121,p_x123] p_x127.1 p_x127.2 t_x127) && check [] p_x128.1 p_x128.2 t_x128) && check [p_x127,p_x126] p_x129.1 p_x129.2 t_x129) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b26 : ((((check [p_x117] p_x130.1 p_x130.2 t_x130 && check [p_x115,p_x114,p_x116] p_x131.1 p_x131.2 t_x131) && check [] p_x132.1 p_x132.2 t_x132) && check [p_x132] p_x133.1 p_x133.2 t_x133) && check [] p_x134.1 p_x134.2 t_x134) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b27 : ((((check [] p_x135.1 p_x135.2 t_x135 && check [p_x133,p_x134] p_x136.1 p_x136.2 t_x136) && check [] p_x137.1 p_x137.2 t_x137) && check [p_x137] p_x138.1 p_x138.2 t_x138) && check [] p_x139.1 p_x139.2 t_x139) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b28 : ((((check [p_x139,p_x138] p_x140.1 p_x140.2 t_x140 && check [] p_x141.1 p_x141.2 t_x141) && check [p_x141] p_x142.1 p_x142.2 t_x142) && check [] p_x143.1 p_x143.2 t_x143) && check [] p_x144.1 p_x144.2 t_x144) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b29 : ((((check [] p_x145.1 p_x145.2 t_x145 && check [] p_x146.1 p_x146.2 t_x146) && check [p_x144] p_x147.1 p_x147.2 t_x147) && check [p_x147,p_x145,p_x146] p_x148.1 p_x148.2 t_x148) && check [p_x142,p_x143] p_x149.1 p_x149.2 t_x149) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b30 : ((((check [p_x149,p_x148] p_x150.1 p_x150.2 t_x150 && check [] p_x151.1 p_x151.2 t_x151) && check [] p_x152.1 p_x152.2 t_x152) && check [p_x151,p_x152] p_x153.1 p_x153.2 t_x153) && check [] p_x154.1 p_x154.2 t_x154) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b31 : ((((check [p_x150] p_x155.1 p_x155.2 t_x155 && check [] p_x156.1 p_x156.2 t_x156) && check [] p_x157.1 p_x157.2 t_x157) && check [] p_x158.1 p_x158.2 t_x158) && check [] p_x159.1 p_x159.2 t_x159) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b32 : ((((check [p_x158] p_x160.1 p_x160.2 t_x160 && check [p_x160,p_x159] p_x161.1 p_x161.2 t_x161) && check [p_x155,p_x156,p_x154,p_x153,p_x157,p_x161] p_x162.1 p_x162.2 t_x162) && check [] p_x163.1 p_x163.2 t_x163) && check [] p_x164.1 p_x164.2 t_x164) = true := by decide +kernel
+set_option maxHeartbeats 20000000 in
+private theorem ok_b33 : ((((check [p_x131,p_x130,p_x129,p_x128,p_x135,p_x136,p_x140,p_x162] p_x165.1 p_x165.2 t_x165 && check [p_x164,p_x163] p_x166.1 p_x166.2 t_x166) && check [p_x105,p_x106] p_x167.1 p_x167.2 t_x167) && check [p_x167,p_x109,p_x110,p_x165,p_x166] p_x168.1 p_x168.2 t_x168) && check [p_x168] p_x169.1 p_x169.2 t_x169) = true := by decide +kernel
+private theorem h_x0 : Closed p_x0 := join p_x0 [] t_x0 (andL (andL (andL (andL ok_b0))))
+private theorem h_x1 : Closed p_x1 := join p_x1 [] t_x1 (andR (andL (andL (andL ok_b0))))
+private theorem h_x2 : Closed p_x2 := join p_x2 [⟨p_x0,h_x0⟩,⟨p_x1,h_x1⟩] t_x2 (andR (andL (andL ok_b0)))
+private theorem h_x3 : Closed p_x3 := join p_x3 [] t_x3 (andR (andL ok_b0))
+private theorem h_x4 : Closed p_x4 := join p_x4 [] t_x4 (andR ok_b0)
+private theorem h_x5 : Closed p_x5 := join p_x5 [⟨p_x3,h_x3⟩] t_x5 (andL (andL (andL (andL ok_b1))))
+private theorem h_x6 : Closed p_x6 := join p_x6 [] t_x6 (andR (andL (andL (andL ok_b1))))
+private theorem h_x7 : Closed p_x7 := join p_x7 [] t_x7 (andR (andL (andL ok_b1)))
+private theorem h_x8 : Closed p_x8 := join p_x8 [] t_x8 (andR (andL ok_b1))
+private theorem h_x9 : Closed p_x9 := join p_x9 [⟨p_x4,h_x4⟩,⟨p_x5,h_x5⟩] t_x9 (andR ok_b1)
+private theorem h_x10 : Closed p_x10 := join p_x10 [] t_x10 (andL (andL (andL (andL ok_b2))))
+private theorem h_x11 : Closed p_x11 := join p_x11 [⟨p_x6,h_x6⟩,⟨p_x7,h_x7⟩,⟨p_x9,h_x9⟩,⟨p_x8,h_x8⟩] t_x11 (andR (andL (andL (andL ok_b2))))
+private theorem h_x12 : Closed p_x12 := join p_x12 [] t_x12 (andR (andL (andL ok_b2)))
+private theorem h_x13 : Closed p_x13 := join p_x13 [⟨p_x12,h_x12⟩] t_x13 (andR (andL ok_b2))
+private theorem h_x14 : Closed p_x14 := join p_x14 [] t_x14 (andR ok_b2)
+private theorem h_x15 : Closed p_x15 := join p_x15 [] t_x15 (andL (andL (andL (andL ok_b3))))
+private theorem h_x16 : Closed p_x16 := join p_x16 [] t_x16 (andR (andL (andL (andL ok_b3))))
+private theorem h_x17 : Closed p_x17 := join p_x17 [] t_x17 (andR (andL (andL ok_b3)))
+private theorem h_x18 : Closed p_x18 := join p_x18 [⟨p_x13,h_x13⟩] t_x18 (andR (andL ok_b3))
+private theorem h_x19 : Closed p_x19 := join p_x19 [] t_x19 (andR ok_b3)
+private theorem h_x20 : Closed p_x20 := join p_x20 [] t_x20 (andL (andL (andL (andL ok_b4))))
+private theorem h_x21 : Closed p_x21 := join p_x21 [] t_x21 (andR (andL (andL (andL ok_b4))))
+private theorem h_x22 : Closed p_x22 := join p_x22 [⟨p_x20,h_x20⟩,⟨p_x21,h_x21⟩] t_x22 (andR (andL (andL ok_b4)))
+private theorem h_x23 : Closed p_x23 := join p_x23 [] t_x23 (andR (andL ok_b4))
+private theorem h_x24 : Closed p_x24 := join p_x24 [⟨p_x23,h_x23⟩] t_x24 (andR ok_b4)
+private theorem h_x25 : Closed p_x25 := join p_x25 [⟨p_x22,h_x22⟩] t_x25 (andL (andL (andL (andL ok_b5))))
+private theorem h_x26 : Closed p_x26 := join p_x26 [] t_x26 (andR (andL (andL (andL ok_b5))))
+private theorem h_x27 : Closed p_x27 := join p_x27 [⟨p_x26,h_x26⟩,⟨p_x25,h_x25⟩,⟨p_x24,h_x24⟩] t_x27 (andR (andL (andL ok_b5)))
+private theorem h_x28 : Closed p_x28 := join p_x28 [⟨p_x19,h_x19⟩] t_x28 (andR (andL ok_b5))
+private theorem h_x29 : Closed p_x29 := join p_x29 [] t_x29 (andR ok_b5)
+private theorem h_x30 : Closed p_x30 := join p_x30 [] t_x30 (andL (andL (andL (andL ok_b6))))
+private theorem h_x31 : Closed p_x31 := join p_x31 [] t_x31 (andR (andL (andL (andL ok_b6))))
+private theorem h_x32 : Closed p_x32 := join p_x32 [] t_x32 (andR (andL (andL ok_b6)))
+private theorem h_x33 : Closed p_x33 := join p_x33 [⟨p_x31,h_x31⟩] t_x33 (andR (andL ok_b6))
+private theorem h_x34 : Closed p_x34 := join p_x34 [⟨p_x33,h_x33⟩,⟨p_x32,h_x32⟩] t_x34 (andR ok_b6)
+private theorem h_x35 : Closed p_x35 := join p_x35 [] t_x35 (andL (andL (andL (andL ok_b7))))
+private theorem h_x36 : Closed p_x36 := join p_x36 [] t_x36 (andR (andL (andL (andL ok_b7))))
+private theorem h_x37 : Closed p_x37 := join p_x37 [⟨p_x18,h_x18⟩,⟨p_x15,h_x15⟩,⟨p_x16,h_x16⟩,⟨p_x14,h_x14⟩,⟨p_x17,h_x17⟩] t_x37 (andR (andL (andL ok_b7)))
+private theorem h_x38 : Closed p_x38 := join p_x38 [⟨p_x28,h_x28⟩,⟨p_x29,h_x29⟩,⟨p_x30,h_x30⟩,⟨p_x27,h_x27⟩] t_x38 (andR (andL ok_b7))
+private theorem h_x39 : Closed p_x39 := join p_x39 [⟨p_x37,h_x37⟩,⟨p_x38,h_x38⟩,⟨p_x35,h_x35⟩,⟨p_x34,h_x34⟩,⟨p_x36,h_x36⟩] t_x39 (andR ok_b7)
+private theorem h_x40 : Closed p_x40 := join p_x40 [] t_x40 (andL (andL (andL (andL ok_b8))))
+private theorem h_x41 : Closed p_x41 := join p_x41 [⟨p_x11,h_x11⟩,⟨p_x10,h_x10⟩] t_x41 (andR (andL (andL (andL ok_b8))))
+private theorem h_x42 : Closed p_x42 := join p_x42 [] t_x42 (andR (andL (andL ok_b8)))
+private theorem h_x43 : Closed p_x43 := join p_x43 [⟨p_x42,h_x42⟩] t_x43 (andR (andL ok_b8))
+private theorem h_x44 : Closed p_x44 := join p_x44 [] t_x44 (andR ok_b8)
+private theorem h_x45 : Closed p_x45 := join p_x45 [] t_x45 (andL (andL (andL (andL ok_b9))))
+private theorem h_x46 : Closed p_x46 := join p_x46 [⟨p_x44,h_x44⟩,⟨p_x45,h_x45⟩] t_x46 (andR (andL (andL (andL ok_b9))))
+private theorem h_x47 : Closed p_x47 := join p_x47 [⟨p_x46,h_x46⟩] t_x47 (andR (andL (andL ok_b9)))
+private theorem h_x48 : Closed p_x48 := join p_x48 [⟨p_x47,h_x47⟩] t_x48 (andR (andL ok_b9))
+private theorem h_x49 : Closed p_x49 := join p_x49 [⟨p_x41,h_x41⟩,⟨p_x39,h_x39⟩,⟨p_x40,h_x40⟩] t_x49 (andR ok_b9)
+private theorem h_x50 : Closed p_x50 := join p_x50 [⟨p_x43,h_x43⟩] t_x50 (andL (andL (andL (andL ok_b10))))
+private theorem h_x51 : Closed p_x51 := join p_x51 [] t_x51 (andR (andL (andL (andL ok_b10))))
+private theorem h_x52 : Closed p_x52 := join p_x52 [] t_x52 (andR (andL (andL ok_b10)))
+private theorem h_x53 : Closed p_x53 := join p_x53 [] t_x53 (andR (andL ok_b10))
+private theorem h_x54 : Closed p_x54 := join p_x54 [⟨p_x52,h_x52⟩,⟨p_x53,h_x53⟩] t_x54 (andR ok_b10)
+private theorem h_x55 : Closed p_x55 := join p_x55 [] t_x55 (andL (andL (andL (andL ok_b11))))
+private theorem h_x56 : Closed p_x56 := join p_x56 [] t_x56 (andR (andL (andL (andL ok_b11))))
+private theorem h_x57 : Closed p_x57 := join p_x57 [] t_x57 (andR (andL (andL ok_b11)))
+private theorem h_x58 : Closed p_x58 := join p_x58 [] t_x58 (andR (andL ok_b11))
+private theorem h_x59 : Closed p_x59 := join p_x59 [⟨p_x58,h_x58⟩] t_x59 (andR ok_b11)
+private theorem h_x60 : Closed p_x60 := join p_x60 [] t_x60 (andL (andL (andL (andL ok_b12))))
+private theorem h_x61 : Closed p_x61 := join p_x61 [⟨p_x59,h_x59⟩,⟨p_x60,h_x60⟩] t_x61 (andR (andL (andL (andL ok_b12))))
+private theorem h_x62 : Closed p_x62 := join p_x62 [] t_x62 (andR (andL (andL ok_b12)))
+private theorem h_x63 : Closed p_x63 := join p_x63 [] t_x63 (andR (andL ok_b12))
+private theorem h_x64 : Closed p_x64 := join p_x64 [⟨p_x62,h_x62⟩,⟨p_x63,h_x63⟩] t_x64 (andR ok_b12)
+private theorem h_x65 : Closed p_x65 := join p_x65 [⟨p_x57,h_x57⟩,⟨p_x61,h_x61⟩] t_x65 (andL (andL (andL (andL ok_b13))))
+private theorem h_x66 : Closed p_x66 := join p_x66 [⟨p_x64,h_x64⟩] t_x66 (andR (andL (andL (andL ok_b13))))
+private theorem h_x67 : Closed p_x67 := join p_x67 [] t_x67 (andR (andL (andL ok_b13)))
+private theorem h_x68 : Closed p_x68 := join p_x68 [⟨p_x65,h_x65⟩,⟨p_x66,h_x66⟩,⟨p_x67,h_x67⟩] t_x68 (andR (andL ok_b13))
+private theorem h_x69 : Closed p_x69 := join p_x69 [⟨p_x56,h_x56⟩,⟨p_x68,h_x68⟩] t_x69 (andR ok_b13)
+private theorem h_x70 : Closed p_x70 := join p_x70 [⟨p_x69,h_x69⟩] t_x70 (andL (andL (andL (andL ok_b14))))
+private theorem h_x71 : Closed p_x71 := join p_x71 [⟨p_x55,h_x55⟩,⟨p_x54,h_x54⟩] t_x71 (andR (andL (andL (andL ok_b14))))
+private theorem h_x72 : Closed p_x72 := join p_x72 [⟨p_x49,h_x49⟩,⟨p_x50,h_x50⟩,⟨p_x51,h_x51⟩,⟨p_x48,h_x48⟩] t_x72 (andR (andL (andL ok_b14)))
+private theorem h_x73 : Closed p_x73 := join p_x73 [⟨p_x70,h_x70⟩] t_x73 (andR (andL ok_b14))
+private theorem h_x74 : Closed p_x74 := join p_x74 [⟨p_x2,h_x2⟩,⟨p_x72,h_x72⟩,⟨p_x71,h_x71⟩,⟨p_x73,h_x73⟩] t_x74 (andR ok_b14)
+private theorem h_x75 : Closed p_x75 := join p_x75 [] t_x75 (andL (andL (andL (andL ok_b15))))
+private theorem h_x76 : Closed p_x76 := join p_x76 [] t_x76 (andR (andL (andL (andL ok_b15))))
+private theorem h_x77 : Closed p_x77 := join p_x77 [] t_x77 (andR (andL (andL ok_b15)))
+private theorem h_x78 : Closed p_x78 := join p_x78 [⟨p_x77,h_x77⟩] t_x78 (andR (andL ok_b15))
+private theorem h_x79 : Closed p_x79 := join p_x79 [⟨p_x78,h_x78⟩] t_x79 (andR ok_b15)
+private theorem h_x80 : Closed p_x80 := join p_x80 [] t_x80 (andL (andL (andL (andL ok_b16))))
+private theorem h_x81 : Closed p_x81 := join p_x81 [] t_x81 (andR (andL (andL (andL ok_b16))))
+private theorem h_x82 : Closed p_x82 := join p_x82 [] t_x82 (andR (andL (andL ok_b16)))
+private theorem h_x83 : Closed p_x83 := join p_x83 [] t_x83 (andR (andL ok_b16))
+private theorem h_x84 : Closed p_x84 := join p_x84 [⟨p_x83,h_x83⟩] t_x84 (andR ok_b16)
+private theorem h_x85 : Closed p_x85 := join p_x85 [] t_x85 (andL (andL (andL (andL ok_b17))))
+private theorem h_x86 : Closed p_x86 := join p_x86 [] t_x86 (andR (andL (andL (andL ok_b17))))
+private theorem h_x87 : Closed p_x87 := join p_x87 [⟨p_x86,h_x86⟩] t_x87 (andR (andL (andL ok_b17)))
+private theorem h_x88 : Closed p_x88 := join p_x88 [] t_x88 (andR (andL ok_b17))
+private theorem h_x89 : Closed p_x89 := join p_x89 [⟨p_x85,h_x85⟩,⟨p_x87,h_x87⟩] t_x89 (andR ok_b17)
+private theorem h_x90 : Closed p_x90 := join p_x90 [⟨p_x88,h_x88⟩] t_x90 (andL (andL (andL (andL ok_b18))))
+private theorem h_x91 : Closed p_x91 := join p_x91 [⟨p_x79,h_x79⟩,⟨p_x80,h_x80⟩,⟨p_x81,h_x81⟩] t_x91 (andR (andL (andL (andL ok_b18))))
+private theorem h_x92 : Closed p_x92 := join p_x92 [⟨p_x76,h_x76⟩] t_x92 (andR (andL (andL ok_b18)))
+private theorem h_x93 : Closed p_x93 := join p_x93 [⟨p_x82,h_x82⟩] t_x93 (andR (andL ok_b18))
+private theorem h_x94 : Closed p_x94 := join p_x94 [⟨p_x84,h_x84⟩] t_x94 (andR ok_b18)
+private theorem h_x95 : Closed p_x95 := join p_x95 [⟨p_x89,h_x89⟩,⟨p_x90,h_x90⟩] t_x95 (andL (andL (andL (andL ok_b19))))
+private theorem h_x96 : Closed p_x96 := join p_x96 [] t_x96 (andR (andL (andL (andL ok_b19))))
+private theorem h_x97 : Closed p_x97 := join p_x97 [⟨p_x96,h_x96⟩] t_x97 (andR (andL (andL ok_b19)))
+private theorem h_x98 : Closed p_x98 := join p_x98 [] t_x98 (andR (andL ok_b19))
+private theorem h_x99 : Closed p_x99 := join p_x99 [] t_x99 (andR ok_b19)
+private theorem h_x100 : Closed p_x100 := join p_x100 [] t_x100 (andL (andL (andL (andL ok_b20))))
+private theorem h_x101 : Closed p_x101 := join p_x101 [⟨p_x100,h_x100⟩] t_x101 (andR (andL (andL (andL ok_b20))))
+private theorem h_x102 : Closed p_x102 := join p_x102 [⟨p_x98,h_x98⟩,⟨p_x97,h_x97⟩,⟨p_x99,h_x99⟩] t_x102 (andR (andL (andL ok_b20)))
+private theorem h_x103 : Closed p_x103 := join p_x103 [⟨p_x92,h_x92⟩,⟨p_x91,h_x91⟩,⟨p_x93,h_x93⟩,⟨p_x94,h_x94⟩,⟨p_x95,h_x95⟩] t_x103 (andR (andL ok_b20))
+private theorem h_x104 : Closed p_x104 := join p_x104 [⟨p_x101,h_x101⟩] t_x104 (andR ok_b20)
+private theorem h_x105 : Closed p_x105 := join p_x105 [⟨p_x75,h_x75⟩,⟨p_x103,h_x103⟩,⟨p_x102,h_x102⟩,⟨p_x104,h_x104⟩] t_x105 (andL (andL (andL (andL ok_b21))))
+private theorem h_x106 : Closed p_x106 := join p_x106 [] t_x106 (andR (andL (andL (andL ok_b21))))
+private theorem h_x107 : Closed p_x107 := join p_x107 [] t_x107 (andR (andL (andL ok_b21)))
+private theorem h_x108 : Closed p_x108 := join p_x108 [⟨p_x107,h_x107⟩] t_x108 (andR (andL ok_b21))
+private theorem h_x109 : Closed p_x109 := join p_x109 [⟨p_x108,h_x108⟩] t_x109 (andR ok_b21)
+private theorem h_x110 : Closed p_x110 := join p_x110 [] t_x110 (andL (andL (andL (andL ok_b22))))
+private theorem h_x111 : Closed p_x111 := join p_x111 [] t_x111 (andR (andL (andL (andL ok_b22))))
+private theorem h_x112 : Closed p_x112 := join p_x112 [] t_x112 (andR (andL (andL ok_b22)))
+private theorem h_x113 : Closed p_x113 := join p_x113 [⟨p_x112,h_x112⟩] t_x113 (andR (andL ok_b22))
+private theorem h_x114 : Closed p_x114 := join p_x114 [] t_x114 (andR ok_b22)
+private theorem h_x115 : Closed p_x115 := join p_x115 [⟨p_x111,h_x111⟩,⟨p_x113,h_x113⟩] t_x115 (andL (andL (andL (andL ok_b23))))
+private theorem h_x116 : Closed p_x116 := join p_x116 [] t_x116 (andR (andL (andL (andL ok_b23))))
+private theorem h_x117 : Closed p_x117 := join p_x117 [] t_x117 (andR (andL (andL ok_b23)))
+private theorem h_x118 : Closed p_x118 := join p_x118 [] t_x118 (andR (andL ok_b23))
+private theorem h_x119 : Closed p_x119 := join p_x119 [] t_x119 (andR ok_b23)
+private theorem h_x120 : Closed p_x120 := join p_x120 [⟨p_x119,h_x119⟩] t_x120 (andL (andL (andL (andL ok_b24))))
+private theorem h_x121 : Closed p_x121 := join p_x121 [] t_x121 (andR (andL (andL (andL ok_b24))))
+private theorem h_x122 : Closed p_x122 := join p_x122 [] t_x122 (andR (andL (andL ok_b24)))
+private theorem h_x123 : Closed p_x123 := join p_x123 [⟨p_x122,h_x122⟩] t_x123 (andR (andL ok_b24))
+private theorem h_x124 : Closed p_x124 := join p_x124 [] t_x124 (andR ok_b24)
+private theorem h_x125 : Closed p_x125 := join p_x125 [⟨p_x118,h_x118⟩] t_x125 (andL (andL (andL (andL ok_b25))))
+private theorem h_x126 : Closed p_x126 := join p_x126 [] t_x126 (andR (andL (andL (andL ok_b25))))
+private theorem h_x127 : Closed p_x127 := join p_x127 [⟨p_x124,h_x124⟩,⟨p_x125,h_x125⟩,⟨p_x120,h_x120⟩,⟨p_x121,h_x121⟩,⟨p_x123,h_x123⟩] t_x127 (andR (andL (andL ok_b25)))
+private theorem h_x128 : Closed p_x128 := join p_x128 [] t_x128 (andR (andL ok_b25))
+private theorem h_x129 : Closed p_x129 := join p_x129 [⟨p_x127,h_x127⟩,⟨p_x126,h_x126⟩] t_x129 (andR ok_b25)
+private theorem h_x130 : Closed p_x130 := join p_x130 [⟨p_x117,h_x117⟩] t_x130 (andL (andL (andL (andL ok_b26))))
+private theorem h_x131 : Closed p_x131 := join p_x131 [⟨p_x115,h_x115⟩,⟨p_x114,h_x114⟩,⟨p_x116,h_x116⟩] t_x131 (andR (andL (andL (andL ok_b26))))
+private theorem h_x132 : Closed p_x132 := join p_x132 [] t_x132 (andR (andL (andL ok_b26)))
+private theorem h_x133 : Closed p_x133 := join p_x133 [⟨p_x132,h_x132⟩] t_x133 (andR (andL ok_b26))
+private theorem h_x134 : Closed p_x134 := join p_x134 [] t_x134 (andR ok_b26)
+private theorem h_x135 : Closed p_x135 := join p_x135 [] t_x135 (andL (andL (andL (andL ok_b27))))
+private theorem h_x136 : Closed p_x136 := join p_x136 [⟨p_x133,h_x133⟩,⟨p_x134,h_x134⟩] t_x136 (andR (andL (andL (andL ok_b27))))
+private theorem h_x137 : Closed p_x137 := join p_x137 [] t_x137 (andR (andL (andL ok_b27)))
+private theorem h_x138 : Closed p_x138 := join p_x138 [⟨p_x137,h_x137⟩] t_x138 (andR (andL ok_b27))
+private theorem h_x139 : Closed p_x139 := join p_x139 [] t_x139 (andR ok_b27)
+private theorem h_x140 : Closed p_x140 := join p_x140 [⟨p_x139,h_x139⟩,⟨p_x138,h_x138⟩] t_x140 (andL (andL (andL (andL ok_b28))))
+private theorem h_x141 : Closed p_x141 := join p_x141 [] t_x141 (andR (andL (andL (andL ok_b28))))
+private theorem h_x142 : Closed p_x142 := join p_x142 [⟨p_x141,h_x141⟩] t_x142 (andR (andL (andL ok_b28)))
+private theorem h_x143 : Closed p_x143 := join p_x143 [] t_x143 (andR (andL ok_b28))
+private theorem h_x144 : Closed p_x144 := join p_x144 [] t_x144 (andR ok_b28)
+private theorem h_x145 : Closed p_x145 := join p_x145 [] t_x145 (andL (andL (andL (andL ok_b29))))
+private theorem h_x146 : Closed p_x146 := join p_x146 [] t_x146 (andR (andL (andL (andL ok_b29))))
+private theorem h_x147 : Closed p_x147 := join p_x147 [⟨p_x144,h_x144⟩] t_x147 (andR (andL (andL ok_b29)))
+private theorem h_x148 : Closed p_x148 := join p_x148 [⟨p_x147,h_x147⟩,⟨p_x145,h_x145⟩,⟨p_x146,h_x146⟩] t_x148 (andR (andL ok_b29))
+private theorem h_x149 : Closed p_x149 := join p_x149 [⟨p_x142,h_x142⟩,⟨p_x143,h_x143⟩] t_x149 (andR ok_b29)
+private theorem h_x150 : Closed p_x150 := join p_x150 [⟨p_x149,h_x149⟩,⟨p_x148,h_x148⟩] t_x150 (andL (andL (andL (andL ok_b30))))
+private theorem h_x151 : Closed p_x151 := join p_x151 [] t_x151 (andR (andL (andL (andL ok_b30))))
+private theorem h_x152 : Closed p_x152 := join p_x152 [] t_x152 (andR (andL (andL ok_b30)))
+private theorem h_x153 : Closed p_x153 := join p_x153 [⟨p_x151,h_x151⟩,⟨p_x152,h_x152⟩] t_x153 (andR (andL ok_b30))
+private theorem h_x154 : Closed p_x154 := join p_x154 [] t_x154 (andR ok_b30)
+private theorem h_x155 : Closed p_x155 := join p_x155 [⟨p_x150,h_x150⟩] t_x155 (andL (andL (andL (andL ok_b31))))
+private theorem h_x156 : Closed p_x156 := join p_x156 [] t_x156 (andR (andL (andL (andL ok_b31))))
+private theorem h_x157 : Closed p_x157 := join p_x157 [] t_x157 (andR (andL (andL ok_b31)))
+private theorem h_x158 : Closed p_x158 := join p_x158 [] t_x158 (andR (andL ok_b31))
+private theorem h_x159 : Closed p_x159 := join p_x159 [] t_x159 (andR ok_b31)
+private theorem h_x160 : Closed p_x160 := join p_x160 [⟨p_x158,h_x158⟩] t_x160 (andL (andL (andL (andL ok_b32))))
+private theorem h_x161 : Closed p_x161 := join p_x161 [⟨p_x160,h_x160⟩,⟨p_x159,h_x159⟩] t_x161 (andR (andL (andL (andL ok_b32))))
+private theorem h_x162 : Closed p_x162 := join p_x162 [⟨p_x155,h_x155⟩,⟨p_x156,h_x156⟩,⟨p_x154,h_x154⟩,⟨p_x153,h_x153⟩,⟨p_x157,h_x157⟩,⟨p_x161,h_x161⟩] t_x162 (andR (andL (andL ok_b32)))
+private theorem h_x163 : Closed p_x163 := join p_x163 [] t_x163 (andR (andL ok_b32))
+private theorem h_x164 : Closed p_x164 := join p_x164 [] t_x164 (andR ok_b32)
+private theorem h_x165 : Closed p_x165 := join p_x165 [⟨p_x131,h_x131⟩,⟨p_x130,h_x130⟩,⟨p_x129,h_x129⟩,⟨p_x128,h_x128⟩,⟨p_x135,h_x135⟩,⟨p_x136,h_x136⟩,⟨p_x140,h_x140⟩,⟨p_x162,h_x162⟩] t_x165 (andL (andL (andL (andL ok_b33))))
+private theorem h_x166 : Closed p_x166 := join p_x166 [⟨p_x164,h_x164⟩,⟨p_x163,h_x163⟩] t_x166 (andR (andL (andL (andL ok_b33))))
+private theorem h_x167 : Closed p_x167 := join p_x167 [⟨p_x105,h_x105⟩,⟨p_x106,h_x106⟩] t_x167 (andR (andL (andL ok_b33)))
+private theorem h_x168 : Closed p_x168 := join p_x168 [⟨p_x167,h_x167⟩,⟨p_x109,h_x109⟩,⟨p_x110,h_x110⟩,⟨p_x165,h_x165⟩,⟨p_x166,h_x166⟩] t_x168 (andR (andL ok_b33))
+private theorem h_x169 : Closed p_x169 := join p_x169 [⟨p_x168,h_x168⟩] t_x169 (andR ok_b33)
 end OMA.ElevenGuidedChunks
 
 namespace OMA.Eleven3147Triples
@@ -5209,11 +4869,11 @@ def fullCheck (parts : List ℕ) (leaf : Node → Bool) : Bool :=
   let s0 := root parts
   accepts 26 s0 (fun i => (i == 61 || i == 71) && level2Check leaf i (after s0 i))
 
-set_option maxHeartbeats 12000000 in
-private theorem chk211 : fullCheck [2,1,1] closeLeaf211 = true := by decide +kernel
+set_option maxHeartbeats 24000000 in
+private theorem chkBoth : (fullCheck [2,1,1] closeLeaf211 && fullCheck [1,1,1,1] closeLeaf1111) = true := by decide +kernel
 
-set_option maxHeartbeats 12000000 in
-private theorem chk1111 : fullCheck [1,1,1,1] closeLeaf1111 = true := by decide +kernel
+private theorem chk211 : fullCheck [2,1,1] closeLeaf211 = true := (Bool.and_eq_true_iff.mp chkBoth).1
+private theorem chk1111 : fullCheck [1,1,1,1] closeLeaf1111 = true := (Bool.and_eq_true_iff.mp chkBoth).2
 
 private theorem same_node_eq {a b : Node} (h : ElevenGuidedChunks.same (77, a) (77, b) = true) :
     a = b := by
