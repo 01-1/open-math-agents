@@ -687,7 +687,10 @@ theorem one_point_arithmetic (r s n d c : ℤ)
     have hb' : (2*n+1)*R+(2*n-s*s)*D ≤ n*(n-1) := by
       have hb0 : (2*n+1)*R+(2*n+1-d-c)*D ≤ n*(n-1) := by
         simpa only [R,D,mul_assoc] using hb
-      exact (add_le_add_left hB ((2*n+1)*R)).trans hb0
+      calc
+        _ ≤ (2*n+1)*R+(2*n+1-d-c)*D := by
+          simpa only [add_comm] using (add_le_add_left hB ((2*n+1)*R))
+        _ ≤ _ := hb0
     have hpL : 0 < (2*l+1)*R+(2*l-s*s)*D-l*(l-1) := by
       have hs : s = r+1 ∨ s = r+2 ∨ s = r+3 := by omega
       rcases hs with e | e | e
@@ -709,7 +712,10 @@ theorem one_point_arithmetic (r s n d c : ℤ)
     have hb' : (2*n+1)*R+(n+2-2*s)*D ≤ n*(n-1) := by
       have hb0 : (2*n+1)*R+(2*n+1-d-c)*D ≤ n*(n-1) := by
         simpa only [R,D,mul_assoc] using hb
-      exact (add_le_add_left hB ((2*n+1)*R)).trans hb0
+      calc
+        _ ≤ (2*n+1)*R+(2*n+1-d-c)*D := by
+          simpa only [add_comm] using (add_le_add_left hB ((2*n+1)*R))
+        _ ≤ _ := hb0
     have hpL : 0 < (2*l+1)*R+(l+2-2*s)*D-l*(l-1) := by
       simpa only [l,R,D,mul_assoc] using large_lo r s hr hs
     have hpH : 0 < (2*h+1)*R+(h+2-2*s)*D-h*(h-1) := by
@@ -762,9 +768,11 @@ lemma contradict_point_budget {n r d : ℕ} (hr : 3 ≤ r) (hrn : r ≤ n)
   have hloI : (2*(s : ℤ)-1)*((r : ℤ)-1)+1 ≤ (n : ℤ) := by
     simp only [Nat.cast_one] at hdivI
     calc
-      _ ≤ (d : ℤ)*((r : ℤ)-1)+1 := add_le_add_right hprod 1
+      _ ≤ (d : ℤ)*((r : ℤ)-1)+1 := by
+        simpa only [add_comm] using (add_le_add_right hprod (1 : ℤ))
       _ = ((d : ℤ)-1)*((r : ℤ)-1)+(r : ℤ) := by ring
-      _ ≤ ((n : ℤ)-(r : ℤ))+(r : ℤ) := add_le_add_right hdivI (r : ℤ)
+      _ ≤ ((n : ℤ)-(r : ℤ))+(r : ℤ) := by
+        simpa only [add_comm] using (add_le_add_right hdivI (r : ℤ))
       _ = (n : ℤ) := by ring
   have hhiI : (n : ℤ) ≤ 2*(r : ℤ)*((s : ℤ)-1) := by
     have hhi' : (n : ℤ) ≤ 2*(r : ℤ)*(k : ℤ) := by exact_mod_cast hhi
