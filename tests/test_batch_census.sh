@@ -9,7 +9,8 @@ now=$(date -u +%s); cursor=$(( now - 3600 ))
 iso() { date -u -d "@$1" +%Y-%m-%dT%H:%M:%SZ; }
 H1=$(printf 'a%.0s' {1..40}); H2=$(printf 'b%.0s' {1..40}); H3=$(printf 'c%.0s' {1..40}); H4=$(printf 'd%.0s' {1..40})
 H5=$(printf 'e%.0s' {1..40}); H6=$(printf 'f%.0s' {1..40}); H7=$(printf '7%.0s' {1..40}); H8=$(printf '8%.0s' {1..40})
-export H4 H5 H6 H7 H8
+H9=$(printf '9%.0s' {1..40})
+export H4 H5 H6 H7 H8 H9
 export GAP_START=$(( cursor + 900 )) FIXTURE_NOW=$now REAL_DATE
 REAL_DATE=$(command -v date)
 # The previous census has a known rejection outside the look-back.
@@ -177,9 +178,9 @@ fi
   sed '/^case "$CMD" in/,$d' "$repo/tools/batch_check.sh" > "$T/shard.sh"
   source "$T/shard.sh"
   printf '%s\t%s\t%s\t1\tproofs/%s.lean\t1\n' \
-    m7 "$H6" 1 a m8 "$H6" 2 a m9 "$H7" 3 b m10 "$H4" 4 c m21 "$H8" 5 d m22 "$H5" 6 e > "$BC/meta.tsv"
+    m7 "$H6" 1 a m8 "$H6" 2 a m9 "$H7" 3 b m10 "$H4" 4 c m21 "$H8" 5 d m22 "$H5" 6 e m23 "$H9" 7 g > "$BC/meta.tsv"
   git() {
-    for item in "7 $H6" "8 $H6" "9 $H7" "10 $H4" "21 $H8" "22 $H5"; do
+    for item in "7 $H6" "8 $H6" "9 $H7" "10 $H4" "21 $H8" "22 $H5" "23 $H9"; do
       read -r pr head <<< "$item"
       printf '%s\trefs/pull/%s/head\nm%s\trefs/pull/%s/merge\n' "$head" "$pr" "$pr" "$pr"
     done
@@ -187,10 +188,23 @@ fi
   refresh_worker_main() { LAST_MAIN=$now; }
   describe() { :; }
   prepare() { mkdir -p "$1"; echo '{"verdict":"accepted"}' > "$1/verdict.json"; }
-  worker
-  [[ $(jq -cs 'map(.pr)' "$BC/verdicts.jsonl") == '[10]' ]]
+  worker > "$T/worker.log" 2>&1 || { cat "$T/worker.log"; exit 1; }
+  # Only the first four picks are looked up (those that fail the lookup are deferred, #10 passes it). After that the
+  # shard goes on without lookups instead of stopping: at least one head that was never looked up is checked. #22
+  # was rejected in the history read and is never picked or looked up.
   [[ $(grep -c 'head_sha=' "$T/calls") == 4 ]]
+  while IFS=$'\t' read -r pr head; do grep -q "head_sha=$head" "$T/calls"; done < "$BC/deferred.tsv"
   ! grep -q "head_sha=$H5" "$T/calls"
+  checked=$(jq -r '.pr' "$BC/verdicts.jsonl" | sort -n | tr '\n' ' ')
+  [[ " $checked" == *" 10 "* && " $checked" != *" 22 "* ]]
+  unlooked=0
+  for pr in $checked; do
+    ! grep -q "^$pr	" "$BC/deferred.tsv" || { echo "deferred #$pr was checked" >&2; exit 1; }
+    head=$(awk -v m="m$pr" '$1 == m {print $2}' "$BC/meta.tsv")
+    grep -q "head_sha=$head" "$T/calls" || unlooked=$(( unlooked + 1 ))
+  done
+  (( unlooked >= 1 ))
+  grep -q "exact-head lookups used up; checking without them" "$T/worker.log"
 )
 run env CHECKPOINT_ZIP="$T/interrupted.zip"
 grep -q "^7	$H6	" "$T/out/rej.tsv"
