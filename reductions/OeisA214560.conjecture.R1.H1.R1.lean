@@ -15,6 +15,13 @@ power of two. A weighted count of binary words shows that the roots whose
 squares have at most floor(11 * floor(log base 2 of n) / 50) zeros have
 natural density zero.
 
+The two-zero classification below uses the exponent bound in the
+Ramanujan–Nagell theorem. Barinder S. Banwait formalized this theorem, and
+@DomTheDeveloper identified its exact application in desk note #465465.
+For exactly three zeros, an unconditional certificate covers all roots
+below 2^64. It checks each position of the missing digit by modular
+arithmetic and exact inequalities between consecutive squares.
+
 The parent reduction is due to @BetAdmin237. @SantaDemolisher observed in
 desk note #487623 that fixed offsets from a power of two force zeros in the
 low block. The congruence estimate here also applies to growing offsets.
@@ -22,6 +29,7 @@ low block. The congruence estimate here also applies to growing offsets.
 
 -- Credit: @csjune
 -- uses note #487623
+-- uses note #465465
 
 namespace OMA.R_OeisA214560_conjecture_R1_H1_R1
 
@@ -321,17 +329,333 @@ theorem density_zero_eleven_fiftieths :
   exact weighted_density_zero (t := 8) (c := 255 * 2^42) (by decide) (by decide)
     (by decide) (by decide)
 
+theorem all_ones_value (L : List ℕ) (hd : ∀ i ∈ L, i < 2) (hz : L.count 0 = 0) :
+    Nat.ofDigits 2 L + 1 = 2 ^ L.length := by
+  induction L with
+  | nil => simp
+  | cons d L ih =>
+    have hlt := hd d (by simp)
+    have hne : d ≠ 0 := by rintro rfl; simp at hz
+    have heq : d = 1 := by omega
+    subst d
+    have hr := ih (fun i hi => hd i (List.mem_cons_of_mem _ hi)) (by simpa using hz)
+    rw [Nat.ofDigits_cons, List.length_cons, pow_succ, ← hr]
+    omega
+
+theorem odd_square_mod_eight {n : ℕ} (hn : n % 2 = 1) : n ^ 2 % 8 = 1 := by
+  have hh : n % 8 = 1 ∨ n % 8 = 3 ∨ n % 8 = 5 ∨ n % 8 = 7 := by omega
+  rw [Nat.pow_mod]
+  rcases hh with h | h | h | h <;> rw [h]
+
+theorem odd_square_count {n : ℕ} (hn : 1 < n) (ho : n % 2 = 1) :
+    OeisA214560.a n = 2 + (Nat.digits 2 (n ^ 2 / 8)).count 0 := by
+  have hn3 : 3 ≤ n := by omega
+  have h8 : 2 ^ 3 ≤ n ^ 2 := by nlinarith
+  rw [OeisA214560.a, if_neg (by omega), binary_count_split h8]
+  change (Nat.digits 2 (n ^ 2 % 8)).count 0 + (3 - (Nat.digits 2 (n ^ 2 % 8)).length) +
+    (Nat.digits 2 (n ^ 2 / 8)).count 0 = _
+  rw [odd_square_mod_eight ho]
+  rfl
+
+theorem two_le_square_count {n : ℕ} (hn : 2 ≤ n) : 2 ≤ OeisA214560.a n := by
+  by_cases h : n % 2 = 1
+  · rw [odd_square_count hn h]
+    omega
+  · have he : n = 2 * (n / 2) := by omega
+    conv_rhs => rw [he, OMA.R_OeisA214560_conjecture_R1.a_two_mul _ (by omega)]
+    omega
+
+theorem low_zero_ramanujan {n : ℕ} (hn : 2 < n) (hz : OeisA214560.a n ≤ 2) :
+    ∃ k : ℕ, n ^ 2 + 7 = 2 ^ (k + 3) := by
+  have ho : n % 2 = 1 := by
+    by_contra h
+    have he : n = 2 * (n / 2) := by omega
+    have hq := two_le_square_count (show 2 ≤ n / 2 by omega)
+    conv_lhs at hz => rw [he, OMA.R_OeisA214560_conjecture_R1.a_two_mul _ (by omega)]
+    omega
+  have he := odd_square_count (by omega : 1 < n) ho
+  have hq := all_ones_value (Nat.digits 2 (n ^ 2 / 8))
+    (fun _ h => Nat.digits_lt_base (by decide) h) (by omega)
+  rw [Nat.ofDigits_digits] at hq
+  have hm := odd_square_mod_eight ho
+  refine ⟨(Nat.digits 2 (n ^ 2 / 8)).length, ?_⟩
+  rw [pow_add, ← hq]
+  omega
+
+set_option maxRecDepth 8192 in
+/-- The exponent bound in the Ramanujan–Nagell theorem suffices to classify
+every root, including the sequence's special value at zero. -/
+theorem low_zero_classification
+    (hRN : ∀ t k : ℕ, t ^ 2 + 7 = 2 ^ (k + 3) → k ≤ 12) (n : ℕ) :
+    OeisA214560.a n ≤ 2 ↔ n ∈ ([0, 1, 2, 3, 5, 11, 181] : List ℕ) := by
+  constructor
+  · intro h
+    by_cases hn : 2 < n
+    · obtain ⟨k, hk⟩ := low_zero_ramanujan hn h
+      have hb := hRN n k hk
+      have hp : 2 ^ (k + 3) ≤ (2 : ℕ) ^ 15 := Nat.pow_le_pow_right (by decide) (by omega)
+      have hn' : n < 182 := by
+        by_contra! hh
+        have hc := Nat.pow_le_pow_left hh 2
+        norm_num at hc hp
+        omega
+      have hf : ∀ t : Fin 182, OeisA214560.a t ≤ 2 →
+          t.val ∈ ([0, 1, 2, 3, 5, 11, 181] : List ℕ) := by decide
+      exact hf ⟨n, hn'⟩ h
+    · interval_cases n <;> simp
+  · intro h
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at h
+    rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide
+
+theorem one_zero_value (L : List ℕ) (hd : ∀ i ∈ L, i < 2) (hz : L.count 0 = 1) :
+    ∃ e < L.length, Nat.ofDigits 2 L + 1 + 2 ^ e = 2 ^ L.length := by
+  induction L with
+  | nil => simp at hz
+  | cons d L ih =>
+    have hlt := hd d (by simp)
+    have htail (i) (hi : i ∈ L) := hd i (List.mem_cons_of_mem _ hi)
+    rcases (show d = 0 ∨ d = 1 by omega) with rfl | rfl
+    · have h0 : L.count 0 = 0 := by simpa using hz
+      have h := all_ones_value L htail h0
+      refine ⟨0, by simp, ?_⟩
+      rw [Nat.ofDigits_cons, List.length_cons, pow_succ, ← h]
+      omega
+    · obtain ⟨e, he, hv⟩ := ih htail (by simpa using hz)
+      refine ⟨e + 1, by simpa using he, ?_⟩
+      rw [Nat.ofDigits_cons, List.length_cons, pow_succ, pow_succ, ← hv]
+      omega
+
+theorem three_zero_shape {n : ℕ} (hz : OeisA214560.a n = 3) :
+    ∃ e, e + 1 < (Nat.digits 2 (n ^ 2 / 8)).length ∧
+      n ^ 2 + 7 + 2 ^ (e + 3) = 2 ^ ((Nat.digits 2 (n ^ 2 / 8)).length + 3) := by
+  have hn : 2 < n := by
+    by_contra! h
+    interval_cases n <;> contradiction
+  have ho : n % 2 = 1 := by
+    by_contra h
+    have he : n = 2 * (n / 2) := by omega
+    have hq := two_le_square_count (show 2 ≤ n / 2 by omega)
+    conv_lhs at hz => rw [he, OMA.R_OeisA214560_conjecture_R1.a_two_mul _ (by omega)]
+    omega
+  have hc := odd_square_count (by omega : 1 < n) ho
+  obtain ⟨e, he, hv⟩ := one_zero_value (Nat.digits 2 (n ^ 2 / 8))
+    (fun _ hi => Nat.digits_lt_base (by decide) hi) (by omega)
+  rw [Nat.ofDigits_digits] at hv
+  refine ⟨e, ?_, ?_⟩
+  · by_contra! h
+    have heq : (Nat.digits 2 (n ^ 2 / 8)).length = e + 1 := by omega
+    rw [heq, pow_succ 2 e] at hv
+    have hlen := (Nat.digits_length_le_iff (by decide : 1 < 2) (n ^ 2 / 8)).2
+      (show n ^ 2 / 8 < 2 ^ e by omega)
+    omega
+  · have hm := odd_square_mod_eight ho
+    rw [pow_add, pow_add, ← hv]
+    omega
+
+theorem lift_ascending {a n k : ℕ} (hle : a ≤ n) (ha : Odd a) (hn : Odd n)
+    (hs : n ^ 2 ≡ a ^ 2 [MOD 2 ^ (k + 2)]) :
+    n ≡ a [MOD 2 ^ (k + 1)] ∨ 2 ^ (k + 1) ∣ n + a := by
+  have ha2 := Nat.odd_iff.mp ha
+  have hn2 := Nat.odd_iff.mp hn
+  let u := (n - a) / 2
+  let v := (n + a) / 2
+  have hnu : n = a + 2*u := by dsimp [u]; omega
+  have hv : v = a + u := by dsimp [u, v]; omega
+  have hn2a : n ^ 2 = a ^ 2 + 4 * (u*v) := by rw [hnu, hv]; ring
+  have hd := (Nat.modEq_iff_dvd' (Nat.pow_le_pow_left hle 2)).mp hs.symm
+  rw [hn2a, Nat.add_sub_cancel_left] at hd
+  have hd4 : 4 * 2 ^ k ∣ 4 * (u*v) := by
+    simpa only [pow_add, show (2:ℕ)^2 = 4 by decide, Nat.mul_comm (2^k) 4] using hd
+  have huv := Nat.dvd_of_mul_dvd_mul_left (by decide : 0 < 4) hd4
+  have hor : Odd u ∨ Odd v := by simp only [Nat.odd_iff]; omega
+  rcases hor with hu | hodd
+  · right
+    obtain ⟨t, ht⟩ := (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hu)).dvd_of_dvd_mul_left huv
+    refine ⟨t, ?_⟩
+    calc n + a = 2 * v := by omega
+         _ = 2 ^ (k+1) * t := by rw [ht, pow_succ]; ring
+  · left
+    apply Nat.ModEq.symm
+    apply (Nat.modEq_iff_dvd' hle).2
+    obtain ⟨t, ht⟩ := (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd)).dvd_of_dvd_mul_right huv
+    refine ⟨t, ?_⟩
+    calc n - a = 2 * u := by omega
+         _ = 2 ^ (k+1) * t := by rw [ht, pow_succ]; ring
+
+theorem signed_square_lift {n a k : ℕ} (hn : Odd n) (ha : Odd a)
+    (hs : n ^ 2 ≡ a ^ 2 [MOD 2 ^ (k + 1)]) :
+    n ≡ a [MOD 2 ^ k] ∨ 2 ^ k ∣ n+a := by
+  cases k with
+  | zero => simp
+  | succ k =>
+    rcases le_total a n with h | h
+    · exact lift_ascending h ha hn hs
+    · rcases lift_ascending h hn ha hs.symm with he | he
+      · exact Or.inl he.symm
+      · exact Or.inr (by simpa only [Nat.add_comm] using he)
+
+theorem small_deficit_unique {n m B C u v : ℕ}
+    (hn : B ≤ 2*n) (hm : B ≤ 2*m) (hu : u ≤ B) (hv : v ≤ B)
+    (he : n ^ 2 + u = C) (hf : m ^ 2 + v = C) : n = m := by
+  rcases lt_trichotomy n m with h | h | h
+  · have hh := Nat.pow_le_pow_left (show n+1 ≤ m by omega) 2
+    nlinarith
+  · exact h
+  · have hh := Nat.pow_le_pow_left (show m+1 ≤ n by omega) 2
+    nlinarith
+
+/-- When the missing exponent is small, any root is the integer square root
+of the top of the candidate interval. -/
+theorem small_missing_candidate {n k e h : ℕ} (he : 3 ≤ e) (eh : e ≤ h)
+    (hn : 2 ^ h ≤ 2*n) (hs : n ^ 2 + 7 + 2 ^ e = 2 ^ k) :
+    n = Nat.sqrt (2 ^ k - 15) := by
+  have h₁ : 8 ≤ 2 ^ e := Nat.pow_le_pow_right (by decide : 0 < 2) he
+  have h₂ : 2 ^ e ≤ 2 ^ h := Nat.pow_le_pow_right (by decide) eh
+  apply Nat.eq_sqrt'.2
+  constructor
+  · omega
+  · have hnext : (n+1)^2 = n^2 + 2*n + 1 := by ring
+    omega
+
+theorem signed_residue_indices {n a D : ℕ} (hD : 0 < D) (ha : a < D) (hn : n < 4*D)
+    (hc : n ≡ a [MOD D] ∨ D ∣ n+a) :
+    ∃ t < 4, n = a + t*D ∨ n = (D-a) % D + t*D := by
+  refine ⟨n/D, (Nat.div_lt_iff_lt_mul hD).2 hn, ?_⟩
+  have hsum := Nat.mod_add_div n D
+  rw [Nat.mul_comm D] at hsum
+  rcases hc with hp | hm
+  · left
+    have hval : n % D = a % D := hp
+    rw [Nat.mod_eq_of_lt ha] at hval
+    rw [← hval]
+    exact hsum.symm
+  · right
+    have hneg : n ≡ D-a [MOD D] := Nat.ModEq.add_right_cancel' a
+      ((Nat.modEq_zero_iff_dvd.mpr hm).trans
+        (Nat.modEq_zero_iff_dvd.mpr (show D ∣ D-a+a by rw [Nat.sub_add_cancel ha.le])).symm)
+    have heq : n % D = (D-a) % D := hneg
+    rw [← heq]
+    exact hsum.symm
+
+/-- Above the midpoint exponent, eight explicitly indexed residues cover
+all roots in the band. A single root of -7 modulo the power of two supplies
+representatives for every square root. -/
+theorem large_missing_candidates {n a k e h : ℕ} (hn : Odd n) (ha : Odd a)
+    (haD : a < 2 ^ h) (hbound : n < 4 * 2 ^ h)
+    (he : h + 1 ≤ e) (hk : h + 1 ≤ k) (hr : 2 ^ (h+1) ∣ a ^ 2 + 7)
+    (hs : n ^ 2 + 7 + 2 ^ e = 2 ^ k) :
+    ∃ t < 4, n = a + t * 2 ^ h ∨ n = (2 ^ h - a) % 2 ^ h + t * 2 ^ h := by
+  have hp : 2 ^ (h+1) ∣ n ^ 2 + 7 + 2 ^ e := hs ▸ pow_dvd_pow 2 hk
+  have hd := (Nat.dvd_add_iff_left (pow_dvd_pow 2 he)).2 hp
+  have hm : n ^ 2 ≡ a ^ 2 [MOD 2 ^ (h+1)] := Nat.ModEq.add_right_cancel' 7
+    ((Nat.modEq_zero_iff_dvd.mpr hd).trans (Nat.modEq_zero_iff_dvd.mpr hr).symm)
+  exact signed_residue_indices (by positivity) haD hbound (signed_square_lift hn ha hm)
+
+/-- If a square root of -7 is known modulo 2^(s+3), one parity test lifts
+it by another binary digit. The quotient is carried along exactly. -/
+theorem minus_seven_next {a q s : ℕ} (ha : Odd a)
+    (he : a ^ 2 + 7 = 2 ^ (s+3) * q) :
+    let a' := if q % 2 = 0 then a else a + 2 ^ (s+2)
+    let q' := if q % 2 = 0 then q/2 else (q+a+2^(s+1))/2
+    a' ^ 2 + 7 = 2 ^ (s+4) * q' := by
+  by_cases hq : q % 2 = 0
+  · simp only [hq, ↓reduceIte]
+    calc a^2 + 7 = 2^(s+3) * q := he
+         _ = 2^(s+3) * (2*(q/2)) := by congr 1; omega
+         _ = 2^(s+4) * (q/2) := by rw [show s+4 = (s+3)+1 by omega, pow_succ]; ring
+  · simp only [hq, ↓reduceIte]
+    have hao := Nat.odd_iff.mp ha
+    have hh : 2 ∣ 2^(s+1) := dvd_pow_self _ (by omega)
+    have hq' : q + a + 2^(s+1) = 2*((q+a+2^(s+1))/2) := by omega
+    calc
+      (a+2^(s+2))^2 + 7 = (a^2+7) + 2*a*2^(s+2) + (2^(s+2))^2 := by ring
+      _ = 2^(s+3) * (q+a+2^(s+1)) := by rw [he]; simp only [pow_add]; ring
+      _ = 2^(s+4) * ((q+a+2^(s+1))/2) := by
+        conv_lhs => rw [hq']
+        rw [show s+4 = (s+3)+1 by omega, pow_succ]; ring
+
+/-- Bits of each mask indicate exactly which residues can be squares.
+The two finite verifications cover a complete period for arbitrary roots. -/
+theorem square_sieve (n : ℕ) :
+    (0x1808328041100a409042218213 : ℕ).testBit (n ^ 2 % 105) = true ∧
+    (0x24420611901906682501a304500ec1521b : ℕ).testBit (n ^ 2 % 143) = true := by
+  have h₁ : ∀ i : Fin 105,
+      (0x1808328041100a409042218213 : ℕ).testBit (i.val ^ 2 % 105) = true := by decide +kernel
+  have h₂ : ∀ i : Fin 143,
+      (0x24420611901906682501a304500ec1521b : ℕ).testBit (i.val ^ 2 % 143) = true := by decide +kernel
+  constructor
+  · rw [Nat.pow_mod]
+    exact h₁ ⟨n % 105, Nat.mod_lt _ (by decide)⟩
+  · rw [Nat.pow_mod]
+    exact h₂ ⟨n % 143, Nat.mod_lt _ (by decide)⟩
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+/-- For each possible pair of exponents, either a modulus excludes a square,
+or an integer witness places the candidate between consecutive squares or
+identifies its root. The inequalities themselves certify the witness. -/
+theorem square_check :
+    ∀ k : Fin 129, ∀ e : Fin k.val, 3 ≤ e.val → e.val + 1 < k.val →
+      let s := 2 ^ k.val - 2 ^ e.val - 7
+      (0x1808328041100a409042218213 : ℕ).testBit (s % 105) = false ∨
+      (0x24420611901906682501a304500ec1521b : ℕ).testBit (s % 143) = false ∨
+      let step := fun z : ℕ => min z ((z + s / z) / 2)
+      let w := step^[12] (2 ^ (k.val / 2 + 1))
+      (w ^ 2 < s ∧ s < (w+1) ^ 2) ∨
+        (w ^ 2 = s ∧ w ∈ ([7, 21, 45] : List ℕ)) := by decide +kernel
+
+theorem candidate_root {n w : ℕ}
+    (hc : (w ^ 2 < n ^ 2 ∧ n ^ 2 < (w + 1) ^ 2) ∨
+      (w ^ 2 = n ^ 2 ∧ w ∈ ([7, 21, 45] : List ℕ))) :
+    n ∈ ([7, 21, 45] : List ℕ) := by
+  rcases hc with ⟨hl, hr⟩ | ⟨he, hm⟩
+  · by_cases h : n ≤ w
+    · exact False.elim ((not_lt_of_ge (Nat.pow_le_pow_left h 2)) hl)
+    · exact False.elim ((not_lt_of_ge (Nat.pow_le_pow_left (show w+1 ≤ n by omega) 2)) hr)
+  · have eq := Nat.pow_left_injective (by decide : 2 ≠ 0) he
+    simpa only [← eq] using hm
+
+theorem three_zero_below (n : ℕ) (hn : n < 2 ^ 64) :
+    OeisA214560.a n = 3 ↔ n ∈ ([7, 21, 45] : List ℕ) := by
+  constructor
+  · intro hz
+    obtain ⟨e, he, hs⟩ := three_zero_shape hz
+    let k := (Nat.digits 2 (n ^ 2 / 8)).length + 3
+    let j := e + 3
+    have hn2 : n ^ 2 < (2 ^ 64) ^ 2 := Nat.pow_lt_pow_left hn (by decide)
+    have hdiv : n ^ 2 / 8 < 2 ^ 125 := by
+      apply (Nat.div_lt_iff_lt_mul (by decide : 0 < 8)).2
+      exact hn2.trans_eq (by decide)
+    have hlen := (Nat.digits_length_le_iff (by decide : 1 < 2) (n ^ 2 / 8)).2 hdiv
+    have hk : k < 129 := by dsimp [k]; omega
+    have hj : j + 1 < k := by dsimp [k, j]; omega
+    have h := square_check ⟨k, hk⟩ ⟨j, (show j < k by omega)⟩
+      (show 3 ≤ j by dsimp [j]; omega) hj
+    have hs0 : 2 ^ k - 2 ^ j - 7 = n ^ 2 := by dsimp [k, j]; omega
+    dsimp only at h
+    rw [hs0] at h
+    obtain ⟨h₁, h₂⟩ := square_sieve n
+    rcases h with h | h | h
+    · rw [h₁] at h
+      contradiction
+    · rw [h₂] at h
+      contradiction
+    · exact candidate_root h
+  · intro hm
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
+    rcases hm with rfl | rfl | rfl <;> decide
+
 /-- Lower half of each dyadic interval. An offset with an inexpensive low block
 must have more than the remaining zero budget in the explicit high block. -/
 def H1 : Prop :=
-  ∀ x : ℕ, ∃ K : ℕ, ∀ k ≥ K, ∀ d ≤ 2 ^ k / 2, d % 4 = 1 →
+  ∀ x : ℕ, 2 ≤ x → ∃ K : ℕ, ∀ k ≥ K, ∀ d ≤ 2 ^ k / 2, d % 4 = 1 →
     let v := d ^ 2 % 2 ^ k
     let w := (Nat.digits 2 v).count 0 + (k - (Nat.digits 2 v).length)
     w ≤ x → x - w < (Nat.digits 2 (2 ^ k + 2 * d + d ^ 2 / 2 ^ k)).count 0
 
 /-- Upper half, with the offset measured downward from the next power of two. -/
 def H2 : Prop :=
-  ∀ x : ℕ, ∃ K : ℕ, ∀ k ≥ K, ∀ d ≤ 2 ^ k / 2, d % 4 = 3 →
+  ∀ x : ℕ, 2 ≤ x → ∃ K : ℕ, ∀ k ≥ K, ∀ d ≤ 2 ^ k / 2, d % 4 = 3 →
     let v := d ^ 2 % 2 ^ k
     let w := (Nat.digits 2 v).count 0 + (k - (Nat.digits 2 v).length)
     w ≤ x → x - w < (Nat.digits 2 (4 * (2 ^ k - d) + d ^ 2 / 2 ^ k)).count 0
@@ -340,7 +664,7 @@ theorem four_dvd_base {k : ℕ} (hk : 2 ≤ k) : 4 ∣ 2 ^ k :=
   pow_dvd_pow 2 hk
 
 theorem above_of_target (h : OMA.R_OeisA214560_conjecture_R1.H1) : H1 := by
-  intro x
+  intro x _
   obtain ⟨i, hi⟩ := h x
   refine ⟨max 2 i, ?_⟩
   intro k hk d _ hr
@@ -353,7 +677,7 @@ theorem above_of_target (h : OMA.R_OeisA214560_conjecture_R1.H1) : H1 := by
   omega
 
 theorem below_of_target (h : OMA.R_OeisA214560_conjecture_R1.H1) : H2 := by
-  intro x
+  intro x _
   obtain ⟨i, hi⟩ := h x
   refine ⟨max 2 i, ?_⟩
   intro k hk d hd hr
@@ -368,8 +692,13 @@ theorem below_of_target (h : OMA.R_OeisA214560_conjecture_R1.H1) : H2 := by
 
 theorem main : H1 → H2 → OMA.R_OeisA214560_conjecture_R1.H1 := by
   intro h1 h2 x
-  obtain ⟨K1, h1⟩ := h1 x
-  obtain ⟨K2, h2⟩ := h2 x
+  by_cases hx : 2 ≤ x
+  swap
+  · refine ⟨1, fun n hn _ => ?_⟩
+    have hb := two_le_square_count (show 2 ≤ n by omega)
+    omega
+  obtain ⟨K1, h1⟩ := h1 x hx
+  obtain ⟨K2, h2⟩ := h2 x hx
   let K := max 2 (max K1 K2)
   refine ⟨2 ^ K, ?_⟩
   intro n hn hr
