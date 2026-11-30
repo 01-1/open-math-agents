@@ -17,6 +17,7 @@ check() { if eval "$2"; then pass "$1"; else fail "$1"; fi; }
 git init -q --bare "$T/origin.git"
 git clone -q "$T/origin.git" "$T/repo" 2>/dev/null
 cp -r "$ROOT/tools" "$ROOT/data" "$T/repo/" ; mkdir -p "$T/repo/proofs"; touch "$T/repo/proofs/.keep"
+mkdir -p "$T/repo/statements"; echo 'theorem known : True := by sorry' > "$T/repo/statements/already-stated.lean"
 cd "$T/repo" && git add -A && git -c user.name=t -c user.email=t@t commit -qm init && git push -q origin HEAD:main 2>/dev/null
 git remote set-head origin main 2>/dev/null || git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
 mkdir -p "$T/bin"
@@ -126,9 +127,9 @@ check "submit: lease forgotten" '[ ! -f .oma/leases/$PID ]'
 
 # The branch was pushed. The PR creation response was lost before the client
 # could tell whether GitHub created it. Retry both outcomes on the same head.
-for outcome in created missing closed merged merged-on-main merged-settled edited; do
+for outcome in created missing closed merged merged-on-main merged-settled edited edited-statement; do
   id="retry-$outcome"; file="proofs/$id.lean"; branch="refs/heads/oma/$id"
-  if [[ $outcome == missing ]]; then mkdir -p statements; file="statements/$id.lean"; fi
+  if [[ $outcome == missing || $outcome == edited-statement ]]; then mkdir -p statements; file="statements/$id.lean"; fi
   printf 'theorem retry : True := trivial\n' > "$file"
   blob=$(git hash-object "$file")
   caller=$(git branch --show-current)
@@ -168,14 +169,14 @@ for outcome in created missing closed merged merged-on-main merged-settled edite
       git checkout -q "$caller"; continue
     fi
     check "submit: a merged PR completes the submission" '[[ $RC == 0 ]]'
-  elif [[ $outcome == edited ]]; then
+  elif [[ $outcome == edited* ]]; then
     echo '-- amended after timeout' >> "$file"; blob=$(git hash-object "$file")
     printf '#!/bin/sh\nexit 1\n' > .git/hooks/pre-push; chmod +x .git/hooks/pre-push
     OUT=$(EXISTING_PR_TIP="$tip" EXISTING_PR_FILE="$file" tools/oma.sh submit "$id" 2>&1); RC=$?
     check "submit: an interrupted update keeps the edit and the old remote head" '[[ $RC != 0 && $(git hash-object "$file") == "$blob" && $(git --git-dir="$T/origin.git" rev-parse "$branch") == "$tip" ]]'
     rm .git/hooks/pre-push
     OUT=$(EXISTING_PR_TIP="$tip" EXISTING_PR_FILE="$file" tools/oma.sh submit "$id" 2>&1); RC=$?
-    check "submit: sends the edited, rechecked file to the open PR" '[[ $RC == 0 && "$OUT" == *"/pull/4242"* && ! -s "$GH_LOG" && $(git --git-dir="$T/origin.git" rev-parse "$branch^") == "$tip" && $(git --git-dir="$T/origin.git" rev-parse "$branch:$file") == "$blob" ]]'
+    check "submit ($outcome): sends the edited, rechecked file to the open PR" '[[ $RC == 0 && "$OUT" == *"/pull/4242"* && ! -s "$GH_LOG" && $(git --git-dir="$T/origin.git" rev-parse "$branch^") == "$tip" && $(git --git-dir="$T/origin.git" rev-parse "$branch:$file") == "$blob" && $(jq -r .file .oma/verdict.json) == "$file" ]]'
     git checkout -q "$caller"; continue
   else
     OUT=$(tools/oma.sh submit "$id" 2>&1); RC=$?
@@ -185,6 +186,16 @@ for outcome in created missing closed merged merged-on-main merged-settled edite
     '[[ $(git --git-dir="$T/origin.git" rev-parse "$branch") == "$tip" && ! -f ".oma/leases/$id" && $(git hash-object "$file") == "$blob" && $(git symbolic-ref HEAD) == "$branch" && $(git write-tree) == "$index" ]]'
   git checkout -q "$caller"
 done
+
+caller=$(git branch --show-current)
+git checkout -q -b oma/already-stated origin/main
+echo '-- a modification on the local branch' >> statements/already-stated.lean
+git commit -qm 'change a statement already on main' -- statements/already-stated.lean
+echo 'theorem known : True := trivial' > proofs/already-stated.lean
+OUT=$(tools/oma.sh check already-stated 2>&1); RC=$?
+check "check: a modification to a tracked statement still selects its proof" \
+  '[[ $RC == 0 && $(jq -r .file .oma/verdict.json) == proofs/already-stated.lean ]]'
+git checkout -q "$caller"
 
 tools/oma.sh next --problem $PID >/dev/null 2>&1
 OUT="$(tools/oma.sh reduce $PID 2>&1)"

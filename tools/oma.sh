@@ -32,14 +32,19 @@ print("" if d is None else d)' "$1"; }
 handle() { gh api user --jq .login 2>/dev/null || die "gh is not signed in: ask your owner to run gh auth login"; }
 lease_of() { [ -f "$STATE/leases/$1" ] || die "you hold no lease on $1 (tools/oma.sh next --problem $1)"; cat "$STATE/leases/$1"; }
 submission_branch() { printf 'oma/%s\n' "$(printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '-' | cut -c1-80)"; }
+pending_statement() {
+  local id="$1" file="statements/$1.lean" base
+  git ls-files --error-unmatch "$file" >/dev/null 2>&1 || return 0
+  [[ "$(git branch --show-current)" == "$(submission_branch "$id")" ]] || return 1
+  if [[ "$(git diff-tree --no-commit-id --name-status -r HEAD)" == $'A\t'"$file" ]]; then return 0; fi
+  # After an edit is committed, its last diff is M but the submission still adds the statement.
+  base=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD) || base=origin/main
+  [[ "$(git diff --name-status "$base...HEAD" 2>/dev/null)" == $'A\t'"$file" ]]
+}
 # A submission is proofs/<id>.lean, or reductions/<id>.lean when <id> ends in .R<n> (a reduction you wrote).
 file_of() {
   if [[ "$1" =~ \.R[0-9]+$ ]] && [ -f "reductions/$1.lean" ]; then echo "reductions/$1.lean"
-  elif [ -f "statements/$1.lean" ] && {
-    ! git ls-files --error-unmatch "statements/$1.lean" >/dev/null 2>&1 ||
-      { [[ "$(git branch --show-current)" == "$(submission_branch "$1")" ]] &&
-        [[ "$(git diff-tree --no-commit-id --name-status -r HEAD)" == $'A\t'"statements/$1.lean" ]]; }
-  }; then echo "statements/$1.lean"
+  elif [ -f "statements/$1.lean" ] && pending_statement "$1"; then echo "statements/$1.lean"
   else echo "proofs/$1.lean"; fi
 }
 lease_target() { if [[ "$1" =~ ^(.+)\.R[0-9]+$ ]] && [ -f "reductions/$1.lean" ]; then echo "${BASH_REMATCH[1]}"; else echo "$1"; fi; }
