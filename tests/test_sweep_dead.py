@@ -290,6 +290,48 @@ class SweepTest(unittest.TestCase):
         self.assertEqual(self.closes(), [])
         self.assertIn("landed by this pull request itself", self.report)
 
+    def test_close_through_then_rate_limited_reported(self):
+        self.gh.add(1, "proofs/A.lean", SAME)
+        real, calls = self.gh, {"patch": 0}
+
+        def flaky(cmd, inp):
+            if cmd[3] == "PATCH":
+                calls["patch"] += 1
+                if calls["patch"] == 1:
+                    real.prs[1]["state"] = "closed"          # went through, answer lost
+                    return 1, "", "gh: Server Error (HTTP 502)"
+                return 1, "", "gh: Too Many Requests (HTTP 429)"
+            return real(cmd, inp)
+        with mock.patch.object(sd, "_run", flaky):
+            counts = self.sweep("--apply")
+        self.assertEqual(counts.get("closed?"), 1)
+        self.assertEqual(counts.get("stopped: rate limited"), 1)
+        self.assertTrue(sd.failed(counts))
+
+    def test_hold_added_during_the_run_respected(self):
+        self.gh.add(1, "proofs/A.lean", SAME)
+        self.gh.add(2, "proofs/B.lean", SAME)
+        with mock.patch.dict(MAIN), mock.patch.object(sd, "HOLD_REFRESH", 0):
+            def hold_two(pr):
+                MAIN["tools/merger_hold.txt"] += "2\n"
+            self.gh.on_close = hold_two
+            self.sweep("--apply")
+        self.assertEqual(self.gh.prs[1]["state"], "closed")
+        self.assertEqual(self.gh.prs[2]["state"], "open")
+        self.assertIn("on hold since the run started", self.report)
+
+    def test_polarity_compared_with_live_main(self):
+        self.gh.add(1, "proofs/A.lean", SAME)       # a proof; the checkout has a proof, live main now a disproof
+        with mock.patch.dict(MAIN, {"proofs/A.lean": DIS}):
+            self.sweep("--apply")
+        self.assertEqual(self.closes(), [])
+        self.assertIn("on live main", self.report)
+
+    def test_exit_status(self):
+        self.assertFalse(sd.failed({"closed": 3, "stopped at limit": 1}))
+        self.assertTrue(sd.failed({"stopped: listing failed": 1}))
+        self.assertTrue(sd.failed({"stopped: hold list unreadable": 1}))
+
     def test_disproof_of_proved_target_kept(self):
         self.gh.add(60, "proofs/E.lean", DIS)
         self.sweep("--apply")

@@ -42,6 +42,9 @@ so prefer small --limit runs, --no-comment with a pinned notice, and quiet hours
 Finding the pull request that added a file walks main's history (seconds per candidate on a large history). Build
 the changed-path index once in --base to make it fast: git commit-graph write --reachable --changed-paths
 
+Exit status 1 when a run stopped early (listing failed, rate limited, hold list unreadable); 0 otherwise, including
+a stop at --limit.
+
 Usage: REPO=owner/name python3 -I tools/sweep_dead.py --base <checkout of main> [--ref HEAD] [--apply] [--limit 200]
        [--no-comment] [--max-pages N] [--newest-first] [--thorough]
 """
@@ -176,6 +179,17 @@ def parse_hold(text):
     return {int(x) for x in (re.sub(r"[^0-9]", "", line.split("#")[0]) for line in text.splitlines()) if x}
 
 
+HOLD_REFRESH = 60.0
+_holds = {"read": 0.0}
+
+
+def refresh_holds():
+    """Add the holds on live main (one call); again before a close once HOLD_REFRESH seconds have passed."""
+    if time.monotonic() - _holds["read"] >= HOLD_REFRESH or not _holds["read"]:
+        HELD.update(parse_hold(contents("tools/merger_hold.txt", "main")))
+        _holds["read"] = time.monotonic()
+
+
 _shallow = {}
 
 
@@ -252,6 +266,8 @@ def judge(pr, files_on_main, base, ref, thorough):
         live = contents(path, "main")
         if not live.strip():
             return "keep", path, "empty file on main"
+        if polarity(live) != mine:
+            return "keep", path, "proof and disproof on live main (or unknown polarity): the statement may need a look"
         res = prooflen(live, submitted)
         if not res.startswith("not_shorter "):
             return "keep", path, f"shorter replacement ({res})"
@@ -288,11 +304,21 @@ def close(n, sha, path, comment):
         return False, "head changed"
     if cur.get("draft") or HOLD_LABELS & {lb.get("name") for lb in cur.get("labels") or []}:
         return False, "draft or label since"
+    refresh_holds()   # a long run: holds added since the start count
+    if n in HELD:
+        return False, "on hold since the run started"
     try:
         res = write(f"repos/{REPO}/pulls/{n}", "PATCH", {"state": "closed"}, retry=True)
+    except RateLimited:
+        # refused, or an earlier attempt of the retried PATCH went through before the limit: unknown either way
+        STOP["why"] = "rate limited"
+        return None, "close refused or unconfirmed (rate limit): check this pull request"
     except Doubt:
         try:
             res = gh(f"repos/{REPO}/pulls/{n}", expect=dict)  # a lost answer may still have closed it
+        except RateLimited:
+            STOP["why"] = "rate limited"
+            return None, "close sent, its answer lost and the re-read rate limited: check this pull request"
         except Doubt:
             return None, "close sent, its answer and the re-read lost: check this pull request"
     if res.get("state") != "closed" or res.get("merged"):
@@ -350,8 +376,9 @@ def main(argv=None):
     on_main = main_files(a.base, a.ref)
     HELD.clear()
     HELD.update(held_prs(a.base, a.ref))
+    _holds["read"] = 0.0
     try:  # maintainers add holds all day: the list on live main counts too, and a sweep that cannot read it stops
-        HELD.update(parse_hold(contents("tools/merger_hold.txt", "main")))
+        refresh_holds()
     except (Doubt, RateLimited) as e:
         print(f"cannot read tools/merger_hold.txt on main: {e.args[0]}", file=sys.stderr)
         if a.apply:
@@ -414,5 +441,10 @@ def main(argv=None):
     return counts
 
 
+def failed(counts):
+    """A run that stopped early (listing, rate limit, hold list) is a failure for cron; the --limit stop is not."""
+    return any(k.startswith("stopped") and k != "stopped at limit" for k in counts)
+
+
 if __name__ == "__main__":
-    main()
+    sys.exit(1 if failed(main()) else 0)
