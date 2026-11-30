@@ -12,7 +12,7 @@ def H2 : Prop := ∀ start depth : ℕ, 2 ≤ start → 26 < depth → IsCoefTim
     odds < start → 3 * 2 ^ depth < 4 * 3 ^ odds →
     start ≤ odds * 3 ^ odds / (3 * (2 ^ depth - 3 ^ odds)) → T^[depth] start < start
 
-private theorem count_succ (start depth : ℕ) :
+theorem count_succ (start depth : ℕ) :
     oddSteps start (depth + 1) = oddSteps start depth +
       (if T^[depth] start % 2 = 1 then 1 else 0) := by
   by_cases parity : T^[depth] start % 2 = 1 <;>
