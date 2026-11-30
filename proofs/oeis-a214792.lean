@@ -3211,29 +3211,52 @@ private theorem agreesWithNatFib (n : Nat) : A214791TwicePrime.fib n=Nat.fib n :
     exact Nat.fib_add_two.symm
 
 
-private theorem first_of_least (n k : Nat)
-    (least : IsLeast (fun j : Nat => 2 ≤ j ∧ n∣Nat.fib (j-1)+8) k) :
-    2 ≤ k ∧ A214791TwicePrime.firstHit n (k-1) := by
-  obtain ⟨⟨lo,hit⟩,minimal⟩:=least
-  refine ⟨lo,by omega,by simpa only [agreesWithNatFib] using hit,?_⟩
-  intro i pos lt hi
-  have mem : 2 ≤ i+1 ∧ n∣Nat.fib (i+1-1)+8 := by
-    refine ⟨by omega,?_⟩
-    simpa only [Nat.add_sub_cancel,agreesWithNatFib] using hi
-  have bd:=minimal mem
-  omega
+private theorem least_iff_first (n k : ℕ) :
+    IsLeast (OMA.S_oeis_a214792.K n) k ↔ 2 ≤ k ∧ A214791TwicePrime.firstHit n (k-1) := by
+  constructor
+  · rintro ⟨⟨lo,hit⟩,minimal⟩
+    refine ⟨lo,by omega,by simpa only [agreesWithNatFib] using hit,?_⟩
+    intro i pos lt hi
+    have mem : i+1 ∈ OMA.S_oeis_a214792.K n := by
+      refine ⟨by omega,?_⟩
+      simpa only [Nat.add_sub_cancel,agreesWithNatFib] using hi
+    have bd := minimal mem
+    omega
+  · rintro ⟨lo,_,hit,first⟩
+    refine ⟨⟨lo,by simpa only [agreesWithNatFib] using hit⟩,?_⟩
+    intro j hj
+    obtain ⟨start,divides⟩ := hj
+    by_contra! before
+    apply first (j-1) (by omega) (by omega)
+    simpa only [agreesWithNatFib] using divides
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a214792.main := by
-  intro n member nonprime
+private theorem only_candidates (n : ℕ) (member : OMA.S_oeis_a214792.InSeq n)
+    (nonprime : ¬n.Prime) : n=10 ∨ n=26 := by
   obtain ⟨_,side⟩:=member
   rcases side with minus|plus
-  · obtain ⟨lo,first⟩:=first_of_least n (n-6) minus
+  · obtain ⟨lo,first⟩:=(least_iff_first n (n-6)).mp minus
     rw [show n-6-1=n-7 by omega] at first
     by_cases even:n%2=0
     · exact Or.inl ((A214791TwicePrime.minus_even_iff n (by omega) even).mp first)
     · exact False.elim (nonprime (Nat.prime_def.mpr (A214791TwicePrime.minus_first_implies_prime n (by omega) (by omega) first)))
-  · obtain ⟨_,first⟩:=first_of_least n (n+8) plus
+  · obtain ⟨_,first⟩:=(least_iff_first n (n+8)).mp plus
     rw [show n+8-1=n+7 by omega] at first
     by_cases even:n%2=0
     · exact Or.inr ((A214791TwicePrime.plus_even_iff n even).mp first)
     · exact False.elim (nonprime (Nat.prime_def.mpr (A214791TwicePrime.odd_first_implies_prime n (by omega) first)))
+
+/-- Both exceptions occur: the first indices j with n dividing F_j+8
+are j=3 for 10 and j=33 for 26. All other members are prime. -/
+theorem A214792Classification.nonprime_iff (n : ℕ) :
+    (OMA.S_oeis_a214792.InSeq n ∧ ¬ n.Prime) ↔ n=10 ∨ n=26 := by
+  constructor
+  · exact fun h => only_candidates n h.1 h.2
+  · rintro (rfl|rfl)
+    · refine ⟨⟨by decide,Or.inl ((least_iff_first 10 (10-6)).mpr ⟨by decide,?_⟩)⟩,by decide⟩
+      exact (A214791TwicePrime.minus_even_iff 10 (by decide) (by decide)).mpr rfl
+    · refine ⟨⟨by decide,Or.inr ((least_iff_first 26 (26+8)).mpr ⟨by decide,?_⟩)⟩,by decide⟩
+      exact (A214791TwicePrime.plus_even_iff 26 (by decide)).mpr rfl
+
+theorem OMA.solution : type_of% @OMA.S_oeis_a214792.main := by
+  intro n member nonprime
+  exact (A214792Classification.nonprime_iff n).mp ⟨member,nonprime⟩
