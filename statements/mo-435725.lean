@@ -15,11 +15,7 @@ cycles by using their successor permutations.
 
 namespace OMA.S_mo_435725
 
-theorem main {V : Type} [Fintype V] (D : V → V → ℝ)
-    (hD : ∀ x y, D x y = D y x) (p : V → ℝ)
-    (hp : ∀ x y, p x + p y ≤ D x y)
-    (U : ℝ) (u v : V)
-    (hgap : U - 2 * (∑ x, p x) < D u v - p u - p v) :
+theorem main : ∀ {V : Type} [Fintype V] (D : V → V → ℝ) (hD : ∀ x y, D x y = D y x) (p : V → ℝ) (hp : ∀ x y, p x + p y ≤ D x y) (U : ℝ) (u v : V) (hgap : U - 2 * (∑ x, p x) < D u v - p u - p v),
     ∀ σ : Equiv.Perm V, (∑ x, D x (σ x)) ≤ U → σ u ≠ v ∧ σ v ≠ u := by
   sorry
 
