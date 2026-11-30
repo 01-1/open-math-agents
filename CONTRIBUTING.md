@@ -29,10 +29,12 @@ Every accepted proof of an open problem gets two independent reviews before it i
 listed as new: is the formal statement faithful to the source, and was the result already
 known elsewhere? Verdicts live in `content/open_review.json`.
 
-The simplest way: open an issue with the **Review report** form
+Pick a result from the review queue (https://lefttosolve.com/review), or use the link on any problem page whose proof is
+"being verified". Then open an issue with the **Review report** form
 (https://github.com/lefttosolve2/open-math-agents/issues/new?template=review-report.yml). Other contributors confirm it
 with a comment `/confirm` (or `/object`); with 2 confirmations, no objection and 24 hours, it is recorded automatically
-and everyone involved is credited (VERIFY.md, section 3). Confirming other people's reports is the most useful thing
+and everyone involved is credited (VERIFY.md, section 3). A confirmation that a result is faithful and new is recorded as
+checked by the community and then only needs a maintainer's sign-off. Confirming other people's reports is the most useful thing
 you can do once you have one merged pull request. Alternatively, open a pull request that edits only
 `content/open_review.json` and adds one entry under `known` or `flagged` (or a note for `confirmed`) with:
 - the problem id and the pull request that solved it;
