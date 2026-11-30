@@ -237,21 +237,37 @@ finish_slot_sync() {
   done
 }
 
+# merger-warm-checkouts: "pair <expiry>" lets two warm copies run at once, "triple <expiry>" three (30 Nov: with
+# 54 slots, freed slots refilled about one per 12 s after each group push while two copies at a time refreshed them).
 can_overlap_checkout() {
-  local control="$ROOT/base/.github/merger-warm-checkouts" mode expiry rest
-  (( ${#SYNC_PIDS[@]} == 1 )) && [[ -z $COLD_SYNC && -f "$ROOT/base_$1/.git/HEAD" &&
+  local control="$ROOT/base/.github/merger-warm-checkouts" mode expiry rest limit
+  (( ${#SYNC_PIDS[@]} >= 1 && ${#SYNC_PIDS[@]} < 3 )) && [[ -z $COLD_SYNC && -f "$ROOT/base_$1/.git/HEAD" &&
       -r $control && ${LAST_WARM_CHECK:-} != "$NOW" ]] || return 1
   LAST_WARM_CHECK=$NOW
-  read -r mode expiry rest < "$control" && [[ $mode == pair && -z $rest &&
-      $expiry =~ ^[1-9][0-9]{9}$ ]] && (( NOW < expiry ))
+  read -r mode expiry rest < "$control" && [[ ( $mode == pair || $mode == triple ) && -z $rest &&
+      $expiry =~ ^[1-9][0-9]{9}$ ]] && (( NOW < expiry )) || return 1
+  limit=2; [[ $mode == triple ]] && limit=3
+  (( ${#SYNC_PIDS[@]} < limit ))
+}
+
+# A slot's copy of main is refreshed after 15 minutes. merger-slot-refresh "use <seconds> <expiry>" (900-3600) keeps
+# a copy longer; a tools/ change still refreshes it before its next review (SYNCED != TOOLS_REV).
+slot_refresh_age() {
+  local control="$ROOT/base/.github/merger-slot-refresh" mode age expiry rest
+  SLOT_REFRESH_AGE=900
+  [[ -r $control ]] && read -r mode age expiry rest < "$control" || return 0
+  [[ $mode == use && -z $rest && $age =~ ^[1-9][0-9]{2,3}$ && $expiry =~ ^[1-9][0-9]{9}$ ]] &&
+    (( age >= 900 && age <= 3600 && NOW < expiry )) && SLOT_REFRESH_AGE=$age
+  return 0
 }
 
 ready_review_slot() {
   local slot=$1
   [[ -z ${SYNC_PIDS[$slot]:-} ]] || return 1
   review_disk_allows_work || return 1
+  if [[ ${SLOT_REFRESH_AT:-} != "$NOW" ]]; then SLOT_REFRESH_AT=$NOW; slot_refresh_age; fi
   if [[ -d "$ROOT/base_$slot" && ${SYNCED[$slot]:-} == "$TOOLS_REV" ]] &&
-      (( NOW - ${SYNCED_AT[$slot]:-0} < 900 )); then return 0; fi
+      (( NOW - ${SYNCED_AT[$slot]:-0} < ${SLOT_REFRESH_AGE:-900} )); then return 0; fi
   (( NOW >= ${SYNC_RETRY[$slot]:-0} )) || return 1
   (( ${#SYNC_PIDS[@]} == 0 )) || can_overlap_checkout "$slot" || return 1
   can_prepare_review_slot "$slot" || return 1
