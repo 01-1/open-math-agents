@@ -40295,6 +40295,46 @@
   "arxiv-2003.06929": {
    "date": "2026-11-30",
    "reason": "Night review: Mis-stated: the conjectured trailing degree sums 1 + d_i(a_ii - 1) over every vertex with a loop, even when d_i = 0; the 88-line 'disproof' uses a loop at a vertex outside the support of d (Kac polynomial 1, predicted degree 1), so it exploits a missing 'i in supp(d)' condition, not Hennecart's Conjecture 3.1."
+  },
+  "oeis-a296343": {
+   "date": "2026-11-30",
+   "reason": "Mis-stated: main is `∀ n, a n ∈ Set.range a`, trivially true, and omits the conjecture that A296343 and A296346 together permute N. Reported in #163870 (Air-crypto)."
+  },
+  "oeis-a286430": {
+   "date": "2026-11-30",
+   "reason": "Mis-stated: the recurrence is claimed for n > 2 but the entry's own data a(0..3) = 0, a(4) = 36 contradict it, so main fails by a finite check. Reported in #163858."
+  },
+  "oeis-a301937": {
+   "date": "2026-11-30",
+   "reason": "Mis-stated: a(0) = 1 is odd while n = 0 is even, so main is equivalent to Collatz being false; not the entry's conjecture. Reported in #163854."
+  },
+  "mo-336955": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): same submitter class review as the 217 others; main is that p^k has k+1 divisors."
+  },
+  "mo-320464": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): same submitter class review as the 217 others; main is that an irreducible integer polynomial has at most one integer root."
+  },
+  "mo-291080": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): same submitter class review as the 217 others; main is the finite values r(2), r(3), r(6)."
+  },
+  "mo-446552": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): same submitter class review as the 217 others; main is a one-line sup identity on [0,1]."
+  },
+  "mo-255022": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): same submitter class review as the 217 others; main is a single algebraic identity."
+  },
+  "mo-442447": {
+   "date": "2026-11-30",
+   "reason": "Finite instance (evening patrol): main computes the Dedekind-MacNeille completion variant for the 4-element Boolean algebra. Flag before a proof lands."
+  },
+  "mo-366523": {
+   "date": "2026-11-30",
+   "reason": "Trivial (evening patrol): main states easy properties of the cofinite topology that the question calls easy to see; the actual question is not stated. Flag before a proof lands."
   }
  },
  "known": {
