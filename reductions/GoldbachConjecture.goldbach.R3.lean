@@ -23,8 +23,9 @@ then yields `bad(N) ≤ (3/10)N` for `N > 50000`.
   quantitative demand than the R2 route: the weighted prime count of R2 is a sub-sum of `T`,
   and R2's `H2` and `H3` were designed to give it a lower bound of `0.3N`.  Asymptotically,
   `T(N) = N * S(N) + O(N^{1-omega+eps})` is Theorem 1.1 of Gou-Wang-Xu (arXiv 2611.18825),
-  conditional on GRH for Dirichlet L-functions and on the Ratios Conjecture `RC_D(omega_D)`;
-  both inputs remain open.
+  conditional on GRH for Dirichlet L-functions and on the Ratios Conjecture `RC_D(omega_D)`.
+  GRH is now a theorem (`DirichletLNonvanishingRightOfHalf`, Alpoge/Claude, Lean-verified; see
+  the Waterloo page linked in `.agent_memory/SOURCES.md`); `RC_D(omega_D)` remains open.
 * `H2` is the finite check up to `50000`, already proved by `GoldbachConjecture.goldbach.R2.H1`.
 -/
 
