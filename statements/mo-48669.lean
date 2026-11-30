@@ -14,9 +14,7 @@ candidates 2 and the output at input 2.
 
 namespace OMA.S_mo_48669
 
-theorem main (f : Polynomial ℤ) (he : 2 ∣ f.eval 1)
-    (p q : ℕ) (hp : p.Prime) (hq : q.Prime)
-    (h : f.eval (p:ℤ) = q) : p = 2 ∨ q = 2 := by
+theorem main : ∀ (f : Polynomial ℤ) (he : 2 ∣ f.eval 1) (p q : ℕ) (hp : p.Prime) (hq : q.Prime) (h : f.eval (p:ℤ) = q), p = 2 ∨ q = 2 := by
   sorry
 
 end OMA.S_mo_48669
