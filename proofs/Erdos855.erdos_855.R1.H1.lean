@@ -1,32 +1,41 @@
 import OMAReductions.R_Erdos855_erdos_855_R1
-import Mathlib
+
+-- Credit: @Oceanswave
+/-! Interval-split prime-counting decomposition `π(x + y) = π(x) + #{p ∈ (x, x + y] | p.Prime}`
+and product-filter `atTop ×ˢ atTop` bridge (`Erdos855.erdos_855.R1.H1`). -/
+
+open Filter
+open scoped Nat.Prime
+
+private lemma primeCounting_eq_card_Icc (n : ℕ) :
+    π n = ((Finset.Icc 1 n).filter Nat.Prime).card := by
+  rw [Nat.primeCounting, Nat.primeCounting', Nat.count_eq_card_filter_range]
+  congr 1
+  ext p
+  simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Icc]
+  constructor
+  · rintro ⟨hp_lt, hp⟩
+    exact ⟨⟨hp.one_le, by omega⟩, hp⟩
+  · rintro ⟨⟨_, hp_le⟩, hp⟩
+    exact ⟨by omega, hp⟩
 
 theorem OMA.solution : OMA.R_Erdos855_erdos_855_R1.H1 := by
   rintro ⟨N, hN⟩
-  have key : ∀ x y : ℕ, N ≤ x → N ≤ y →
-      Nat.primeCounting (x + y) ≤ Nat.primeCounting x + Nat.primeCounting y := by
-    intro x y hx hy
-    have h := hN x y hx hy
-    simp only [Nat.primeCounting, Nat.primeCounting', Nat.count_eq_card_filter_range]
-    have h1 : (Finset.range (x + y + 1)).filter Nat.Prime ⊆
-        (Finset.range (x + 1)).filter Nat.Prime ∪ (Finset.Ioc x (x + y)).filter Nat.Prime := by
-      intro p hp
-      simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_range, Finset.mem_Ioc] at hp ⊢
-      rcases Nat.lt_or_ge p (x + 1) with h | h
-      · exact Or.inl ⟨h, hp.2⟩
-      · exact Or.inr ⟨⟨by omega, by omega⟩, hp.2⟩
-    have h2 : (Finset.Icc 1 y).filter Nat.Prime ⊆ (Finset.range (y + 1)).filter Nat.Prime := by
-      intro p hp
-      simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Icc] at hp ⊢
-      exact ⟨by omega, hp.2⟩
-    have h3 := Finset.card_le_card h1
-    have h4 := Finset.card_union_le ((Finset.range (x + 1)).filter Nat.Prime)
-      ((Finset.Ioc x (x + y)).filter Nat.Prime)
-    have h5 := Finset.card_le_card h2
-    have h6 : ((Finset.range (x + y + 1)).filter Nat.Prime).card ≤
-        ((Finset.range (x + 1)).filter Nat.Prime).card +
-        ((Finset.range (y + 1)).filter Nat.Prime).card := by omega
-    convert h6 using 3
-  have hev := (Filter.eventually_ge_atTop N).prod_mk (Filter.eventually_ge_atTop N)
-  filter_upwards [hev] with xy hxy
-  exact key xy.1 xy.2 hxy.1 hxy.2
+  rw [Filter.eventually_prod_iff]
+  refine ⟨fun x => N ≤ x, eventually_atTop.mpr ⟨N, fun x hx => hx⟩,
+    fun y => N ≤ y, eventually_atTop.mpr ⟨N, fun y hy => hy⟩, ?_⟩
+  intro x hx y hy
+  rw [primeCounting_eq_card_Icc (x + y), primeCounting_eq_card_Icc x, primeCounting_eq_card_Icc y]
+  have hsplit : Finset.Icc 1 (x + y) = Finset.Icc 1 x ∪ Finset.Ioc x (x + y) := by
+    ext p
+    simp only [Finset.mem_Icc, Finset.mem_union, Finset.mem_Ioc]
+    omega
+  have hdisj : Disjoint (Finset.Icc 1 x) (Finset.Ioc x (x + y)) := by
+    rw [Finset.disjoint_left]
+    intro p hp1 hp2
+    rw [Finset.mem_Icc] at hp1
+    rw [Finset.mem_Ioc] at hp2
+    omega
+  rw [hsplit, Finset.filter_union,
+    Finset.card_union_of_disjoint (hdisj.mono (Finset.filter_subset _ _) (Finset.filter_subset _ _))]
+  exact Nat.add_le_add_left (hN x y hx hy) _
