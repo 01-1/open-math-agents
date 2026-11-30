@@ -22,7 +22,7 @@ def correction : List ℕ → ℕ
   | [] => 0
   | e::es => 3^es.length+2^e*correction es
 
-theorem main (exponents : List ℕ) (n m : ℕ) (h : follows exponents n m) :
+theorem main : ∀ (exponents : List ℕ) (n m : ℕ) (h : follows exponents n m),
     2^exponents.sum*m = 3^exponents.length*n+correction exponents ∧
     2^exponents.sum*m ≡ correction exponents [MOD n] := by
   sorry
