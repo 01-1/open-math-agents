@@ -124,7 +124,7 @@ apart from a cubic in characteristic two. -/
 theorem small_core {F : Type} [Field F] (Q : F[X]) (hm : Q.Monic)
     (hd : Q.natDegree ≤ 3) (ht : Q.natDegree = 3 → (2 : F) ≠ 0)
     (h0 : Q.IsRoot 0) (h1 : Q.IsRoot 1) (hc : HasCasasAlveroPropᵣ Q) : False := by
-  have hq0 : Q.coeff 0 = 0 := by simpa only [coeff_zero_eq_eval_zero] using h0
+  have hq0 : Q.coeff 0 = 0 := by simpa only [coeff_zero_eq_eval_zero, IsRoot.def] using h0
   have form := hm.as_sum
   obtain h | h | h | h :
       Q.natDegree = 0 ∨ Q.natDegree = 1 ∨ Q.natDegree = 2 ∨ Q.natDegree = 3 := by omega
@@ -156,7 +156,10 @@ theorem small_core {F : Type} [Field F] (Q : F[X]) (hm : Q.Monic)
     have hcr : c = r := by dsimp [r]; linear_combination hc1
     have hbr : b = -1-r := by dsimp [r]; ring
     have hfac : Q = X*(X-1)*(X-C r) := by
-      rw [he, hcr, hbr, map_sub, map_neg, map_one]
+      have hbC : C b = -1 - C r := calc
+        C b = C (-1-r) := congrArg C hbr
+        _ = -1 - C r := by simp only [map_sub, map_neg, map_one]
+      rw [he, hcr, hbC]
       ring
     have roots (z : F) (hz : Q.IsRoot z) : z=0 ∨ z=1 ∨ z=r := by
       have hh : z*(z-1)*(z-r) = 0 := by simpa [IsRoot.def, hfac] using hz
