@@ -46,12 +46,14 @@ def H3 : Prop :=
 
 theorem main : H1 → H2 → H3 → OMA.R_WeierstrassCurve_Affine_NumberField_weakBSD_R2.H2 := by
   intro h0 h1 h2 K _ _ _ E _ L hL
-  match hr : Module.finrank ℤ E.Point with
-  | 0 =>
-    simpa [hr] using h0 K E L hL hr
-  | 1 =>
-    simpa [hr] using h1 K E L hL hr
-  | _ + 2 =>
-    exact h2 K E L hL (by omega)
+  by_cases hr0 : Module.finrank ℤ E.Point = 0
+  · have h := h0 K E L hL hr0
+    rw [hr0]
+    simpa only [Nat.cast_zero, sub_zero] using h
+  · by_cases hr1 : Module.finrank ℤ E.Point = 1
+    · have h := h1 K E L hL hr1
+      rw [hr1]
+      simpa only [Nat.cast_one] using h
+    · exact h2 K E L hL (by omega)
 
 end OMA.R_WeierstrassCurve_Affine_NumberField_weakBSD_R2_H2_R5
