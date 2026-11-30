@@ -59,9 +59,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
-          PYTHONUNBUFFERED: "1"  # progress shows in the log even when the step is cancelled
+          PYTHONUNBUFFERED: "1"  # ignored under -I: the -u below is what makes progress show when the step is cancelled
           REVIEW_VOTE_STATE: ${{ github.workspace }}/review-vote-state.json
-        run: python3 -I base/tools/review_vote.py
+        run: python3 -I -u base/tools/review_vote.py
       - name: Save the review tally state (also after a cancelled or failed pass)
         if: always() && hashFiles('review-vote-state.json') != ''
         uses: actions/cache/save@v4
