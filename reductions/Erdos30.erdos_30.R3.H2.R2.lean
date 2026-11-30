@@ -32,7 +32,7 @@ def H2 : Prop :=
     (width marks : ℝ) + (marks : ℝ) ^ (1 + exponent) ≤
       width (marks + ⌈(marks : ℝ) ^ exponent⌉₊)
 
-private theorem enough_marks (marks : ℕ) : {size : ℕ | marks ≤ Erdos30.h size}.Nonempty := by
+theorem enough_marks (marks : ℕ) : {size : ℕ | marks ≤ Erdos30.h size}.Nonempty := by
   let power := 2 ^ (marks + 1)
   have primePower : IsPrimePow power := (isPrimePow_nat_iff _).mpr
     ⟨2, marks + 1, Nat.prime_two, Nat.succ_pos _, rfl⟩
