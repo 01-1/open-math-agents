@@ -338,8 +338,7 @@ theorem bounds (n k : ℕ) :
         change _ ≤ _ ∧ _ ≤ _
         constructor
         · omega
-        · change _ ≤ (B+(k+2)).choose (k+1)
-          change _ ≤ (k+2)*B.choose k at prevHigh
+        · change _ ≤ (k+2)*B.choose k at prevHigh
           omega
 
 end PartitionEstimates
@@ -1269,6 +1268,16 @@ def H2 : Prop := ∀ K m : ℕ, 40 ≤ K → K ≤ 3200 → 38 ≤ m → m < 320
 def H3 : Prop := ∀ K m : ℕ, 40 ≤ K → 3200 ≤ m →
   p ((m-1)+K) K * p ((m+1)+K) K < p (m+K) K^2
 
+/-- Once the cap reaches the largest of three adjacent masses, all three
+partition counts stabilize. A verified row at that cap covers every higher cap. -/
+theorem above_last_row (m K L : ℕ) (hm : m+1 ≤ L) (hk : L ≤ K)
+    (row : p ((m-1)+L) L * p ((m+1)+L) L < p (m+L) L^2) :
+    p ((m-1)+K) K * p ((m+1)+K) K < p (m+K) K^2 := by
+  rw [PartitionBoundary.plateau (m-1) K (by omega),PartitionBoundary.plateau (m+1) K (by omega),
+    PartitionBoundary.plateau m K (by omega)]
+  simpa only [PartitionBoundary.plateau (m-1) L (by omega),PartitionBoundary.plateau (m+1) L hm,
+    PartitionBoundary.plateau m L (by omega)] using row
+
 theorem main : H1 → H2 → H3 → type_of% @OMA.S_mo_479729.main := by
   intro fixed finite large
   apply PartitionMassWhole.sufficient
@@ -1279,10 +1288,6 @@ theorem main : H1 → H2 → H3 → type_of% @OMA.S_mo_479729.main := by
   · exact large K m (by omega) big
   by_cases low : K ≤ 3200
   · exact finite K m (by omega) low hm (by omega)
-  have known := finite 3200 m (by decide) (le_refl _) hm (by omega)
-  change p ((m-1)+K) K * p ((m+1)+K) K < p (m+K) K^2
-  rw [PartitionBoundary.plateau (m-1) K (by omega),PartitionBoundary.plateau (m+1) K (by omega),
-    PartitionBoundary.plateau m K (by omega)]
-  simpa only [PartitionBoundary.plateau (m-1) 3200 (by omega),PartitionBoundary.plateau (m+1) 3200 (by omega),
-    PartitionBoundary.plateau m 3200 (by omega)] using known
+  apply above_last_row m K 3200 (by omega) (by omega)
+  exact finite 3200 m (by decide) (le_refl _) hm (by omega)
 end OMA.R_mo_479729_R2
