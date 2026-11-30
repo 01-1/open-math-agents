@@ -2,9 +2,11 @@ import OMAStatements.S_oeis_a383595
 
 /-!
 The prime 59 at (2, 4) belongs to the prime square with lower-left corner
-(0, 4) and side 2. For a side length of at least 7, a square extending west
+(0, 4) and side 2, and also to the one with lower-left corner (2, 0) and
+side 4. For a side length of at least 7, a square extending west
 has a factored corner label. For a square extending east, the residue
 of the side length modulo 3 makes one of its other labels composite.
+Checking the smaller squares gives exactly the two squares above.
 -/
 
 namespace Ulam383595
@@ -414,35 +416,93 @@ theorem good59 : Good 59 (0, 4, 2) := by
     · exact ⟨139, by norm_num, pos139⟩
     · exact ⟨137, by norm_num, pos137⟩
 
-theorem finite_good59_small :
-    {q : ℤ × ℤ × ℕ | Good 59 q ∧ q.2.2 ≤ 6}.Finite := by
-  let box := (Finset.Icc (-4 : ℤ) 2).product
-    ((Finset.Icc (-2 : ℤ) 4).product (Finset.Icc (0 : ℕ) 6))
-  refine box.finite_toSet.subset ?_
-  rintro ⟨x, y, s⟩ ⟨hq, hs⟩
+private noncomputable def smallSquares : Finset (ℤ × ℤ × ℕ) :=
+  (Finset.Icc (-4 : ℤ) 2).product
+    ((Finset.Icc (-2 : ℤ) 4).product (Finset.Icc (1 : ℕ) 6))
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem classifySmall :
+    ∀ q ∈ smallSquares, (2, 4) ∈ corners q →
+      (∀ c ∈ corners q, (Ulam383595.spiralLabel c).toNat.Prime) →
+      q = (0, 4, 2) ∨ q = (2, 0, 4) := by decide +kernel
+
+private theorem smallSquareMem (q : ℤ × ℤ × ℕ) (hg : Good 59 q) :
+    q ∈ smallSquares := by
+  obtain ⟨x, y, s⟩ := q
+  have hs := Ulam383595.primeSquareBound Ulam383595.spiralLabel_pos pos59 (x, y, s) hg
+  have hs0 := hg.1
+  have hm := hg.2.1
   change s ≤ 6 at hs
-  have hm := hq.2.1
+  change 1 ≤ s at hs0
   change pos 58 ∈ corners (x, y, s) at hm
   rw [pos59] at hm
-  change (2, 4) ∈ [(x, y), (x + (s : ℤ), y), (x, y + (s : ℤ)),
-    (x + (s : ℤ), y + (s : ℤ))] at hm
-  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hm
+  simp only [corners, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hm
   have bounds : (-4 : ℤ) ≤ x ∧ x ≤ 2 ∧ (-2 : ℤ) ≤ y ∧ y ≤ 4 := by
     rcases hm with h | h | h | h <;> obtain ⟨hx, hy⟩ := h <;>
       exact ⟨by omega, by omega, by omega, by omega⟩
   rcases bounds with ⟨hxlo, hxhi, hylo, hyhi⟩
-  change (x, y, s) ∈ box
-  exact Finset.mem_product.mpr ⟨Finset.mem_Icc.mpr ⟨hxlo, hxhi⟩,
-    Finset.mem_product.mpr ⟨Finset.mem_Icc.mpr ⟨hylo, hyhi⟩,
-      Finset.mem_Icc.mpr ⟨Nat.zero_le _, hs⟩⟩⟩
+  simpa [smallSquares] using
+    (show ((x ∈ Finset.Icc (-4 : ℤ) 2) ∧ y ∈ Finset.Icc (-2 : ℤ) 4 ∧
+      s ∈ Finset.Icc (1 : ℕ) 6) from
+      ⟨Finset.mem_Icc.mpr ⟨hxlo, hxhi⟩, Finset.mem_Icc.mpr ⟨hylo, hyhi⟩,
+        Finset.mem_Icc.mpr ⟨hs0, hs⟩⟩)
+
+theorem good59_classification (q : ℤ × ℤ × ℕ) (hg : Good 59 q) :
+    q = (0, 4, 2) ∨ q = (2, 0, 4) := by
+  apply classifySmall q (smallSquareMem q hg)
+  · have ha := hg.2.1
+    change pos 58 ∈ corners q at ha
+    simpa only [pos59] using ha
+  · intro c hc
+    obtain ⟨m, hp, hm⟩ := hg.2.2 c hc
+    rw [← hm, Ulam383595.spiralLabel_pos]
+    have hmpos := hp.one_lt
+    have he : (((m - 1 : ℕ) : ℤ) + 1).toNat = m := by omega
+    rwa [he]
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 2000000 in
+private theorem pos11 : pos 10 = (2, 0) := by decide
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 2000000 in
+private theorem pos127 : pos 126 = (6, 0) := by decide
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 2000000 in
+private theorem pos131 : pos 130 = (6, 4) := by decide
+
+private theorem otherGood59 : Good 59 (2, 0, 4) := by
+  refine ⟨by decide, ?_, ?_⟩
+  · change pos 58 ∈ corners (2, 0, 4)
+    rw [pos59]
+    decide
+  · intro c hc
+    change c ∈ ([(2, 0), (6, 0), (2, 4), (6, 4)] : List (ℤ × ℤ)) at hc
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
+    rcases hc with rfl | rfl | rfl | rfl
+    · exact ⟨11, by norm_num, pos11⟩
+    · exact ⟨127, by norm_num, pos127⟩
+    · exact ⟨59, by norm_num, pos59⟩
+    · exact ⟨131, by norm_num, pos131⟩
+
+theorem good59Squares :
+    {q : ℤ × ℤ × ℕ | Good 59 q} = {(0, 4, 2), (2, 0, 4)} := by
+  ext q
+  simp only [Set.mem_setOf_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · exact good59_classification q
+  · rintro (rfl | rfl)
+    · exact good59
+    · exact otherGood59
 
 end A383595Witness
 
 open OMA.S_oeis_a383595 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a383595.main) := by
   intro h
-  have hfinite : {q : ℤ × ℤ × ℕ | Good 59 q}.Finite :=
-    A383595Witness.finite_good59_small.subset fun q hq =>
-      ⟨hq, Ulam383595.primeSquareBound Ulam383595.spiralLabel_pos
-        A383595Witness.pos59 q hq⟩
+  have hfinite : {q : ℤ × ℤ × ℕ | Good 59 q}.Finite := by
+    rw [A383595Witness.good59Squares]
+    exact (Set.finite_singleton (2, 0, 4)).insert (0, 4, 2)
   exact h 59 (by norm_num) ⟨(0, 4, 2), A383595Witness.good59⟩ hfinite
