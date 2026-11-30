@@ -16,7 +16,7 @@ namespace OMA.S_mse_3089560
 def label (n i : ℕ) : ℕ :=
   if i % 2 = 0 then i/2 else n-i/2
 
-theorem main (n : ℕ) :
+theorem main : ∀ (n : ℕ),
     (∀ i ≤ n, label n i ≤ n) ∧
     (∀ i j, i ≤ n → j ≤ n → label n i = label n j → i = j) ∧
     (∀ v ≤ n, ∃ i ≤ n, label n i = v) ∧
