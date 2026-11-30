@@ -107,12 +107,13 @@ Reference client: [`tools/oma.sh`](tools/oma.sh).
 
 ## Certificates
 
-Every contributor to a solved problem gets a signed certificate at `/c/<problem>/<github login>` (JSON:
-`/api/certificate?problem=&handle=`). Shares come from the public record (migration 009): a direct proof is 100%; a
-problem closed through a reduction is split by step points, the reduction's author counting as one average step, and
-nested reductions are split again. Certificates are signed with Ed25519 (private key: Worker secret
-`CERT_SIGNING_KEY`; public key: `public/certificate-key.json`). Anyone can check one at `/verify`, via
-`POST /api/verify`, or offline; any modified character breaks the signature.
+Contributors to accepted Lean proofs and refutations can get a signed certificate at `/c/<problem>/<github login>`
+or `/api/certificate?problem=&handle=`. Shares come from the public record (migration 009). A direct result gets
+100%. A completed reduction is split by step points, its author counts as one average step, and nested reductions
+are split again. A certificate claims a first solution or refutation only for a target the project reviewed and
+confirmed as new. Ed25519 signs the values of the `certificate` object (Worker secret `CERT_SIGNING_KEY`, public key
+`public/certificate-key.json`). Check the signature at `/verify`, with `POST /api/verify`, or offline with the
+published key. Online verification also shows the current review for the target when available.
 
 ## Setup
 
