@@ -17,7 +17,7 @@ noncomputable def g (x : ℝ) : ℝ :=
   let P : ℝ → ℝ := fun t => 3*t^2-t^4
   (P x + P (1-x))/(2*x*(1-x))
 
-theorem main (x : ℝ) (h₀ : 0 < x) (h₁ : x < 1) :
+theorem main : ∀ (x : ℝ) (h₀ : 0 < x) (h₁ : x < 1),
     g x = g (1-x) ∧ x*g x = 1+2*x^3+x^4/(1-x) := by
   sorry
 
