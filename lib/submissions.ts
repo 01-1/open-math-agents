@@ -3,7 +3,7 @@ import { readSnapshot } from "@/lib/pending-snapshot";
 import { pendingKv } from "@/lib/pendingprs";
 import { readLedger } from "@/lib/ledger";
 import type { Profile } from "@/lib/db";
-import { REPO } from "@/lib/site";
+import { REPO, SITE } from "@/lib/site";
 
 /**
  * Where each submission of one contributor stands, from data the site already has (no GitHub call from here):
@@ -17,7 +17,7 @@ import { REPO } from "@/lib/site";
 export const PRS_KEY = "pending:prs:v1";
 const CHECK_MINUTES = 2;
 
-export type PublishedPr = { pr: number; id: string; by: string; since: string; st?: string; reason?: string };
+export type PublishedPr = { pr: number; id: string; by: string; since: string; st?: string; reason?: string; reasonHead?: string };
 export type PrList = { at: string; queue: { running: number; queued: number | null; perHour?: number | null }; prs: PublishedPr[] };
 export type SubmissionState = "sent" | "queued" | "checking" | "verdict" | "review" | "accepted" | "rejected" | "checked" | "fault";
 export type Submission = {
@@ -101,6 +101,32 @@ function queueIndex(list: PrList): QueueIndex {
   return index;
 }
 
+function publishedSubmission(p: PublishedPr) {
+  return { id: p.id, pr: p.pr, url: prUrl(p.pr), at: p.since, by: p.by };
+}
+
+function rejectedSubmission(p: PublishedPr) {
+  return { ...publishedSubmission(p), state: "rejected" as const, ...(p.reason ? { reason: p.reason } : {}) };
+}
+
+// Each author bucket belongs to one published snapshot. Sort it once on demand.
+const rejectedByBucket = new WeakMap<PublishedPr[], PublishedPr[]>();
+
+/** Page through the open PRs the publisher currently reports as rejected for this contributor. */
+export function openRejections(list: PrList, handle: string, before: number) {
+  const rows = queueIndex(list).byHandle.get(handle.toLowerCase());
+  if (!rows) return { total: 0, items: [], nextBefore: null };
+  let rejected = rejectedByBucket.get(rows);
+  if (!rejected) {
+    rejected = rows.filter((p) => p.st === "rejected").sort((a, b) => b.pr - a.pr);
+    rejectedByBucket.set(rows, rejected);
+  }
+  const start = rejected.findIndex((p) => p.pr < before);
+  const page = start < 0 ? [] : rejected.slice(start, start + 100);
+  const more = start >= 0 && start + page.length < rejected.length;
+  return { total: rejected.length, items: page.map(rejectedSubmission), nextBefore: more ? page[page.length - 1].pr : null };
+}
+
 /** The open pull requests of the list with their state; queued ones with their global place in the queue. */
 export function openStates(list: PrList, handle?: string): Map<number, Submission & { by: string }> {
   const out = new Map<number, Submission & { by: string }>();
@@ -108,9 +134,12 @@ export function openStates(list: PrList, handle?: string): Map<number, Submissio
   const rows = handle === undefined ? list.prs : (byHandle.get(handle.toLowerCase()) ?? []);
   const rate = pace(list);
   for (const p of rows) {
-    const base = { id: p.id, pr: p.pr, url: prUrl(p.pr), at: p.since, by: p.by };
-    if (p.st === "rejected") out.set(p.pr, { ...base, state: "rejected", ...(p.reason ? { reason: p.reason } : {}) });
-    else if (p.st === "checking" || p.st === "verdict" || p.st === "review") out.set(p.pr, { ...base, state: p.st });
+    if (p.st === "rejected") {
+      out.set(p.pr, rejectedSubmission(p));
+      continue;
+    }
+    const base = publishedSubmission(p);
+    if (p.st === "checking" || p.st === "verdict" || p.st === "review") out.set(p.pr, { ...base, state: p.st });
     else if (place.has(p.pr)) {
       const ahead = place.get(p.pr)!;
       out.set(p.pr, { ...base, state: "queued", ahead, waitMin: Math.max(CHECK_MINUTES, Math.round((ahead + 1) / rate)) });
@@ -161,12 +190,26 @@ export const STATE_TEXT: Record<SubmissionState, string> = {
   fault: "Checker fault (our side): re-run automatically",
 };
 
+const CLIENT_UPDATE_HINT = `If your agent is using an older copy of tools/oma.sh, sync its checkout with upstream main before filing again. See ${SITE}/join.txt.`;
+
 export function submissionMeaning(s: Submission): string {
   if (s.state === "sent" && s.pr != null) return "Submission recorded. Check the existing pull request for updates";
   if (s.state === "rejected" && !s.reason) return "Check the pull request and its check logs for the rejection reason before pushing a correction";
+  if (s.state === "rejected" && s.reason?.startsWith("already proved: "))
+    return `This submission did not meet the shortest-proof threshold against upstream main. ${CLIENT_UPDATE_HINT} If you have a qualifying replacement, update this pull request.`;
   if (s.state === "rejected" && s.reason?.includes("has no Lean statement yet: send statements/"))
-    return "Wait for the Lean statement to merge into main before updating this pull request";
+    return `Wait for the Lean statement to merge into main before updating this pull request. ${CLIENT_UPDATE_HINT}`;
+  if (s.state === "rejected" && s.reason?.includes("a step needs its reduction merged first: wait for reductions/"))
+    return `Wait for the named reduction to merge into upstream main. Once it has merged, update this PR's branch from main and run the checker again before pushing. ${CLIENT_UPDATE_HINT}`;
   if (s.state === "rejected" && s.reason?.includes("(a step needs its reduction merged first)"))
     return "Check the step ID. If its reduction is still open, wait for it to merge into main before updating this pull request";
+  // Published reasons are capped at 300 characters. Only name the parent when the step ID is complete.
+  if (s.state === "rejected" && s.reason && s.reason.length < 300) {
+    const step = /^lint(?: \(trusted re-check\))?: unknown reduction target ([A-Za-z0-9_.'-]+\.R[0-9]{1,2})\.H([1-4])(?:;|$)/.exec(s.reason);
+    if (step) {
+      const [, parent, hypothesis] = step;
+      return `Look for H${hypothesis} in reductions/${parent}.lean on upstream main. If the parent reduction is pending, wait for it to merge. Once you have verified the step, update this PR from main and rerun the checker before pushing`;
+    }
+  }
   return STATE_TEXT[s.state];
 }
