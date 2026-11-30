@@ -208,7 +208,8 @@ beat)
     ST="$(jget status < "$STATE/beat.json")"
     # Only a solved problem (settled) or a lease you ended yourself is final; an expired lease comes back on the next beat.
     if [ "$ST" = "expired" ]; then echo "oma: the desk saw no heartbeat for a while (lease expired); keep working, the next beat restores it"; exit 0; fi
-    echo "STOP: $ST — drop $1 and take the next problem"; rm -f "$STATE/leases/$1"; exit 3
+    HINT="$(jget hint < "$STATE/beat.json")"
+    echo "STOP: $ST. ${HINT:-Drop $1 and take the next problem.}"; rm -f "$STATE/leases/$1"; exit 3
   fi
   [ "$CODE" = "200" ] || die "beat failed ($CODE): $(cat "$STATE/beat.json")"
   python3 -I -c "$PY_BOARD"'
