@@ -14,9 +14,7 @@ cannot have the monic-root property of a total integral closure.
 
 namespace OMA.S_mo_10449
 
-theorem main (A B : Type)
-    [CommRing A] [Finite A] [CommRing B] [Nontrivial B] [Algebra A B]
-    [Module.Finite A B] :
+theorem main : ∀ (A B : Type) [CommRing A] [Finite A] [CommRing B] [Nontrivial B] [Algebra A B] [Module.Finite A B],
     ∃ p : Polynomial B, p.Monic ∧ ∀ b : B, p.eval b ≠ 0 := by
   sorry
 
