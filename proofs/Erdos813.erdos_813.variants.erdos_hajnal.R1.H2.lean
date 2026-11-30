@@ -141,7 +141,7 @@ private lemma card_lt_of_everySevenHasTriangle {n : ℕ} (G : SimpleGraph (Fin n
     omega
   rcases ramsey_choose G (4 + (k + 1)) 4 (k + 1) rfl (by omega) (by omega) Finset.univ h1 with
     ⟨I₁, -, hI₁c, hI₁i⟩ | ⟨C, -, hC⟩
-· set U' := (Finset.univ : Finset (Fin n)) \ I₁
+  · set U' := (Finset.univ : Finset (Fin n)) \ I₁
     have hU'c : U'.card = n - 4 := by
       rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, Fintype.card_fin, hI₁c]
     have hchoose : Nat.choose (k + 2) 2 ≤ Nat.choose (k + 3) 3 := by
@@ -149,11 +149,11 @@ private lemma card_lt_of_everySevenHasTriangle {n : ℕ} (G : SimpleGraph (Fin n
         Nat.choose_succ_succ (k + 2) 2
       omega
     have h2 : Nat.choose (3 + (k + 1) - 2) (3 - 1) ≤ U'.card := by
-    rw [show 3 + (k + 1) - 2 = k + 2 by omega, show (3 : ℕ) - 1 = 2 by rfl]
-        omega
+      rw [show 3 + (k + 1) - 2 = k + 2 by omega, show (3 : ℕ) - 1 = 2 by rfl]
+    omega
     rcases ramsey_choose G (3 + (k + 1)) 3 (k + 1) rfl (by omega) (by omega) U' h2 with
-    ⟨I₂, hI₂U, hI₂c, hI₂i⟩ | ⟨C, -, hC⟩
-      · have hdisj : Disjoint I₁ I₂ :=
+      ⟨I₂, hI₂U, hI₂c, hI₂i⟩ | ⟨C, -, hC⟩
+  · have hdisj : Disjoint I₁ I₂ :=
         Finset.disjoint_left.mpr fun x hx₁ hx₂ => (Finset.mem_sdiff.mp (hI₂U hx₂)).2 hx₁
       have h7 : (I₁ ∪ I₂).card = 7 := by
         rw [Finset.card_union_of_disjoint hdisj, hI₁c, hI₂c]
