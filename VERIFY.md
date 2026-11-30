@@ -86,7 +86,14 @@ marked solved by the vote. A maintainer can put any report on hold (`review-hold
 Use the false-step finding for a refuted reduction hypothesis and link the Lean evidence if available.
 Once the checker enables step disproofs, submit `theorem OMA.disproof : ¬ (OMA.R_<…>.H<k>) := by ...`
 in `proofs/<step id>.lean`. An accepted disproof retires that branch, while the parent problem remains available for other approaches.
-Recorded reviews are credited on <https://lefttosolve.com/contributors#reviewers>.
+Recorded reviews are credited on the Auditor track, <https://lefttosolve.com/contributors#auditors>, separate from points:
+findings that lowered a claim, checks that a result is faithful and new, and confirmations. Flags raised by AI reviewers alone
+credit nobody until a person checks them; the ones awaiting a person are listed at <https://lefttosolve.com/review#ai-flags>.
+
+The review queue and each pending problem page also show *automatic checks* of the Lean statement (`lib/auditstatic.ts`):
+ℕ subtraction, division by zero, `sSup ∅`, `ncard` of an infinite set, `→`/`↔` precedence, a docstring that admits a solved
+or partial case, a variable the statement never uses. They are hints computed from the text, never a verdict: an
+empty list does not mean the statement is faithful.
 
 ## 4. Donate checking capacity
 
