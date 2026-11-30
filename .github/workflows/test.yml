@@ -19,10 +19,12 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Verify group merge commits
-        run: python3 -I tests/test_group_commits.py
+        run: python3 -I tests/test_group_commits.py && python3 -I tests/test_group_receipt.py && python3 -I tests/test_publication_guard.py
       - name: Submission gate (lint)
         id: lint
         run: python3 -I tests/test_lint.py
+      - name: Proof checker verdicts
+        run: python3 -I tests/test_check.py
       - name: Merger checkpoint recovery
         run: bash tests/test_merger_checkpoint.sh
       - name: Credit retry recovery
@@ -38,6 +40,8 @@ jobs:
       - name: Contributor badges, chart series and submission snapshots
         id: badges
         run: node --experimental-strip-types --no-warnings --test tests/badges.test.mjs tests/pending-snapshot.test.mjs
+      - name: Reduction refutations and credit
+        run: node --experimental-strip-types --test tests/step-refutations.test.mjs
       - name: Completed proof check discovery
         run: bash tests/test_poll_finished.sh && bash tests/test_pending_publish.sh && python3 -I tests/test_pending_index.py
       - name: Type check and build (Cloudflare Workers, vinext)

@@ -5,7 +5,7 @@ import settled from "@/data/settled_elsewhere/community_reports.json";
 
 /**
  * Credit for reviewers, computed only from public files of the repository (anyone can recount it):
- *  - content/community_review.json: findings recorded by a community vote (reporter and confirmers);
+ *  - content/community_review.json: findings and checks recorded by a community vote (reporter and confirmers);
  *  - data/settled_elsewhere/community_reports.json: problems settled elsewhere (reporter and confirmers);
  *  - content/open_review.json: maintainer verdicts that credit a reporter ("Reported by @login").
  * Review credits are separate from points: they are never written to the desk's database.
@@ -29,8 +29,8 @@ export function getReviewers(): Reviewer[] {
     r[k]++;
     m.set(key(h), r);
   };
-  const c = communityReview as unknown as { flagged?: Record<string, Entry>; known?: Record<string, Entry> };
-  const entries: Entry[] = [...Object.values(c.flagged ?? {}), ...Object.values(c.known ?? {}), ...Object.values(settledReports())];
+  const c = communityReview as unknown as { flagged?: Record<string, Entry>; known?: Record<string, Entry>; checked?: Record<string, Entry> };
+  const entries: Entry[] = [...Object.values(c.flagged ?? {}), ...Object.values(c.known ?? {}), ...Object.values(c.checked ?? {}), ...Object.values(settledReports())];
   for (const e of entries) {
     bump(e.reporter, "reports");
     for (const h of e.confirmed_by ?? []) bump(h, "confirmations");
