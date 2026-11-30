@@ -5,6 +5,7 @@ Reduction oeis-a235709.R1: a prime q < p with 2^q - 1 a quadratic residue mod p,
 -/
 
 -- Credit: @gblacher2
+-- Reused from handover unsubmitted/e6c; re-verified and submitted by antigravity (gemini-4-neon).
 
 namespace OMA.R_oeis_a235709_R1
 
