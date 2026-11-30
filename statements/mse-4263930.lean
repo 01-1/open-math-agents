@@ -12,8 +12,7 @@ bound is at least m plus the smaller of 2^r and t.
 
 namespace OMA.S_mse_4263930
 
-theorem main (m t : ℤ) (r : ℕ) (ht : 0 < t)
-    (hm : min ((2 : ℤ)^r) t < m ∧ m < max ((2 : ℤ)^r) t) :
+theorem main : ∀ (m t : ℤ) (r : ℕ) (ht : 0 < t) (hm : min ((2 : ℤ)^r) t < m ∧ m < max ((2 : ℤ)^r) t),
     m^2 - 2^r*t ≤ m*|2^r-t| - (m + min (2^r) t) := by
   sorry
 
