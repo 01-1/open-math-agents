@@ -18,16 +18,17 @@ count together with `H2` supplies the bound.
 `H1` is deliberately restricted to configurations of ODD cardinality.
 The unrestricted form (as in the reductions R1 and R2) is FALSE for
 every constant `C ≤ 4`, by the unbalanced Böröczky construction: take a
-regular `a`-gon `P_0,…P_{a-1}` on a conic and `a-2` of the `a` direction
-points of its chords on a line, projectively transformed to finite
-points. Then `n = 2a-2` is even, every line meets the conic in at most
-two points and the distinguished line carries `a-2 = n/2 - 1` points, so
-`n ≤ 2*|s ∩ L| + 1` fails for every line (one needs `a-1` points), while
-an exact count gives `(ordinaryLines s).card = n - 4`. With `C ≤ 4` the
-hypothesis of the unrestricted `H1` therefore holds and its conclusion
-fails, for all large even `n`. The same family with `b = a-1` direction
-points has `n = 2a-1` odd, `|s ∩ L| = a-1 = (n-1)/2` exactly, and
-`(ordinaryLines s).card = 3a/2`, so the conclusion of `H1` holds there
+regular `a`-gon `P_0,…P_{a-1}` on a conic and a suitably chosen `a-2` of
+the `a` direction points of its chords on a line, projectively
+transformed to finite points. Then `n = 2a-2` is even, every line meets
+the conic in at most two points and the distinguished line carries
+`a-2 = n/2 - 1` points, so `n ≤ 2*|s ∩ L| + 1` fails for every line (one
+needs `a-1` points), while an exact count gives
+`(ordinaryLines s).card = n - 4`. With `C ≤ 4` the hypothesis of the
+unrestricted `H1` therefore holds and its conclusion fails, for all large
+even `n`. The same family with `b = a-1` direction points has `n = 2a-1`
+odd, `|s ∩ L| = a-1 = (n-1)/2` exactly, and
+`(ordinaryLines s).card ≤ 3a/2`, so the conclusion of `H1` holds there
 with equality: the odd-restricted statement below is sharp, and no
 strictly stronger constant-free form of it can be expected. `main` only
 ever feeds `H1` configurations of odd cardinality, so restricting to odd
