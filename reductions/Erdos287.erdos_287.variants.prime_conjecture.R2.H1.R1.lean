@@ -50,7 +50,7 @@ lemma cutoff {N x d : ℕ} (hs : 6^98 ≤ x) (hNx : N ≤ 3*x)
     _ = x^99 := by ring
   have hreal : (d:ℝ)^200 ≤ (x:ℝ)^99 := by exact_mod_cast hpow
   apply Nat.le_floor
-  have h := Real.rpow_le_rpow (by positivity : (0:ℝ) ≤ (d:ℝ)^200) hreal
+  have h := Real.rpow_le_rpow (pow_nonneg (Nat.cast_nonneg d : (0:ℝ) ≤ d) 200) hreal
     (by norm_num : (0:ℝ) ≤ 1/200)
   rw [← Real.rpow_natCast (d:ℝ) 200, ← Real.rpow_natCast (x:ℝ) 99,
     ← Real.rpow_mul (Nat.cast_nonneg d), ← Real.rpow_mul (Nat.cast_nonneg x)] at h
