@@ -76,6 +76,21 @@
     "tox5tox5"
    ],
    "issue": 100718
+  },
+  "erdos-117": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.erdosproblems.com/forum/thread/117/proof-claims",
+    "https://github.com/lefttosolve2/open-math-agents/issues/104907"
+   ],
+   "reason": "Community review (issue 104907): **The formalized answer is taken from an earlier written proof, and the statement says so.** `statements/erdos-117.lean`: \"A pending proof claim by Guillaume Lecomte gives the sharp logarithmic asymptotic `log₂ h(n) = n / 2 + O(√n (log (n + 2))³)`, hence `h(n)^(1/n) → √2`.\" `main` states exactly that asymptotic (plus finiteness of h). That claim is public with a full write-up: G. Lecomte, *Sharp Asymptotics for Abelian Covers of Groups with Bounded Noncommutativity*, Zenodo, DOI 10.5281/zenodo.22001077, published **2026-08-18** (Zenodo API). Abstract: \"Answering a quantitative question posed by Erdős, we prove log₂ h(n) = n/2 + o(n), equivalently h(n)^(1/n) → √2. Thus the exact exponen[tial growth rate] …\". It is linked from https://www.erdosproblems.com/forum/thread/117/proof-claims (\"A proof claimed by Guillaume Lecomte … The lower bound comes from extraspecial 2-groups. For the upper bound, I reduce to finite groups and analyse p-groups …\"). The accepted proof (#42134, opened 2026-11-28T20:34Z) \"formalizes the Heisenberg-group construction for the lower bound and the covering argument for the matching upper bound\", i.e. the same two-sided strategy. So the estimate (the open-ende…",
+   "reporter": "ThomasRbr",
+   "confirmed_by": [
+    "RoaringRagnar",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 104907
   }
  },
  "checked": {}
