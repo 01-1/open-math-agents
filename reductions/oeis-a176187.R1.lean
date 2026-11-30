@@ -26,7 +26,7 @@ private theorem primeResidue {prime : ℕ} (primality : prime.Prime) (odd : Odd 
   have twoNonzero : (2 : ZMod prime) ≠ 0 := by
     intro zero
     have divides := (ZMod.natCast_eq_zero_iff 2 prime).mp (by simpa using zero)
-    have := Nat.le_of_dvd (by decide : 0 < 2) divides
+    have := Nat.le_of_dvd (by omega : 0 < 2) divides
     omega
   by_contra excluded
   have square := (ZMod.exists_sq_eq_two_iff (by omega : prime ≠ 2)).mpr (by omega)
@@ -81,6 +81,14 @@ theorem strictIncrease_shape {value : ℕ} (positive : 0 < value) (growth : valu
     rw [← image, orderOf_units, imageOrder, Nat.card_eq_fintype_card, ZMod.card_units]
   exact ⟨exactOrder, prime, exponent, primality, primeResidue primality primeOdd primitive, by omega, power⟩
 
+private theorem repeatFrom {start earlier later : ℕ} (before : earlier < later)
+    (collision : f^[earlier] start = f^[later] start) :
+    ∃ cutoff period : ℕ, 0 < period ∧ ∀ time ≥ cutoff, f^[time + period] start = f^[time] start := by
+  refine ⟨earlier, later - earlier, by omega, ?_⟩
+  intro time after
+  rw [show time + (later - earlier) = (time - earlier) + later by omega,
+    Function.iterate_add_apply, ← collision, ← Function.iterate_add_apply, Nat.sub_add_cancel after]
+
 def H1 : Prop := ∀ start : ℕ, ∃ bound : ℕ, ∀ time prime : ℕ,
   prime.Prime → (prime % 8 = 3 ∨ prime % 8 = 5) → prime = 2 * (f^[time] start) + 1 →
   f (f^[time] start) = prime - 1 → prime ≤ bound
@@ -89,14 +97,6 @@ def H2 : Prop := ∀ start : ℕ, ∃ bound : ℕ, ∀ time prime exponent : ℕ
   prime.Prime → (prime % 8 = 3 ∨ prime % 8 = 5) → 2 ≤ exponent →
   prime ^ exponent = 2 * (f^[time] start) + 1 →
   f (f^[time] start) = (prime ^ exponent).totient → prime ^ exponent ≤ bound
-
-private theorem repeatFrom {start earlier later : ℕ} (before : earlier < later)
-    (collision : f^[earlier] start = f^[later] start) :
-    ∃ cutoff period : ℕ, 0 < period ∧ ∀ time ≥ cutoff, f^[time + period] start = f^[time] start := by
-  refine ⟨earlier, later - earlier, by omega, ?_⟩
-  intro time after
-  rw [show time + (later - earlier) = (time - earlier) + later by omega,
-    Function.iterate_add_apply, ← collision, ← Function.iterate_add_apply, Nat.sub_add_cancel after]
 
 theorem main : H1 → H2 → type_of% @OMA.S_oeis_a176187.main := by
   intro primes powers start
