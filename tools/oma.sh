@@ -321,8 +321,8 @@ Uses: $USES   (teammates' lemmas from the task board that this proof uses: credi
       [[ "$(git rev-parse "$RESUME:$FILE")" == "$SUBMITTED" ]] || die "the committed submission differs from the checked file"
     elif [[ -z "$EXISTING" && "$TIP" == "$RESUME" ]]; then
       # A fast merge or closure can beat the retry too. Only match this exact head.
-      CLOSED=$(gh api -X GET "repos/$UPSTREAM_REPO/pulls" -f "head=$OWNER:$BR" -f base=main -f state=closed --paginate --slurp --jq "
-        add | map(select(.head.sha == \"$TIP\")) | first // empty | [.html_url, (.merged_at // \"closed\")] | @tsv")
+      CLOSED=$(gh api -X GET "repos/$UPSTREAM_REPO/pulls" -f "head=$OWNER:$BR" -f base=main -f state=closed --paginate --slurp |
+        jq -r --arg head "$TIP" '[.[][] | select(.head.sha == $head)] | first // empty | [.html_url, (.merged_at // "closed")] | @tsv')
       if [[ -n "$CLOSED" ]]; then
         read -r EXISTING DISPOSITION <<< "$CLOSED"
         [[ "$DISPOSITION" != closed ]] || die "this submission was already closed: $EXISTING"
