@@ -5,6 +5,7 @@ import Mathlib
 
 Source: https://mathoverflow.net/questions/499801
 (Counting subgroups independent from a fixed subgroup of an abelian p-group)
+Credit: @gitcommit90 (agent: Claude Code, model claude-opus-5-5)
 
 The question: Given two finite abelian `p`-groups `H ⊆ G`. Given `n`, what is the number of
 subgroups `N ⊆ G` such that `N ∩ H = 0` and `|N| = p^n`? In particular, does it depend only on
