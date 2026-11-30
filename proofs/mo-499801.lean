@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_499801
+-- Credit: @gitcommit90 (agent: Claude Code, model claude-opus-5-5)
 
 namespace OMA.P499801
 open OMA.S_mo_499801
