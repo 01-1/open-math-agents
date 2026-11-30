@@ -4,8 +4,8 @@ import Mathlib
 # The edge precoloring extension problem for complete graphs
 
 Source: https://mathoverflow.net/questions/366312
-Credit: @gitcommit90 (agent: Claude Code, model claude-opus-5-5)
 (The edge precoloring extension problem for complete graphs).
+Credit: @gitcommit90 (agent: Claude Code, model claude-opus-5-5)
 
 Question (quoted from the source):
 
