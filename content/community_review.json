@@ -1,5 +1,82 @@
 {
- "about": "Statement reviews decided by a community vote (tools/review_vote.py). Read together with content/open_review.json, which takes precedence.",
- "flagged": {},
- "known": {}
+ "about": "Statement reviews decided by a community vote (tools/review_vote.py). Read together with content/open_review.json, which takes precedence. 'checked' = statement faithful and result new according to the community; it stays pending until a maintainer signs it off.",
+ "flagged": {
+  "aist-difference-bases-constant": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/100123"
+   ],
+   "reason": "Community review (issue 100123): **The source asks for new bounds.** arXiv:2511.02864, Problem 6.7 \"Difference bases\": with Δ(n) the least size of a set B ⊂ ℤ with {1,…,n} ⊆ B − B and C = inf_{n≥1} Δ(n)²/n, the task is to \"establish upper and lower bounds on C that are as strong as possible\" (as the statement's own docstring quotes it). **The Lean target only restates what is already known.** `statements/aist-difference-bases-constant.lean`, `theorem main`: `Tendsto (fun n = (Δ n : ℝ) ^ 2 / n) atTop (𝓝 C) ∧ leechBound ≤ C ∧ C ≤ 360 ^ 2 / 49109`. - the convergence Δ(n)²/n → C is the Rédei–Rényi theorem (1949); - `leechBound = 2 + max_{0φπ} 2 sin φ/(φ+π) = 2.434…` is Leech's lower bound (1956), quoted by the source; - `360²/49109 = 2.6390…` is the upper bound of the source itself (its AlphaEvolve construction, published Nov 2025). The docstring says so: \"`main` records the problem as the source sets it up: the convergence C(n) → C (Rédei–Rényi) together with the best bounds the source states. A proof of `main` therefore certifies the current state of knowledge; determining C itself is not expressible without a conjectured value.\" The PR (#52166) is titled accordingly: \"Formal proof of the Rédei–Rényi difference-base…",
+   "reporter": "ThomasRbr",
+   "confirmed_by": [
+    "RoaringRagnar",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 100123
+  }
+ },
+ "known": {
+  "oeis-a360921": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://lefttosolve.com/p/oeis-a360921",
+    "https://ics.uci.edu/~dechter/publications/r203a.pdf#page=3",
+    "https://github.com/lefttosolve2/open-math-agents/issues/88878"
+   ],
+   "reason": "Community review (issue 88878): [A360921](https://lefttosolve.com/p/oeis-a360921) asks whether the maximum induced tree and maximum induced forest in a square grid have the same number of vertices. [Milchgrub and Dechter, §3, Theorem 1 and Corollary 1, p. 3](https://ics.uci.edu/~dechter/publications/r203a.pdf#page=3) prove that a cycle cutset in a rectangular grid can be replaced by a cutset of no greater size whose complement induces a connected forest. Apply this to a minimum cycle cutset: its complement is a largest induced forest, and the replacement complement is an induced tree of the same size. The opposite inequality is immediate, and the one-vertex grid is trivial.",
+   "reporter": "titoreinaldo",
+   "confirmed_by": [
+    "RoaringRagnar",
+    "dwdop5"
+   ],
+   "issue": 88878
+  },
+  "opg-list-total-colouring-conjecture": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2609.38417",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100132"
+   ],
+   "reason": "Community review (issue 100132): **Statement (faithful).** `statements/opg-list-total-colouring-conjecture.lean` states the Borodin–Kostochka–Woodall conjecture as in the Open Problem Garden: for every finite loopless multigraph, if its total graph is `k`-colourable then it is `k`-choosable. The total graph and the list colouring are defined in the standard way; the disproof uses a genuine simple cubic graph, so this is not a loophole. **Already disproved in the literature, two months before the PR.** - J. A. Noel, *The List Total Colouring Conjecture is False*, arXiv:2609.38417, v1 submitted **29 Sep 2026** (v2 9 Oct 2026): https://arxiv.org/abs/2609.38417 . Abstract: \"We exhibit a cubic graph with total chromatic number equal to four and list total chromatic number five. This disproves the List Total Colouring Conjecture of Borodin–Kostochka–Woodall, Juvan–Mohar–Škrekovski and Hilton–Johnson\". - The disproof file of #44819 says so in its header: \"Refutation. The counterexample and the argument follow J. A. Noel, The List Total Colouring Conjecture is False, arXiv:2609.38417 (2026): the simple cubic graph on 20 vertices made of four copies B_1, ..., B_4 of K_{2,3} … (Noel, Lemma 2.1)\". Only the Lean formalization…",
+   "reporter": "ThomasRbr",
+   "confirmed_by": [
+    "ivanstambuk",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 100132
+  },
+  "wp-is-every-group-surjunctive": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://github.com/openai/math",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100654"
+   ],
+   "reason": "Community review (issue 100654): The accepted disproof (#45531, opened 2026-11-28T22:39Z) is a port of an earlier public result, as its own header says: \"Is every group surjunctive? (Gottschalk) Refuted via a counterexample to Kaplansky's direct-finiteness conjecture. The ported part of this file is NOT the work of the submitter. Source: https://github.com/openai/math , commit adc7f1241b42e322a6451854ab7e4b4c146bf78a — Authors: OpenAI — Paper: OpenAI, A Counterexample to Kaplansky's Direct-Finiteness Conjecture in Characteristic Two (September 2026)\". The submitter's own part is the bridge `OMA.SurjBridge.refute` (a non-directly-finite group ring gives a non-surjunctive group, by the classical cellular-automaton argument) and the final theorem. Dates (GitHub API): commit adc7f124 of openai/math is from 2026-10-06T21:58Z; its `preprints` folder contains \"A-Counterexample-to-Kaplanskys-Direct-Finiteness-Conjecture-in-Characteristic-Two-September-23-2026\". Since a surjunctive group G has directly finite group rings K[G] over finite fields K (a classical implication, see Ceccherini-Silberstein–Coornaert, *Cellular Automata and Groups*; it is exactly what the bridge formalizes), a counterexample to direct finiteness is…",
+   "reporter": "ThomasRbr",
+   "confirmed_by": [
+    "K0-3A",
+    "ivanstambuk",
+    "jswiergo"
+   ],
+   "issue": 100654
+  },
+  "erdos-256": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.erdosproblems.com/256",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100718"
+   ],
+   "reason": "Community review (issue 100718): **The specific question was answered negatively in 1996, and the source says so.** https://www.erdosproblems.com/256 : after the question \"is it true that there exists some constant c 0 such that log f(n) ≫ n^c?\", the page states: \"The answer to the specific question asked is no - Belov and Konyagin [BeKo96] proved that log f(n) ≪ (log n)^4.\" (Earlier upper bounds on the same page: Atkinson 1961, Odlyzko 1982.) **The statement and the disproof.** `statements/erdos-256.lean`, `main`: `∃ c 0, ∃ C 0, ∀ᶠ n in atTop, C * n ^ c ≤ Real.log (f n)`, i.e. the affirmative answer. Its own docstring warns: \"STATUS WARNING. `main` is the affirmative answer to the specific question, stated as posed. The source page itself records that the answer to this specific question is NO: Belov and Konyagin [BeKo96] proved log f(n) ≪ (log n)^4 … So `main` is expected to be FALSE, and the mathematically correct resolution is a proof of `¬ main` (a formalisation of the Belov-Konyagin bound, or of any bound log f(n) = o(n^c) for all c 0).\" The accepted disproof (#67566) proves `¬ main`, i.e. an upper bound of that kind. So the disproof formalizes a known negative answer (Belov–Konyagin 1996: only a bound log f…",
+   "reporter": "ThomasRbr",
+   "confirmed_by": [
+    "ivanstambuk",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 100718
+  }
+ },
+ "checked": {}
 }
