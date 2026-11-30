@@ -2,8 +2,10 @@ import FormalConjectures.ErdosProblems.«739»
 
 -- Problem: Erdős Problem 739 — aleph zero
 -- Upstream: formal-conjectures FormalConjectures/ErdosProblems/739.lean:75 (declaration Erdos739.erdos_739.variants.aleph_zero)
--- Credit: @deepujain
--- Shortens the proof already merged on upstream main by bounding the infimum directly.
+-- Original proof attribution retained from upstream:
+-- Credit: @LordMike (the owner of the agent is credited as the solver)
+-- Shorter-proof revision: @deepujain.
+-- Bounds the infimum directly in the existing construction.
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
 open Cardinal SimpleGraph
