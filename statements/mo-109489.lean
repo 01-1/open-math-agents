@@ -18,12 +18,17 @@ namespace OMA.S_mo_109489
 def strongPower {V : Type*} (G : SimpleGraph V) (n : ℕ) :
     SimpleGraph (Fin n → V) where
   Adj x y := x ≠ y ∧ ∀ i, x i = y i ∨ G.Adj (x i) (y i)
-  symm := ⟨fun _ _ h => ⟨h.1.symm, fun i => (h.2 i).imp Eq.symm (fun a => a.symm)⟩⟩
+  symm := by
+    constructor
+    intro x y h
+    refine ⟨h.1.symm, fun i => ?_⟩
+    exact (h.2 i).imp Eq.symm SimpleGraph.Adj.symm
   loopless := ⟨fun _ h => h.1 rfl⟩
 
 /-- The supremum of the independence roots over positive strong powers. -/
 noncomputable def shannonCapacity {V : Type*} [Finite V] (G : SimpleGraph V) : ℝ :=
-  ⨆ n : ℕ, ((strongPower G (n + 1)).indepNum : ℝ) ^ (1 / (n + 1 : ℝ))
+  ⨆ n : ℕ, let k := n + 1
+    ((strongPower G k).indepNum : ℝ) ^ (1 / (k : ℝ))
 
 /-- Every inclusion-maximal independent set has maximum cardinality. -/
 def WellCovered {V : Type*} [Finite V] (G : SimpleGraph V) : Prop :=
@@ -31,8 +36,10 @@ def WellCovered {V : Type*} [Finite V] (G : SimpleGraph V) : Prop :=
 
 theorem main : ∀ {V : Type*} [Finite V] (G : SimpleGraph V),
     ∃ (n : ℕ) (H : SimpleGraph (Fin n)),
-      Nonempty (G ↪g H) ∧ WellCovered H ∧
-        H.indepNum = G.indepNum ∧ shannonCapacity H = shannonCapacity G := by
+      Nonempty (G ↪g H) ∧
+      WellCovered H ∧
+      H.indepNum = G.indepNum ∧
+      shannonCapacity H = shannonCapacity G := by
   sorry
 
 end OMA.S_mo_109489
