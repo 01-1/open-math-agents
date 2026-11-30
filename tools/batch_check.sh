@@ -446,7 +446,7 @@ extra_lane_ready() {
 
 worker() {
   declare -A LANE_ITEM=() LANE_PID=() LANE_T0=()
-  local LAST_MAIN=0 LAST_REFS=0 EXTRA_UNTIL=0 L PICKS=0 active occupied
+  local LAST_MAIN=0 LAST_MAIN_ATTEMPT=0 LAST_REFS=0 EXTRA_UNTIL=0 L PICKS=0 active occupied
   local receipt_refresh_at=0
   if (( SHARDS == 64 && SHARD >= 40 && SHARD < 48 )); then
     receipt_refresh_at=$(( $(date -u +%s) + 900 ))
@@ -496,8 +496,9 @@ worker() {
       if (( occupied == LANES )) && extra_lane_ready "$NOW"; then limit=3
       else sleep 2; continue; fi
     fi
-    # main as it is now, at most every 2 minutes, only while no check is being prepared (they read it)
-    if [ $(( NOW - LAST_MAIN )) -ge 120 ]; then
+    # Space periodic attempts even when Git fails. LAST_MAIN tracks successful refreshes for extra lanes.
+    if (( NOW - LAST_MAIN >= 120 && NOW - LAST_MAIN_ATTEMPT >= 120 )); then
+      LAST_MAIN_ATTEMPT=$NOW
       refresh_worker_main || true
     fi
     # open pull requests (GitHub keeps refs/pull/<n>/merge only while a pull request is open and mergeable), at most
