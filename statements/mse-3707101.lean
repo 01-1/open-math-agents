@@ -14,8 +14,7 @@ along the system is -2(x⁴+y⁴), strictly negative away from zero.
 
 namespace OMA.S_mse_3707101
 
-theorem main (x y : ℝ → ℝ) (t : ℝ)
-    (hx : HasDerivAt x (y t-(x t)^3) t) (hy : HasDerivAt y (-x t-(y t)^3) t) :
+theorem main : ∀ (x y : ℝ → ℝ) (t : ℝ) (hx : HasDerivAt x (y t-(x t)^3) t) (hy : HasDerivAt y (-x t-(y t)^3) t),
     HasDerivAt (fun s => (x s)^2+(y s)^2) (-2*((x t)^4+(y t)^4)) t ∧
     ((x t ≠ 0 ∨ y t ≠ 0) → 0 < (x t)^2+(y t)^2 ∧ -2*((x t)^4+(y t)^4) < 0) := by
   sorry
