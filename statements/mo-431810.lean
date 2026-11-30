@@ -16,7 +16,7 @@ namespace OMA.S_mo_431810
 noncomputable def periodic (a b c : ℂ) : Matrix (Fin 5) (Fin 5) ℂ :=
   !![b,c,0,0,a; a,b,c,0,0; 0,a,b,c,0; 0,0,a,b,c; c,0,0,a,b]
 
-theorem main (a b c z : ℂ) (hz : z^5 = 1) :
+theorem main : ∀ (a b c z : ℂ) (hz : z^5 = 1),
     ∃ v : Fin 5 → ℂ, v 0 = 1 ∧
       (periodic a b c).mulVec v = fun j => (a/z+b+c*z)*v j := by
   sorry
