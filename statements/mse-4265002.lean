@@ -13,8 +13,7 @@ give the linear expression for i and the quotient for n^2 - q^k.
 
 namespace OMA.S_mse_4265002
 
-theorem main (n q s t i : ℚ) (k : ℕ) (hi : i ≠ 0)
-    (h₁ : i*s = 2*n^2) (h₂ : i*q^k = t) (h₃ : (q-1)*s = q^(k+1)-1) :
+theorem main : ∀ (n q s t i : ℚ) (k : ℕ) (hi : i ≠ 0) (h₁ : i*s = 2*n^2) (h₂ : i*q^k = t) (h₃ : (q-1)*s = q^(k+1)-1),
     i = q*t - 2*(q-1)*n^2 ∧ n^2-q^k = (i^2*s-2*t)/(2*i) := by
   sorry
 
