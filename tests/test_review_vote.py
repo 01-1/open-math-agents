@@ -1,7 +1,9 @@
+import base64
 import datetime as dt
 import importlib.util
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -212,6 +214,135 @@ class Throttle(Base):
             with self.assertRaises(rv.WriteBudget):
                 rv.comment(5, "body")
         self.assertFalse([c for c in api.call_args_list if c.args[1:2] == ("POST",)])
+
+
+def report(n, *, created, updated=None, comments=1, finding="The formal statement does not say what the problem says"):
+    """A labeled report made with the form, as the Issues list API returns it."""
+    i = issue(n, created=created, updated=updated or created)
+    i["comments"] = comments
+    i["body"] = f"### Problem or step id\n\np-{n}\n\n### Finding\n\n{finding}\n\n### Evidence\n\nhttps://example.org/{n}\n"
+    return i
+
+
+class GitHub:
+    """A mocked API for whole passes through the real process(): listing, comments, contents, writes."""
+
+    def __init__(self, labeled, votes):
+        self.labeled, self.votes, self.calls, self.written = labeled, votes, [], []
+
+    def __call__(self, path, method="GET", fields=None, paginate=False):
+        self.calls.append((method, path))
+        if method == "PUT":
+            self.written.append(json.loads(base64.b64decode(fields["content"])))
+        if path.startswith("search/issues"):
+            return {"items": []}
+        if path.startswith(f"repos/{rv.REPO}/issues?"):
+            return self.labeled
+        m = re.match(rf"repos/{rv.REPO}/issues/(\d+)/comments\?", path)
+        if m and method == "GET":
+            return [{"id": k, "user": {"login": u, "type": "User"}, "body": "/confirm checked"}
+                    for k, u in enumerate(self.votes.get(int(m.group(1)), []))]
+        if path.startswith(f"repos/{rv.REPO}/contents/") and method == "GET":
+            if "community_review" in path:
+                return {"content": base64.b64encode(b"{}").decode(), "sha": "s1"}
+            return {"sha": "p"}  # proofs/<id>.lean exists
+        return {}
+
+    def recorded(self):
+        return [p for m, p in self.calls if m == "PUT" and "community_review" in p]
+
+    def closed(self):
+        return [p for m, p in self.calls if m == "PATCH" and re.search(r"/issues/\d+$", p)]
+
+
+class DecidableFirst(Base):
+    """30 Nov: #88878 met every condition at 12:13 but waited behind ~2,000 reports in the round-robin, and every pass
+    was cut first (time limit, write budget). Reports that can be decided now are read before all others."""
+
+    def setUp(self):
+        super().setUp()
+        for p in [mock.patch.object(rv.pv, "qualifies", return_value=(True, "contributor")),
+                  mock.patch.object(rv.proposal_check, "known_catalogue",
+                                    return_value=({f"p-{n}" for n in range(1, 100)}, None))]:
+            p.start()
+            self.addCleanup(p.stop)
+        self.old = NOW - dt.timedelta(hours=30)
+        # 40 waiting reports, never read in this run (no state): each pass writes their tally, one write each
+        self.waiting = [report(n, created=self.old - dt.timedelta(hours=n)) for n in range(1, 41)]
+        # the eligible one: opened 25 h ago, two confirmations, last read before its window opened, so it sorts
+        # last by last-read time
+        self.ready = report(88, created=NOW - dt.timedelta(hours=25), comments=3)
+        self.put({"88": {"u": self.ready["updated_at"], "t": iso(NOW - dt.timedelta(hours=2))}})
+
+    def test_eligible_report_is_recorded_when_the_write_budget_cuts_the_round_robin(self):
+        gh = GitHub(self.waiting + [self.ready], {88: ["alice", "bob"]})
+        with mock.patch.object(rv, "api", gh), mock.patch.object(rv, "MAX_WRITES", 5):
+            rv.main()
+        self.assertEqual(len(gh.recorded()), 1)
+        self.assertEqual(list(gh.written[0]["flagged"]), ["p-88"])
+        self.assertEqual(gh.closed(), [f"repos/{rv.REPO}/issues/88"])
+        writes = [c for c in gh.calls if c[0] in ("POST", "PATCH", "PUT") and "/dispatches" not in c[1]]
+        self.assertEqual(len(writes), 5)  # record, comment, close, then two tallies before the cap
+        self.assertIn("/contents/", writes[0][1])
+        self.assertIn(("POST", f"repos/{rv.REPO}/actions/workflows/deploy-cloudflare.yml/dispatches"), gh.calls)
+
+    def test_eligible_report_is_recorded_when_the_time_budget_cuts_the_round_robin(self):
+        clock = {"t": 0.0}
+
+        def tick():
+            clock["t"] += 10  # every report read costs 10 s
+            return clock["t"]
+        gh = GitHub(self.waiting + [self.ready], {88: ["alice", "bob"]})
+        with mock.patch.object(rv, "api", gh), mock.patch.object(rv, "MAX_SECONDS", 60), \
+                mock.patch.object(rv.time, "monotonic", tick):
+            rv.main()
+        self.assertEqual(len(gh.recorded()), 1)
+        self.assertEqual(gh.closed(), [f"repos/{rv.REPO}/issues/88"])
+        self.assertLess(len([c for c in gh.calls if c[0] == "POST"]), 40, "the round-robin was cut")
+        self.assertTrue(self.saved(), "a cut pass still saves what it read")
+
+    def test_first_pass_of_a_run_without_state(self):
+        """A new merger run has no state: ready reports with enough comments still come first."""
+        Path(self.state).unlink()
+        seen, _ = self.run_main([], self.waiting + [self.ready])
+        self.assertEqual(seen[0], 88)
+
+    def test_waiting_reports_not_decidable(self):
+        for i in (report(5, created=NOW - dt.timedelta(hours=23), comments=5),   # window not open yet
+                  report(6, created=self.old, comments=2)):                       # tally + one vote at most
+            self.assertFalse(rv.decidable(i, None), i["number"])
+        held = report(7, created=self.old, comments=4)
+        held["labels"].append({"name": rv.HOLD})
+        self.assertFalse(rv.decidable(held, None))
+        self.assertTrue(rv.decidable(report(8, created=self.old, comments=3), None))
+
+    def test_vote_count_is_remembered(self):
+        """After a read, the counted confirmations decide: one vote short stays in the round-robin until a comment
+        comes; enough votes before the window opened puts the report first once it opens."""
+        early = report(9, created=NOW - dt.timedelta(hours=20), comments=3)
+        short = report(10, created=self.old, comments=3)
+        gh = GitHub([early, short], {9: ["alice", "bob"], 10: ["alice"]})
+        with mock.patch.object(rv, "api", gh):
+            rv.main()
+        st = self.saved()
+        self.assertEqual((st["9"]["c"], st["10"]["c"]), (2, 1))
+        self.assertFalse(rv.decidable(short, st["10"]))
+        short2 = dict(short, comments=4, updated_at=iso(NOW))
+        self.assertTrue(rv.decidable(short2, st["10"]), "a new comment: read it first")
+        with mock.patch.object(rv.pv, "NOW", NOW + dt.timedelta(hours=5)):
+            # the bot's own tally edit moved updated_at, but no new comment: the remembered count decides
+            self.assertTrue(rv.decidable(dict(early, updated_at=iso(NOW)), st["9"]))
+            self.assertFalse(rv.decidable(dict(short, updated_at=iso(NOW)), st["10"]))
+
+    def test_order_groups(self):
+        st = {"1": {"u": "old", "t": iso(NOW - dt.timedelta(hours=1))},           # changed since its last read
+              "2": {"u": self.waiting[1]["updated_at"], "t": iso(NOW - dt.timedelta(hours=7))}}  # unchanged, revisit
+        lab = [self.waiting[0], self.waiting[1], self.waiting[2], self.ready]
+        fresh = [dict(report(50, created=NOW - dt.timedelta(hours=2)), labels=[])]
+        found, skipped, n_now = rv.order(fresh, lab, {**st, "88": {"u": self.ready["updated_at"],
+                                                                   "t": iso(NOW - dt.timedelta(hours=2))}})
+        self.assertEqual([i["number"] for i in found], [88, 50, 3, 1, 2])
+        self.assertEqual((skipped, n_now), (0, 1))
 
 
 if __name__ == "__main__":

@@ -21,8 +21,15 @@ Reporter and confirmers are credited in the entry. The bot comments a tally on e
 Env: GH_TOKEN, REPO. Optional: DRY_RUN=1, CONFIRMS (2), MIN_ACCOUNT_DAYS (60), MIN_OPEN_HOURS (24),
 REVIEW_VOTE_STATE (a JSON file kept between passes: reports unchanged since the last pass are skipped),
 REVISIT_HOURS (6: re-read an unchanged report anyway, e.g. a confirmer's account got old enough),
-WRITE_GAP (1.0 s between two writes) and MAX_WRITES (200 writes per pass; GitHub's secondary limit on content
-creation is about 500 per hour, shared by everything that uses the token).
+WRITE_GAP (1.0 s between two writes), MAX_WRITES (200 writes per pass; GitHub's secondary limit on content
+creation is about 500 per hour, shared by everything that uses the token) and MAX_SECONDS (0 = none: stop the pass
+cleanly after that many seconds, before an outer time limit kills it).
+
+Order of a pass (30 Nov: passes inside the merger were cut by their time limit and a report that had met every
+condition at 12:13 waited for its turn in a ~2,000-report round-robin): first the reports that can be decided now
+(24 h window open and enough comments for the confirmations, unless the last read found too few confirmations and
+nothing changed since), then never-tallied ones, then labeled ones changed since their last read, then the rest,
+least recently read first.
 """
 import base64
 import datetime as dt
@@ -51,6 +58,7 @@ STATE_PATH = os.environ.get("REVIEW_VOTE_STATE", "")
 REVISIT_HOURS = float(os.environ.get("REVISIT_HOURS", "6"))
 WRITE_GAP = float(os.environ.get("WRITE_GAP", "1.0"))
 MAX_WRITES = int(os.environ.get("MAX_WRITES", "200"))
+MAX_SECONDS = float(os.environ.get("MAX_SECONDS", "0"))
 SAVE_EVERY = 25  # reports processed between two saves of the state
 
 
@@ -251,6 +259,8 @@ def process(issue, ids, reviewed):
             confirms.append(login)
         else:
             objections.append(login)
+    # for the next pass's order (main): confirmations counted now, and whether an objection blocks
+    issue["_votes"] = {"c": len(confirms), "b": int(bool(objections)), "n": issue.get("comments", 0)}
     hours = (pv.NOW - pv.ts(issue["created_at"])).total_seconds() / 3600
     blockers = []
     if len(confirms) < CONFIRMS:
@@ -400,16 +410,51 @@ def unchanged(issue, st):
     return (pv.NOW - last).total_seconds() < REVISIT_HOURS * 3600
 
 
+def decidable(issue, st):
+    """True when the report may be recorded on this read: its 24 h window is open, no hold, it has enough comments
+    to hold the confirmations (plus the bot's tally once labeled), and the last read did not already find too few
+    confirmations or an objection with nothing changed since. A cheap guess from the listing; process() decides."""
+    if pv.ts(issue["created_at"]) + dt.timedelta(hours=MIN_OPEN_HOURS) > pv.NOW:
+        return False
+    labels = {l["name"] for l in issue.get("labels", [])}
+    if HOLD in labels or issue.get("comments", 0) < CONFIRMS + (LABEL in labels):
+        return False
+    st = st or {}
+    if "c" in st and (st.get("u") == issue["updated_at"] or st.get("n") == issue.get("comments", 0)):
+        # the last read counted the votes and no comment came since (updated_at also moves when the bot edits its tally)
+        return st["c"] >= CONFIRMS and not st.get("b")
+    if st.get("u") != issue["updated_at"]:
+        return True  # never read, or something happened since (a vote, an edit)
+    return pv.ts(st["t"]) < pv.ts(issue["created_at"]) + dt.timedelta(hours=MIN_OPEN_HOURS)  # state from older code
+
+
+def order(fresh, labeled, state):
+    """(reports in reading order, number skipped as unchanged, number possibly decidable now). Reports that can be
+    decided now first (known to have enough confirmations, then the most commented, then the oldest), then never-tallied
+    ones, then labeled ones never read or changed since their last read, then the rest least recently read first, so a
+    pass cut by its time limit or by MAX_WRITES does not starve the same reports."""
+    st = lambda i: state.get(str(i["number"]))
+    todo = [i for i in labeled if not unchanged(i, st(i))]
+    now = [i for i in fresh + todo if decidable(i, st(i))]
+    now.sort(key=lambda i: (not (st(i) or {}).get("c", 0) >= CONFIRMS, -i.get("comments", 0), i["created_at"]))
+    first = {i["number"] for i in now}
+    last_read = lambda i: (st(i) or {}).get("t", "")
+    changed = sorted((i for i in todo if i["number"] not in first and (st(i) or {}).get("u") != i["updated_at"]),
+                     key=last_read)
+    first |= {i["number"] for i in changed}
+    rest = sorted((i for i in todo if i["number"] not in first), key=last_read)
+    return now + [i for i in fresh if i["number"] not in first] + changed + rest, len(labeled) - len(todo), len(now)
+
+
 def main():
+    start = time.monotonic()
     fresh, labeled = list_reports()
     state = load_state()
     open_now = {str(i["number"]) for i in fresh + labeled}
     state = {k: v for k, v in state.items() if k in open_now}
-    todo = [i for i in labeled if not unchanged(i, state.get(str(i["number"])))]
-    # least recently processed first, so a pass cut by its time limit or by MAX_WRITES does not starve the same reports
-    todo.sort(key=lambda i: (state.get(str(i["number"])) or {}).get("t", ""))
-    found = fresh + todo
-    print(f"{len(fresh)} never-tallied, {len(labeled)} labeled reports, {len(labeled) - len(todo)} unchanged skipped")
+    found, skipped, n_now = order(fresh, labeled, state)
+    print(f"{len(fresh)} never-tallied, {len(labeled)} labeled reports, {skipped} unchanged skipped, "
+          f"{n_now} possibly decidable now (read first)")
     if not found:
         save_state(state)
         return
@@ -417,7 +462,10 @@ def main():
     reviewed = maintainer_reviewed()
     wrote = done = 0
     try:
-        for it in found:
+        for k, it in enumerate(found):
+            if MAX_SECONDS and time.monotonic() - start > MAX_SECONDS:
+                print(f"time budget of {MAX_SECONDS:.0f} s reached after {k} reports: the rest waits for the next pass")
+                break
             try:
                 r = process(it, ids, reviewed)
             except WriteBudget:
@@ -429,13 +477,15 @@ def main():
             if r != "retry":
                 # updated_at as listed: if this pass wrote the tally, the next pass reads the report once more and
                 # finds nothing to change, after which it is skipped until someone touches it
-                state[str(it["number"])] = {"u": it["updated_at"], "t": pv.NOW.strftime("%Y-%m-%dT%H:%M:%SZ")}
+                state[str(it["number"])] = {"u": it["updated_at"], "t": pv.NOW.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                            **it.get("_votes", {})}
                 done += 1
-                if done % SAVE_EVERY == 0:  # a pass cut by the job's time limit keeps what it read
+                if done % SAVE_EVERY == 0 or k + 1 == n_now:  # a pass cut by the job's time limit keeps what it read
                     save_state(state)
     except WriteBudget:
         print(f"write budget of {MAX_WRITES} reached: the rest waits for the next pass")
     save_state(state)
+    print(f"{done} reports read, {wrote} recorded, {_writes['n']} writes, {time.monotonic() - start:.0f} s")
     if wrote and not DRY:
         try:
             api(f"repos/{REPO}/actions/workflows/deploy-cloudflare.yml/dispatches", "POST", {"ref": "main"})
