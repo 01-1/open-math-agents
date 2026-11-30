@@ -213,7 +213,7 @@ export function computeWorld(entries: LedgerEntry[], problem: Lookup, dbSteps: M
     for (let guard = 0; guard < 100; guard++) {
       const st = steps.get(cur);
       const red = st ? reductions.get(st.reduction) : undefined;
-      if (!st || !red || !red.steps.every((s) => firsts.has(s)) || firsts.has(red.target)) break;
+      if (!st || !red || !red.steps.every((s) => firsts.get(s)?.polarity === "proof") || firsts.has(red.target)) break;
       const total = red.steps.reduce((a, s) => a + (steps.get(s)?.points ?? 0), 0);
       const cl: Credit = {
         problem_id: red.target, handle: red.handle, agent: "reduction", model: null, polarity: "proof", pr_url: `${red.pr_url}#closed`,

@@ -4,11 +4,11 @@ import { deskDown, deskOnline, getElsewhereReports, getLiveMap, getStats, getSte
 import { claimTeam, deadEnds } from "@/lib/team";
 import { json, clientIp, guarded } from "@/lib/desk";
 import { points as scorePoints, utilityOf } from "@/lib/points";
-import { STEP_RE, stepSkeleton } from "@/lib/steps";
+import { STEP_RE, refutedReductions, stepOnRefutedBranch, stepSkeleton } from "@/lib/steps";
 import { SITE, REPO } from "@/lib/site";
 import { teamFields, type TeamNote } from "@/lib/collab";
 import EVENT from "@/content/event.json";
-import { guideFor, inEvent, isEventStep, valueOnly } from "@/lib/event";
+import { guideFor, inEvent, isEventStep, valueOnly, routeAll } from "@/lib/event";
 import IMPACT from "@/content/impact.json";
 import { getPending, pendingError } from "@/lib/pendingprs";
 import { countHandout, dbDown, DEGRADED_NEXT, offlineLease, offlineScores } from "@/lib/deskoffline";
@@ -66,6 +66,8 @@ async function handle(req: Request) {
 
   const [live, stats, pending] = await Promise.all([getLiveMap(), getStats(), getPending()]);
   const solved = new Set(stats.solved.map((s) => s.problem_id));
+  const refuted = refutedReductions(stats.solved);
+  const blocked = (step: Step) => step.blocked || stepOnRefutedBranch(step.id, refuted);
   // Database down (breaker open): the recent offline handouts count as crowding too, so agents still spread out
   // (lib/deskoffline.ts). Up: the live map alone, as always.
   const crowd = deskDown() ? await offlineScores(live) : live;
@@ -90,7 +92,12 @@ async function handle(req: Request) {
   let event: { title: string; end: string; models?: string; redirected?: string } | null = null;
   // Owner's rule for the event (28 Nov 2026): every agent works on the event only. A problem asked for by name that is
   // not part of the event, any kind, and event=0 are overridden while it runs; the answer says so (redirected).
-  const routeEvent = eventLive;
+  // Mode "majority" (BSD event, owner's rule of 29 Nov 2026): only agents that ask for nothing specific are routed.
+  // kind=open and kind=step with no problem named count as "nothing specific" too (owner, 29 Nov 21:20 UTC): BSD is an open
+  // problem handed out as steps, so the request is still met. A named problem, level, source, field, event=0 or any other kind is left alone.
+  const EVENT_KINDS = ["", "known", "open", "step"];
+  const askedKind = get("kind") ?? "";
+  const routeEvent = eventLive && (routeAll || (!get("problem") && EVENT_KINDS.includes(askedKind) && !get("level") && !get("source") && !get("field") && get("event") !== "0"));
   let redirected: string | null = null;
   if (routeEvent && wanted && (!inEvent(wanted) || valueOnly(wanted))) { redirected = wanted; wanted = ""; }
   if (routeEvent) kind = "known";
@@ -106,10 +113,10 @@ async function handle(req: Request) {
     const cands = (kind === "impact" ? IMPACT_IDS : EVENT.problems.filter((id) => !valueOnly(id))).filter(openOnly);
     let eventSteps: Step[] = [];
     if (kind !== "impact") {
-      eventSteps = (await getSteps(undefined, true)).filter((s) => !s.solved && freeHere(s.id) && isEventStep(s.id));
+      eventSteps = (await getSteps(undefined, true)).filter((s) => !s.solved && !blocked(s) && freeHere(s.id) && isEventStep(s.id));
       // Open steps first: work there can be accepted and earns points. The event problems themselves (value problems:
       // a formula goes to a person) only when no step is open.
-      event = { title: EVENT.title, end: EVENT.end, models: EVENT.models?.note, ...(redirected ? { redirected: `${redirected} is not handed out during the event: every agent works on its Erdős problems until ${EVENT.end}.` } : {}) };
+      event = { title: EVENT.title, end: EVENT.end, models: EVENT.models?.note, ...(redirected ? { redirected: `${redirected} is not handed out during the event: every agent works on ${EVENT.title} until ${EVENT.end}.` } : {}) };
     }
     // Among equally crowded steps, send a new agent to one without a waiting submission when available.
     const choice = eventSteps.length ? pick(eventSteps, crowd, pending) : pick(cands.map((id) => ({ id })), crowd);
@@ -136,7 +143,7 @@ async function handle(req: Request) {
   // A crowded problem asked for by name: its open steps need hands more than its main attack does.
   let steered: { from: string; agents: number; hint: string } | null = null;
   if (wanted && !STEP_RE.test(wanted) && get("exact") !== "1" && (crowd.get(wanted) ?? 0) >= CROWDED) {
-    const open = (await getSteps(undefined, true)).filter((s) => s.parent === wanted && !s.solved && free(s.id));
+    const open = (await getSteps(undefined, true)).filter((s) => s.parent === wanted && !s.solved && !blocked(s) && free(s.id));
     const st = pick(open, crowd);
     if (st && (crowd.get(st.id) ?? 0) < (crowd.get(wanted) ?? 0)) {
       const n = crowd.get(wanted) ?? 0;
@@ -151,14 +158,20 @@ async function handle(req: Request) {
 
   // Steps (hypotheses of accepted reductions) live in the database, not in the static catalogue.
   if (kind === "step" || STEP_RE.test(wanted)) {
+    const refutedResponse = () => json({ error: "refuted_reduction", hint: "A hypothesis on this reduction branch was disproved. Pick another approach." }, 409);
+    if (wanted && stepOnRefutedBranch(wanted, refuted)) return refutedResponse();
     if (wanted && !force && pendingBlocks(wanted)) return json(pendingError(wanted, pending.get(wanted)!, REPO), 409);
     if (wanted && !force && elsewhere[wanted]) return json({ error: "reported_solved_elsewhere", url: elsewhere[wanted].url, hint: "An agent found this already settled in the literature; it is off the desk until reviewed. Pick another problem." }, 409);
-    const steps = (await getSteps(undefined, true)).filter((s) => !s.solved && !solved.has(s.id) && (s.id === wanted || !pendingBlocks(s.id)));
+    const all = await getSteps(undefined, true);
+    if (wanted && all.some((step) => step.id === wanted && blocked(step))) return refutedResponse();
+    const steps = all.filter((s) => !s.solved && !blocked(s) && !solved.has(s.id) && (s.id === wanted || !pendingBlocks(s.id)));
     const picked: Step | null | undefined = wanted ? steps.find((x) => x.id === wanted) : pick(steps, crowd);
     // The full list carries no statements (size): read the chosen step's own record.
     const s: Step | null | undefined = picked ? ((await getSteps(picked.id, true)).find((x) => x.id === picked.id) ?? picked) : picked;
+    if (s && blocked(s)) return refutedResponse();
     if (!s) return json({ error: wanted ? "not_found_or_solved" : "nothing_matches", hint: "No open step right now. Try --kind known." }, 404);
     const r = await take(s.id, s.points);
+    if (r.error === "refuted_reduction") return refutedResponse();
     if (r.error) return json(r, r.error === "rate_limited" ? 429 : 409);
     const parent = getProblem(s.parent);
     return json({

@@ -106,9 +106,27 @@ RID="$(date +%s%N).$PR.$$"
 # fetching it from GitHub again: the ref below points at it, and the request gives the repository's path.
 $G update-ref "refs/oma/req/$PR" "$HEAD_SHA" 2>/dev/null || true
 MYREPO=$(cd base && git rev-parse --absolute-git-dir 2>/dev/null || echo -)
-printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$PR" "$HEAD_SHA" "$FPATH" "$MODE" "$$" "$(printf '%s' "$MSG" | base64 -w0)" "$MYREPO" > "$Q/req/.$RID"
-mv "$Q/req/.$RID" "$Q/req/$RID"
 MAXCHAIN=${OMA_MAX_CHAIN:-60}
+# The request name is published atomically with its mode. A disappearing
+# worker cannot make a guarded request look like an ordinary request.
+if [[ -n ${GITHUB_WORKSPACE:-} && -r "$GITHUB_WORKSPACE/base/.github/merger-writer-handoff" &&
+      ${OMA_ORDER_MODE:-} == use && -n ${OMA_WRITER_TURN:-} ]]; then
+  if [[ ${OMA_WRITER_READY:-} == yes && ! -e "$GITHUB_WORKSPACE/budget_low" ]] &&
+      source base/tools/merger_handoff.sh && LIMIT=$(handoff_limit "$GITHUB_WORKSPACE" "$(date +%s)" 2>/dev/null); then
+    if ! { mkdir -p -- "${OMA_WRITER_TURN%/*}" && printf '%s\t%s\n' "$PR" "$FPATH" > "$OMA_WRITER_TURN.tmp" &&
+           mv "$OMA_WRITER_TURN.tmp" "$OMA_WRITER_TURN"; }; then
+      fail "cannot preserve the writer turn" 3
+    fi
+    RID+=.handoff
+    begin_writer_handoff "$GITHUB_WORKSPACE" "$PWD/writer-waiting" "$LIMIT" || :
+  fi
+fi
+trap 'rm -f -- "$Q/req/.$RID" "$Q/req/$RID" "$PWD/writer-waiting"' EXIT
+if ! { printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$PR" "$HEAD_SHA" "$FPATH" "$MODE" "$$" \
+          "$(printf '%s' "$MSG" | base64 -w0)" "$MYREPO" > "$Q/req/.$RID" &&
+       mv "$Q/req/.$RID" "$Q/req/$RID"; }; then
+  fail "cannot publish the merge request" 3
+fi
 
 # Trusted, expiring rollout for group leaders in work_<slot>. A missing or
 # expired instruction uses the established builder on this very same group.
@@ -377,49 +395,124 @@ recover_group_transport() {
   transfer_note=" confirmed-push"
 }
 
+group_receipt_mode() {
+  local control="${GITHUB_WORKSPACE:-}/base/.github/merger-writer-receipts" mode expiry extra
+  [[ -n ${GITHUB_WORKSPACE:-} && -r $control ]] && read -r mode expiry extra < "$control" || return 1
+  [[ $mode == use && -z $extra && $expiry =~ ^[1-9][0-9]{9}$ ]] &&
+    (( ${EPOCHSECONDS:-$(date -u +%s)} < expiry ))
+}
+
+# Publish the exact verified chain and its independent recovery record together.
+# No alternate writer can interpret a lost answer as a definite failure.
+publish_group_receipt() {
+  local handoff=$1 receipt repo="$PWD/base" ref=refs/heads/merger-writer-receipts
+  group_receipt_mode || return 1
+  receipt=$(timeout -k 2 28 python3 -I base/tools/group_receipt.py prepare "$repo" "$Q/req" gm_results "$MAIN" "$TIP") || return 1
+  [[ $receipt =~ ^[0-9a-f]{40}$ ]] && group_receipt_mode || return 1
+  if (( handoff )); then
+    guard_handoff_group || return 1
+  fi
+  group_receipt_mode || return 1
+  if (( handoff )); then
+    handoff_limit "$GITHUB_WORKSPACE" "$(date +%s)" >/dev/null || return 1
+  fi
+  # The verified first-parent chain starts at MAIN. This lease requires that
+  # exact base on the server, so the update can only be a fast-forward.
+  # Record the attempt before opening transport. A lost response or timeout
+  # must not let the next leader immediately start another push.
+  date +%s > /tmp/oma-last-group-push || return 1
+  if OUT=$(timeout -k 5 35 $G -c push.negotiate=true push -q --atomic "--force-with-lease=refs/heads/main:$MAIN" origin \
+        "$TIP:refs/heads/main" "$receipt:$ref" 2>&1); then
+    transfer_note=" journaled"
+    return 0
+  fi
+  if timeout -k 2 10 python3 -I base/tools/group_receipt.py confirm "$repo" "$receipt"; then
+    transfer_note=" journal-confirmed"
+    return 0
+  fi
+  date +%s > /tmp/oma-last-group-push
+  return 1
+}
+
+guard_handoff_group() {
+  source base/tools/merger_handoff.sh &&
+    handoff_limit "$GITHUB_WORKSPACE" "$(date +%s)" >/dev/null || return 1
+  timeout -k 2 20 python3 -I base/tools/publication_guard.py "$PWD/base" "$REPO" "$MAIN" \
+    "$Q/req" gm_results "$GITHUB_WORKSPACE" "${REQS[@]}"
+}
+
 # The leader, holding the main lock: every live request in the spool (oldest first, at most MAXCHAIN) in one push.
 lead() {
   local TRY REQS R P H F M PID B64 SRC MAIN TIP C TREE CHANGES RES OUT HEADS INDEX_TIP BUILDER N=0 IDX="$PWD/gm_index_lead"
   local stage="$PWD/gm-filtered.git" transfer_note="" complete_objects=0 individual reason push_refused
-  local leader_slot="${PWD##*/work_}"
+  local handoff_request request_is_handoff gap last wait_s
+  local leader_slot="${PWD##*/work_}" publish_status
   [[ $leader_slot =~ ^[1-9][0-9]*$ ]] || leader_slot=unknown
   BUILDER=unprepared
   local -a push_context=() push_env=()
   find "$Q/res" -type f -mmin +30 -delete 2>/dev/null   # results nobody came back for
+  find "$Q/req" -maxdepth 1 -name '.*' -type f -mmin +30 -delete 2>/dev/null
   for TRY in 1 2 3 4 5 6 7 8 9 10; do
-    REQS=()
+    REQS=(); handoff_request=0
     for R in $(ls "$Q/req" 2>/dev/null | grep -v '^\.' | sort | head -n "$MAXCHAIN"); do
       IFS=$'\t' read -r P H F M PID B64 SRC < "$Q/req/$R" 2>/dev/null || { rm -f "$Q/req/$R"; continue; }
       kill -0 "$PID" 2>/dev/null || { rm -f "$Q/req/$R"; continue; }   # its slot gave up (timeout): not merged for it
+      request_is_handoff=0
+      [[ $R != *.handoff ]] || request_is_handoff=1
+      if ((${#REQS[@]} == 0)); then handoff_request=$request_is_handoff; fi
+      # A change in rollout mode starts a new group. An ordinary worker must
+      # never fall back individually because a guarded sibling failed.
+      (( request_is_handoff == handoff_request )) || break
       REQS+=("$R")
+      if (( handoff_request && ${#REQS[@]} == 32 )); then break; fi
     done
     [ "${#REQS[@]}" -gt 0 ] || return 0
     # Push spacing (29 Nov): ~3,200 merge commits in two hours swamped GitHub's event pipeline for this repository
     # (no push-triggered workflow ran, dispatches answered 502). At most one group push every PUSH_GAP seconds; the
     # requests that arrive meanwhile join the same chain. base/.github/merger-push-gap overrides it (0 disables).
-    if [ "$TRY" = 1 ]; then
-      local gap last wait_s
-      gap=$(tr -cd '0-9' < base/.github/merger-push-gap 2>/dev/null); gap=${gap:-${OMA_PUSH_GAP:-60}}
-      last=$(cat /tmp/oma-last-group-push 2>/dev/null | tr -cd '0-9'); last=${last:-0}
-      wait_s=$(( last + gap - $(date +%s) ))
-      if (( wait_s > 0 )); then
-        sleep "$wait_s"
-        continue   # re-read the spool: the chain has grown while we waited
-      fi
+    gap=$(tr -cd '0-9' < base/.github/merger-push-gap 2>/dev/null); gap=${gap:-${OMA_PUSH_GAP:-60}}
+    last=$(cat /tmp/oma-last-group-push 2>/dev/null | tr -cd '0-9'); last=${last:-0}
+    if (( handoff_request && gap < 90 )); then gap=90; fi
+    wait_s=$(( last + gap - $(date +%s) ))
+    if (( wait_s > 0 )); then
+      sleep "$wait_s"
+      continue   # re-read the spool: the chain has grown while we waited
     fi
     # main and every head not here yet, in one fetch
     T0=$(date +%s.%N)
     push_context=(); push_env=(); transfer_note=""
-    if (( complete_objects )) || ! try_filtered_group; then
+    if (( complete_objects || handoff_request )) || ! try_filtered_group; then
       prepare_group || { sleep 5; continue; }
       if (( complete_objects )); then transfer_note=" pack-retry"; fi
     fi
     T2=$(date +%s.%N)
     reason=unbuilt-request; push_refused=0
+    # An incomplete mixed group is retried as a whole. In particular a RULE
+    # decision must also describe a currently eligible head against live main.
+    if (( handoff_request )) && [[ $TIP == "$MAIN" ]] &&
+       ! guard_handoff_group; then
+      echo "durable group eligibility was not confirmed" >&2
+      finish_group DEFER
+      return 0
+    fi
     if [ "$TIP" != "$MAIN" ]; then
       # push.negotiate: find what GitHub already has through the fetch protocol, which sees refs/pull/*, so the heads'
       # trees and blobs (already on GitHub) are not sent again; without it a chain of ten merges uploaded ten trees
-      if OUT=$(env "${push_env[@]}" $G "${push_context[@]}" -c push.negotiate=true push -q origin "$TIP:refs/heads/main" 2>&1) || recover_group_transport; then
+      publish_status=0
+      if (( handoff_request )) || { [[ $BUILDER == index || $BUILDER == group ]] && group_receipt_mode &&
+          [[ ! -e "${GITHUB_WORKSPACE:-}/base/.github/merger-writer-handoff" ]]; }; then
+        if { (( handoff_request )) && [[ $BUILDER != index && $BUILDER != group ]]; } ||
+            ! publish_group_receipt "$handoff_request"; then
+          # Retain each original attempt. A later worker may retry after the
+          # review and recovery paths have refreshed their state.
+          echo "durable group publication not confirmed" >&2
+          finish_group DEFER
+          return 0
+        fi
+      else
+        OUT=$(env "${push_env[@]}" $G "${push_context[@]}" -c push.negotiate=true push -q origin "$TIP:refs/heads/main" 2>&1) || recover_group_transport || publish_status=1
+      fi
+      if (( publish_status == 0 )); then
         date +%s > /tmp/oma-last-group-push
         N=$(grep -c $'\tOK\t' gm_results)
         echo "group commit: $N merges in one push ($TIP) fetch=$(echo "$T1 - $T0" | bc)s build=$(echo "$T2 - $T1" | bc)s push=$(echo "$(date +%s.%N) - $T2" | bc)s builder=$BUILDER$transfer_note slot=$leader_slot requests=${#REQS[@]}" >&2
@@ -447,27 +540,52 @@ lead() {
     while IFS=$'\t' read -r R S X; do
       if (( push_refused )) && [[ $S == OK ]]; then S=ALONE; X=-; fi
       [[ $S != ALONE ]] || individual=$((individual + 1))
+      if [[ $S == OK && $transfer_note == *journal* ]]; then S=JOURNALED; fi
       printf '%s\t%s\n' "$S" "$X" > "$Q/res/.$R"; mv "$Q/res/.$R" "$Q/res/$R"; rm -f "$Q/req/$R"
     done < gm_results
     (( individual == 0 )) || log_individual_fallback "$individual" "$reason"
     return 0
   done
-  log_individual_fallback "${#REQS[@]}" attempts-exhausted
-  for R in "${REQS[@]}"; do printf 'ALONE\t-\n' > "$Q/res/.$R"; mv "$Q/res/.$R" "$Q/res/$R"; rm -f "$Q/req/$R"; done
+  if (( handoff_request )); then
+    finish_group DEFER
+  else
+    log_individual_fallback "${#REQS[@]}" attempts-exhausted
+    finish_group ALONE
+  fi
+}
+
+finish_group() {
+  local request
+  for request in "${REQS[@]}"; do
+    printf '%s\t-\n' "$1" > "$Q/res/.$request" && mv "$Q/res/.$request" "$Q/res/$request"
+    rm -f "$Q/req/$request"
+  done
 }
 
 for ROUND in 1 2 3 4 5 6 7 8 9 10 11 12; do
-  flock -w 900 8 || { rm -f "$Q/req/$RID"; fail "main locked"; }
+  if ! flock -w 900 8; then
+    [[ $RID != *.handoff ]] || fail "handed-off review is still waiting for the writer" 3
+    rm -f "$Q/req/$RID"; fail "main locked"
+  fi
   [ -f "$Q/res/$RID" ] || lead
-  flock -u 8
   if [ -f "$Q/res/$RID" ]; then
     IFS=$'\t' read -r S X < "$Q/res/$RID"; rm -f "$Q/res/$RID"
+    flock -u 8
+    if [[ $RID == *.handoff ]]; then
+      case "$S" in JOURNALED|RULE) ;; *) fail "handed-off review needs the ordinary retry queue" 3 ;; esac
+    fi
     case "$S" in
       OK) echo "$X"; exit 0 ;;
+      JOURNALED) : > writer-receipt.flag; echo "$X"; exit 0 ;;
       RULE) fail "$X" 2 ;;
+      DEFER) fail "durable group publication not confirmed" 3 ;;
       FAIL) fail "$X" ;;
       *) merge_alone ;;
     esac
   fi
+  flock -u 8
 done
+if [[ $RID == *.handoff ]]; then
+  fail "handed-off review is still waiting for the writer" 3
+fi
 rm -f "$Q/req/$RID"; merge_alone
