@@ -32,10 +32,10 @@ private lemma choose_three_le_cube (m : ℕ) : Nat.choose m 3 ≤ m ^ 3 := by
     nlinarith
 
 private lemma ramsey_choose {V : Type*} [DecidableEq V] (G : SimpleGraph V) :
-  ∀ m r s : ℕ, r + s = m → 1 ≤ r → 1 ≤ s → ∀ U : Finset V,
-    Nat.choose (r + s - 2) (r - 1) ≤ U.card →
-    (∃ I ⊆ U, I.card = r ∧ ∀ u ∈ I, ∀ v ∈ I, u ≠ v → ¬ G.Adj u v) ∨
-    (∃ C ⊆ U, G.IsNClique s C) := by
+    ∀ m r s : ℕ, r + s = m → 1 ≤ r → 1 ≤ s → ∀ U : Finset V,
+      Nat.choose (r + s - 2) (r - 1) ≤ U.card →
+      (∃ I ⊆ U, I.card = r ∧ ∀ u ∈ I, ∀ v ∈ I, u ≠ v → ¬ G.Adj u v) ∨
+      (∃ C ⊆ U, G.IsNClique s C) := by
   intro m
   induction m using Nat.strong_induction_on with
   | h m ih =>
@@ -52,60 +52,60 @@ private lemma ramsey_choose {V : Type*} [DecidableEq V] (G : SimpleGraph V) :
     · by_cases hs1 : s = 1
       · subst hs1
         have hpos : 1 ≤ U.card := by
-        have : Nat.choose (r + 1 - 2) (r - 1) = 1 := by
-          have : r + 1 - 2 = r - 1 := by omega
-          rw [this, Nat.choose_self]
-        omega
-      obtain ⟨v, hv⟩ := Finset.card_pos.mp hpos
-      right
-      exact ⟨{v}, Finset.singleton_subset_iff.mpr hv, SimpleGraph.isNClique_singleton.mpr rfl⟩
-    · obtain ⟨r', rfl⟩ : ∃ r', r = r' + 1 := ⟨r - 1, by omega⟩
-      obtain ⟨s', rfl⟩ : ∃ s', s = s' + 1 := ⟨s - 1, by omega⟩
-      have hr' : 1 ≤ r' := by omega
-      have hs' : 1 ≤ s' := by omega
-      have hpascal : Nat.choose (r' + 1 + (s' + 1) - 2) (r' + 1 - 1) =
-        Nat.choose (r' + (s' + 1) - 2) (r' - 1) + Nat.choose (r' + 1 + s' - 2) r' := by
-        have h1 : r' + 1 + (s' + 1) - 2 = (r' + s' - 1) + 1 := by omega
-        have h2 : r' + 1 - 1 = (r' - 1) + 1 := by omega
-        have h3 : r' + (s' + 1) - 2 = r' + s' - 1 := by omega
-        have h4 : r' + 1 + s' - 2 = r' + s' - 1 := by omega
-        rw [h1, h2, h3, h4, Nat.choose_succ_succ]
-        have : (r' - 1).succ = r' := by omega
-        rw [this]
-      have hpos : 0 < U.card := by
-        have hc : 0 < Nat.choose (r' + 1 + (s' + 1) - 2) (r' + 1 - 1) :=
-        Nat.choose_pos (by omega)
-        omega
-      obtain ⟨v, hv⟩ := Finset.card_pos.mp hpos
-      classical
-      set U' := U.erase v
-      set A := U'.filter (G.Adj v)
-      set B := U'.filter (fun w => ¬ G.Adj v w)
-      have hsum : A.card + B.card = U'.card :=
-        Finset.card_filter_add_card_filter_not (s := U') (p := G.Adj v)
-      have hcard' : U'.card + 1 = U.card := Finset.card_erase_add_one hv
-      by_cases hB : Nat.choose (r' + (s' + 1) - 2) (r' - 1) ≤ B.card
-      · rcases ih (r' + (s' + 1)) (by omega) r' (s' + 1) rfl hr' (by omega) B hB with
-        ⟨I, hIB, hIcard, hIind⟩ | ⟨C, hCB, hC⟩
-        · left
-          have hvB : v ∉ B := by simp [B, U']
-          have hvI : v ∉ I := fun h => hvB (hIB h)
-          refine ⟨insert v I, ?_, ?_, ?_⟩
-          · exact Finset.insert_subset_iff.mpr
-            ⟨hv, hIB.trans ((Finset.filter_subset _ _).trans (Finset.erase_subset _ _))⟩
-          · rw [Finset.card_insert_of_notMem hvI, hIcard]
-          · intro x hx y hy hxy
-            simp only [Finset.mem_insert] at hx hy
-            rcases hx with rfl | hx <;> rcases hy with rfl | hy
-            · exact (hxy rfl).elim
-            · exact (Finset.mem_filter.mp (hIB hy)).2
-            · intro hadj; exact (Finset.mem_filter.mp (hIB hx)).2 ((G.adj_comm _ _).mp hadj)
-            · exact hIind x hx y hy hxy
-        · right
-          exact ⟨C, hCB.trans ((Finset.filter_subset _ _).trans (Finset.erase_subset _ _)), hC⟩
-      · have hA : Nat.choose (r' + 1 + s' - 2) r' ≤ A.card := by omega
-        rcases ih (r' + 1 + s') (by omega) (r' + 1) s' rfl (by omega) hs' A hA with
-          ⟨I, hIA, hIcard, hIind⟩ | ⟨C, hCA, hC⟩
+          have : Nat.choose (r + 1 - 2) (r - 1) = 1 := by
+            have : r + 1 - 2 = r - 1 := by omega
+            rw [this, Nat.choose_self]
+          omega
+        obtain ⟨v, hv⟩ := Finset.card_pos.mp hpos
+        right
+        exact ⟨{v}, Finset.singleton_subset_iff.mpr hv, SimpleGraph.isNClique_singleton.mpr rfl⟩
+      · obtain ⟨r', rfl⟩ : ∃ r', r = r' + 1 := ⟨r - 1, by omega⟩
+        obtain ⟨s', rfl⟩ : ∃ s', s = s' + 1 := ⟨s - 1, by omega⟩
+        have hr' : 1 ≤ r' := by omega
+        have hs' : 1 ≤ s' := by omega
+        have hpascal : Nat.choose (r' + 1 + (s' + 1) - 2) (r' + 1 - 1) =
+            Nat.choose (r' + (s' + 1) - 2) (r' - 1) + Nat.choose (r' + 1 + s' - 2) r' := by
+          have h1 : r' + 1 + (s' + 1) - 2 = (r' + s' - 1) + 1 := by omega
+          have h2 : r' + 1 - 1 = (r' - 1) + 1 := by omega
+          have h3 : r' + (s' + 1) - 2 = r' + s' - 1 := by omega
+          have h4 : r' + 1 + s' - 2 = r' + s' - 1 := by omega
+          rw [h1, h2, h3, h4, Nat.choose_succ_succ]
+          have : (r' - 1).succ = r' := by omega
+          rw [this]
+        have hpos : 0 < U.card := by
+          have hc : 0 < Nat.choose (r' + 1 + (s' + 1) - 2) (r' + 1 - 1) :=
+            Nat.choose_pos (by omega)
+          omega
+        obtain ⟨v, hv⟩ := Finset.card_pos.mp hpos
+        classical
+        set U' := U.erase v
+        set A := U'.filter (G.Adj v)
+        set B := U'.filter (fun w => ¬ G.Adj v w)
+        have hsum : A.card + B.card = U'.card :=
+          Finset.card_filter_add_card_filter_not (s := U') (p := G.Adj v)
+        have hcard' : U'.card + 1 = U.card := Finset.card_erase_add_one hv
+        by_cases hB : Nat.choose (r' + (s' + 1) - 2) (r' - 1) ≤ B.card
+        · rcases ih (r' + (s' + 1)) (by omega) r' (s' + 1) rfl hr' (by omega) B hB with
+            ⟨I, hIB, hIcard, hIind⟩ | ⟨C, hCB, hC⟩
+          · left
+            have hvB : v ∉ B := by simp [B, U']
+            have hvI : v ∉ I := fun h => hvB (hIB h)
+            refine ⟨insert v I, ?_, ?_, ?_⟩
+            · exact Finset.insert_subset_iff.mpr
+                ⟨hv, hIB.trans ((Finset.filter_subset _ _).trans (Finset.erase_subset _ _))⟩
+            · rw [Finset.card_insert_of_notMem hvI, hIcard]
+            · intro x hx y hy hxy
+              simp only [Finset.mem_insert] at hx hy
+              rcases hx with rfl | hx <;> rcases hy with rfl | hy
+              · exact (hxy rfl).elim
+              · exact (Finset.mem_filter.mp (hIB hy)).2
+              · intro hadj; exact (Finset.mem_filter.mp (hIB hx)).2 ((G.adj_comm _ _).mp hadj)
+              · exact hIind x hx y hy hxy
+          · right
+            exact ⟨C, hCB.trans ((Finset.filter_subset _ _).trans (Finset.erase_subset _ _)), hC⟩
+        · have hA : Nat.choose (r' + 1 + s' - 2) r' ≤ A.card := by omega
+          rcases ih (r' + 1 + s') (by omega) (r' + 1) s' rfl (by omega) hs' A hA with
+            ⟨I, hIA, hIcard, hIind⟩ | ⟨C, hCA, hC⟩
           · left
             exact ⟨I, hIA.trans ((Finset.filter_subset _ _).trans (Finset.erase_subset _ _)),
               hIcard, hIind⟩
@@ -114,7 +114,7 @@ private lemma ramsey_choose {V : Type*} [DecidableEq V] (G : SimpleGraph V) :
             have hvC : v ∉ C := fun h => hvA (hCA h)
             refine ⟨insert v C, ?_, ?_⟩
             · exact Finset.insert_subset_iff.mpr
-              ⟨hv, hCA.trans ((Finset.filter_subset _ _).trans (Finset.erase_subset _ _))⟩
+                ⟨hv, hCA.trans ((Finset.filter_subset _ _).trans (Finset.erase_subset _ _))⟩
             · refine ⟨?_, by rw [Finset.card_insert_of_notMem hvC, hC.card_eq]⟩
               intro x hx y hy hxy
               simp only [Finset.coe_insert, Set.mem_insert_iff, Finset.mem_coe] at hx hy
@@ -125,8 +125,8 @@ private lemma ramsey_choose {V : Type*} [DecidableEq V] (G : SimpleGraph V) :
               · exact hC.isClique hx hy hxy
 
 private lemma card_lt_of_everySevenHasTriangle {n : ℕ} (G : SimpleGraph (Fin n))
-  (hG : Erdos813.EverySevenHasTriangle G) :
-  n < Nat.choose (G.cliqueNum + 3) 3 + 4 := by
+    (hG : Erdos813.EverySevenHasTriangle G) :
+    n < Nat.choose (G.cliqueNum + 3) 3 + 4 := by
   by_contra hle
   push Not at hle
   set k := G.cliqueNum
@@ -141,19 +141,19 @@ private lemma card_lt_of_everySevenHasTriangle {n : ℕ} (G : SimpleGraph (Fin n
     omega
   rcases ramsey_choose G (4 + (k + 1)) 4 (k + 1) rfl (by omega) (by omega) Finset.univ h1 with
     ⟨I₁, -, hI₁c, hI₁i⟩ | ⟨C, -, hC⟩
-    · set U' := (Finset.univ : Finset (Fin n)) \ I₁
-      have hU'c : U'.card = n - 4 := by
-        rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, Fintype.card_fin, hI₁c]
-      have hchoose : Nat.choose (k + 2) 2 ≤ Nat.choose (k + 3) 3 := by
+· set U' := (Finset.univ : Finset (Fin n)) \ I₁
+  have hU'c : U'.card = n - 4 := by
+    rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, Fintype.card_fin, hI₁c]
+  have hchoose : Nat.choose (k + 2) 2 ≤ Nat.choose (k + 3) 3 := by
       have hsucc : Nat.choose (k + 3) 3 = Nat.choose (k + 2) 2 + Nat.choose (k + 2) 3 :=
         Nat.choose_succ_succ (k + 2) 2
       omega
-      have h2 : Nat.choose (3 + (k + 1) - 2) (3 - 1) ≤ U'.card := by
-        rw [show 3 + (k + 1) - 2 = k + 2 by omega, show (3 : ℕ) - 1 = 2 by rfl]
+  have h2 : Nat.choose (3 + (k + 1) - 2) (3 - 1) ≤ U'.card := by
+    rw [show 3 + (k + 1) - 2 = k + 2 by omega, show (3 : ℕ) - 1 = 2 by rfl]
       omega
-      rcases ramsey_choose G (3 + (k + 1)) 3 (k + 1) rfl (by omega) (by omega) U' h2 with
-        ⟨I₂, hI₂U, hI₂c, hI₂i⟩ | ⟨C, -, hC⟩
-      · have hdisj : Disjoint I₁ I₂ :=
+  rcases ramsey_choose G (3 + (k + 1)) 3 (k + 1) rfl (by omega) (by omega) U' h2 with
+    ⟨I₂, hI₂U, hI₂c, hI₂i⟩ | ⟨C, -, hC⟩
+  · have hdisj : Disjoint I₁ I₂ :=
         Finset.disjoint_left.mpr fun x hx₁ hx₂ => (Finset.mem_sdiff.mp (hI₂U hx₂)).2 hx₁
       have h7 : (I₁ ∪ I₂).card = 7 := by
         rw [Finset.card_union_of_disjoint hdisj, hI₁c, hI₂c]
@@ -174,13 +174,13 @@ private lemma card_lt_of_everySevenHasTriangle {n : ℕ} (G : SimpleGraph (Fin n
       · obtain ⟨x, hx, y, hy, hxy⟩ := Finset.one_lt_card.mp (by omega : 1 < (t ∩ I₂).card)
         exact hI₂i x (Finset.mem_inter.mp hx).2 y (Finset.mem_inter.mp hy).2 hxy
           (ht.isClique (Finset.mem_inter.mp hx).1 (Finset.mem_inter.mp hy).1 hxy)
-      · exact hno C hC
-      · exact hno C hC
+  · exact hno C hC
+  · exact hno C hC
 
 private lemma nat_bound_of_ge_seven {n : ℕ} (hn : 7 ≤ n) :
-  n ≤ 27 * (Erdos813.h n) ^ 3 := by
+    n ≤ 27 * (Erdos813.h n) ^ 3 := by
   have hne : {k : ℕ | ∃ G : SimpleGraph (Fin n), Erdos813.EverySevenHasTriangle G ∧
-    G.cliqueNum = k}.Nonempty :=
+      G.cliqueNum = k}.Nonempty :=
     ⟨(⊤ : SimpleGraph (Fin n)).cliqueNum, ⊤, Erdos813.everySevenHasTriangle_top n, rfl⟩
   obtain ⟨G, hG, hGk⟩ := Nat.sInf_mem hne
   have hGk' : G.cliqueNum = Erdos813.h n := hGk
@@ -220,9 +220,9 @@ theorem OMA.solution : OMA.R_Erdos813_erdos_813_variants_erdos_hajnal_R1.H2 := b
   rw [Real.norm_of_nonneg (Real.rpow_nonneg hn0 _),
     Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ (Erdos813.h n : ℝ))]
   calc (n : ℝ) ^ (1 / 3 : ℝ)
-    ≤ ((3 * (Erdos813.h n : ℝ)) ^ (3 : ℕ)) ^ (1 / 3 : ℝ) :=
-      Real.rpow_le_rpow hn0 hnat (by positivity)
+      ≤ ((3 * (Erdos813.h n : ℝ)) ^ (3 : ℕ)) ^ (1 / 3 : ℝ) :=
+        Real.rpow_le_rpow hn0 hnat (by positivity)
     _ = ((3 * (Erdos813.h n : ℝ)) ^ (3 : ℝ)) ^ (1 / 3 : ℝ) := by norm_cast
     _ = (3 * (Erdos813.h n : ℝ)) ^ ((3 : ℝ) * (1 / 3 : ℝ)) :=
-      (Real.rpow_mul hh0 3 (1 / 3)).symm
+        (Real.rpow_mul hh0 3 (1 / 3)).symm
     _ = 3 * (Erdos813.h n : ℝ) := by norm_num
