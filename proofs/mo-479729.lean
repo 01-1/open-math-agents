@@ -1867,47 +1867,6 @@ theorem strict {B : ℕ} {q u : Row} (len : q.length=u.length) (agree : agrees B
 
 end PartitionSummedEnvelope
 
-namespace PartitionPackedCover
-open PartitionPackedRows PartitionFiniteRows PartitionLinearCheck
-def run : ℕ → ℕ → ℕ → Row → Option ℕ
-  | 0,_,b,_ => some b
-  | t+1,k,b,prev =>
-    let c := PartitionPackedRows.advance 1 k b
-    let xs := row c
-    if links (k+1) prev xs && triples (xs.drop (firstIndex k)) then run t (k+1) c xs else none
-
-theorem next_eq (k : ℕ) (prev xs : Row) (base : agrees k prev) (h : links (k+1) prev xs=true) :
-    xs=PartitionScan.next (k+1) prev := by
-  have accept := links_sound k prev xs base h
-  have other := PartitionScan.correct k prev base
-  have len := of_decide_eq_true (Bool.and_eq_true_iff.mp h).1
-  apply List.ext_getElem
-  · exact len.trans (PartitionScan.length_scan _ _ _).symm
-  · intro i hi hi'; exact (accept i hi).trans (other i hi').symm
-
-theorem extend {k b : ℕ} {xs : Row} (t c : ℕ) (v : PartitionFastBox.Valid k xs)
-    (init : xs=row b) (proof : run t k b xs=some c) : PartitionFastBox.Valid (k+t) (row c) := by
-  induction t generalizing k b xs with
-  | zero =>
-    have eq : b=c := Option.some.inj proof
-    simpa only [Nat.add_zero,←eq,←init] using v
-  | succ t ih =>
-    let d := PartitionPackedRows.advance 1 k b
-    let ys := row d
-    change (if links (k+1) xs ys && triples (ys.drop (firstIndex k)) then run t (k+1) d ys else none)=some c at proof
-    split at proof
-    · rename_i pass
-      obtain ⟨l,g⟩ := Bool.and_eq_true_iff.mp pass
-      have e := next_eq k xs ys v.agree l
-      have step : PartitionLinearCheck.run 1 k xs=some ys := by
-        rw [e] at g ⊢
-        simp only [PartitionLinearCheck.run,g,if_true]
-      have new := PartitionLinearCheck.extend 1 ys v step
-      rw [show k+(t+1)=k+1+t by omega]
-      exact ih new rfl proof
-    · contradiction
-end PartitionPackedCover
-
 namespace PartitionFastBox
 open PartitionMassTransfer PartitionCheckpoint PartitionFiniteRows
 
@@ -1923,187 +1882,425 @@ private theorem v39 : Valid 39 (PartitionPackedRows.row b39) := by
 def b55 := PartitionPackedRows.advance 16 39 b39
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v55 : Valid 55 (PartitionPackedRows.row b55) := PartitionPackedCover.extend 16 _ v39 rfl (by decide +kernel)
+theorem v55 : Valid 55 (PartitionPackedRows.row b55) := PartitionLinearCheck.extend 16 _ v39 (by decide +kernel)
+
+end PartitionFastBox
+
+namespace PartitionRadixLaw
+open PartitionMassTransfer
+/-- Evaluation of a truncated series at an integer base. -/
+def encode (b : ℕ) (a : ℕ → ℕ) : ℕ → ℕ
+  | 0 => 0
+  | n+1 => encode b a n+a n*b^n
+
+theorem addition (b : ℕ) (f g : ℕ → ℕ) (n : ℕ) :
+    encode b (fun i => f i+g i) n=encode b f n+encode b g n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp only [encode,ih]; ring
+
+theorem shift (b k n : ℕ) (a : ℕ → ℕ) :
+    encode b (fun i => if k ≤ i then a (i-k) else 0) n = b^k*encode b a (n-k) := by
+  induction n with
+  | zero => simp [encode]
+  | succ n ih =>
+    rw [encode,ih]
+    by_cases h : k ≤ n
+    · rw [if_pos h,show n+1-k=(n-k)+1 by omega,encode]
+      have e : b^n=b^(n-k)*b^k := by rw [←pow_add,Nat.sub_add_cancel h]
+      conv_lhs => arg 2; rw [e]
+      ring
+    · simp [if_neg h,Nat.sub_eq_zero_of_le (show n ≤ k by omega),Nat.sub_eq_zero_of_le (show n+1 ≤ k by omega),encode]
+
+theorem truncate (b : ℕ) (a : ℕ → ℕ) {r n : ℕ} (h : r ≤ n) :
+    encode b a n ≡ encode b a r [MOD b^r] := by
+  induction n,h using Nat.le_induction with
+  | base => rfl
+  | succ n h ih =>
+    have z : a n*b^n ≡ 0 [MOD b^r] :=
+      Nat.modEq_zero_iff_dvd.mpr (dvd_mul_of_dvd_right (pow_dvd_pow b h) _)
+    exact (ih.add z).trans (by simp [Nat.ModEq])
+
+theorem equation (b k n : ℕ) :
+    encode b (Q (k+1)) n ≡ encode b (Q k) n + b^(k+1)*encode b (Q (k+1)) n [MOD b^n] := by
+  have f : Q (k+1)=fun i => Q k i+(if k+1 ≤ i then Q (k+1) (i-(k+1)) else 0) := funext (recurrence k)
+  conv_lhs => rw [f,addition,shift]
+  apply Nat.ModEq.add_left
+  by_cases h : k+1 ≤ n
+  · have h' := (truncate b (Q (k+1)) (Nat.sub_le n (k+1))).symm.mul_left' (b^(k+1))
+    rwa [←pow_add,show k+1+(n-(k+1))=n by omega] at h'
+  · have z (a : ℕ) : b^(k+1)*a ≡ 0 [MOD b^n] :=
+      Nat.modEq_zero_iff_dvd.mpr (dvd_mul_of_dvd_left (pow_dvd_pow b (by omega)) _)
+    exact (z _).trans (z _).symm
+
+theorem unique (b n s x y a : ℕ) (hx : x ≡ a+(b*s)*x [MOD b^n])
+    (hy : y ≡ a+(b*s)*y [MOD b^n]) : x ≡ y [MOD b^n] := by
+  have all (r : ℕ) (hr : r ≤ n) : x ≡ y [MOD b^r] := by
+    induction r with
+    | zero => simp [Nat.ModEq,Nat.mod_one]
+    | succ r ih =>
+      have h := ((ih (by omega)).mul_left s).mul_left' b
+      rw [←pow_succ'] at h
+      have add := (h.add_left a)
+      simp only [←Nat.mul_assoc] at add
+      exact ((hx.of_dvd (pow_dvd_pow b hr)).trans add).trans (hy.of_dvd (pow_dvd_pow b hr)).symm
+  exact all n (by omega)
+end PartitionRadixLaw
+
+namespace PartitionRadixRead
+open PartitionMassTransfer PartitionRadixLaw PartitionCheckpoint PartitionFiniteRows
+
+theorem small (b : ℕ) (a : ℕ → ℕ) (n : ℕ) (hb : 0<b) (bound : ∀ i, i<n → a i<b) :
+    encode b a n<b^n := by
+  induction n with
+  | zero => simp [encode]
+  | succ n ih =>
+    have h := ih (fun i hi => bound i (by omega))
+    have w := bound n (by omega)
+    simp only [encode,pow_succ]
+    calc
+      _ < b^n+a n*b^n := Nat.add_lt_add_right h _
+      _ = (a n+1)*b^n := by ring
+      _ ≤ _ := by rw [Nat.mul_comm (b^n) b]; exact Nat.mul_le_mul_right _ w
+
+theorem read (b x n i : ℕ) (a : ℕ → ℕ) (hb : 0<b) (hi : i<n) (bound : ∀ j, j<n → a j<b)
+    (cert : x ≡ encode b a n [MOD b^n]) : x/b^i%b = a i := by
+  have h := (cert.of_dvd (pow_dvd_pow b (show i+1 ≤ n by omega))).trans (truncate b a (show i+1 ≤ n by omega))
+  have e : x % b^(i+1) = encode b a (i+1) := Eq.trans h (Nat.mod_eq_of_lt (small b a _ hb (fun j hj => bound j (by omega))))
+  rw [←Nat.mod_mul_right_div_self,←pow_succ,e,encode,Nat.add_mul_div_right _ _ (pow_pos hb _),Nat.div_eq_of_lt (small b a i hb (fun j hj => bound j (by omega))),zero_add]
+
+abbrev B : ℕ := 2^256
+def chunks : ℕ → ℕ → Row
+  | 0,_ => []
+  | t+1,x => unpack 32 (x%B^32) ++ chunks t (x/B^32)
+
+theorem unpack_len (n x : ℕ) : (unpack n x).length=n := by
+  induction n generalizing x <;> simp_all [unpack]
+theorem chunks_len (t x : ℕ) : (chunks t x).length=32*t := by
+  induction t generalizing x <;> simp_all [chunks,unpack_len,Nat.mul_succ,Nat.add_comm]
+theorem unpack_at (n x i : ℕ) (hi : i<n) : (unpack n x)[i]'(by rwa [unpack_len])=x/B^i%B := by
+  induction n generalizing x i with
+  | zero => omega
+  | succ n ih =>
+    cases i with
+    | zero => simp [unpack,B]
+    | succ i => simpa only [unpack,List.getElem_cons_succ,ih _ _ (by omega : i<n),Nat.div_div_eq_div_mul,←pow_succ'] using (rfl : x/B^(i+1)%B=x/B^(i+1)%B)
+
+theorem chunks_at (t x i : ℕ) (hi : i<32*t) :
+    (chunks t x)[i]'(by rwa [chunks_len])=x/B^i%B := by
+  induction t generalizing x i with
+  | zero => omega
+  | succ t ih =>
+    change (unpack 32 (x%B^32) ++ chunks t (x/B^32))[i]'(by simp only [List.length_append,unpack_len,chunks_len]; omega)=_
+    by_cases first : i<32
+    · rw [List.getElem_append_left (by rwa [unpack_len]),unpack_at _ _ _ first]
+      have e : B^32=B^i*B^(32-i) := by rw [←pow_add]; congr 1; omega
+      rw [e,Nat.mod_mul_right_div_self,Nat.mod_mod_of_dvd _ (dvd_pow_self _ (by omega))]
+    · rw [List.getElem_append_right (by rw [unpack_len]; omega)]
+      simp only [unpack_len]
+      rw [ih _ _ (by omega),Nat.div_div_eq_div_mul,←pow_add,show 32+(i-32)=i by omega]
+end PartitionRadixRead
+
+namespace PartitionRadixBound
+open PartitionFiniteRows PartitionSummedEnvelope PartitionEnvelopeCheck PartitionMassTransfer
+def q : Row := PartitionPackedRows.row PartitionFastBox.b55
+def u : Row := (step 55 q)^[48] q
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 8000000 in
+theorem certificate : step 55 q u=u ∧ u.length=2641 ∧ u.all (fun x => decide (x<2^256))=true := by decide +kernel
+
+theorem digits (K i : ℕ) (hi : i<2641) : Q K i<2^256 := by
+  have len : q.length=2641 := PartitionFastBox.v55.len
+  have ok : agrees 55 q := PartitionFastBox.v55.agree
+  have h := ceiling (len.trans certificate.2.1.symm) ok certificate.1 i (by rwa [certificate.2.1])
+  have hu : i<u.length := by rwa [certificate.2.1]
+  have strict := of_decide_eq_true (List.all_eq_true.mp certificate.2.2 u[i] (List.getElem_mem hu))
+  exact (PartitionGlobalDefect.upper i K).trans_lt (h.trans_lt (by rwa [val_at u i hu]))
+end PartitionRadixBound
+
+namespace PartitionRadixCover
+open PartitionRadixLaw PartitionRadixRead PartitionFiniteRows PartitionMassTransfer PartitionLinearCheck
+
+abbrev N : ℕ := 2641
+def decoded (x : ℕ) : Row := (chunks 83 x).take N
+theorem size (x : ℕ) : (decoded x).length=N := by simp [decoded,chunks_len,N]
+def Good (k x : ℕ) := x ≡ encode B (Q k) N [MOD B^N]
+theorem agree (k x : ℕ) (h : Good k x) : agrees k (decoded x) := by
+  intro i hi
+  have bound : i<N := by rwa [size] at hi
+  simp only [decoded,List.getElem_take]
+  rw [chunks_at _ _ _ (by dsimp [N] at bound; omega)]
+  exact read B x N i _ (by decide) bound (PartitionRadixBound.digits k) h
+
+theorem toDigits (a : ℕ → ℕ) (n : ℕ) : Nat.ofDigits B ((List.range n).map a)=encode B a n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    simp only [List.range_succ,List.map_append,List.map_cons,List.map_nil,Nat.ofDigits_append,ih,
+      List.length_map,List.length_range,Nat.ofDigits_singleton,encode]
+    rw [Nat.mul_comm (B^n)]
+
+theorem begin_good {k x : ℕ} (xs : Row) (len : xs.length=N) (ok : agrees k xs) (eq : Nat.ofDigits B xs=x) : Good k x := by
+  have e : xs=(List.range N).map (Q k) := by
+    apply List.ext_getElem
+    · simp [len]
+    · intro i h h'; simpa only [List.getElem_map,List.getElem_range] using ok i h
+  rw [e,toDigits] at eq
+  unfold Good; rw [eq]
+
+def rule (k x y : ℕ) : Bool :=
+  decide (y % B^N = (x + (y <<< (256*(k+1)))) % B^N)
+
+theorem next_rule (b n k x y : ℕ) (h : x ≡ encode b (Q k) n [MOD b^n])
+    (v : y ≡ x+b^(k+1)*y [MOD b^n]) : y ≡ encode b (Q (k+1)) n [MOD b^n] := by
+  have e := equation b k n
+  rw [pow_succ'] at v e
+  exact unique b n (b^k) _ _ (encode b (Q k) n) (v.trans (h.add_right _)) e
+
+theorem next_good {k x y : ℕ} (h : Good k x) (r : rule k x y=true) : Good (k+1) y := by
+  have v := of_decide_eq_true r
+  change y % B^N = (x+(y <<< (256*(k+1)))) % B^N at v
+  have sx : y <<< (256*(k+1))=B^(k+1)*y := by rw [Nat.shiftLeft_eq]; dsimp only [B]; rw [←pow_mul,Nat.mul_comm y]
+  rw [sx] at v
+  change y ≡ x+B^(k+1)*y [MOD B^N] at v
+  exact next_rule B N k x y h v
+
+def Covered (k : ℕ) := ∀ j m : ℕ, 40 ≤ j → j ≤ k → 38 ≤ m → m+1<N →
+  Q j (m-1)*Q j (m+1)<Q j m^2
+
+def run : ℕ → ℕ → ℕ → Option ℕ
+  | 0,_,x => some x
+  | t+1,k,x =>
+    let y := PartitionPackedRows.advance 1 k x
+    if rule k x y && triples ((decoded y).drop (firstIndex k)) then run t (k+1) y else none
+
+theorem extend {k x y : ℕ} (t : ℕ) (ok : Good k x) (previous : Covered k)
+    (cert : run t k x=some y) : Good (k+t) y ∧ Covered (k+t) := by
+  induction t generalizing k x with
+  | zero =>
+    have e : x=y := Option.some.inj cert
+    simpa only [Nat.add_zero,←e] using And.intro ok previous
+  | succ t ih =>
+    let z := PartitionPackedRows.advance 1 k x
+    change (if rule k x z && triples ((decoded z).drop (firstIndex k)) then run t (k+1) z else none)=some y at cert
+    split at cert
+    · rename_i h
+      obtain ⟨r,g⟩ := Bool.and_eq_true_iff.mp h
+      have next := next_good ok r
+      have cov : Covered (k+1) := by
+        intro j m jl ju ml mu
+        by_cases old : j ≤ k
+        · exact previous j m jl old ml mu
+        rw [show j=k+1 by omega] at jl ⊢
+        by_cases prefixSame : m+1<k+1 ∧ 40 ≤ k
+        · have e (i : ℕ) (lo : i<k+1) : Q (k+1) i=Q k i := by rw [recurrence,if_neg (by omega),add_zero]
+          rw [e _ (by omega),e _ prefixSame.1,e _ (by omega)]
+          exact previous _ _ prefixSame.2 (le_refl _) ml mu
+        · apply row_at _ _ _ (agree _ _ next) _ g _ (by rwa [size])
+          unfold firstIndex; split <;> omega
+      rw [show k+(t+1)=k+1+t by omega]
+      exact ih next cov cert
+    · contradiction
+end PartitionRadixCover
+
+namespace PartitionFastBox
+open PartitionRadixCover PartitionMassTransfer PartitionFiniteRows
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 8000000 in
+private theorem c55 : Good 55 b55 ∧ Covered 55 := by
+  refine ⟨begin_good _ v55.len v55.agree (by decide +kernel),?_⟩
+  intro j m hj hk hm ht
+  exact v55.covered j m hj hk hm (by dsimp [N] at ht; omega)
 
 def b71 := PartitionPackedRows.advance 16 55 b55
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v71 : Valid 71 (PartitionPackedRows.row b71) := PartitionPackedCover.extend 16 _ v55 rfl (by decide +kernel)
+private theorem c71 : Good 71 b71 ∧ Covered 71 := PartitionRadixCover.extend 16 c55.1 c55.2 (by decide +kernel)
 
 def b87 := PartitionPackedRows.advance 16 71 b71
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v87 : Valid 87 (PartitionPackedRows.row b87) := PartitionPackedCover.extend 16 _ v71 rfl (by decide +kernel)
+private theorem c87 : Good 87 b87 ∧ Covered 87 := PartitionRadixCover.extend 16 c71.1 c71.2 (by decide +kernel)
 
 def b103 := PartitionPackedRows.advance 16 87 b87
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v103 : Valid 103 (PartitionPackedRows.row b103) := PartitionPackedCover.extend 16 _ v87 rfl (by decide +kernel)
+private theorem c103 : Good 103 b103 ∧ Covered 103 := PartitionRadixCover.extend 16 c87.1 c87.2 (by decide +kernel)
 
 def b119 := PartitionPackedRows.advance 16 103 b103
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v119 : Valid 119 (PartitionPackedRows.row b119) := PartitionPackedCover.extend 16 _ v103 rfl (by decide +kernel)
+private theorem c119 : Good 119 b119 ∧ Covered 119 := PartitionRadixCover.extend 16 c103.1 c103.2 (by decide +kernel)
 
 def b135 := PartitionPackedRows.advance 16 119 b119
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v135 : Valid 135 (PartitionPackedRows.row b135) := PartitionPackedCover.extend 16 _ v119 rfl (by decide +kernel)
+private theorem c135 : Good 135 b135 ∧ Covered 135 := PartitionRadixCover.extend 16 c119.1 c119.2 (by decide +kernel)
 
 def b151 := PartitionPackedRows.advance 16 135 b135
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v151 : Valid 151 (PartitionPackedRows.row b151) := PartitionPackedCover.extend 16 _ v135 rfl (by decide +kernel)
+private theorem c151 : Good 151 b151 ∧ Covered 151 := PartitionRadixCover.extend 16 c135.1 c135.2 (by decide +kernel)
 
 def b167 := PartitionPackedRows.advance 16 151 b151
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v167 : Valid 167 (PartitionPackedRows.row b167) := PartitionPackedCover.extend 16 _ v151 rfl (by decide +kernel)
+private theorem c167 : Good 167 b167 ∧ Covered 167 := PartitionRadixCover.extend 16 c151.1 c151.2 (by decide +kernel)
 
 def b183 := PartitionPackedRows.advance 16 167 b167
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v183 : Valid 183 (PartitionPackedRows.row b183) := PartitionPackedCover.extend 16 _ v167 rfl (by decide +kernel)
+private theorem c183 : Good 183 b183 ∧ Covered 183 := PartitionRadixCover.extend 16 c167.1 c167.2 (by decide +kernel)
 
 def b199 := PartitionPackedRows.advance 16 183 b183
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v199 : Valid 199 (PartitionPackedRows.row b199) := PartitionPackedCover.extend 16 _ v183 rfl (by decide +kernel)
+private theorem c199 : Good 199 b199 ∧ Covered 199 := PartitionRadixCover.extend 16 c183.1 c183.2 (by decide +kernel)
 
 def b215 := PartitionPackedRows.advance 16 199 b199
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v215 : Valid 215 (PartitionPackedRows.row b215) := PartitionPackedCover.extend 16 _ v199 rfl (by decide +kernel)
+private theorem c215 : Good 215 b215 ∧ Covered 215 := PartitionRadixCover.extend 16 c199.1 c199.2 (by decide +kernel)
 
 def b231 := PartitionPackedRows.advance 16 215 b215
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v231 : Valid 231 (PartitionPackedRows.row b231) := PartitionPackedCover.extend 16 _ v215 rfl (by decide +kernel)
+private theorem c231 : Good 231 b231 ∧ Covered 231 := PartitionRadixCover.extend 16 c215.1 c215.2 (by decide +kernel)
 
 def b247 := PartitionPackedRows.advance 16 231 b231
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v247 : Valid 247 (PartitionPackedRows.row b247) := PartitionPackedCover.extend 16 _ v231 rfl (by decide +kernel)
+private theorem c247 : Good 247 b247 ∧ Covered 247 := PartitionRadixCover.extend 16 c231.1 c231.2 (by decide +kernel)
 
 def b263 := PartitionPackedRows.advance 16 247 b247
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v263 : Valid 263 (PartitionPackedRows.row b263) := PartitionPackedCover.extend 16 _ v247 rfl (by decide +kernel)
+private theorem c263 : Good 263 b263 ∧ Covered 263 := PartitionRadixCover.extend 16 c247.1 c247.2 (by decide +kernel)
 
 def b279 := PartitionPackedRows.advance 16 263 b263
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v279 : Valid 279 (PartitionPackedRows.row b279) := PartitionPackedCover.extend 16 _ v263 rfl (by decide +kernel)
+private theorem c279 : Good 279 b279 ∧ Covered 279 := PartitionRadixCover.extend 16 c263.1 c263.2 (by decide +kernel)
 
 def b295 := PartitionPackedRows.advance 16 279 b279
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v295 : Valid 295 (PartitionPackedRows.row b295) := PartitionPackedCover.extend 16 _ v279 rfl (by decide +kernel)
+private theorem c295 : Good 295 b295 ∧ Covered 295 := PartitionRadixCover.extend 16 c279.1 c279.2 (by decide +kernel)
 
 def b311 := PartitionPackedRows.advance 16 295 b295
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v311 : Valid 311 (PartitionPackedRows.row b311) := PartitionPackedCover.extend 16 _ v295 rfl (by decide +kernel)
+private theorem c311 : Good 311 b311 ∧ Covered 311 := PartitionRadixCover.extend 16 c295.1 c295.2 (by decide +kernel)
 
 def b327 := PartitionPackedRows.advance 16 311 b311
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v327 : Valid 327 (PartitionPackedRows.row b327) := PartitionPackedCover.extend 16 _ v311 rfl (by decide +kernel)
+private theorem c327 : Good 327 b327 ∧ Covered 327 := PartitionRadixCover.extend 16 c311.1 c311.2 (by decide +kernel)
 
 def b343 := PartitionPackedRows.advance 16 327 b327
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v343 : Valid 343 (PartitionPackedRows.row b343) := PartitionPackedCover.extend 16 _ v327 rfl (by decide +kernel)
+private theorem c343 : Good 343 b343 ∧ Covered 343 := PartitionRadixCover.extend 16 c327.1 c327.2 (by decide +kernel)
 
 def b359 := PartitionPackedRows.advance 16 343 b343
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v359 : Valid 359 (PartitionPackedRows.row b359) := PartitionPackedCover.extend 16 _ v343 rfl (by decide +kernel)
+private theorem c359 : Good 359 b359 ∧ Covered 359 := PartitionRadixCover.extend 16 c343.1 c343.2 (by decide +kernel)
 
 def b375 := PartitionPackedRows.advance 16 359 b359
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v375 : Valid 375 (PartitionPackedRows.row b375) := PartitionPackedCover.extend 16 _ v359 rfl (by decide +kernel)
+private theorem c375 : Good 375 b375 ∧ Covered 375 := PartitionRadixCover.extend 16 c359.1 c359.2 (by decide +kernel)
 
 def b391 := PartitionPackedRows.advance 16 375 b375
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v391 : Valid 391 (PartitionPackedRows.row b391) := PartitionPackedCover.extend 16 _ v375 rfl (by decide +kernel)
+private theorem c391 : Good 391 b391 ∧ Covered 391 := PartitionRadixCover.extend 16 c375.1 c375.2 (by decide +kernel)
 
 def b407 := PartitionPackedRows.advance 16 391 b391
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v407 : Valid 407 (PartitionPackedRows.row b407) := PartitionPackedCover.extend 16 _ v391 rfl (by decide +kernel)
+private theorem c407 : Good 407 b407 ∧ Covered 407 := PartitionRadixCover.extend 16 c391.1 c391.2 (by decide +kernel)
 
 def b423 := PartitionPackedRows.advance 16 407 b407
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v423 : Valid 423 (PartitionPackedRows.row b423) := PartitionPackedCover.extend 16 _ v407 rfl (by decide +kernel)
+private theorem c423 : Good 423 b423 ∧ Covered 423 := PartitionRadixCover.extend 16 c407.1 c407.2 (by decide +kernel)
 
 def b439 := PartitionPackedRows.advance 16 423 b423
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v439 : Valid 439 (PartitionPackedRows.row b439) := PartitionPackedCover.extend 16 _ v423 rfl (by decide +kernel)
+private theorem c439 : Good 439 b439 ∧ Covered 439 := PartitionRadixCover.extend 16 c423.1 c423.2 (by decide +kernel)
 
 def b455 := PartitionPackedRows.advance 16 439 b439
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v455 : Valid 455 (PartitionPackedRows.row b455) := PartitionPackedCover.extend 16 _ v439 rfl (by decide +kernel)
+private theorem c455 : Good 455 b455 ∧ Covered 455 := PartitionRadixCover.extend 16 c439.1 c439.2 (by decide +kernel)
 
 def b471 := PartitionPackedRows.advance 16 455 b455
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v471 : Valid 471 (PartitionPackedRows.row b471) := PartitionPackedCover.extend 16 _ v455 rfl (by decide +kernel)
+private theorem c471 : Good 471 b471 ∧ Covered 471 := PartitionRadixCover.extend 16 c455.1 c455.2 (by decide +kernel)
 
 def b487 := PartitionPackedRows.advance 16 471 b471
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v487 : Valid 487 (PartitionPackedRows.row b487) := PartitionPackedCover.extend 16 _ v471 rfl (by decide +kernel)
+private theorem c487 : Good 487 b487 ∧ Covered 487 := PartitionRadixCover.extend 16 c471.1 c471.2 (by decide +kernel)
 
 def b503 := PartitionPackedRows.advance 16 487 b487
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v503 : Valid 503 (PartitionPackedRows.row b503) := PartitionPackedCover.extend 16 _ v487 rfl (by decide +kernel)
+private theorem c503 : Good 503 b503 ∧ Covered 503 := PartitionRadixCover.extend 16 c487.1 c487.2 (by decide +kernel)
 
 def b519 := PartitionPackedRows.advance 16 503 b503
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v519 : Valid 519 (PartitionPackedRows.row b519) := PartitionPackedCover.extend 16 _ v503 rfl (by decide +kernel)
+private theorem c519 : Good 519 b519 ∧ Covered 519 := PartitionRadixCover.extend 16 c503.1 c503.2 (by decide +kernel)
 
 def b535 := PartitionPackedRows.advance 16 519 b519
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v535 : Valid 535 (PartitionPackedRows.row b535) := PartitionPackedCover.extend 16 _ v519 rfl (by decide +kernel)
+private theorem c535 : Good 535 b535 ∧ Covered 535 := PartitionRadixCover.extend 16 c519.1 c519.2 (by decide +kernel)
 
 def b551 := PartitionPackedRows.advance 16 535 b535
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v551 : Valid 551 (PartitionPackedRows.row b551) := PartitionPackedCover.extend 16 _ v535 rfl (by decide +kernel)
+private theorem c551 : Good 551 b551 ∧ Covered 551 := PartitionRadixCover.extend 16 c535.1 c535.2 (by decide +kernel)
 
 def b567 := PartitionPackedRows.advance 16 551 b551
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v567 : Valid 567 (PartitionPackedRows.row b567) := PartitionPackedCover.extend 16 _ v551 rfl (by decide +kernel)
+private theorem c567 : Good 567 b567 ∧ Covered 567 := PartitionRadixCover.extend 16 c551.1 c551.2 (by decide +kernel)
 
 def b583 := PartitionPackedRows.advance 16 567 b567
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v583 : Valid 583 (PartitionPackedRows.row b583) := PartitionPackedCover.extend 16 _ v567 rfl (by decide +kernel)
+private theorem c583 : Good 583 b583 ∧ Covered 583 := PartitionRadixCover.extend 16 c567.1 c567.2 (by decide +kernel)
 
 def b599 := PartitionPackedRows.advance 16 583 b583
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v599 : Valid 599 (PartitionPackedRows.row b599) := PartitionPackedCover.extend 16 _ v583 rfl (by decide +kernel)
+private theorem c599 : Good 599 b599 ∧ Covered 599 := PartitionRadixCover.extend 16 c583.1 c583.2 (by decide +kernel)
 
 def b615 := PartitionPackedRows.advance 16 599 b599
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v615 : Valid 615 (PartitionPackedRows.row b615) := PartitionPackedCover.extend 16 _ v599 rfl (by decide +kernel)
+private theorem c615 : Good 615 b615 ∧ Covered 615 := PartitionRadixCover.extend 16 c599.1 c599.2 (by decide +kernel)
 
 def b631 := PartitionPackedRows.advance 16 615 b615
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-theorem v631 : Valid 631 (PartitionPackedRows.row b631) := PartitionPackedCover.extend 16 _ v615 rfl (by decide +kernel)
+private theorem c631 : Good 631 b631 ∧ Covered 631 := PartitionRadixCover.extend 16 c615.1 c615.2 (by decide +kernel)
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 8000000 in
+theorem v631 : Valid 631 (PartitionPackedRows.row b631) := by
+  have eq : decoded b631=PartitionPackedRows.row b631 := by decide +kernel
+  rw [←eq]
+  refine ⟨size _,PartitionRadixCover.agree _ _ c631.1,?_⟩
+  intro j m hj hk hm ht
+  exact c631.2 j m hj hk hm (by dsimp [N]; omega)
 
 end PartitionFastBox
 
@@ -2865,24 +3062,132 @@ def scaledWave (scale : ℤ) (rows : List (List ℤ)) (bounds : List ℤ) : Wave
   ⟨rows.map (List.map (scale*·)),bounds.map (scale*·)⟩
 end PartitionWave
 
+namespace PartitionWaveLinks
+open PartitionWave PartitionWave.Coeffs PartitionMassTransfer PartitionPeriod
+
+def zeroPoly (p : List ℤ) := p.all (fun x => decide (x=0))
+theorem zero_ev (p : List ℤ) (x : ℤ) (h : zeroPoly p=true) : ev p x=0 := by
+  induction p with
+  | nil => rfl
+  | cons a p ih =>
+    obtain ⟨ha,hp⟩ := Bool.and_eq_true_iff.mp h
+    simp [ev,of_decide_eq_true ha,ih hp]
+
+def polynomial (k : ℕ) (A B : ℤ) (w v : Wave) (r : ℕ) :=
+  minus (translate (minus (scale A (w.coeffs (r+k))) (scale B (v.coeffs (r+k)))) k)
+        (scale A (w.coeffs r))
+def link (k : ℕ) (A B : ℤ) (w v : Wave) :=
+  decide (0<w.polys.length ∧ (v.polys=[] ∨ v.polys.length=w.polys.length)) &&
+    (List.range w.polys.length).all (fun r => zeroPoly (polynomial k A B w v r))
+
+theorem linked {k : ℕ} {A B : ℤ} {w v : Wave} (h : link k A B w v=true) (n : ℕ) :
+    A*(w.val (n+k)-w.val n)=B*v.val (n+k) := by
+  obtain ⟨ok,rows⟩ := Bool.and_eq_true_iff.mp h
+  obtain ⟨pos,same⟩ := of_decide_eq_true ok
+  let d := w.polys.length
+  let r := n%d
+  have rlt : r<d := Nat.mod_lt _ pos
+  have e := zero_ev _ (n:ℤ) (List.all_eq_true.mp rows r (List.mem_range.mpr rlt))
+  have cr : w.coeffs r=w.coeffs n := by simp [Wave.coeffs,r,d]
+  have cs (t : Wave) (eq : t.polys.length=d) : t.coeffs (r+k)=t.coeffs (n+k) := by
+    unfold Wave.coeffs
+    rw [eq]
+    simp only [r,Nat.mod_add_mod]
+  have cv : v.coeffs (r+k)=v.coeffs (n+k) := by
+    rcases same with nil|eq
+    · simp [Wave.coeffs,nil]
+    · exact cs _ eq
+  simp only [polynomial,eval_minus,eval_translate,eval_scale,cr,cs w rfl,cv] at e
+  unfold Wave.val
+  push_cast
+  rw [add_comm (k:ℤ) n] at e
+  linarith
+
+def empty : Wave := ⟨[],[]⟩
+def chain (k : ℕ) (A B : ℤ) : List Wave → List Wave → Bool
+  | [],vs => vs.isEmpty
+  | w::ws,[] => link k A B w empty && chain k A B ws []
+  | w::ws,v::vs => link k A B w v && chain k A B ws vs
+
+theorem chain_law (k : ℕ) (A B : ℤ) (ws vs : List Wave) (h : chain k A B ws vs=true) (n : ℕ) :
+    A*(waves ws (n+k)-waves ws n)=B*waves vs (n+k) := by
+  induction ws generalizing vs with
+  | nil =>
+    have e : vs=[] := List.isEmpty_iff.mp h
+    simp [e,waves]
+  | cons w ws ih =>
+    cases vs with
+    | nil =>
+      obtain ⟨l,r⟩ := Bool.and_eq_true_iff.mp h
+      have a := linked l n
+      have b := ih [] r
+      rw [show empty.val (n+k)=0 by rfl] at a
+      simp only [waves] at b ⊢
+      linear_combination a+b
+    | cons v vs =>
+      obtain ⟨l,r⟩ := Bool.and_eq_true_iff.mp h
+      have a := linked l n
+      have b := ih vs r
+      simp only [waves]
+      linarith
+
+def initial (k : ℕ) (A B : ℤ) (ws vs : List Wave) :=
+  (List.range k).all (fun n => decide (A*waves ws n=B*waves vs n))
+
+theorem advance (k : ℕ) (A B : ℤ) (pos : 0<A) (ws vs : List Wave)
+    (previous : ∀ n, A*q k n=waves vs n)
+    (base : initial (k+1) A B ws vs=true) (step : chain (k+1) A B ws vs=true) :
+    ∀ n, B*q (k+1) n=waves ws n := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    apply (mul_left_cancel₀ (a:=A) pos.ne')
+    have old := previous n
+    by_cases early : n<k+1
+    · have e := of_decide_eq_true (List.all_eq_true.mp base n (List.mem_range.mpr early))
+      have recurrenceEq := recurrence k n
+      rw [if_neg (by omega),add_zero] at recurrenceEq
+      have eq : q (k+1) n=q k n := by exact_mod_cast recurrenceEq
+      rw [eq]
+      linear_combination B*old-e
+    · let m := n-(k+1)
+      have small : m<n := by dsimp [m]; omega
+      have add : m+(k+1)=n := by dsimp [m]; omega
+      have e := chain_law _ _ _ _ _ step m
+      rw [add] at e
+      have recurrenceEq := recurrence k n
+      rw [if_pos (by omega)] at recurrenceEq
+      have eq : q (k+1) n=q k n+q (k+1) m := by exact_mod_cast recurrenceEq
+      rw [eq]
+      linear_combination B*old + A*(ih m small) - e
+
+theorem samples_of_model (k : ℕ) (C : ℤ) (ws : List Wave) (model : ∀ n, C*q k n=waves ws n) :
+    samples k C ws=true := by
+  apply List.all_eq_true.mpr
+  intro n hn
+  have b := List.mem_range.mp hn
+  have idx : n<(PartitionDataLookup.masses k (steps k).sum).length := by rw [PartitionDataLookup.length]; omega
+  apply decide_eq_true
+  rw [List.getD_eq_getElem _ _ idx,PartitionDataLookup.correct]
+  exact model n
+end PartitionWaveLinks
+
 namespace PartitionWaveCap7
 open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [87797891, 62748420, 15840279, 1893360, 116130, 3528, 42]
+def p : List ℤ := [87797891, 62748420, 15840279, 1893360, 116130, 3528, 42]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 33075 [[511,84,3],[-511,-84,-3]] [511,84,3],
   scaledWave 156800 [[89,6],[-10],[-79,-6]] [89,6],
   scaledWave 4762800 [[1],[],[-1],[]] [1],
   scaledWave 6096384 [[1],[],[1],[-1],[-1]] [1],
   scaledWave 4233600 [[1],[2],[1],[-1],[-2],[-1]] [2],
   scaledWave 3110400 [[6],[-1],[-1],[-1],[-1],[-1],[-1]] [6]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 152409600
+def C : ℕ := 152409600
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 7)=true := by decide +kernel
@@ -2890,6 +3195,9 @@ set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem values : samples 7 C (principal p::ws)=true :=
   PartitionFastWave.sound 7 (by decide) C _ (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 7 n=waves (principal p::ws) n := model 6 (C:ℤ) (principal p::ws) valid values
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -2906,10 +3214,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [706078278, 492161075, 123824862, 15302301, 1031940, 38682, 756, 6]
+def p : List ℤ := [706078278, 492161075, 123824862, 15302301, 1031940, 38682, 756, 6]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 33075 [[4158,879,54,1],[-4158,-879,-54,-1]] [4158,879,54,1],
   scaledWave 1254400 [[72,4],[-33,-2],[-39,-2]] [72,4],
   scaledWave 4762800 [[18,1],[2],[-18,-1],[-2]] [18,1],
@@ -2917,29 +3225,26 @@ private def ws : List Wave := [
   scaledWave 33868800 [[],[1],[1],[],[-1],[-1]] [1],
   scaledWave 24883200 [[3],[2],[1],[],[-1],[-2],[-3]] [3],
   scaledWave 76204800 [[1],[],[],[],[-1],[],[],[]] [1]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 1219276800
+def C : ℕ := 1219276800
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 8)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 8 C (principal p::ws)=true :=
-  PartitionFastWave.sound 8 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 8 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 7 PartitionWaveCap7.C C (by decide) _ _ PartitionWaveCap7.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 8 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 8 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 42=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem small_certificate : small 8 38 42=true := by decide +kernel
 
 /- Sharp threshold for strict log-concavity in mass with a cap of 8 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem above (m : ℕ) (hm : 38 ≤ m) : Q 8 (m-1)*Q 8 (m+1)<Q 8 m^2 := by
   by_cases h : 42 ≤ m
   · exact PartitionWave.above 7 42 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
@@ -2952,10 +3257,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [256697834389, 175052776500, 43691213950, 5486840100, 390533640, 16443000, 405300, 5400, 30]
+def p : List ℤ := [256697834389, 175052776500, 43691213950, 5486840100, 390533640, 16443000, 405300, 5400, 30]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 1488375 [[31725,5460,270,4],[-31725,-5460,-270,-4]] [31725,5460,270,4],
   scaledWave 25088000 [[1768,180,4],[-749,-84,-2],[-1019,-96,-2]] [1768,180,4],
   scaledWave 857304000 [[25,1],[20,1],[-25,-1],[-20,-1]] [25,1],
@@ -2964,16 +3269,17 @@ private def ws : List Wave := [
   scaledWave 8957952000 [[1],[],[2],[],[1],[-2],[-2]] [2],
   scaledWave 13716864000 [[1],[1],[1],[1],[-1],[-1],[-1],[-1]] [1],
   scaledWave 16257024000 [[2],[],[],[-1],[],[],[-1],[],[]] [2]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 438939648000
+def C : ℕ := 438939648000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 9)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 9 C (principal p::ws)=true :=
-  PartitionFastWave.sound 9 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 9 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 8 PartitionWaveCap8.C C (by decide) _ _ PartitionWaveCap8.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 9 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 9 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -2990,10 +3296,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [15592795042935, 10437124416334, 2579405763000, 326081358900, 23962519350, 1082680368, 30492000, 521400, 4950, 20]
+def p : List ℤ := [15592795042935, 10437124416334, 2579405763000, 326081358900, 23962519350, 1082680368, 30492000, 521400, 4950, 20]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 297675 [[9406331,1905750,125400,3300,30],[-9406331,-1905750,-125400,-3300,-30]] [9406331,1905750,125400,3300,30],
   scaledWave 501760000 [[4317,344,6],[-770,-28],[-3547,-316,-6]] [4317,344,6],
   scaledWave 25719120000 [[30,1],[25,1],[-30,-1],[-25,-1]] [30,1],
@@ -3003,16 +3309,17 @@ private def ws : List Wave := [
   scaledWave 823011840000 [[],[],[1],[1],[],[],[-1],[-1]] [1],
   scaledWave 975421440000 [[1],[1],[1],[],[],[],[-1],[-1],[-1]] [1],
   scaledWave 263363788800 [[4],[1],[-1],[1],[-1],[-4],[-1],[1],[-1],[1]] [4]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 26336378880000
+def C : ℕ := 26336378880000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 10)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 10 C (principal p::ws)=true :=
-  PartitionFastWave.sound 10 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 10 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 9 PartitionWaveCap9.C C (by decide) _ _ PartitionWaveCap9.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 10 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 10 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -3029,10 +3336,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [3824275390700197, 2520567971470164, 616541771733250, 78040178271000, 5845191371910, 276280206048, 8464497888, 167706000, 2072730, 14520, 44]
+def p : List ℤ := [3824275390700197, 2520567971470164, 616541771733250, 78040178271000, 5845191371910, 276280206048, 8464497888, 167706000, 2072730, 14520, 44]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 36018675 [[18789881,3245220,179850,3960,30],[-18789881,-3245220,-179850,-3960,-30]] [18789881,3245220,179850,3960,30],
   scaledWave 121425920000 [[3802,264,4],[-1637,-124,-2],[-2165,-140,-2]] [3802,264,4],
   scaledWave 6224027040000 [[33,1],[3],[-33,-1],[-3]] [33,1],
@@ -3043,16 +3350,17 @@ private def ws : List Wave := [
   scaledWave 236051988480000 [[],[],[1],[],[1],[],[],[-1],[-1]] [1],
   scaledWave 63734036889600 [[2],[3],[2],[3],[2],[-2],[-3],[-2],[-3],[-2]] [3],
   scaledWave 52672757760000 [[10],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1]] [10]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 6373403688960000
+def C : ℕ := 6373403688960000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 11)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 11 C (principal p::ws)=true :=
-  PartitionFastWave.sound 11 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 11 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 10 PartitionWaveCap10.C C (by decide) _ _ PartitionWaveCap10.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 11 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 11 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -3069,10 +3377,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [139533709257367893, 90830310776532327, 21997088871293250, 2779310337682450, 210496192553790, 10248712044714, 332130694896, 7240559040, 104903370, 968110, 5148, 12]
+def p : List ℤ := [139533709257367893, 90830310776532327, 21997088871293250, 2779310337682450, 210496192553790, 10248712044714, 332130694896, 7240559040, 104903370, 968110, 5148, 12]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 108056025 [[219215139,42556865,2844270,85150,1170,6],[-219215139,-42556865,-2844270,-85150,-1170,-6]] [219215139,42556865,2844270,85150,1170,6],
   scaledWave 121425920000 [[166842,16446,468,4],[-67343,-7287,-222,-2],[-99499,-9159,-246,-2]] [166842,16446,468,4],
   scaledWave 3112013520000 [[3946,234,3],[702,18],[-3946,-234,-3],[-702,-18]] [3946,234,3],
@@ -3084,16 +3392,17 @@ private def ws : List Wave := [
   scaledWave 2294425328025600 [[-1],[],[1],[3],[3],[1],[],[-1],[-3],[-3]] [3],
   scaledWave 1896219279360000 [[5],[4],[3],[2],[1],[],[-1],[-2],[-3],[-4],[-5]] [5],
   scaledWave 3186701844480000 [[2],[],[1],[],[-1],[],[-2],[],[-1],[],[1],[]] [2]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 229442532802560000
+def C : ℕ := 229442532802560000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 12)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 12 C (principal p::ws)=true :=
-  PartitionFastWave.sound 12 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 12 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 11 PartitionWaveCap11.C C (by decide) _ _ PartitionWaveCap11.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 12 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 12 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -3110,10 +3419,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [1671828885674410247543, 1077883295556069787785, 258643783082673943500, 32564583937814979050, 2481333389695345185, 123220877654945070, 4150981100906640, 96626490760800, 1555352408610, 16993026050, 120240120, 496860, 910]
+def p : List ℤ := [1671828885674410247543, 1077883295556069787785, 258643783082673943500, 32564583937814979050, 2481333389695345185, 123220877654945070, 4150981100906640, 96626490760800, 1555352408610, 16993026050, 120240120, 496860, 910]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 639151387875 [[450180003,76961885,4471740,115570,1365,6],[-450180003,-76961885,-4471740,-115570,-1365,-6]] [450180003,76961885,4471740,115570,1365,6],
   scaledWave 1436468633600000 [[146849,11967,282,2],[-32801,-1638,-18],[-114048,-10329,-264,-2]] [146849,11967,282,2],
   scaledWave 18407559970800000 [[6286,294,3],[4375,252,3],[-6286,-294,-3],[-4375,-252,-3]] [6286,294,3],
@@ -3126,16 +3435,17 @@ private def ws : List Wave := [
   scaledWave 22432274074828800000 [[],[-1],[3],[1],[4],[1],[3],[-1],[],[-5],[-5]] [5],
   scaledWave 37698682820198400000 [[1],[1],[2],[2],[1],[1],[-1],[-1],[-2],[-2],[-1],[-1]] [2],
   scaledWave 16060977296179200000 [[12],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1]] [12]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 2714305163054284800000
+def C : ℕ := 2714305163054284800000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 13)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 13 C (principal p::ws)=true :=
-  PartitionFastWave.sound 13 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 13 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 12 PartitionWaveCap12.C C (by decide) _ _ PartitionWaveCap12.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 13 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 13 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -3152,10 +3462,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [142059572225651620924230, 90953323365035207871652, 21645415144214546241375, 2713303751337273012100, 207322902008619722325, 10431758168819453466, 361147231760064750, 8808107041219200, 152625047374800, 1868059473280, 15781515750, 87523800, 286650, 420]
+def p : List ℤ := [142059572225651620924230, 90953323365035207871652, 21645415144214546241375, 2713303751337273012100, 207322902008619722325, 10431758168819453466, 361147231760064750, 8808107041219200, 152625047374800, 1868059473280, 15781515750, 87523800, 286650, 420]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 91307341125 [[254877172850,47596168620,3167927469,100327500,1635375,13230,42],[-254877172850,-47596168620,-3167927469,-100327500,-1635375,-13230,-42]] [254877172850,47596168620,3167927469,100327500,1635375,13230,42],
   scaledWave 40221121740800000 [[406875,29800,630,4],[-166910,-13325,-300,-2],[-239965,-16475,-330,-2]] [406875,29800,630,4],
   scaledWave 773117518773600000 [[8344,336,3],[6139,294,3],[-8344,-336,-3],[-6139,-294,-3]] [8344,336,3],
@@ -3169,16 +3479,17 @@ private def ws : List Wave := [
   scaledWave 3166689356896665600000 [[-1],[-1],[1],[1],[2],[2],[1],[1],[-1],[-1],[-2],[-2]] [2],
   scaledWave 1349122092879052800000 [[6],[5],[4],[3],[2],[1],[],[-1],[-2],[-3],[-4],[-5],[-6]] [6],
   scaledWave 1163273641308979200000 [[6],[1],[-1],[1],[-1],[1],[-1],[-6],[-1],[1],[-1],[1],[-1],[1]] [6]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 228001633696559923200000
+def C : ℕ := 228001633696559923200000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 14)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 14 C (principal p::ws)=true :=
-  PartitionFastWave.sound 14 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 14 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 13 PartitionWaveCap13.C C (by decide) _ _ PartitionWaveCap13.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 14 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 14 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -3195,10 +3506,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [2152130073207118288205020, 1371641533902223466574120, 324095246816910191101451, 40433338895614930356000, 3091499888394925339150, 156903400470915057960, 5538915337990195161, 139758344174592000, 2554868227454400, 33901214146800, 323168423578, 2155608000, 9545900, 25200, 30]
+def p : List ℤ := [2152130073207118288205020, 1371641533902223466574120, 324095246816910191101451, 40433338895614930356000, 3091499888394925339150, 156903400470915057960, 5538915337990195161, 139758344174592000, 2554868227454400, 33901214146800, 323168423578, 2155608000, 9545900, 25200, 30]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 1369610116875 [[266110187500,44845685640,2656834047,74340000,1065750,7560,21],[-266110187500,-44845685640,-2656834047,-74340000,-1065750,-7560,-21]] [266110187500,44845685640,2656834047,74340000,1065750,7560,21],
   scaledWave 2011056087040000 [[139002074,13080000,397000,4800,20],[-54018037,-5561950,-180500,-2300,-10],[-84984037,-7518050,-216500,-2500,-10]] [139002074,13080000,397000,4800,20],
   scaledWave 11596762781604000000 [[9424,360,3],[1440,24],[-9424,-360,-3],[-1440,-24]] [9424,360,3],
@@ -3213,16 +3524,17 @@ private def ws : List Wave := [
   scaledWave 20236831393185792000000 [[-1],[-2],[3],[1],[5],[2],[5],[1],[3],[-2],[-1],[-7],[-7]] [7],
   scaledWave 17449104619634688000000 [[3],[4],[3],[4],[3],[4],[3],[-3],[-4],[-3],[-4],[-3],[-4],[-3]] [4],
   scaledWave 15200108913103994880000 [[8],[1],[1],[-2],[1],[-4],[-2],[1],[1],[-2],[-4],[1],[-2],[1],[1]] [8]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 3420024505448398848000000
+def C : ℕ := 3420024505448398848000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 15)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 15 C (principal p::ws)=true :=
-  PartitionFastWave.sound 15 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 15 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 14 PartitionWaveCap14.C C (by decide) _ _ PartitionWaveCap14.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 15 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 15 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -3239,10 +3551,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [104138055342558785829627600, 66218625131101586946277332, 15551838523600358122992324, 1930966179273344373636875, 147531199047465815673000, 7528976059134256290018, 269528318053785714924, 6974080646644089693, 132677055111744000, 1868650868244160, 19432146165432, 147184794666, 788970000, 2834580, 6120, 6]
+def p : List ℤ := [104138055342558785829627600, 66218625131101586946277332, 15551838523600358122992324, 1930966179273344373636875, 147531199047465815673000, 7528976059134256290018, 269528318053785714924, 6974080646644089693, 132677055111744000, 1868650868244160, 19432146165432, 147184794666, 788970000, 2834580, 6120, 6]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 4108830350625 [[4077281706800,735914147500,48393987516,1571045973,27917400,276318,1428,3],[-4077281706800,-735914147500,-48393987516,-1571045973,-27917400,-276318,-1428,-3]] [4077281706800,735914147500,48393987516,1571045973,27917400,276318,1428,3],
   scaledWave 32176897392640000 [[385711311,31069470,807900,8380,30],[-98990320,-5524860,-89760,-440],[-286720991,-25544610,-718140,-7940,-30]] [385711311,31069470,807900,8380,30],
   scaledWave 34790288344812000000 [[216512,12432,204,1],[48844,1632,12],[-216512,-12432,-204,-1],[-48844,-1632,-12]] [216512,12432,204,1],
@@ -3258,16 +3570,17 @@ private def ws : List Wave := [
   scaledWave 837557021742465024000000 [[-3],[-2],[],[2],[3],[6],[6],[3],[2],[],[-2],[-3],[-6],[-6]] [6],
   scaledWave 729605227828991754240000 [[4],[5],[6],[4],[5],[1],[-1],[],[1],[-1],[-5],[-4],[-6],[-5],[-4]] [6],
   scaledWave 5130036758172598272000000 [[1],[],[],[],[],[],[],[],[-1],[],[],[],[],[],[],[]] [1]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 164161176261523144704000000
+def C : ℕ := 164161176261523144704000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 16)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 16 C (principal p::ws)=true :=
-  PartitionFastWave.sound 16 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 16 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 15 PartitionWaveCap15.C C (by decide) _ _ PartitionWaveCap15.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 16 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 16 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -3284,10 +3597,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [484445722993954572460700870949, 307970836366980144515811537312, 71972205512652767718925673088, 8895478579686711981855243000, 678545275608793411493997850, 34742332950530385009696048, 1256274439679570707052748, 33124819902690232163304, 649533423779421873120, 9570510661961208960, 106207163628881744, 882392845331088, 5401159544508, 23622490080, 69810840, 124848, 102]
+def p : List ℤ := [484445722993954572460700870949, 307970836366980144515811537312, 71972205512652767718925673088, 8895478579686711981855243000, 678545275608793411493997850, 34742332950530385009696048, 1256274439679570707052748, 33124819902690232163304, 649533423779421873120, 9570510661961208960, 106207163628881744, 882392845331088, 5401159544508, 23622490080, 69810840, 124848, 102]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 1187451971330625 [[68771718867483,11420291331680,680852075904,19881270024,316255590,2793168,12852,24],[-68771718867483,-11420291331680,-680852075904,-19881270024,-316255590,-2793168,-12852,-24]] [68771718867483,11420291331680,680852075904,19881270024,316255590,2793168,12852,24],
   scaledWave 148785973543567360000 [[367138014,27108540,645360,6120,20],[-144821757,-11643230,-295140,-2940,-10],[-222316257,-15465310,-350220,-3180,-10]] [367138014,27108540,645360,6120,20],
   scaledWave 80435146653205344000000 [[372654,17736,243,1],[234144,13605,216,1],[-372654,-17736,-243,-1],[-234144,-13605,-216,-1]] [372654,17736,243,1],
@@ -3304,16 +3617,17 @@ private def ws : List Wave := [
   scaledWave 3373694573481257871605760000 [[-4],[-3],[2],[1],[7],[2],[6],[2],[7],[1],[2],[-3],[-4],[-8],[-8]] [8],
   scaledWave 11860644984895047204864000000 [[1],[1],[1],[1],[1],[1],[1],[1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1]] [1],
   scaledWave 2626578820184370315264000000 [[16],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1]] [16]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 759081279033283021111296000000
+def C : ℕ := 759081279033283021111296000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 17)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 17 C (principal p::ws)=true :=
-  PartitionFastWave.sound 17 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 17 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 16 PartitionWaveCap16.C C (by decide) _ _ PartitionWaveCap16.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 17 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 17 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -3330,10 +3644,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [17508205507668386058836683577469, 11148497796246859962873982411818, 2595357373788242929707434481168, 319417656612002450475829268000, 24313231611521891704697979600, 1247012682838820199540800308, 45414711757711790698466808, 1214615125840260721886712, 24377475013735454981370, 371920469760261822400, 4338253278835654464, 38649076914472544, 260769946561488, 1308829501560, 4732363440, 11643504, 17442, 12]
+def p : List ℤ := [17508205507668386058836683577469, 11148497796246859962873982411818, 2595357373788242929707434481168, 319417656612002450475829268000, 24313231611521891704697979600, 1247012682838820199540800308, 45414711757711790698466808, 1214615125840260721886712, 24377475013735454981370, 371920469760261822400, 4338253278835654464, 38649076914472544, 260769946561488, 1308829501560, 4732363440, 11643504, 17442, 12]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 237490394266125 [[11822751130047439,2072241191314350,134238306117040,4398128673120,81929606640,904716540,5857320,20520,30],[-11822751130047439,-2072241191314350,-134238306117040,-4398128673120,-81929606640,-904716540,-5857320,-20520,-30]] [11822751130047439,2072241191314350,134238306117040,4398128673120,81929606640,904716540,5857320,20520,30],
   scaledWave 148785973543567360000 [[14363875854,1291788660,39716460,544720,3420,8],[-5412437305,-531026790,-17432030,-251840,-1650,-4],[-8951438549,-760761870,-22284430,-292880,-1770,-4]] [14363875854,1291788660,39716460,544720,3420,8],
   scaledWave 1447832639757696192000000 [[530820,22110,270,1],[355131,17493,243,1],[-530820,-22110,-270,-1],[-355131,-17493,-243,-1]] [530820,22110,270,1],
@@ -3351,16 +3665,17 @@ private def ws : List Wave := [
   scaledWave 426983219456221699375104000000 [[-1],[-1],[],[],[1],[1],[2],[2],[1],[1],[],[],[-1],[-1],[-2],[-2]] [2],
   scaledWave 94556837526637331349504000000 [[8],[7],[6],[5],[4],[3],[2],[1],[],[-1],[-2],[-3],[-4],[-5],[-6],[-7],[-8]] [8],
   scaledWave 253027093011094340370432000000 [[2],[],[],[1],[],[],[-1],[],[],[-2],[],[],[-1],[],[],[1],[],[]] [2]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 27326926045198188760006656000000
+def C : ℕ := 27326926045198188760006656000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 18)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 18 C (principal p::ws)=true :=
-  PartitionFastWave.sound 18 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 18 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 17 PartitionWaveCap17.C C (by decide) _ _ PartitionWaveCap17.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 18 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 18 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -3377,10 +3692,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [3988835010077574090509231229552200375, 2548401440766957265014869319795799980, 591597866830798184973219205092976842, 72531820999504486701089083371240000, 5507667172358520011529955401777000, 282659445679817056947158080672920, 10345693216302619899115173781356, 279685714897435833857076570000, 5715602859803479192433724750, 89612147854198245362486400, 1086816960174928951480512, 10220396928226790760000, 74264186860575348000, 412673088217597200, 1719975806556840, 5200960212000, 10767673350, 13645800, 7980]
+def p : List ℤ := [3988835010077574090509231229552200375, 2548401440766957265014869319795799980, 591597866830798184973219205092976842, 72531820999504486701089083371240000, 5507667172358520011529955401777000, 282659445679817056947158080672920, 10345693216302619899115173781356, 279685714897435833857076570000, 5715602859803479192433724750, 89612147854198245362486400, 1086816960174928951480512, 10220396928226790760000, 74264186860575348000, 412673088217597200, 1719975806556840, 5200960212000, 10767673350, 13645800, 7980]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 27006220183972404375 [[25048457888110879,4103867873591500,244604846721850,7312656859200,123672108840,1235703000,7221900,22800,30],[-25048457888110879,-4103867873591500,-244604846721850,-7312656859200,-123672108840,-1235703000,-7221900,-22800,-30]] [25048457888110879,4103867873591500,244604846721850,7312656859200,123672108840,1235703000,7221900,22800,30],
   scaledWave 3759821551445947187200000 [[123714504793,9759075750,263206350,3169440,17490,36],[-34951392086,-2045901000,-38925900,-296400,-780],[-88763112707,-7713174750,-224280450,-2873040,-16710,-36]] [123714504793,9759075750,263206350,3169440,17490,36],
   scaledWave 329280577260092844946560000000 [[602300,24390,285,1],[120215,2850,15],[-602300,-24390,-285,-1],[-120215,-2850,-15]] [602300,24390,285,1],
@@ -3399,16 +3714,17 @@ private def ws : List Wave := [
   scaledWave 21505061558683128268817694720000000 [[-4],[-5],[2],[],[6],[3],[8],[4],[8],[3],[6],[],[2],[-5],[-4],[-12],[-12]] [12],
   scaledWave 57545951763513185830447349760000000 [[1],[1],[1],[2],[2],[2],[1],[1],[1],[-1],[-1],[-1],[-2],[-2],[-2],[-1],[-1],[-1]] [2],
   scaledWave 17215963408474858918804193280000000 [[18],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1]] [18]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 6214962790459424069688313774080000000
+def C : ℕ := 6214962790459424069688313774080000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 19)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 19 C (principal p::ws)=true :=
-  PartitionFastWave.sound 19 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 19 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 18 PartitionWaveCap18.C C (by decide) _ _ PartitionWaveCap18.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 19 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 19 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -3425,10 +3741,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [79745752176549196028769335333756098875, 51195384307809808339689847380583322975, 11863015465978991293863794569646068410, 1449579459808719599763324186544165614, 109797645999792894075308829839400000, 5634047037503558422278867963355800, 206915941685781599679416140792380, 5639400967713821788486035205908, 116883240933882531482817738750, 1872538024352786918957670750, 23423435547958349597453760, 229888342119514377254592, 1770032813456464830000, 10633993518786960000, 49264515137968200, 172408732770456, 440469366750, 774638550, 837900, 420]
+def p : List ℤ := [79745752176549196028769335333756098875, 51195384307809808339689847380583322975, 11863015465978991293863794569646068410, 1449579459808719599763324186544165614, 109797645999792894075308829839400000, 5634047037503558422278867963355800, 206915941685781599679416140792380, 5639400967713821788486035205908, 116883240933882531482817738750, 1872538024352786918957670750, 23423435547958349597453760, 229888342119514377254592, 1770032813456464830000, 10633993518786960000, 49264515137968200, 172408732770456, 440469366750, 774638550, 837900, 420]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 9002073394657468125 [[1434468412214789385,245236563075007637,15638680949802750,512876924033850,9809315409600,115600775304,850468500,3803100,9450,10],[-1434468412214789385,-245236563075007637,-15638680949802750,-512876924033850,-9809315409600,-115600775304,-850468500,-3803100,-9450,-10]] [1434468412214789385,245236563075007637,15638680949802750,512876924033850,9809315409600,115600775304,850468500,3803100,9450,10],
   scaledWave 75196431028918943744000000 [[120212557500,8812989500,220676400,2464560,12600,24],[-45895492293,-3659220250,-97518750,-1144080,-6090,-12],[-74317065207,-5153769250,-123157650,-1320480,-6510,-12]] [120212557500,8812989500,220676400,2464560,12600,24],
   scaledWave 5488009621001547415776000000 [[946559968,51912000,908700,6300,15],[248629500,8982900,94500,300],[-946559968,-51912000,-908700,-6300,-15],[-248629500,-8982900,-94500,-300]] [946559968,51912000,908700,6300,15],
@@ -3448,16 +3764,17 @@ private def ws : List Wave := [
   scaledWave 1150919035270263716608946995200000000 [[-2],[-2],[-1],[],[1],[2],[2],[3],[3],[2],[2],[1],[],[-1],[-2],[-2],[-3],[-3]] [3],
   scaledWave 344319268169497178376083865600000000 [[9],[8],[7],[6],[5],[4],[3],[2],[1],[],[-1],[-2],[-3],[-4],[-5],[-6],[-7],[-8],[-9]] [9],
   scaledWave 621496279045942406968831377408000000 [[4],[],[1],[],[-1],[],[1],[],[-1],[],[-4],[],[-1],[],[1],[],[-1],[],[1],[]] [4]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 124299255809188481393766275481600000000
+def C : ℕ := 124299255809188481393766275481600000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 20)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 20 C (principal p::ws)=true :=
-  PartitionFastWave.sound 20 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 20 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 19 PartitionWaveCap19.C C (by decide) _ _ PartitionWaveCap19.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 20 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 20 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -3474,10 +3791,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [1102587484928873689243210437478140347457007, 712205687728801038741587654204509871280750, 164882406734055574022285056995203557994700, 20090083590432248117997253524047873080020, 1517939459770396219801909526699850993750, 77836505008020873002530126345078218000, 2864940476458859636974737291699670200, 78561443827000025131622912663558040, 1646404171705392274675649789631090, 26834586340157649178943415097500, 344108875194264551305074940800, 3494966307424284395742399360, 28180409030895897443347680, 180023301678929357880000, 904884191163262530000, 3532637191151209680, 10483288200547470, 22834639327500, 34403615400, 32016600, 13860]
+def p : List ℤ := [1102587484928873689243210437478140347457007, 712205687728801038741587654204509871280750, 164882406734055574022285056995203557994700, 20090083590432248117997253524047873080020, 1517939459770396219801909526699850993750, 77836505008020873002530126345078218000, 2864940476458859636974737291699670200, 78561443827000025131622912663558040, 1646404171705392274675649789631090, 26834586340157649178943415097500, 344108875194264551305074940800, 3494966307424284395742399360, 28180409030895897443347680, 180023301678929357880000, 904884191163262530000, 3532637191151209680, 10483288200547470, 22834639327500, 34403615400, 32016600, 13860]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 31192184312488127053125 [[6087288211821600861,985871291784807274,58559135682593700,1773135760938300,31145499284130,335910121008,2256103080,9193800,20790,20],[-6087288211821600861,-985871291784807274,-58559135682593700,-1773135760938300,-31145499284130,-335910121008,-2256103080,-9193800,-20790,-20]] [6087288211821600861,985871291784807274,58559135682593700,1773135760938300,31145499284130,335910121008,2256103080,9193800,20790,20],
   scaledWave 2363316403766023946240000000 [[55664365379425,4806626593230,146893440288,2127066480,15809850,58212,84],[-20442980044619,-1920354521400,-62569444119,-953700720,-7395570,-28224,-42],[-35221385334806,-2886272071830,-84323996169,-1173365760,-8414280,-29988,-42]] [55664365379425,4806626593230,146893440288,2127066480,15809850,58212,84],
   scaledWave 38031906673540723591327680000000 [[1713068368,80380080,1211100,7260,15],[992123143,56529000,982410,6600,15],[-1713068368,-80380080,-1211100,-7260,-15],[-992123143,-56529000,-982410,-6600,-15]] [1713068368,80380080,1211100,7260,15],
@@ -3498,16 +3815,17 @@ private def ws : List Wave := [
   scaledWave 4772265056829230892292522377216000000000 [[-6],[-7],[1],[-1],[6],[3],[9],[5],[10],[5],[9],[3],[6],[-1],[1],[-7],[-6],[-15],[-15]] [15],
   scaledWave 8613938427576761760588002890874880000000 [[2],[2],[3],[3],[2],[2],[3],[3],[2],[2],[-2],[-2],[-3],[-3],[-2],[-2],[-3],[-3],[-2],[-2]] [3],
   scaledWave 3906548039717352272375511515136000000000 [[12],[1],[1],[-2],[1],[1],[-2],[-6],[1],[-2],[1],[1],[-2],[1],[-6],[-2],[1],[1],[-2],[1],[1]] [12]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 1722787685515352352117600578174976000000000
+def C : ℕ := 1722787685515352352117600578174976000000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 21)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 21 C (principal p::ws)=true :=
-  PartitionFastWave.sound 21 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 21 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 20 PartitionWaveCap20.C C (by decide) _ _ PartitionWaveCap20.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 21 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 21 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -3524,10 +3842,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [48303380066108365589793119334166833225051571, 31427794982805455985982122571934286320011074, 7275367502855658576036390393054846569603550, 884385158180527429875431149201718841135440, 66662719774140589909123563171849183468750, 3414770186780144948791826471728708237500, 125853236272740958203177099951240126000, 3466877475737472340308570189709649280, 73290001698962334528438358743929370, 1211180369513871448407776263008300, 15846839034410280536307866097900, 165487870654771510052485125120, 1385098706620716611231547840, 9295220265349450105175040, 49839269018794485912000, 211790261848615359360, 703404765067899510, 1785582449384580, 3343132461900, 4348159200, 3506580, 1320]
+def p : List ℤ := [48303380066108365589793119334166833225051571, 31427794982805455985982122571934286320011074, 7275367502855658576036390393054846569603550, 884385158180527429875431149201718841135440, 66662719774140589909123563171849183468750, 3414770186780144948791826471728708237500, 125853236272740958203177099951240126000, 3466877475737472340308570189709649280, 73290001698962334528438358743929370, 1211180369513871448407776263008300, 15846839034410280536307866097900, 165487870654771510052485125120, 1385098706620716611231547840, 9295220265349450105175040, 49839269018794485912000, 211790261848615359360, 703404765067899510, 1785582449384580, 3343132461900, 4348159200, 3506580, 1320]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 2835653119317102459375 [[2814527996126611891075,471206876807721265442,29593626775197322750,967151944373939280,18765984099322350,230291938394364,1834680994608,9463090560,30473850,55660,44],[-2814527996126611891075,-471206876807721265442,-29593626775197322750,-967151944373939280,-18765984099322350,-230291938394364,-1834680994608,-9463090560,-30473850,-55660,-44]] [2814527996126611891075,471206876807721265442,29593626775197322750,967151944373939280,18765984099322350,230291938394364,1834680994608,9463090560,30473850,55660,44],
   scaledWave 103985921765705053634560000000 [[54591745347656,4210808876610,114878989869,1485663760,9869580,32508,42],[-16557710582875,-990625315890,-20396872650,-188165600,-796950,-1260],[-38034034764781,-3220183560720,-94482117219,-1297498160,-9072630,-31248,-42]] [54591745347656,4210808876610,114878989869,1485663760,9869580,32508,42],
   scaledWave 836701946817895919009208960000000 [[2577923128,106864560,1450680,7920,15],[1596372943,77982300,1200210,7260,15],[-2577923128,-106864560,-1450680,-7920,-15],[-1596372943,-77982300,-1200210,-7260,-15]] [2577923128,106864560,1450680,7920,15],
@@ -3549,16 +3867,17 @@ private def ws : List Wave := [
   scaledWave 379013290813377517465872127198494720000000 [[-4],[-4],[-1],[-1],[1],[1],[4],[4],[6],[6],[4],[4],[1],[1],[-1],[-1],[-4],[-4],[-6],[-6]] [6],
   scaledWave 171888113747563499984522506665984000000000 [[6],[7],[8],[6],[7],[8],[6],[],[1],[-1],[],[1],[-1],[],[-6],[-8],[-7],[-6],[-8],[-7],[-6]] [8],
   scaledWave 156617062319577486556145507106816000000000 [[10],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[-10],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1]] [10]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 75802658162675503493174425439698944000000000
+def C : ℕ := 75802658162675503493174425439698944000000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 22)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 22 C (principal p::ws)=true :=
-  PartitionFastWave.sound 22 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 22 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 21 PartitionWaveCap21.C C (by decide) _ _ PartitionWaveCap21.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 22 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 22 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -3575,10 +3894,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [76193257220726531521808122581665557409358358361, 49977172492165322355099027137044821223477004028, 11577595415642410619877429243630131020215755283, 1404752810033768651884343762632373918608943280, 105653368483316871013099077546077824351968750, 5405276215059043248248209087415858093835000, 199343474502490546681868418552440822873250, 5509757584654503971355215565478083732960, 117275863797214878631242790966189890870, 1959817228215902139775653147777510600, 26065953184565850498128277437020290, 278478046584575928116744196810240, 2403126704834961421388068127040, 16787587345629042664980276480, 94829483805420385319284800, 431112759058714481305920, 1563152329365007430610, 4454253769510674360, 9748520091749670, 15804436586400, 17867937780, 12569040, 4140]
+def p : List ℤ := [76193257220726531521808122581665557409358358361, 49977172492165322355099027137044821223477004028, 11577595415642410619877429243630131020215755283, 1404752810033768651884343762632373918608943280, 105653368483316871013099077546077824351968750, 5405276215059043248248209087415858093835000, 199343474502490546681868418552440822873250, 5509757584654503971355215565478083732960, 117275863797214878631242790966189890870, 1959817228215902139775653147777510600, 26065953184565850498128277437020290, 278478046584575928116744196810240, 2403126704834961421388068127040, 16787587345629042664980276480, 94829483805420385319284800, 431112759058714481305920, 1563152329365007430610, 4454253769510674360, 9748520091749670, 15804436586400, 17867937780, 12569040, 4140]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 4500181500356241603028125 [[2982888824668473726227,478604434056736756692,28290248461233460625,862114058362964880,15511443829377210,175864877723304,1291119132534,6125312160,18117330,30360,22],[-2982888824668473726227,-478604434056736756692,-28290248461233460625,-862114058362964880,-15511443829377210,-175864877723304,-1291119132534,-6125312160,-18117330,-30360,-22]] [2982888824668473726227,478604434056736756692,28290248461233460625,862114058362964880,15511443829377210,175864877723304,1291119132534,6125312160,18117330,30360,22],
   scaledWave 55008552614057973372682240000000 [[161513641962118,11697244173720,299337288558,3628064160,22569540,69552,84],[-59975989776275,-4717819430100,-128417726199,-1634725680,-10589250,-33768,-42],[-101537652185843,-6979424743620,-170919562359,-1993338480,-11980290,-35784,-42]] [161513641962118,11697244173720,299337288558,3628064160,22569540,69552,84],
   scaledWave 1327845989600000823467614619520000000 [[2912766328,119298240,1574880,8280,15],[690899760,18718200,149040,360],[-2912766328,-119298240,-1574880,-8280,-15],[-690899760,-18718200,-149040,-360]] [2912766328,119298240,1574880,8280,15],
@@ -3601,16 +3920,17 @@ private def ws : List Wave := [
   scaledWave 272786436517383274475437218078916608000000000 [[-10],[-9],[-2],[-3],[5],[5],[11],[5],[12],[4],[12],[5],[11],[5],[5],[-3],[-2],[-9],[-10],[-16],[-16]] [16],
   scaledWave 248551277901169471164602919778516992000000000 [[5],[6],[5],[6],[5],[6],[5],[6],[5],[6],[5],[-5],[-6],[-5],[-6],[-5],[-6],[-5],[-6],[-5],[-6],[-5]] [6],
   scaledWave 227407974488026510479523276319096832000000000 [[22],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1]] [22]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 120298818504166024043667813172802224128000000000
+def C : ℕ := 120298818504166024043667813172802224128000000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 23)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 23 C (principal p::ws)=true :=
-  PartitionFastWave.sound 23 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 23 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 22 PartitionWaveCap22.C C (by decide) _ _ PartitionWaveCap22.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 23 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 23 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -3627,10 +3947,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [1814856924918575552535605852102684986728811353750, 1200832649280513921770709097009185750834747454025, 278568523437624124843906526181592604169857220450, 33753412167450753570865275755839871510551071601, 2533571897126754622744447975145921299472812500, 129441651702480396166954857425524538019813750, 4774473910752911092290286468443797393179500, 132283028614684744181913738178230498707790, 2830794881855601499059205170833742562500, 47734393961327037494840032238814003750, 643477818222120330136582770743059500, 7005171486407528805496918491359430, 61997684627987920940370606000000, 447674858370478095136783080000, 2639232785645074620801360000, 12674036031032383830356160, 49294898902452541387500, 153767668838964815250, 378808211345602500, 719868836875650, 1017306675000, 1006054500, 621000, 180]
+def p : List ℤ := [1814856924918575552535605852102684986728811353750, 1200832649280513921770709097009185750834747454025, 278568523437624124843906526181592604169857220450, 33753412167450753570865275755839871510551071601, 2533571897126754622744447975145921299472812500, 129441651702480396166954857425524538019813750, 4774473910752911092290286468443797393179500, 132283028614684744181913738178230498707790, 2830794881855601499059205170833742562500, 47734393961327037494840032238814003750, 643477818222120330136582770743059500, 7005171486407528805496918491359430, 61997684627987920940370606000000, 447674858370478095136783080000, 2639232785645074620801360000, 12674036031032383830356160, 49294898902452541387500, 153767668838964815250, 378808211345602500, 719868836875650, 1017306675000, 1006054500, 621000, 180]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 1500060500118747201009375 [[205584821008156618593750,33828810118641490115625,2094493069981162793250,68049069588665083985,1329850733798812500,16745126185581750,140565889579500,794697275790,2988562500,7163750,9900,6],[-205584821008156618593750,-33828810118641490115625,-2094493069981162793250,-68049069588665083985,-1329850733798812500,-16745126185581750,-140565889579500,-794697275790,-2988562500,-7163750,-9900,-6]] [205584821008156618593750,33828810118641490115625,2094493069981162793250,68049069588665083985,1329850733798812500,16745126185581750,140565889579500,794697275790,2988562500,7163750,9900,6],
   scaledWave 55008552614057973372682240000000 [[3963952711126500,330367732897510,9961187814900,147644572922,1194543000,5372724,12600,12],[-1424530972150518,-128801007121955,-4134389309694,-64453430461,-543856740,-2535162,-6132,-6],[-2539421738975982,-201566725775555,-5826798505206,-83191142461,-650686260,-2837562,-6468,-6]] [3963952711126500,330367732897510,9961187814900,147644572922,1194543000,5372724,12600,12],
   scaledWave 1327845989600000823467614619520000000 [[85705170000,4495367800,79740000,627200,2250,3],[25109134458,929826000,11199420,54000,90],[-85705170000,-4495367800,-79740000,-627200,-2250,-3],[-25109134458,-929826000,-11199420,-54000,-90]] [85705170000,4495367800,79740000,627200,2250,3],
@@ -3654,16 +3974,17 @@ private def ws : List Wave := [
   scaledWave 5965230669628067307950470074684407808000000000 [[-10],[-9],[-5],[-3],[],[3],[5],[9],[10],[15],[15],[10],[9],[5],[3],[],[-3],[-5],[-9],[-10],[-15],[-15]] [15],
   scaledWave 5457791387712636251508558631658323968000000000 [[11],[10],[9],[8],[7],[6],[5],[4],[3],[2],[1],[],[-1],[-2],[-3],[-4],[-5],[-6],[-7],[-8],[-9],[-10],[-11]] [11],
   scaledWave 20049803084027670673944635528800370688000000000 [[2],[],[],[],[1],[],[],[],[-1],[],[],[],[-2],[],[],[],[-1],[],[],[],[1],[],[],[]] [2]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 2887171644099984577048027516147253379072000000000
+def C : ℕ := 2887171644099984577048027516147253379072000000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 24)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 24 C (principal p::ws)=true :=
-  PartitionFastWave.sound 24 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 24 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 23 PartitionWaveCap23.C C (by decide) _ _ PartitionWaveCap23.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 24 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 24 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -3680,10 +4001,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [16370945298694217078870875688464714019322991619642936, 10930688257345322087738524286155569341977664628141250, 2540731019409875717576858167654294120429294321361925, 307572421528658068378962914518701691552068150824150, 23046033920588689785367717555222981151273950250066, 1175780123823129869780785194356891585659691437500, 43360000915160270455947985374023773742244223750, 1203365569469328356120544252140371756065778500, 25859374249965486453386806600060932463079445, 439250269810089486486257741232367543687500, 5987265069258208905685391620452300342750, 66206149880429404179306841775941534500, 598407176052837620306058611966808960, 4441769318096963546158246782000000, 27131264242658671382981956080000, 136304309578796433527316864000, 561364829713744753096540140, 1883033580048158200162500, 5090820768535290038250, 10917166663850947500, 18130515929105580, 22469872425000, 19549666500, 10647000, 2730]
+def p : List ℤ := [16370945298694217078870875688464714019322991619642936, 10930688257345322087738524286155569341977664628141250, 2540731019409875717576858167654294120429294321361925, 307572421528658068378962914518701691552068150824150, 23046033920588689785367717555222981151273950250066, 1175780123823129869780785194356891585659691437500, 43360000915160270455947985374023773742244223750, 1203365569469328356120544252140371756065778500, 25859374249965486453386806600060932463079445, 439250269810089486486257741232367543687500, 5987265069258208905685391620452300342750, 66206149880429404179306841775941534500, 598407176052837620306058611966808960, 4441769318096963546158246782000000, 27131264242658671382981956080000, 136304309578796433527316864000, 561364829713744753096540140, 1883033580048158200162500, 5090820768535290038250, 10917166663850947500, 18130515929105580, 22469872425000, 19549666500, 10647000, 2730]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 3412637637770149882296328125 [[869010972203767680625000,138452243114473932393750,8140777646289316260375,248723345777211417970,4544305613870343750,53292002995588500,415529661797250,2177825801580,7581234375,16802500,21450,12],[-869010972203767680625000,-138452243114473932393750,-8140777646289316260375,-248723345777211417970,-4544305613870343750,-53292002995588500,-415529661797250,-2177825801580,-7581234375,-16802500,-21450,-12]] [869010972203767680625000,138452243114473932393750,8140777646289316260375,248723345777211417970,4544305613870343750,53292002995588500,415529661797250,2177825801580,7581234375,16802500,21450,12],
   scaledWave 500577828787927557691408384000000000 [[3958839392624506,298962952338155,8157221393748,109414934461,801492580,3265962,6944,6],[-1268262797528012,-76657197669325,-1648540356771,-16863460250,-88790660,-232050,-238],[-2690576595096494,-222305754668830,-6508681036977,-92551474211,-712701920,-3033912,-6706,-6]] [3958839392624506,298962952338155,8157221393748,109414934461,801492580,3265962,6944,6],
   scaledWave 6041699252680003746777646518816000000000 [[160672836792,7372541800,114980580,798200,2535,3],[86929485708,4827211675,86551920,671450,2340,3],[-160672836792,-7372541800,-114980580,-798200,-2535,-3],[-86929485708,-4827211675,-86551920,-671450,-2340,-3]] [160672836792,7372541800,114980580,798200,2535,3],
@@ -3708,16 +4029,17 @@ private def ws : List Wave := [
   scaledWave 49665901628184989888727883548090748108800000000000 [[-11],[-12],[-2],[-4],[5],[2],[10],[6],[13],[8],[14],[8],[13],[6],[10],[2],[5],[-4],[-2],[-12],[-11],[-22],[-22]] [22],
   scaledWave 182453208064651803132896183312083373260800000000000 [[1],[1],[1],[1],[2],[2],[2],[2],[1],[1],[1],[1],[-1],[-1],[-1],[-1],[-2],[-2],[-2],[-2],[-1],[-1],[-1],[-1]] [2],
   scaledWave 210186095690478877209096403175520045996441600000000 [[4],[],[],[],[],[-1],[],[],[],[],[-1],[],[],[],[],[-1],[],[],[],[],[-1],[],[],[],[]] [4]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 26273261961309859651137050396940005749555200000000000
+def C : ℕ := 26273261961309859651137050396940005749555200000000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 25)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 25 C (principal p::ws)=true :=
-  PartitionFastWave.sound 25 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 25 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 24 PartitionWaveCap24.C C (by decide) _ _ PartitionWaveCap24.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 25 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 25 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -3734,10 +4056,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [4215553849221630139426113804816100202541042078804293730, 2840432126659532793426154770974897699460654683151545728, 661874295877574489414637037496033282666258086084230000, 80085449645726586659355093055318084175567800996243170, 5991600593384130488725538882115818435517347398367955, 305259389269590966158976986521993302583524873832500, 11252094761228740157870825025872886590631462075000, 312624695349621050386502857948947419349352721500, 6739841483170216803942186447835553307804009975, 115162594826228689679078310512387717771310210, 1584185378385350701429382553759650881350000, 17747598484713901269878276226993407076300, 163269659349148621764000383153542907550, 1240269619623476004987475920008743680, 7804299925248158115557242560000000, 40712060889117110819694980102400, 175803536339790640359745867200, 625849101444723761407322520, 1823652874232085897000000, 4301736424918332500100, 8080650938082873150, 11796737543430840, 12892984650000, 9920874600, 4791150, 1092]
+def p : List ℤ := [4215553849221630139426113804816100202541042078804293730, 2840432126659532793426154770974897699460654683151545728, 661874295877574489414637037496033282666258086084230000, 80085449645726586659355093055318084175567800996243170, 5991600593384130488725538882115818435517347398367955, 305259389269590966158976986521993302583524873832500, 11252094761228740157870825025872886590631462075000, 312624695349621050386502857948947419349352721500, 6739841483170216803942186447835553307804009975, 115162594826228689679078310512387717771310210, 1584185378385350701429382553759650881350000, 17747598484713901269878276226993407076300, 163269659349148621764000383153542907550, 1240269619623476004987475920008743680, 7804299925248158115557242560000000, 40712060889117110819694980102400, 175803536339790640359745867200, 625849101444723761407322520, 1823652874232085897000000, 4301736424918332500100, 8080650938082873150, 11796737543430840, 12892984650000, 9920874600, 4791150, 1092]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 37501512502968680025234375 [[19740155076587422920384204658,3203078844790657651618800000,195756091419571160837814000,6315263431689750460772850,123741537296986380406635,1583851427315461804500,13774949705848651320,82882730082051900,345158995516335,976316591250,1789547760,1916460,910],[-19740155076587422920384204658,-3203078844790657651618800000,-195756091419571160837814000,-6315263431689750460772850,-123741537296986380406635,-1583851427315461804500,-13774949705848651320,-82882730082051900,-345158995516335,-976316591250,-1789547760,-1916460,-910]] [19740155076587422920384204658,3203078844790657651618800000,195756091419571160837814000,6315263431689750460772850,123741537296986380406635,1583851427315461804500,13774949705848651320,82882730082051900,345158995516335,976316591250,1789547760,1916460,910],
   scaledWave 130150235484861164999766179840000000000 [[3947175178020594,282129065352295,7277845618953,92221039344,637738920,2451582,4914,4],[-1431153810738756,-110952984440060,-3042233804673,-40475058477,-291437580,-1159452,-2394,-2],[-2516021367281838,-171176080912235,-4235611814280,-51745980867,-346301340,-1292130,-2520,-2]] [3947175178020594,282129065352295,7277845618953,92221039344,637738920,2451582,4914,4],
   scaledWave 785420902848400487081094047446080000000000 [[253026411456,10317481720,145978560,930020,2730,3],[146750708247,7036433755,112606650,793130,2535,3],[-253026411456,-10317481720,-145978560,-930020,-2730,-3],[-146750708247,-7036433755,-112606650,-793130,-2535,-3]] [253026411456,10317481720,145978560,930020,2730,3],
@@ -3763,16 +4085,17 @@ private def ws : List Wave := [
   scaledWave 47437834096809468814553007661141677047808000000000000 [[-3],[-3],[-2],[-2],[],[],[2],[2],[3],[3],[4],[4],[3],[3],[2],[2],[],[],[-2],[-2],[-3],[-3],[-4],[-4]] [4],
   scaledWave 54648384879524508074365064825635211959074816000000000 [[2],[2],[2],[2],[2],[1],[1],[1],[1],[1],[],[],[],[],[],[-1],[-1],[-1],[-1],[-1],[-2],[-2],[-2],[-2],[-2]] [2],
   scaledWave 10105100754349946019668096306515386826752000000000000 [[12],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[-12],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1]] [12]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 6831048109940563509295633103204401494884352000000000000
+def C : ℕ := 6831048109940563509295633103204401494884352000000000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 26)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 26 C (principal p::ws)=true :=
-  PartitionFastWave.sound 26 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 26 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 25 PartitionWaveCap25.C C (by decide) _ _ PartitionWaveCap25.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 26 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 26 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -3789,10 +4112,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [225337292188045984125114924212247471138788716523583177450, 153181749227956884151824301696640490800630402568848283504, 35797605282829793076356078655029929273224863584057137196, 4331050008433044164966062424273452967583225841311862020, 323617762774114977961696458367678229639659127512872285, 16465687297091535294184872592521810018407360864385000, 606554787670347148702341911455785862162582634002500, 16863550154622765225663564922108451816321175939000, 364461612673506411740914658689844730759943827775, 6257343215298604817307701193768254569267576980, 86731818553940664171568833544619859248807010, 982333103509317149908708174810620410251800, 9172554696909378029412295070574000955050, 71055386113244516473785218920017584640, 458476313697249375699459170867880960, 2468760471396477310717071986342400, 11092205973512580153436798653600, 41488470214567109767567694160, 128570031578294221741665840, 327571087428981642846600, 678295149575324531250, 1122474772998699120, 1448242909265880, 1402963707600, 959417550, 412776, 84]
+def p : List ℤ := [225337292188045984125114924212247471138788716523583177450, 153181749227956884151824301696640490800630402568848283504, 35797605282829793076356078655029929273224863584057137196, 4331050008433044164966062424273452967583225841311862020, 323617762774114977961696458367678229639659127512872285, 16465687297091535294184872592521810018407360864385000, 606554787670347148702341911455785862162582634002500, 16863550154622765225663564922108451816321175939000, 364461612673506411740914658689844730759943827775, 6257343215298604817307701193768254569267576980, 86731818553940664171568833544619859248807010, 982333103509317149908708174810620410251800, 9172554696909378029412295070574000955050, 71055386113244516473785218920017584640, 458476313697249375699459170867880960, 2468760471396477310717071986342400, 11092205973512580153436798653600, 41488470214567109767567694160, 128570031578294221741665840, 327571087428981642846600, 678295149575324531250, 1122474772998699120, 1448242909265880, 1402963707600, 959417550, 412776, 84]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 1012540837580154360681328125 [[41540374304061711275691573838,6586581506916757604725106640,385305488856640473357190500,11775569332651014711120300,217245440782611247541535,2607729064873906853880,21210166363382936940,119108362313140200,462225441963285,1216920404700,2074142070,2063880,910],[-41540374304061711275691573838,-6586581506916757604725106640,-385305488856640473357190500,-11775569332651014711120300,-217245440782611247541535,-2607729064873906853880,-21210166363382936940,-119108362313140200,-462225441963285,-1216920404700,-2074142070,-2063880,-910]] [41540374304061711275691573838,6586581506916757604725106640,385305488856640473357190500,11775569332651014711120300,217245440782611247541535,2607729064873906853880,21210166363382936940,119108362313140200,462225441963285,1216920404700,2074142070,2063880,910],
   scaledWave 6507511774243058249988308992000000000 [[4269489291407371566,345156951101218200,10240571579739260,153018715127040,1296351330960,6497411760,19065480,30240,20],[-1506237112354353783,-131740394464671300,-4154877767990770,-65243940452460,-576201819480,-2992509240,-9056460,-14760,-10],[-2763252179053017783,-213416556636546900,-6085693811748490,-87774774674580,-720149511480,-3504902520,-10009020,-15480,-10]] [4269489291407371566,345156951101218200,10240571579739260,153018715127040,1296351330960,6497411760,19065480,30240,20],
   scaledWave 42412728753813626302379078562088320000000000 [[283536236592,11556081880,160823880,998060,2835,3],[76169300361,2197317780,20815830,79380,105],[-283536236592,-11556081880,-160823880,-998060,-2835,-3],[-76169300361,-2197317780,-20815830,-79380,-105]] [283536236592,11556081880,160823880,998060,2835,3],
@@ -3819,16 +4142,17 @@ private def ws : List Wave := [
   scaledWave 2951012783494323436015713500584301445790040064000000000 [[-3],[-3],[-1],[-1],[1],[],[2],[1],[3],[2],[3],[2],[3],[2],[3],[1],[2],[],[1],[-1],[-1],[-3],[-3],[-5],[-5]] [5],
   scaledWave 545675440734897085062077200551830888644608000000000000 [[6],[7],[6],[7],[6],[7],[6],[7],[6],[7],[6],[7],[6],[-6],[-7],[-6],[-7],[-6],[-7],[-6],[-7],[-6],[-7],[-6],[-7],[-6]] [7],
   scaledWave 4554032073293709006197088735469600996589568000000000000 [[2],[],[],[],[],[],[],[],[],[-1],[],[],[],[],[],[],[],[],[-1],[],[],[],[],[],[],[],[]] [2]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 368876597936790429501964187573037680723755008000000000000
+def C : ℕ := 368876597936790429501964187573037680723755008000000000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 27)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 27 C (principal p::ws)=true :=
-  PartitionFastWave.sound 27 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 27 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 26 PartitionWaveCap26.C C (by decide) _ _ PartitionWaveCap26.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 27 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 27 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -3845,10 +4169,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [56204277033901512438129443822277155405658454825079321782950, 38524372605768116994640393419900620673154684680194683176954, 9031715532817055722405654506687885887131702934559413334192, 1093014907524201802271772101307254939623039947395506385132, 81587579087786110519195913815441440215108768887129987695, 4146015702596008434373319160550979781042069175493300625, 152615620798179889760012495190311003247267266767192500, 4244423128347185143290263590483559205141541589635500, 91903624081230136835559210822571599380268693691425, 1583963914007921493375731426605476572651068264455, 22093482772987733791430653098654488167787916270, 252542774723206688175585494825249248681054470, 2388047667883711154349506720847932280940350, 18809262646093356030348245087565885237090, 123984115524900146166858963843030961920, 685846184578200290234979580262522880, 3186770075007475303722122964871200, 12425681965843233238895605330560, 40535671834970747378255992680, 110050188147902464007626080, 246618333804910745427750, 450774789770701337370, 660602747186960760, 757006406661960, 653065808850, 398684286, 153468, 28]
+def p : List ℤ := [56204277033901512438129443822277155405658454825079321782950, 38524372605768116994640393419900620673154684680194683176954, 9031715532817055722405654506687885887131702934559413334192, 1093014907524201802271772101307254939623039947395506385132, 81587579087786110519195913815441440215108768887129987695, 4146015702596008434373319160550979781042069175493300625, 152615620798179889760012495190311003247267266767192500, 4244423128347185143290263590483559205141541589635500, 91903624081230136835559210822571599380268693691425, 1583963914007921493375731426605476572651068264455, 22093482772987733791430653098654488167787916270, 252542774723206688175585494825249248681054470, 2388047667883711154349506720847932280940350, 18809262646093356030348245087565885237090, 123984115524900146166858963843030961920, 685846184578200290234979580262522880, 3186770075007475303722122964871200, 12425681965843233238895605330560, 40535671834970747378255992680, 110050188147902464007626080, 246618333804910745427750, 450774789770701337370, 660602747186960760, 757006406661960, 653065808850, 398684286, 153468, 28]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 3037622512740463082043984375 [[3362613923021433677381981277942,539656922502354883259504948906,32600166646569962611935582000,1043828668957754342876021900,20448377076878105017477815,264420282463091382821193,2356542889293978845460,14813571491757281100,66220519146847065,209248046422415,456639813630,654498390,554190,210],[-3362613923021433677381981277942,-539656922502354883259504948906,-32600166646569962611935582000,-1043828668957754342876021900,-20448377076878105017477815,-264420282463091382821193,-2356542889293978845460,-14813571491757281100,-66220519146847065,-209248046422415,-456639813630,-654498390,-554190,-210]] [3362613923021433677381981277942,539656922502354883259504948906,32600166646569962611935582000,1043828668957754342876021900,20448377076878105017477815,264420282463091382821193,2356542889293978845460,14813571491757281100,66220519146847065,209248046422415,456639813630,654498390,554190,210],
   scaledWave 182210329678805630999672651776000000000 [[38904636858176603727,2883265475853405300,78260991894566730,1069471767203140,8288072505720,38016860280,102146940,148440,90],[-13016072994917693680,-790595549079823200,-17437560604861320,-189675581924360,-1129033382400,-3743130720,-6479760,-4560],[-25888563863258910047,-2092669926773582100,-60823431289705410,-879796185278780,-7159039123320,-34273729560,-95667180,-143880,-90]] [38904636858176603727,2883265475853405300,78260991894566730,1069471767203140,8288072505720,38016860280,102146940,148440,90],
   scaledWave 9088441875817205636224088263304640000000000 [[388552580013664,19583659966080,345451736952,2869510560,12187770,25578,21],[123779592047286,4605280390410,59036837580,339249540,895230,882],[-388552580013664,-19583659966080,-345451736952,-2869510560,-12187770,-25578,-21],[-123779592047286,-4605280390410,-59036837580,-339249540,-895230,-882]] [388552580013664,19583659966080,345451736952,2869510560,12187770,25578,21],
@@ -3876,16 +4200,17 @@ private def ws : List Wave := [
   scaledWave 137510211065194065435643454539061383938441216000000000000 [[-15],[-14],[-9],[-7],[-3],[],[3],[7],[9],[14],[15],[21],[21],[15],[14],[9],[7],[3],[],[-3],[-7],[-9],[-14],[-15],[-21],[-21]] [21],
   scaledWave 1147616082470014669561666361338339451140571136000000000000 [[1],[1],[1],[1],[1],[1],[1],[1],[1],[],[],[],[],[],[],[],[],[],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1]] [1],
   scaledWave 237134955816508133251262692011238509036699648000000000000 [[6],[],[1],[],[-1],[],[1],[],[-1],[],[1],[],[-1],[],[-6],[],[-1],[],[1],[],[-1],[],[1],[],[-1],[],[1],[]] [6]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 92956902680071188234494975268405495542386262016000000000000
+def C : ℕ := 92956902680071188234494975268405495542386262016000000000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 28)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 28 C (principal p::ws)=true :=
-  PartitionFastWave.sound 28 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 28 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 27 PartitionWaveCap27.C C (by decide) _ _ PartitionWaveCap27.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 28 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 28 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -3902,10 +4227,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [93597948301831704980905778203711460147433446580880039597534872, 64629401708705637796469488982703042594023229389949360581815650, 15203337353715145779666141353729024800858355296151391062591940, 1840981136578318389150648265891877037981545483357265274068540, 137313151129072231746589766370262783172051324264204235839267, 6969884047044324928942747049279229709644488359543534640625, 256356827070932856816366074627175342621916978129244715000, 7130043988046646887886244489522155875604034883502244500, 154598035989805269838902111063187208721430604416921800, 2672766744827328646447488542082589731962494925761875, 37475182716407243370151609588455784353049722214800, 431694874627426100829691540218000340664490483450, 4126107964749180425824884443181062970207836895, 32963833003658298876073484929191813893291250, 221292983226648273503432243405463029088000, 1252663422560388681986664068418275558400, 5989686424715719119656293781081026080, 24194626004029635397653126827292000, 82426699517170526440067342269800, 235997940403277468959589046000, 564574966093958515983697410, 1118862749848481905088250, 1814433426130481941200, 2366084268420982200, 2419147126337760, 1866625528950, 1021512240, 353220, 58]
+def p : List ℤ := [93597948301831704980905778203711460147433446580880039597534872, 64629401708705637796469488982703042594023229389949360581815650, 15203337353715145779666141353729024800858355296151391062591940, 1840981136578318389150648265891877037981545483357265274068540, 137313151129072231746589766370262783172051324264204235839267, 6969884047044324928942747049279229709644488359543534640625, 256356827070932856816366074627175342621916978129244715000, 7130043988046646887886244489522155875604034883502244500, 154598035989805269838902111063187208721430604416921800, 2672766744827328646447488542082589731962494925761875, 37475182716407243370151609588455784353049722214800, 431694874627426100829691540218000340664490483450, 4126107964749180425824884443181062970207836895, 32963833003658298876073484929191813893291250, 221292983226648273503432243405463029088000, 1252663422560388681986664068418275558400, 5989686424715719119656293781081026080, 24194626004029635397653126827292000, 82426699517170526440067342269800, 235997940403277468959589046000, 564574966093958515983697410, 1118862749848481905088250, 1814433426130481941200, 2366084268420982200, 2419147126337760, 1866625528950, 1021512240, 353220, 58]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 2554640533214729451998990859375 [[7037608880342634987142539315480,1112946253095817778771137241666,64806636389692319614159258500,1978515952415617249725899900,36720083312213074483785075,447992835575231356322913,3756037886401123323000,22165543421523945300,92871705328201800,274717431703715,560666106000,750927450,593775,210],[-7037608880342634987142539315480,-1112946253095817778771137241666,-64806636389692319614159258500,-1978515952415617249725899900,-36720083312213074483785075,-447992835575231356322913,-3756037886401123323000,-22165543421523945300,-92871705328201800,-274717431703715,-560666106000,-750927450,-593775,-210]] [7037608880342634987142539315480,1112946253095817778771137241666,64806636389692319614159258500,1978515952415617249725899900,36720083312213074483785075,447992835575231356322913,3756037886401123323000,22165543421523945300,92871705328201800,274717431703715,560666106000,750927450,593775,210],
   scaledWave 306477774519751071341449400287232000000000 [[39111221564067946938,2761334303352660000,71308948824286500,926389496814600,6820756176080,29707020000,75747000,104400,60],[-13890448336265474469,-1062115182058336700,-29130517561413750,-397178745778500,-3044356908040,-13722193800,-36046500,-51000,-30],[-25220773227802472469,-1699219121294323300,-42178431262872750,-529210751036100,-3776399268040,-15984826200,-39700500,-53400,-30]] [39111221564067946938,2761334303352660000,71308948824286500,926389496814600,6820756176080,29707020000,75747000,104400,60],
   scaledWave 7643379617562269940064458229439202240000000000 [[747608372149600,33518281658400,528103211832,3930973200,15001350,28350,21],[381440853971425,20650902512940,373187542707,3097495800,12945975,26460,21],[-747608372149600,-33518281658400,-528103211832,-3930973200,-15001350,-28350,-21],[-381440853971425,-20650902512940,-373187542707,-3097495800,-12945975,-26460,-21]] [747608372149600,33518281658400,528103211832,3930973200,15001350,28350,21],
@@ -3934,16 +4259,17 @@ private def ws : List Wave := [
   scaledWave 1930290250714564674202722819771086956818440650752000000000000 [[-2],[-2],[-1],[-1],[],[],[1],[1],[2],[1],[2],[1],[2],[1],[2],[1],[2],[1],[1],[],[],[-1],[-1],[-2],[-2],[-3],[-3]] [3],
   scaledWave 398860995683366680128623847962903172199728807936000000000000 [[3],[3],[4],[4],[3],[3],[4],[4],[3],[3],[4],[4],[3],[3],[-3],[-3],[-4],[-4],[-3],[-3],[-4],[-4],[-3],[-3],[-4],[-4],[-3],[-3]] [4],
   scaledWave 185913805360142376468989950536810991084772524032000000000000 [[28],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1]] [28]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 156353510307879738610420548401458043502293692710912000000000000
+def C : ℕ := 156353510307879738610420548401458043502293692710912000000000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 29)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 29 C (principal p::ws)=true :=
-  PartitionFastWave.sound 29 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 29 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 28 PartitionWaveCap28.C C (by decide) _ _ PartitionWaveCap28.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 29 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 29 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -3960,10 +4286,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [83464888284204958340588159713269837936076776584826586672801750950, 57986868766576373622240052644190744840959154206753652246600548660, 13688393324161545336985778021787073821474264843607198347090627750, 1658963512600600739069683403553318112384856021146393558760165400, 123670415519646720959369839745741140796757872781450124371465450, 6271030811518935087549119518773261753158204477660261943816852, 230462128781778198458487773096211525328023886350443902078125, 6408992321813250152095790398052815082792831172566339775000, 139100246713394738626325942200390380752177622403528070625, 2410781210489311284696162698149993913437256400809999750, 33948152537650298785111087962703208770370148495583125, 393628888679631351089359839957753129550621476121500, 3796821671747896478822734126683707731531441873875, 30704831596343214209005246042545785359106839950, 209392160701633452228549775808331632414081250, 1209027724029586301180513156068733646336000, 5925167999512405354196756467439037408000, 24669644262634621130087687907252787200, 87210801895174710304821247185480000, 261195404432204715077931174576000, 660081948537024917974786716000, 1398852672173027547756508800, 2463794928154708974101250, 3561486829069523562000, 4151010011760407250, 3802678029052812, 2634937310250, 1297616600, 404550, 60]
+def p : List ℤ := [83464888284204958340588159713269837936076776584826586672801750950, 57986868766576373622240052644190744840959154206753652246600548660, 13688393324161545336985778021787073821474264843607198347090627750, 1658963512600600739069683403553318112384856021146393558760165400, 123670415519646720959369839745741140796757872781450124371465450, 6271030811518935087549119518773261753158204477660261943816852, 230462128781778198458487773096211525328023886350443902078125, 6408992321813250152095790398052815082792831172566339775000, 139100246713394738626325942200390380752177622403528070625, 2410781210489311284696162698149993913437256400809999750, 33948152537650298785111087962703208770370148495583125, 393628888679631351089359839957753129550621476121500, 3796821671747896478822734126683707731531441873875, 30704831596343214209005246042545785359106839950, 209392160701633452228549775808331632414081250, 1209027724029586301180513156068733646336000, 5925167999512405354196756467439037408000, 24669644262634621130087687907252787200, 87210801895174710304821247185480000, 261195404432204715077931174576000, 660081948537024917974786716000, 1398852672173027547756508800, 2463794928154708974101250, 3561486829069523562000, 4151010011760407250, 3802678029052812, 2634937310250, 1297616600, 404550, 60]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 38319607998220941779984862890625 [[408685476877212549353297823051610,65049087737593065991737579380940,3889637900609991041349476696666,123607546338484461910810881000,2416580798460406221949436950,31438856360657477413101420,284976378067631164885971,1848660472623432897000,8696734420837180575,29718915337961850,73001689003243,125535910500,143377325,97650,30],[-408685476877212549353297823051610,-65049087737593065991737579380940,-3889637900609991041349476696666,-123607546338484461910810881000,-2416580798460406221949436950,-31438856360657477413101420,-284976378067631164885971,-1848660472623432897000,-8696734420837180575,-29718915337961850,-73001689003243,-125535910500,-143377325,-97650,-30]] [408685476877212549353297823051610,65049087737593065991737579380940,3889637900609991041349476696666,123607546338484461910810881000,2416580798460406221949436950,31438856360657477413101420,284976378067631164885971,1848660472623432897000,8696734420837180575,29718915337961850,73001689003243,125535910500,143377325,97650,30],
   scaledWave 1532388872598755356707247001436160000000000 [[6934526281780226666010,546268388763279971628,15940440835643475000,238209016728831000,2070145109069100,11062920031296,36853110000,74538000,83700,40],[-2408125554790403080535,-204661086437913044814,-6338744534514222600,-99457796172364500,-900562883941350,-4985483241648,-17127028800,-35595000,-40950,-20],[-4526400726989823585475,-341607302325366926814,-9601696301129252400,-138751220556466500,-1169582225127750,-6077436789648,-19726081200,-38943000,-42750,-20]] [6934526281780226666010,546268388763279971628,15940440835643475000,238209016728831000,2070145109069100,11062920031296,36853110000,74538000,83700,40],
   scaledWave 3439520827903021473029006203247641008000000000000 [[1224192980425600,48957872463360,703083380832,4828219200,17127600,30240,21],[670617784015525,31498518369150,510788803707,3871419300,14930475,28350,21],[-1224192980425600,-48957872463360,-703083380832,-4828219200,-17127600,-30240,-21],[-670617784015525,-31498518369150,-510788803707,-3871419300,-14930475,-28350,-21]] [1224192980425600,48957872463360,703083380832,4828219200,17127600,30240,21],
@@ -3993,16 +4319,17 @@ private def ws : List Wave := [
   scaledWave 358974896115030012115761463166612854979755927142400000000000000 [[-9],[-9],[-5],[-5],[-2],[-2],[2],[2],[5],[5],[9],[9],[12],[12],[9],[9],[5],[5],[2],[2],[-2],[-2],[-5],[-5],[-9],[-9],[-12],[-12]] [12],
   scaledWave 167322424824128138822090955483129891976295271628800000000000000 [[14],[13],[12],[11],[10],[9],[8],[7],[6],[5],[4],[3],[2],[1],[],[-1],[-2],[-3],[-4],[-5],[-6],[-7],[-8],[-9],[-10],[-11],[-12],[-13],[-14]] [14],
   scaledWave 156353510307879738610420548401458043502293692710912000000000000 [[8],[-1],[1],[2],[1],[4],[-2],[-1],[1],[2],[-4],[-1],[-2],[-1],[1],[-8],[1],[-1],[-2],[-1],[-4],[2],[1],[-1],[-2],[4],[1],[2],[1],[-1]] [8]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 140718159277091764749378493561312239152064323439820800000000000000
+def C : ℕ := 140718159277091764749378493561312239152064323439820800000000000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 30)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 30 C (principal p::ws)=true :=
-  PartitionFastWave.sound 30 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 30 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 29 PartitionWaveCap29.C C (by decide) _ _ PartitionWaveCap29.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 30 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 30 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -4019,10 +4346,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [2625709704361482794981033050104417389883896531383922366823015256726696, 1832591501776117269672728778531924943588261895706148172038667366427840, 434105646256556410089419586325007031216167044751749605993328617988020, 52668837173210024675973988274176146247091897693176001433742524000000, 3925040691200608232497474402618012211521980744279723668624175153480, 198853730197861266216302343096483804132982777109239849048377757488, 7301943800427487953102177287635770916801154629915070754463359375, 203006292558061624783369187744894682980308371086631706624800000, 4408966499566681318927021706718509069528594868872954643907500, 76562410676405547474297994509675821273922862381102792092000, 1081995675913291993448089168139555297223718750591671789090, 12615181183650265664244772516579248518188464333914160000, 122636351595702234787627999026260505120855397337177100, 1002205193300490256890115912655305250720446887430800, 6927917856913566086589197174267322444985378950225, 40693329653935557088867218359760654236098560000, 203719554857945706345227953399180898861452800, 870639907682016169716274887479171753548800, 3177265289712179154262172718309767515200, 9889562914344982728133349513518080000, 26184428314975991831840988789911040, 58711438813184150893205811991200, 110756173030733916299400350850, 174165976732972541803200000, 225387393457856598797400, 235758625039238228928, 194270216376034260, 121338504672000, 53966646360, 15222240, 2046]
+def p : List ℤ := [2625709704361482794981033050104417389883896531383922366823015256726696, 1832591501776117269672728778531924943588261895706148172038667366427840, 434105646256556410089419586325007031216167044751749605993328617988020, 52668837173210024675973988274176146247091897693176001433742524000000, 3925040691200608232497474402618012211521980744279723668624175153480, 198853730197861266216302343096483804132982777109239849048377757488, 7301943800427487953102177287635770916801154629915070754463359375, 203006292558061624783369187744894682980308371086631706624800000, 4408966499566681318927021706718509069528594868872954643907500, 76562410676405547474297994509675821273922862381102792092000, 1081995675913291993448089168139555297223718750591671789090, 12615181183650265664244772516579248518188464333914160000, 122636351595702234787627999026260505120855397337177100, 1002205193300490256890115912655305250720446887430800, 6927917856913566086589197174267322444985378950225, 40693329653935557088867218359760654236098560000, 203719554857945706345227953399180898861452800, 870639907682016169716274887479171753548800, 3177265289712179154262172718309767515200, 9889562914344982728133349513518080000, 26184428314975991831840988789911040, 58711438813184150893205811991200, 110756173030733916299400350850, 174165976732972541803200000, 225387393457856598797400, 235758625039238228928, 194270216376034260, 121338504672000, 53966646360, 15222240, 2046]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 1215229728447580726668659956850390625 [[424968096338778125069943364383320,67167729204712008658127207291712,3895933121002891151921136757708,118729531284999234981422496000,2211204136059089191450921400,27285600220630997282685648,233891986591194263405073,1431715605580072200960,6345026844928242900,20400056201484960,47098780863134,76061381760,81526900,52080,15],[-424968096338778125069943364383320,-67167729204712008658127207291712,-3895933121002891151921136757708,-118729531284999234981422496000,-2211204136059089191450921400,-27285600220630997282685648,-233891986591194263405073,-1431715605580072200960,-6345026844928242900,-20400056201484960,-47098780863134,-76061381760,-81526900,-52080,-15]] [424968096338778125069943364383320,67167729204712008658127207291712,3895933121002891151921136757708,118729531284999234981422496000,2211204136059089191450921400,27285600220630997282685648,233891986591194263405073,1431715605580072200960,6345026844928242900,20400056201484960,47098780863134,76061381760,81526900,52080,15],
   scaledWave 16198882772241442875752308052181647360000000000 [[21282374488016354594869,1552090986881455238442,41810799496473545400,576378151845335100,4620738287125170,22785967353744,70070931840,130890600,135810,60],[-7373818719455543072522,-449125387756850730240,-10058290700356609200,-113725754972914560,-730617286607460,-2781761955840,-6209185920,-7499520,-3780],[-13908555768560811522347,-1102965599124604508202,-31752508796116936200,-462652396872420540,-3890121000517710,-20004205397904,-63861745920,-123391080,-132030,-60]] [21282374488016354594869,1552090986881455238442,41810799496473545400,576378151845335100,4620738287125170,22785967353744,70070931840,130890600,135810,60],
   scaledWave 109077524015288519974168873723592439286704000000000000 [[1357809943142656,54758266913280,780122200032,5262996480,18221280,31248,21],[401454840495744,11965245967920,124079558400,580080480,1249920,1008],[-1357809943142656,-54758266913280,-780122200032,-5262996480,-18221280,-31248,-21],[-401454840495744,-11965245967920,-124079558400,-580080480,-1249920,-1008]] [1357809943142656,54758266913280,780122200032,5262996480,18221280,31248,21],
@@ -4053,16 +4380,17 @@ private def ws : List Wave := [
   scaledWave 5306296058447575666464970471236498264244251949164134400000000000000 [[-21],[-22],[-9],[-11],[1],[-2],[9],[5],[15],[10],[19],[13],[21],[14],[21],[13],[19],[10],[15],[5],[9],[-2],[1],[-11],[-9],[-22],[-21],[-35],[-35]] [35],
   scaledWave 4958438872393790150552266851455438933588239876941152256000000000000 [[4],[3],[4],[6],[7],[11],[9],[8],[9],[11],[7],[6],[4],[3],[4],[-4],[-3],[-4],[-6],[-7],[-11],[-9],[-8],[-9],[-11],[-7],[-6],[-4],[-3],[-4]] [11],
   scaledWave 4643699256144028236729490287523303892018122673514086400000000000000 [[30],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1]] [30]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 4462594985154411135497040166309895040229415889247037030400000000000000
+def C : ℕ := 4462594985154411135497040166309895040229415889247037030400000000000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 31)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 31 C (principal p::ws)=true :=
-  PartitionFastWave.sound 31 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 31 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 30 PartitionWaveCap30.C C (by decide) _ _ PartitionWaveCap30.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 31 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 31 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -4079,10 +4407,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [83481300663114973747516295524001428458662774206706032840585380720852288, 58426961456361442678619236551556399791065187117235285343629154810192040, 13886608344535652765967585077747528926050711023813072080442658068230560, 1686974091014837877645201500184839006069504594399366984319657674900796, 125703772690095063798868828684834689986202717179355492802085794827840, 6363745039135697599417730762989834022285943385258757055596897744808, 233493175113222626235650185417269193507363272718575363305302875000, 6489067752203409177739325030371521074909272306491595747102445625, 140990377531414582213408173632815553094318377426799947403420000, 2452067988406100581952083531168599864703739210723096812743500, 34755429710031800942453595783546440961368250704952242795280, 407114241121918779221672608858489553786440465147444127142, 3984249983196297414232274253947956003850131648896712800, 32855679459933330776684552704933114703985972790026300, 229806846725977883746572824967871969782837555409800, 1370090359162644220761822032189566286183942491551, 6987015872832898977396247772568341299407974400, 30545261068581380920969460501542826933644800, 114581535233025007522409541857662071513600, 368695407542218032236686393476443785920, 1015997516668710968676212990058117120, 2390254775672337722807148854707200, 4777933711316908904803039798800, 8059343719888819092363687630, 11362972132721628415339200, 13217110978721213812248, 12455040768347026080, 9265480995324092, 5234654335680, 2109712440, 540144, 66]
+def p : List ℤ := [83481300663114973747516295524001428458662774206706032840585380720852288, 58426961456361442678619236551556399791065187117235285343629154810192040, 13886608344535652765967585077747528926050711023813072080442658068230560, 1686974091014837877645201500184839006069504594399366984319657674900796, 125703772690095063798868828684834689986202717179355492802085794827840, 6363745039135697599417730762989834022285943385258757055596897744808, 233493175113222626235650185417269193507363272718575363305302875000, 6489067752203409177739325030371521074909272306491595747102445625, 140990377531414582213408173632815553094318377426799947403420000, 2452067988406100581952083531168599864703739210723096812743500, 34755429710031800942453595783546440961368250704952242795280, 407114241121918779221672608858489553786440465147444127142, 3984249983196297414232274253947956003850131648896712800, 32855679459933330776684552704933114703985972790026300, 229806846725977883746572824967871969782837555409800, 1370090359162644220761822032189566286183942491551, 6987015872832898977396247772568341299407974400, 30545261068581380920969460501542826933644800, 114581535233025007522409541857662071513600, 368695407542218032236686393476443785920, 1015997516668710968676212990058117120, 2390254775672337722807148854707200, 4777933711316908904803039798800, 8059343719888819092363687630, 11362972132721628415339200, 13217110978721213812248, 12455040768347026080, 9265480995324092, 5234654335680, 2109712440, 540144, 66]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 405076576149193575556219985616796875 [[39677719138617741742968628203892800,6279064370972603925375615199382280,372162243695262462723310186250016,11741061623344797411180782615500,228829423049902175956387732800,2986525672740564652059715080,27390776670591399863133336,181809051576018795631989,888128232843663583200,3214314729524198300,8594556732569808,16746375884238,23101958880,21367500,11880,3],[-39677719138617741742968628203892800,-6279064370972603925375615199382280,-372162243695262462723310186250016,-11741061623344797411180782615500,-228829423049902175956387732800,-2986525672740564652059715080,-27390776670591399863133336,-181809051576018795631989,-888128232843663583200,-3214314729524198300,-8594556732569808,-16746375884238,-23101958880,-21367500,-11880,-3]] [39677719138617741742968628203892800,6279064370972603925375615199382280,372162243695262462723310186250016,11741061623344797411180782615500,228829423049902175956387732800,2986525672740564652059715080,27390776670591399863133336,181809051576018795631989,888128232843663583200,3214314729524198300,8594556732569808,16746375884238,23101958880,21367500,11880,3],
   scaledWave 518364248711726172024073857669812715520000000000 [[21529537407189129659616,1503949655161519489308,38744957543972644800,510366206377147560,3907276659982080,18390598586976,53953764480,96103920,95040,40],[-7510010594549131095317,-567220829005357488654,-15506035188121889400,-214261246118177940,-1707253556249010,-8315373354288,-25133391360,-45961080,-46530,-20],[-14019526812639998564299,-936728826156162000654,-23238922355850755400,-296104960258969620,-2200023103733070,-10075225232688,-28820373120,-50142840,-48510,-20]] [21529537407189129659616,1503949655161519489308,38744957543972644800,510366206377147560,3907276659982080,18390598586976,53953764480,96103920,95040,40],
   scaledWave 109077524015288519974168873723592439286704000000000000 [[48605302068381696,2366446726201600,41205685264128,350464537248,1620622080,4154976,5544,3],[16558132343548904,614031332745600,8116308440856,51067779840,165448920,266112,168],[-48605302068381696,-2366446726201600,-41205685264128,-350464537248,-1620622080,-4154976,-5544,-3],[-16558132343548904,-614031332745600,-8116308440856,-51067779840,-165448920,-266112,-168]] [48605302068381696,2366446726201600,41205685264128,350464537248,1620622080,4154976,5544,3],
@@ -4114,16 +4442,17 @@ private def ws : List Wave := [
   scaledWave 158670043916601284817672539246574045874823676062116872192000000000000 [[-20],[-21],[-16],[-15],[-9],[-4],[],[4],[9],[15],[16],[21],[20],[24],[24],[20],[21],[16],[15],[9],[4],[],[-4],[-9],[-15],[-16],[-21],[-20],[-24],[-24]] [24],
   scaledWave 148598376196608903575343689200745724544579925552450764800000000000000 [[15],[14],[13],[12],[11],[10],[9],[8],[7],[6],[5],[4],[3],[2],[1],[],[-1],[-2],[-3],[-4],[-5],[-6],[-7],[-8],[-9],[-10],[-11],[-12],[-13],[-14],[-15]] [15],
   scaledWave 2231297492577205567748520083154947520114707944623518515200000000000000 [[1],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[-1],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]] [1]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 142803039524941156335905285321916641287341308455905184972800000000000000
+def C : ℕ := 142803039524941156335905285321916641287341308455905184972800000000000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 32)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 32 C (principal p::ws)=true :=
-  PartitionFastWave.sound 32 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 32 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 31 PartitionWaveCap31.C C (by decide) _ _ PartitionWaveCap31.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 32 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 32 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -4140,10 +4469,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [156649211846088365316619597058234776414257392234067392802042118152791927192447, 109716521750268238809388383237901892644434411144806545080264757167907835030400, 26158239772939227985252599752880678205784216050582472368997125870861048261200, 3182250066746441441544656957132792424879510922939404918401304446384767853760, 237139309646934673278012228027846288994229765573403070053112303879923462840, 11997793621804801746942310286755323334701073446876548435211713040443287680, 439885198633375379350201000185699743191569934893319136200385298187500000, 12219559664576602376128746065315971557314883814177454695752662317050000, 265556075005316971088119837799098220858405861442697956316970935818750, 4623930250636178053526538944536528653511423334362469568853192680000, 65698273204236969461534048748879698321361242246718399099542055000, 772607393825727140177335821124272539504005265662453935567498720, 7604649074939796334573156644718815082399884365183162930197020, 63203118641163227698013258108872650779249768143715335368000, 446611502262690701416162969663457666698645457872735821000, 2697446299986394590629281858656268720773145938884814960, 13979969749890923740059861522160614894972207896179200, 62337479107046556282991930258894264375449151488000, 239516326928683008590975190572518703804924352000, 793272707460991749513318648252700089271219200, 2262891732393270034391247244319250270934080, 5548411569036593177755334274313611072000, 11652999960663709867545581193450876000, 20857172158192541708129603243032800, 31588205169379847077267317839700, 40087947223321015526025598080, 42068035353357951322215600, 35840391065125723581120, 24152114482995659160, 12382823129846400, 4536573130320, 1057462560, 117810]
+def p : List ℤ := [156649211846088365316619597058234776414257392234067392802042118152791927192447, 109716521750268238809388383237901892644434411144806545080264757167907835030400, 26158239772939227985252599752880678205784216050582472368997125870861048261200, 3182250066746441441544656957132792424879510922939404918401304446384767853760, 237139309646934673278012228027846288994229765573403070053112303879923462840, 11997793621804801746942310286755323334701073446876548435211713040443287680, 439885198633375379350201000185699743191569934893319136200385298187500000, 12219559664576602376128746065315971557314883814177454695752662317050000, 265556075005316971088119837799098220858405861442697956316970935818750, 4623930250636178053526538944536528653511423334362469568853192680000, 65698273204236969461534048748879698321361242246718399099542055000, 772607393825727140177335821124272539504005265662453935567498720, 7604649074939796334573156644718815082399884365183162930197020, 63203118641163227698013258108872650779249768143715335368000, 446611502262690701416162969663457666698645457872735821000, 2697446299986394590629281858656268720773145938884814960, 13979969749890923740059861522160614894972207896179200, 62337479107046556282991930258894264375449151488000, 239516326928683008590975190572518703804924352000, 793272707460991749513318648252700089271219200, 2262891732393270034391247244319250270934080, 5548411569036593177755334274313611072000, 11652999960663709867545581193450876000, 20857172158192541708129603243032800, 31588205169379847077267317839700, 40087947223321015526025598080, 42068035353357951322215600, 35840391065125723581120, 24152114482995659160, 12382823129846400, 4536573130320, 1057462560, 117810]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 23861035718068247568139138252757419921875 [[1311055674299563969719805905801643995,207500684977118453550615941993761152,11998488739420802370401154455770512,364888161754738928445580134232000,6807737922246448065064673487000,84673913802766081948815792768,737792555273822699260882272,4642086936539338158519504,21458647750530680954550,73395522456010314560,185268744733448376,340507407528288,442768386060,385788480,201960,48],[-1311055674299563969719805905801643995,-207500684977118453550615941993761152,-11998488739420802370401154455770512,-364888161754738928445580134232000,-6807737922246448065064673487000,-84673913802766081948815792768,-737792555273822699260882272,-4642086936539338158519504,-21458647750530680954550,-73395522456010314560,-185268744733448376,-340507407528288,-442768386060,-385788480,-201960,-48]] [1311055674299563969719805905801643995,207500684977118453550615941993761152,11998488739420802370401154455770512,364888161754738928445580134232000,6807737922246448065064673487000,84673913802766081948815792768,737792555273822699260882272,4642086936539338158519504,21458647750530680954550,73395522456010314560,185268744733448376,340507407528288,442768386060,385788480,201960,48],
   scaledWave 448620695248693923424471193183328822886400000000000 [[45576006270621177095500868,3512791504974198940047324,100874840757437622397500,1501086365209409152680,13224626889469079040,73538878741197408,265079343395328,617918027760,898512120,740520,264],[-15615493504157568833031991,-1294707571271557842717780,-39400401497031333955350,-615038664828626421240,-5642485935059879730,-32492707638763680,-120765261517824,-289253123280,-430928190,-363000,-132],[-29960512766463608262468877,-2218083933702641097329544,-61474439260406288442150,-886047700380782731440,-7582140954409199310,-41046171102433728,-144314081877504,-328664904480,-467583930,-377520,-132]] [45576006270621177095500868,3512791504974198940047324,100874840757437622397500,1501086365209409152680,13224626889469079040,73538878741197408,265079343395328,617918027760,898512120,740520,264],
   scaledWave 102803384833929124305254680107011402178932785920000000000000 [[95388400901064592,4185845792289280,65904567675408,508247442528,2135941710,4986576,6069,3],[46222556879962208,2445784507622575,44090399851344,378504997773,1739418240,4385745,5712,3],[-95388400901064592,-4185845792289280,-65904567675408,-508247442528,-2135941710,-4986576,-6069,-3],[-46222556879962208,-2445784507622575,-44090399851344,-378504997773,-1739418240,-4385745,-5712,-3]] [95388400901064592,4185845792289280,65904567675408,508247442528,2135941710,4986576,6069,3],
@@ -4176,16 +4505,17 @@ private def ws : List Wave := [
   scaledWave 280101995195559918883379840395837660937551376469347593617408000000000000000 [[-25],[-26],[-12],[-14],[-1],[-4],[8],[4],[15],[10],[20],[14],[23],[16],[24],[16],[23],[14],[20],[10],[15],[4],[8],[-4],[-1],[-14],[-12],[-26],[-25],[-40],[-40]] [40],
   scaledWave 2102953260804164703491625207971874938757709943648773730205696000000000000000 [[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1]] [1],
   scaledWave 247179079323170874239603330229935713646452592090948611080192000000000000000 [[20],[1],[1],[-2],[1],[1],[-2],[1],[1],[-2],[1],[-10],[-2],[1],[1],[-2],[1],[1],[-2],[1],[1],[-2],[-10],[1],[-2],[1],[1],[-2],[1],[1],[-2],[1],[1]] [20]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 269178017382933082046928026620399992160986872787043037466329088000000000000000
+def C : ℕ := 269178017382933082046928026620399992160986872787043037466329088000000000000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 33)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 33 C (principal p::ws)=true :=
-  PartitionFastWave.sound 33 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 33 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 32 PartitionWaveCap32.C C (by decide) _ _ PartitionWaveCap32.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 33 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 33 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -4202,10 +4532,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [10627909908955931006487107513359751209200017290751714137494463217402148728857775, 7432887222698314196855233608183509820692529047565338473254328795276743980752190, 1777069758104788257956047216622002278676320047497830776324107008875127296196000, 216512496137346894586899193885361830279249411314409561237469928722453798839200, 16138107672057063766159859906879841681536959327439252111294067045488295315600, 816095777571358788415670472748905795952470696246866808367594704189994599792, 29900662355000467123991823236976979512995882191953725043368272597027500000, 830209864230117449852376256687964157030639749817642559874401573764000000, 18043243890962418429971791095397341282032002839369529494157272367500000, 314453437951722911673821903128774600892797361752909149667916293637500, 4476722681903014832404326477884393885670230893194804662234683278000, 52821349450592604135650733184914315317800785031282436298179722800, 522475898633702513917182188595750914384273235847730310365075400, 4371870833855022902983983895767392904850895330210067596276280, 31169323834434896886431628990389845802877529673900866350000, 190405776136433686006829444812566676674897506785492434000, 1000866180008199629339438823229386564745745797321620750, 4540967242119721758461088631055203391434528907289600, 17817815992496443219656546257718873688005223680000, 60519557943062285897598542862591686109370752000, 177917411930885003631764184394495104739872000, 452162211069000794219988096377702731651200, 991009765971975961570680453871655280000, 1866104951875305663034379881011816000, 3002870050737372199041666946938000, 4099025117620121838004257233832, 4699437617564789506132572000, 4464606739474485714325600, 3450280919443152286800, 2112887432377980720, 986080899804000, 329362202400, 70096950, 7140]
+def p : List ℤ := [10627909908955931006487107513359751209200017290751714137494463217402148728857775, 7432887222698314196855233608183509820692529047565338473254328795276743980752190, 1777069758104788257956047216622002278676320047497830776324107008875127296196000, 216512496137346894586899193885361830279249411314409561237469928722453798839200, 16138107672057063766159859906879841681536959327439252111294067045488295315600, 816095777571358788415670472748905795952470696246866808367594704189994599792, 29900662355000467123991823236976979512995882191953725043368272597027500000, 830209864230117449852376256687964157030639749817642559874401573764000000, 18043243890962418429971791095397341282032002839369529494157272367500000, 314453437951722911673821903128774600892797361752909149667916293637500, 4476722681903014832404326477884393885670230893194804662234683278000, 52821349450592604135650733184914315317800785031282436298179722800, 522475898633702513917182188595750914384273235847730310365075400, 4371870833855022902983983895767392904850895330210067596276280, 31169323834434896886431628990389845802877529673900866350000, 190405776136433686006829444812566676674897506785492434000, 1000866180008199629339438823229386564745745797321620750, 4540967242119721758461088631055203391434528907289600, 17817815992496443219656546257718873688005223680000, 60519557943062285897598542862591686109370752000, 177917411930885003631764184394495104739872000, 452162211069000794219988096377702731651200, 991009765971975961570680453871655280000, 1866104951875305663034379881011816000, 3002870050737372199041666946938000, 4099025117620121838004257233832, 4699437617564789506132572000, 4464606739474485714325600, 3450280919443152286800, 2112887432377980720, 986080899804000, 329362202400, 70096950, 7140]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 1403590336356955739302302250162201171875 [[1481780656325927879962318874752045695099,233679170566688560486770110634364593750,13747089232069224182557818103707540000,430736576804501216488460451776084000,8363480634157751421597755164123600,109287889825689066994625523582000,1010391907770577883751730639200,6820619033299221296892345600,34274351738107112729217120,129519985972990660547500,368856392562553266800,786836863269016560,1237109462178408,1390256175000,1056006000,485520,102],[-1481780656325927879962318874752045695099,-233679170566688560486770110634364593750,-13747089232069224182557818103707540000,-430736576804501216488460451776084000,-8363480634157751421597755164123600,-109287889825689066994625523582000,-1010391907770577883751730639200,-6820619033299221296892345600,-34274351738107112729217120,-129519985972990660547500,-368856392562553266800,-786836863269016560,-1237109462178408,-1390256175000,-1056006000,-485520,-102]] [1481780656325927879962318874752045695099,233679170566688560486770110634364593750,13747089232069224182557818103707540000,430736576804501216488460451776084000,8363480634157751421597755164123600,109287889825689066994625523582000,1010391907770577883751730639200,6820619033299221296892345600,34274351738107112729217120,129519985972990660547500,368856392562553266800,786836863269016560,1237109462178408,1390256175000,1056006000,485520,102],
   scaledWave 30506207276911186792864041136466359956275200000000000 [[46989551687908441199713489,3381578219231714692486912,90334441561314139917750,1249089454545598168800,10223247786098146470,52819899819914304,176953244359584,383507572800,518679810,397760,132],[-16751281809447275397081390,-1022665800025419054521324,-23122163876653839690000,-268143887135957085000,-1811535383115357900,-7537403738053728,-19574367120000,-30895854000,-27096300,-10120],[-30238269878461165802632099,-2358912419206295637965588,-67212277684660300227750,-980945567409641083800,-8411712402982788570,-45282496081860576,-157378877239584,-352611718800,-491583510,-387640,-132]] [46989551687908441199713489,3381578219231714692486912,90334441561314139917750,1249089454545598168800,10223247786098146470,52819899819914304,176953244359584,383507572800,518679810,397760,132],
   scaledWave 3495315084353590226378659123638387674083714721280000000000000 [[161666688760779168,6343477283048080,91336637502432,652298798928,2558768940,5605614,6426,3],[84181002656886757,3877270589488975,62964642649923,495662915853,2111174835,4968369,6069,3],[-161666688760779168,-6343477283048080,-91336637502432,-652298798928,-2558768940,-5605614,-6426,-3],[-84181002656886757,-3877270589488975,-62964642649923,-495662915853,-2111174835,-4968369,-6069,-3]] [161666688760779168,6343477283048080,91336637502432,652298798928,2558768940,5605614,6426,3],
@@ -4239,16 +4569,17 @@ private def ws : List Wave := [
   scaledWave 143000821734683199837430514142087495835524276168116613653987328000000000000000 [[-3],[-3],[-2],[-2],[-1],[-1],[],[],[1],[1],[2],[2],[3],[3],[4],[4],[3],[3],[2],[2],[1],[1],[],[],[-1],[-1],[-2],[-2],[-3],[-3],[-4],[-4]] [4],
   scaledWave 16808177393975619448293026455635628527958776262184505553453056000000000000000 [[10],[11],[12],[10],[11],[12],[10],[11],[12],[10],[11],[1],[-1],[],[1],[-1],[],[1],[-1],[],[1],[-1],[-11],[-10],[-12],[-11],[-10],[-12],[-11],[-10],[-12],[-11],[-10]] [12],
   scaledWave 15834001022525475414525178036494117185940404281590766909784064000000000000000 [[16],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[-16],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1]] [16]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 18304105182039449579191105810187199466947107349518926547710377984000000000000000
+def C : ℕ := 18304105182039449579191105810187199466947107349518926547710377984000000000000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 34)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 34 C (principal p::ws)=true :=
-  PartitionFastWave.sound 34 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 34 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 33 PartitionWaveCap33.C C (by decide) _ _ PartitionWaveCap33.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 34 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 34 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -4265,10 +4596,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [744087252208175572037676379829085959469136938631704915706549781527009287295707305, 518456923380255979022345042865284767520057590514314679296895697072427264712279700, 124247155318761800344733094028545036313142790444731996139335293655652926881352190, 15161299422169349765212742057191968519440761050833379943249996910588085039576000, 1130493720221683300675861520122919164092968630413175917040992204618557321711600, 57148187866789724240652074650178269803798011179456250344479069259676597868960, 2092534907466663791603791428838053061698334410090210079692070254182806533264, 58071475737113650817562941125574008032980841352682443021244205399120000000, 1262012663776796530119730588808392571690765932498763210223378123974625000, 22008440748419476394394371881133489683898874153159833784703073087625000, 313829188965062358529794157377649328849319390407224074604709375307500, 3713299066090374023097217909587776415101368871547857290431023124000, 36885060117193030715632147911934720063323012037922756570974531800, 310458752254442760288850553399177675818296712277857975734056400, 2230709817383403529484121898537781024205834813644846235968040, 13763204609899568288126671681845930695870188876831031820000, 73251276245256574906955420286116708606161957886020694250, 337452374102285714145470934224446016184169198280448000, 1348780264384067927195260067613010479324609306854400, 4683875514370503740828708370203512088382101760000, 14138158248858340818199205524861582197456115200, 37073903741918230898093192310173512172256000, 84323319867540253601476498682652161059200, 165901817687559987783078596780538480000, 281208339212274308690151569592228000, 408361014492824266414786799714160, 504208808893672270721878301064, 523991909021896252237608000, 452133365134463916556400, 317932518238511853600, 177455607622572048, 75603766392000, 23086636650, 4498200, 420]
+def p : List ℤ := [744087252208175572037676379829085959469136938631704915706549781527009287295707305, 518456923380255979022345042865284767520057590514314679296895697072427264712279700, 124247155318761800344733094028545036313142790444731996139335293655652926881352190, 15161299422169349765212742057191968519440761050833379943249996910588085039576000, 1130493720221683300675861520122919164092968630413175917040992204618557321711600, 57148187866789724240652074650178269803798011179456250344479069259676597868960, 2092534907466663791603791428838053061698334410090210079692070254182806533264, 58071475737113650817562941125574008032980841352682443021244205399120000000, 1262012663776796530119730588808392571690765932498763210223378123974625000, 22008440748419476394394371881133489683898874153159833784703073087625000, 313829188965062358529794157377649328849319390407224074604709375307500, 3713299066090374023097217909587776415101368871547857290431023124000, 36885060117193030715632147911934720063323012037922756570974531800, 310458752254442760288850553399177675818296712277857975734056400, 2230709817383403529484121898537781024205834813644846235968040, 13763204609899568288126671681845930695870188876831031820000, 73251276245256574906955420286116708606161957886020694250, 337452374102285714145470934224446016184169198280448000, 1348780264384067927195260067613010479324609306854400, 4683875514370503740828708370203512088382101760000, 14138158248858340818199205524861582197456115200, 37073903741918230898093192310173512172256000, 84323319867540253601476498682652161059200, 165901817687559987783078596780538480000, 281208339212274308690151569592228000, 408361014492824266414786799714160, 504208808893672270721878301064, 523991909021896252237608000, 452133365134463916556400, 317932518238511853600, 177455607622572048, 75603766392000, 23086636650, 4498200, 420]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 49125661772493450875580578755677041015625 [[3037237454670756273115015583517873757599,482221166947948047171089302368591487500,27821480614816022210201032128702731250,844256190523929237506484620309736000,15761641830386302805020568807923600,197115479511307731609273160668000,1738524318134304313922425225200,11169822883399094737965542400,53328715246948957387692120,191207955262477087935000,516098860428121642100,1042521411109782240,1551024845778408,1648365390000,1183455000,514080,102],[-3037237454670756273115015583517873757599,-482221166947948047171089302368591487500,-27821480614816022210201032128702731250,-844256190523929237506484620309736000,-15761641830386302805020568807923600,-197115479511307731609273160668000,-1738524318134304313922425225200,-11169822883399094737965542400,-53328715246948957387692120,-191207955262477087935000,-516098860428121642100,-1042521411109782240,-1551024845778408,-1648365390000,-1183455000,-514080,-102]] [3037237454670756273115015583517873757599,482221166947948047171089302368591487500,27821480614816022210201032128702731250,844256190523929237506484620309736000,15761641830386302805020568807923600,197115479511307731609273160668000,1738524318134304313922425225200,11169822883399094737965542400,53328715246948957387692120,191207955262477087935000,516098860428121642100,1042521411109782240,1551024845778408,1648365390000,1183455000,514080,102],
   scaledWave 2135434509383783075500482879552645196939264000000000000 [[47760095484863364902514586,3307704537081652933995000,84871694955473473558500,1126161506607648310800,8839576768033349580,43779155058555840,140529968173056,291706984800,377710740,277200,88],[-16401832736055375407609573,-1225893997337750878549412,-33345039522342277793250,-463879089785386116600,-3788460050612167590,-19413047320549344,-64197721962528,-136815003600,-181370970,-135960,-44],[-31358262748807989494905013,-2081810539743902055445588,-51526655433131195765250,-662282416822262194200,-5051116717421181990,-24366107738006496,-76332246210528,-154891981200,-196339770,-141240,-44]] [47760095484863364902514586,3307704537081652933995000,84871694955473473558500,1126161506607648310800,8839576768033349580,43779155058555840,140529968173056,291706984800,377710740,277200,88],
   scaledWave 244672055904751315846506138654687137185860030489600000000000000 [[177310565066930400,7065765360063760,101602347015960,717547042128,2765202300,5923134,6615,3],[56623774821774957,1718520310018890,18774451217403,98200601100,265472235,357210,189],[-177310565066930400,-7065765360063760,-101602347015960,-717547042128,-2765202300,-5923134,-6615,-3],[-56623774821774957,-1718520310018890,-18774451217403,-98200601100,-265472235,-357210,-189]] [177310565066930400,7065765360063760,101602347015960,717547042128,2765202300,5923134,6615,3],
@@ -4303,16 +4634,17 @@ private def ws : List Wave := [
   scaledWave 1176572417578293361380511851894493996957114338352915388741713920000000000000000 [[-30],[-29],[-18],[-19],[-7],[-7],[3],[4],[15],[14],[26],[15],[25],[15],[26],[14],[26],[15],[25],[15],[26],[14],[15],[4],[3],[-7],[-7],[-19],[-18],[-29],[-30],[-40],[-40]] [40],
   scaledWave 1108380071576783279016762462554588203015828299711353683684884480000000000000000 [[8],[9],[8],[9],[8],[9],[8],[9],[8],[9],[8],[9],[8],[9],[8],[9],[8],[-8],[-9],[-8],[-9],[-8],[-9],[-8],[-9],[-8],[-9],[-8],[-9],[-8],[-9],[-8],[-9],[-8]] [9],
   scaledWave 1045948867545111404525206046296411398111263277115367231297735884800000000000000 [[24],[1],[1],[1],[1],[-4],[1],[-6],[1],[1],[-4],[1],[1],[1],[-6],[-4],[1],[1],[1],[1],[-4],[-6],[1],[1],[1],[-4],[1],[1],[-6],[1],[-4],[1],[1],[1],[1]] [24]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 1281287362742761470543377406713103962686297514466324858339726458880000000000000000
+def C : ℕ := 1281287362742761470543377406713103962686297514466324858339726458880000000000000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 35)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 35 C (principal p::ws)=true :=
-  PartitionFastWave.sound 35 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 35 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 34 PartitionWaveCap34.C C (by decide) _ _ PartitionWaveCap34.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 35 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 35 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -4329,10 +4661,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [26860981913031918642242928595040944750849172607312452470294132261316379210215889225, 18604194926331935948490428674514149497643279494551822155364255387162329120963593569, 4466751878951853474753797678385982207684294931907836504409178098332316471239736870, 545898749714292112376988360776566547196081376191606173612817392668017731242330410, 40724699993886838557981617468051138745251990018354623360864895475553737806322000, 2058211790264940859493942729411818020967322303978458536234119228159545210500336, 75322040969598993544018630935991257127778558803691045438036683167578611348752, 2089271850943565750971006062722232496196091001345059569871102982187433750000, 45397382635018069017369751989467002497601981639352867404154234062308750000, 792056412395966682239994717921784899422377530992584281985827945891775000, 11309020747720536309755471186595233116285389269807576889385895755897500, 134126707879502378702214774684936679470480671239744852418296603370500, 1337148967478880125365010430231319882225201978531464688210699821000, 11312279690203412618899236422074670127031086611484129009860749080, 81836348201080440695813552719908912142332254752894514643553320, 509359132210914149569079665198904607836487194607219774483096, 2740819911735243326146232150358670586203620706004449841250, 12797556713548251711028739764787548545204595486635621450, 51992533811712392752580748192515011625185054556083200, 184118453521874258173864085590156136449807470566400, 568833838802517369434776722677831914012394304000, 1533241881476640257030701939813993688291880960, 3602310710243798334337595837805648369801600, 7363386634386251375880753161357802172800, 13055771823676495672081978896524010000, 19994135789685313748899185960557376, 26293762130944826894590281696552, 29463461849158699532855395480, 27843414534615208924098000, 21886945431168903044080, 14044729443063281424, 7164994472878704, 2794208744250, 782104890, 139860, 12]
+def p : List ℤ := [26860981913031918642242928595040944750849172607312452470294132261316379210215889225, 18604194926331935948490428674514149497643279494551822155364255387162329120963593569, 4466751878951853474753797678385982207684294931907836504409178098332316471239736870, 545898749714292112376988360776566547196081376191606173612817392668017731242330410, 40724699993886838557981617468051138745251990018354623360864895475553737806322000, 2058211790264940859493942729411818020967322303978458536234119228159545210500336, 75322040969598993544018630935991257127778558803691045438036683167578611348752, 2089271850943565750971006062722232496196091001345059569871102982187433750000, 45397382635018069017369751989467002497601981639352867404154234062308750000, 792056412395966682239994717921784899422377530992584281985827945891775000, 11309020747720536309755471186595233116285389269807576889385895755897500, 134126707879502378702214774684936679470480671239744852418296603370500, 1337148967478880125365010430231319882225201978531464688210699821000, 11312279690203412618899236422074670127031086611484129009860749080, 81836348201080440695813552719908912142332254752894514643553320, 509359132210914149569079665198904607836487194607219774483096, 2740819911735243326146232150358670586203620706004449841250, 12797556713548251711028739764787548545204595486635621450, 51992533811712392752580748192515011625185054556083200, 184118453521874258173864085590156136449807470566400, 568833838802517369434776722677831914012394304000, 1533241881476640257030701939813993688291880960, 3602310710243798334337595837805648369801600, 7363386634386251375880753161357802172800, 13055771823676495672081978896524010000, 19994135789685313748899185960557376, 26293762130944826894590281696552, 29463461849158699532855395480, 27843414534615208924098000, 21886945431168903044080, 14044729443063281424, 7164994472878704, 2794208744250, 782104890, 139860, 12]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 49125661772493450875580578755677041015625 [[107501326900265769733386719188814759039487,16929438805639164371790719166680205975207,989793232818493021586278230873524906250,30817870118589145082843976678275635750,595948094977721219155249623277470000,7786279660128962931154032255836816,72369721869008678677961115485040,494637154187809751532919943568,2539609479597313746107044560,9919787156757286309340840,29642505239144568796740,67687566161202782236,117106262549620344,150768765004200,139875384600,88326696,33966,6],[-107501326900265769733386719188814759039487,-16929438805639164371790719166680205975207,-989793232818493021586278230873524906250,-30817870118589145082843976678275635750,-595948094977721219155249623277470000,-7786279660128962931154032255836816,-72369721869008678677961115485040,-494637154187809751532919943568,-2539609479597313746107044560,-9919787156757286309340840,-29642505239144568796740,-67687566161202782236,-117106262549620344,-150768765004200,-139875384600,-88326696,-33966,-6]] [107501326900265769733386719188814759039487,16929438805639164371790719166680205975207,989793232818493021586278230873524906250,30817870118589145082843976678275635750,595948094977721219155249623277470000,7786279660128962931154032255836816,72369721869008678677961115485040,494637154187809751532919943568,2539609479597313746107044560,9919787156757286309340840,29642505239144568796740,67687566161202782236,117106262549620344,150768765004200,139875384600,88326696,33966,6],
   scaledWave 2135434509383783075500482879552645196939264000000000000 [[1653373943269614401521256298,125143408024269271266726250,3540344223020891186290500,52341012456379228041900,464150900158794590940,2646707698059265500,10046269838027808,25652629738560,43531604820,47052500,29304,8],[-560075085659193189293261767,-45461658160239596893312541,-1360762090260684792793750,-21083567951027725378950,-194578222859641796010,-1148584919163660462,-4494339172391376,-11790403817280,-20498706030,-22647130,-14388,-4],[-1093298857610421212227994531,-79681749864029674373413709,-2179582132760206393496750,-31257444505351502662950,-269572677299152794930,-1498122778895605038,-5551930665636432,-13862225921280,-23032898790,-24405370,-14916,-4]] [1653373943269614401521256298,125143408024269271266726250,3540344223020891186290500,52341012456379228041900,464150900158794590940,2646707698059265500,10046269838027808,25652629738560,43531604820,47052500,29304,8],
   scaledWave 6116801397618782896162653466367178429646500762240000000000000 [[276121378118821448192,13051439016501312000,223735266517780160,1919040455223360,9294296985120,26557735680,44341080,39960,15],[99413684299508954040,3663902744539165800,49158690948392760,325615692928680,1180861756200,2385867960,2517480,1080],[-276121378118821448192,-13051439016501312000,-223735266517780160,-1919040455223360,-9294296985120,-26557735680,-44341080,-39960,-15],[-99413684299508954040,-3663902744539165800,-49158690948392760,-325615692928680,-1180861756200,-2385867960,-2517480,-1080]] [276121378118821448192,13051439016501312000,223735266517780160,1919040455223360,9294296985120,26557735680,44341080,39960,15],
@@ -4368,16 +4700,17 @@ private def ws : List Wave := [
   scaledWave 39901682576764198044603448651965175308569818789608732612655841280000000000000000 [[-28],[-27],[-20],[-18],[-12],[-9],[-4],[],[4],[9],[12],[18],[20],[27],[28],[36],[36],[28],[27],[20],[18],[12],[9],[4],[],[-4],[-9],[-12],[-18],[-20],[-27],[-28],[-36],[-36]] [36],
   scaledWave 37654159231624010562907417666670810332005477976153220326718491852800000000000000 [[12],[13],[14],[15],[16],[12],[13],[7],[8],[9],[5],[6],[7],[8],[2],[-2],[-1],[],[1],[2],[-2],[-8],[-7],[-6],[-5],[-9],[-8],[-7],[-13],[-12],[-16],[-15],[-14],[-13],[-12]] [16],
   scaledWave 213547893790460245090562901118850660447716252411054143056621076480000000000000000 [[2],[],[],[],[],[],[1],[],[],[],[],[],[-1],[],[],[],[],[],[-2],[],[],[],[],[],[-1],[],[],[],[],[],[1],[],[],[],[],[]] [2]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 46126345058739412939561586641671742656706710520787694900230152519680000000000000000
+def C : ℕ := 46126345058739412939561586641671742656706710520787694900230152519680000000000000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 36)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 36 C (principal p::ws)=true :=
-  PartitionFastWave.sound 36 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 36 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 35 PartitionWaveCap35.C C (by decide) _ _ PartitionWaveCap35.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 36 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 36 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -4394,10 +4727,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [109576967595790551164573573136697183024997755286660804243656386784148874636761213172168863, 75280194466178116138451238390387772122322438617952695130409595026671275473475003548531466, 18097506509118118680438795760936076166397557780659699550443961208669155708547802712276460, 2215077289277987977320372029308809979695137848797974487014997884843091970284283495391820, 165344894857670161727536254019148457488950273787010478127424272211028536847961715194010, 8355437642124413348521473117212021285977834866649455868232018120818528658555891524704, 305629619800907257641584376252098049365309629175096678906742862944342322512531285216, 8473376882818602503577428335690020418224594480729727660265875417881255181402500000, 184076711071447434632546242712725325498447205199642580813393249435341706861625000, 3212591547482788104398325420402178811818678087627781416286075566179461126850000, 45917200843748173562954547076385265713610953955168897866780739160964320775000, 545662395118519623414354228706065027785351913439535013919044638564978043000, 5456810506391133978398519112679469462121887611700440551445066988247314700, 46369908736425412223231041315373776982113843631446274362560457639707120, 337461136489762046495706503744852115199097451114712546427892561784560, 2116657948926807170147346304497113085108827908646084519183614990992, 11500462570034559085683844757914738837692984450020121953799057918, 54342794186680434500342975530717724152309929574237321515375300, 223993363391052100710890717203652041747168994316560912025600, 807078793055687528221006463415427852705874230708196812800, 2545326944835459344006324114939400392811795730230097920, 7029491851837804441638531517160744626290038255293440, 16994370297478729458160038424353095007814095532800, 35921895980776808170588505611497352042786425600, 66244375883274668249193791981130840847984800, 106236456385471518127413934771180410723264, 147498848239076496412791230748425801616, 176233557445656543116443046818890960, 179776524334118399066604735858920, 154947533184448546115408097120, 111276318232284990306199392, 65339738169932948930208, 30547159606082068950, 10932191668403460, 2811713147880, 462579624, 36556]
+def p : List ℤ := [109576967595790551164573573136697183024997755286660804243656386784148874636761213172168863, 75280194466178116138451238390387772122322438617952695130409595026671275473475003548531466, 18097506509118118680438795760936076166397557780659699550443961208669155708547802712276460, 2215077289277987977320372029308809979695137848797974487014997884843091970284283495391820, 165344894857670161727536254019148457488950273787010478127424272211028536847961715194010, 8355437642124413348521473117212021285977834866649455868232018120818528658555891524704, 305629619800907257641584376252098049365309629175096678906742862944342322512531285216, 8473376882818602503577428335690020418224594480729727660265875417881255181402500000, 184076711071447434632546242712725325498447205199642580813393249435341706861625000, 3212591547482788104398325420402178811818678087627781416286075566179461126850000, 45917200843748173562954547076385265713610953955168897866780739160964320775000, 545662395118519623414354228706065027785351913439535013919044638564978043000, 5456810506391133978398519112679469462121887611700440551445066988247314700, 46369908736425412223231041315373776982113843631446274362560457639707120, 337461136489762046495706503744852115199097451114712546427892561784560, 2116657948926807170147346304497113085108827908646084519183614990992, 11500462570034559085683844757914738837692984450020121953799057918, 54342794186680434500342975530717724152309929574237321515375300, 223993363391052100710890717203652041747168994316560912025600, 807078793055687528221006463415427852705874230708196812800, 2545326944835459344006324114939400392811795730230097920, 7029491851837804441638531517160744626290038255293440, 16994370297478729458160038424353095007814095532800, 35921895980776808170588505611497352042786425600, 66244375883274668249193791981130840847984800, 106236456385471518127413934771180410723264, 147498848239076496412791230748425801616, 176233557445656543116443046818890960, 179776524334118399066604735858920, 154947533184448546115408097120, 111276318232284990306199392, 65339738169932948930208, 30547159606082068950, 10932191668403460, 2811713147880, 462579624, 36556]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 49834495946208758878264330926542705040439453125 [[437249315832127386893530543830156169973997,69754262027833602387039600405369620731518,4018887211523286251486554585466215132932,121706132912430886934474311398210942500,2271985347607621727942106636383675950,28518442147354514356216347644086048,253812747401296222313897931210912,1657149213020418822725880998112,8112877101273585014383683960,30174066716414180229670000,85760120663211033810056,186091111375951067624,305717037908555364,373511244887760,328668753360,196761264,71706,12],[-437249315832127386893530543830156169973997,-69754262027833602387039600405369620731518,-4018887211523286251486554585466215132932,-121706132912430886934474311398210942500,-2271985347607621727942106636383675950,-28518442147354514356216347644086048,-253812747401296222313897931210912,-1657149213020418822725880998112,-8112877101273585014383683960,-30174066716414180229670000,-85760120663211033810056,-186091111375951067624,-305717037908555364,-373511244887760,-328668753360,-196761264,-71706,-12]] [437249315832127386893530543830156169973997,69754262027833602387039600405369620731518,4018887211523286251486554585466215132932,121706132912430886934474311398210942500,2271985347607621727942106636383675950,28518442147354514356216347644086048,253812747401296222313897931210912,1657149213020418822725880998112,8112877101273585014383683960,30174066716414180229670000,85760120663211033810056,186091111375951067624,305717037908555364,373511244887760,328668753360,196761264,71706,12],
   scaledWave 2888328925226242241995839129362280419314534187008000000000000 [[5143372386455218480345002343,366238989810698506156166127,9702513301125646382768750,134122087123796220782850,1111571612425789057290,5923742241342250314,21017721720445296,50179152687840,79642773870,80542110,46948,12],[-1876720803555940993931619725,-114901560726849924398236250,-2614188056894742691404250,-30838306942106588298000,-215647184273668644750,-953045038953153300,-2733431232378000,-5074827648000,-5881928250,-3866500,-1100],[-3266651582899277486413382618,-251337429083848581757929877,-7088325244230903691364500,-103283780181689632484850,-895924428152120412540,-4970697202389097014,-18284290488067296,-45104325039840,-73760845620,-76675610,-45848,-12]] [5143372386455218480345002343,366238989810698506156166127,9702513301125646382768750,134122087123796220782850,1111571612425789057290,5923742241342250314,21017721720445296,50179152687840,79642773870,80542110,46948,12],
   scaledWave 12410121449970048629142768786466780894415740243476721920000000000000 [[550261326523969905152,23696454011220256000,370962273443353280,2912380665808320,12936626209920,33961539360,52173240,43320,15],[254666526473761880607,13210389158747634000,236469020386981700,2063853577905840,10012010214570,28353674160,46563300,41040,15],[-550261326523969905152,-23696454011220256000,-370962273443353280,-2912380665808320,-12936626209920,-33961539360,-52173240,-43320,-15],[-254666526473761880607,-13210389158747634000,-236469020386981700,-2063853577905840,-10012010214570,-28353674160,-46563300,-41040,-15]] [550261326523969905152,23696454011220256000,370962273443353280,2912380665808320,12936626209920,33961539360,52173240,43320,15],
@@ -4434,16 +4767,17 @@ private def ws : List Wave := [
   scaledWave 152789884380708453645278435184732813817143940071484540571250851886976204800000000000000 [[-36],[-35],[-22],[-20],[-6],[-8],[7],[-1],[15],[8],[20],[14],[27],[22],[29],[20],[28],[20],[29],[22],[27],[14],[20],[8],[15],[-1],[7],[-8],[-6],[-20],[-22],[-35],[-36],[-48],[-48]] [48],
   scaledWave 866516705399851183867898532876378226509265400868372973147140247970119680000000000000000 [[1],[1],[1],[1],[1],[1],[2],[2],[2],[2],[2],[2],[1],[1],[1],[1],[1],[1],[-1],[-1],[-1],[-1],[-1],[-1],[-2],[-2],[-2],[-2],[-2],[-2],[-1],[-1],[-1],[-1],[-1],[-1]] [2],
   scaledWave 136718486754103619952860542805915045234478689983614727684282172068331520000000000000000 [[36],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1]] [36]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 187167608366367855715466083101297696926001326587568562199782293561545850880000000000000000
+def C : ℕ := 187167608366367855715466083101297696926001326587568562199782293561545850880000000000000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 37)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 37 C (principal p::ws)=true :=
-  PartitionFastWave.sound 37 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 37 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 36 PartitionWaveCap36.C C (by decide) _ _ PartitionWaveCap36.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 37 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 37 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -4460,10 +4794,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [41965455134475764213447551071629143100687570155430910436232835914237880282857675126458718355, 28542557391395281016825593395131963365578157243171227013382455735806541418527897933933124882, 6866165178142647485952261717165380595841413193236479742939186740850998651608745366480908050, 841580397244183137591085103572922171321370787153928233034251728057244121232336609517996800, 62861635263407496247971957481744802773173285364776523120520852843476362434863342068501450, 3176541374704367951821980668127094259921360621466050528286091967258762511545098969226484, 116146941522271018274068613911814689134795715542730783508177922865441041272432950882080, 3218600290148478040984502152030829248236082564146962771542304810167222810991970000000, 69903023420362029674875186469659079089364117213510020732134871438980851848198875000, 1220193822981723737630381263472656633000722047007875701385924671750322028622850000, 17454369201938875394437007572947947306614186795008225011248668235598567941650000, 207763789706724550956430181628844006800964835927206566426485672879936122568000, 2083253558842018504450919965229213828250770766216650275552932987752492381100, 17771138223437615314157408514343154068867402002906647362635410529669042360, 130009953151121634917883459372515634606601928933849884718324919767878800, 821030603261497492852553206542381267314478004643805878351486452793280, 4499374458555308795373381599964414461014234075037375211446320304790, 21487136650642723312569406304777730548506754556515449274974076580, 89712711169552655739365056851728476394773790064804478203880500, 328265605218780971321065903996516800321495066422443763712000, 1054379253973162190428858275511426429164784330525703347200, 2975385307333146383791925885431335117367755112661268480, 7377551469719998464362206100638186186299485322624000, 16062587932198981303136444223020065006908236544000, 30662431396418256439501824493481913577516056000, 51196964122414390304351555745154596523977984, 74513723118335827457599761136231542598080, 94093079357424855772952358974492662400, 102454523641692755092218388946073000, 95422777500986878260039027672080, 75218721992434187773088614560, 49483484132929067077633920, 26656219757442036311550, 11448822652981857780, 3769058300634900, 892820348160, 135439980, 9880]
+def p : List ℤ := [41965455134475764213447551071629143100687570155430910436232835914237880282857675126458718355, 28542557391395281016825593395131963365578157243171227013382455735806541418527897933933124882, 6866165178142647485952261717165380595841413193236479742939186740850998651608745366480908050, 841580397244183137591085103572922171321370787153928233034251728057244121232336609517996800, 62861635263407496247971957481744802773173285364776523120520852843476362434863342068501450, 3176541374704367951821980668127094259921360621466050528286091967258762511545098969226484, 116146941522271018274068613911814689134795715542730783508177922865441041272432950882080, 3218600290148478040984502152030829248236082564146962771542304810167222810991970000000, 69903023420362029674875186469659079089364117213510020732134871438980851848198875000, 1220193822981723737630381263472656633000722047007875701385924671750322028622850000, 17454369201938875394437007572947947306614186795008225011248668235598567941650000, 207763789706724550956430181628844006800964835927206566426485672879936122568000, 2083253558842018504450919965229213828250770766216650275552932987752492381100, 17771138223437615314157408514343154068867402002906647362635410529669042360, 130009953151121634917883459372515634606601928933849884718324919767878800, 821030603261497492852553206542381267314478004643805878351486452793280, 4499374458555308795373381599964414461014234075037375211446320304790, 21487136650642723312569406304777730548506754556515449274974076580, 89712711169552655739365056851728476394773790064804478203880500, 328265605218780971321065903996516800321495066422443763712000, 1054379253973162190428858275511426429164784330525703347200, 2975385307333146383791925885431335117367755112661268480, 7377551469719998464362206100638186186299485322624000, 16062587932198981303136444223020065006908236544000, 30662431396418256439501824493481913577516056000, 51196964122414390304351555745154596523977984, 74513723118335827457599761136231542598080, 94093079357424855772952358974492662400, 102454523641692755092218388946073000, 95422777500986878260039027672080, 75218721992434187773088614560, 49483484132929067077633920, 26656219757442036311550, 11448822652981857780, 3769058300634900, 892820348160, 135439980, 9880]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 41632828693574568820605121910227823759765625 [[196685580945595679596417975888543789112497142165,30989600991303375282101453252069210161170098910,1802838803642129515754167400537478108013578462,55812126835354487373815824842534058851360000,1074778609454895308729789835690287441691750,14027161719707618820701272509205378363500,130812489036209391312056768211654238176,902284791294188044516229030917480320,4709465030089251292193634826816200,18873999573379428010765524692400,58549129476841462064555821872,140904688207828479284226240,262130523557314467144180,373061908845736273800,398350746094195440,308679633138240,163803955770,53218620,7980],[-196685580945595679596417975888543789112497142165,-30989600991303375282101453252069210161170098910,-1802838803642129515754167400537478108013578462,-55812126835354487373815824842534058851360000,-1074778609454895308729789835690287441691750,-14027161719707618820701272509205378363500,-130812489036209391312056768211654238176,-902284791294188044516229030917480320,-4709465030089251292193634826816200,-18873999573379428010765524692400,-58549129476841462064555821872,-140904688207828479284226240,-262130523557314467144180,-373061908845736273800,-398350746094195440,-308679633138240,-163803955770,-53218620,-7980]] [196685580945595679596417975888543789112497142165,30989600991303375282101453252069210161170098910,1802838803642129515754167400537478108013578462,55812126835354487373815824842534058851360000,1074778609454895308729789835690287441691750,14027161719707618820701272509205378363500,130812489036209391312056768211654238176,902284791294188044516229030917480320,4709465030089251292193634826816200,18873999573379428010765524692400,58549129476841462064555821872,140904688207828479284226240,262130523557314467144180,373061908845736273800,398350746094195440,308679633138240,163803955770,53218620,7980],
   scaledWave 1097564991585972051958418869157666559339522991063040000000000000 [[5246049333682827560906129361,360992389554066788304038252,9220345558306311327520050,122752966712638500492540,979178393672859438630,5020069073079375744,17128366401274128,39310788728640,59957044290,58246760,32604,8],[-1777494495893653120832447368,-131719533635201958085514875,-3562651975137083169913000,-49696622543951312782710,-412312596170136501840,-2186658957602455050,-7685465704748832,-18109029681600,-28279027920,-28063750,-16016,-4],[-3468554837789174440073681993,-229272855918864830218523377,-5657693583169228157607050,-73056344168687187709830,-566865797502722936790,-2833410115476920694,-9442900696525296,-21201759047040,-31678016370,-30183010,-16588,-4]] [5246049333682827560906129361,360992389554066788304038252,9220345558306311327520050,122752966712638500492540,979178393672859438630,5020069073079375744,17128366401274128,39310788728640,59957044290,58246760,32604,8],
   scaledWave 2357923075494309239537126069428688369938990646260577164800000000000000 [[961876856375504835072,37095534539012902400,532345168333539200,3881283286406400,16142173217520,39897765600,57934800,45600,15],[478465302993039194607,21657872085679895800,350253261324940340,2812024525995720,12685904724570,33650367240,52021620,43320,15],[-961876856375504835072,-37095534539012902400,-532345168333539200,-3881283286406400,-16142173217520,-39897765600,-57934800,-45600,-15],[-478465302993039194607,-21657872085679895800,-350253261324940340,-2812024525995720,-12685904724570,-33650367240,-52021620,-43320,-15]] [961876856375504835072,37095534539012902400,532345168333539200,3881283286406400,16142173217520,39897765600,57934800,45600,15],
@@ -4501,16 +4835,17 @@ private def ws : List Wave := [
   scaledWave 329276348051943449869801442493023726073520852329981729795913294228645478400000000000000000 [[-5],[-5],[-4],[-4],[-3],[-3],[-1],[-1],[1],[1],[3],[3],[4],[4],[5],[5],[6],[6],[5],[5],[4],[4],[3],[3],[1],[1],[-1],[-1],[-3],[-3],[-4],[-4],[-5],[-5],[-6],[-6]] [6],
   scaledWave 51953024966559375582087006266247717189101902193773596520027225385965977600000000000000000 [[18],[17],[16],[15],[14],[13],[12],[11],[10],[9],[8],[7],[6],[5],[4],[3],[2],[1],[],[-1],[-2],[-3],[-4],[-5],[-6],[-7],[-8],[-9],[-10],[-11],[-12],[-13],[-14],[-15],[-16],[-17],[-18]] [18],
   scaledWave 49254633780623119925122653447709920243684559628307516368363761463564697600000000000000000 [[18],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[-18],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1],[-1],[1]] [18]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 71123691179219785171877111578493124831880504103276053635917271553387423334400000000000000000
+def C : ℕ := 71123691179219785171877111578493124831880504103276053635917271553387423334400000000000000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 38)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 38 C (principal p::ws)=true :=
-  PartitionFastWave.sound 38 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 38 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 37 PartitionWaveCap37.C C (by decide) _ _ PartitionWaveCap37.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 38 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 38 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
@@ -4527,10 +4862,10 @@ open PartitionWave PartitionDataLookup PartitionMassTransfer
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def p : List ℤ := [4959578561434678174887822452685973355713034254791937496008635854964655594720749415108374548065, 3334169829531784277762369753499263419026262323273784446812603432501437721833911636712395252300, 802053031756858232060603872052189060912953769359596659880785360746739786236654640693287408785, 98432871337188108776231825098046838608137682807784333105387688526582708483227406289852534000, 7357673037818215261010121856677634545550110351571926267186932667574838164733094305434090650, 371825654383050960715836020181693787654192623167763203361283818025384468722000851762314920, 13591019877937122927719736719104871020363015769728949242760386530846393171536684412718938, 376463477291832247465580154189671501338949121911319115858453933360840008831834870000000, 8173829945211902708877322690081232518873281174044657284725839249964806555081500125000, 142689027570594989619645572356971541612173463264528297278159374579712097935967500000, 2042402307990032276786057290019100434784213823311486331370455996373662128857685000, 24344636224722668456573671694951133780625035367065066458668496110240711430508000, 244661894299744051681192914843850024995756812844185082726999080562982363399100, 2094097189343936544397884343780750615786882681067569854138693431870733908400, 15390588572696754887779782966109986765700598938743755061859278322226676540, 97780142789161124349387727824837245660841152549492218213359876879288000, 539949083900060796148552322107474414040906256933501123427142979888450, 2602994735703220786164786903985598533767293794650731009030926176600, 10993221280881251015751910451759191308086435543096931915889743330, 40781599752214441062268246663385356356666507925260065326080000, 133143498119837518948997201806614930962526897677671678233600, 383010611448226095369103522106539408392128623514333184000, 971298552746165122672434391549759636552577254509004800, 2170982854629516021278784483669123432558048923520000, 4272815175819057295338921738830457558220954872000, 7392225005945770736395190139698496587565323520, 11212607913116317090324818125232407032623168, 14857142102810256388231044819830520648000, 17114490871787192517135446204915795400, 17031430955414362730695883487856800, 14522271346829913537609365359304, 10497065566924729843777584000, 6341790397190045010835050, 3141721170827305630200, 1242558027549517770, 377146168308000, 82463938700, 11559600, 780]
+def p : List ℤ := [4959578561434678174887822452685973355713034254791937496008635854964655594720749415108374548065, 3334169829531784277762369753499263419026262323273784446812603432501437721833911636712395252300, 802053031756858232060603872052189060912953769359596659880785360746739786236654640693287408785, 98432871337188108776231825098046838608137682807784333105387688526582708483227406289852534000, 7357673037818215261010121856677634545550110351571926267186932667574838164733094305434090650, 371825654383050960715836020181693787654192623167763203361283818025384468722000851762314920, 13591019877937122927719736719104871020363015769728949242760386530846393171536684412718938, 376463477291832247465580154189671501338949121911319115858453933360840008831834870000000, 8173829945211902708877322690081232518873281174044657284725839249964806555081500125000, 142689027570594989619645572356971541612173463264528297278159374579712097935967500000, 2042402307990032276786057290019100434784213823311486331370455996373662128857685000, 24344636224722668456573671694951133780625035367065066458668496110240711430508000, 244661894299744051681192914843850024995756812844185082726999080562982363399100, 2094097189343936544397884343780750615786882681067569854138693431870733908400, 15390588572696754887779782966109986765700598938743755061859278322226676540, 97780142789161124349387727824837245660841152549492218213359876879288000, 539949083900060796148552322107474414040906256933501123427142979888450, 2602994735703220786164786903985598533767293794650731009030926176600, 10993221280881251015751910451759191308086435543096931915889743330, 40781599752214441062268246663385356356666507925260065326080000, 133143498119837518948997201806614930962526897677671678233600, 383010611448226095369103522106539408392128623514333184000, 971298552746165122672434391549759636552577254509004800, 2170982854629516021278784483669123432558048923520000, 4272815175819057295338921738830457558220954872000, 7392225005945770736395190139698496587565323520, 11212607913116317090324818125232407032623168, 14857142102810256388231044819830520648000, 17114490871787192517135446204915795400, 17031430955414362730695883487856800, 14522271346829913537609365359304, 10497065566924729843777584000, 6341790397190045010835050, 3141721170827305630200, 1242558027549517770, 377146168308000, 82463938700, 11559600, 780]
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def ws : List Wave := [
+def ws : List Wave := [
   scaledWave 4871040957148224552010799263496655379892578125 [[198395469209801968975591776613268947197129490075,31847499846160869788214467946165613779438862980,1833907571602031245363170357081990281028376491,55436912301385722670101578255134861632690000,1034333168760444889864946895690461949450750,13014386408105586130921387604516457499320,116609011901467490070831674577002945598,770871017623812458941637839717200000,3849077838499677218944621309743000,14735649400727273959688149802400,43616214982869775584048326616,100062562647720588928740000,177316873304323881628500,240227205401732749200,244051434991384020,179844950376000,90722964150,28009800,3990],[-198395469209801968975591776613268947197129490075,-31847499846160869788214467946165613779438862980,-1833907571602031245363170357081990281028376491,-55436912301385722670101578255134861632690000,-1034333168760444889864946895690461949450750,-13014386408105586130921387604516457499320,-116609011901467490070831674577002945598,-770871017623812458941637839717200000,-3849077838499677218944621309743000,-14735649400727273959688149802400,-43616214982869775584048326616,-100062562647720588928740000,-177316873304323881628500,-240227205401732749200,-244051434991384020,-179844950376000,-90722964150,-28009800,-3990]] [198395469209801968975591776613268947197129490075,31847499846160869788214467946165613779438862980,1833907571602031245363170357081990281028376491,55436912301385722670101578255134861632690000,1034333168760444889864946895690461949450750,13014386408105586130921387604516457499320,116609011901467490070831674577002945598,770871017623812458941637839717200000,3849077838499677218944621309743000,14735649400727273959688149802400,43616214982869775584048326616,100062562647720588928740000,177316873304323881628500,240227205401732749200,244051434991384020,179844950376000,90722964150,28009800,3990],
   scaledWave 1206115375369200057097163592480952263010464825344000000000000 [[532596845387640869901069480216166,39717879508423518990539891940000,1108416653719964298986357991000,16262657413240907033406241200,144518737412561562795514770,837259695254192933923200,3290920944045038784480,8938541106725630400,16787945260506420,21400555176000,17667489840,8517600,1820],[-178708610060584962071400701580233,-14245143181958024633668306120185,-419907714821688842367856692000,-6450269394835010552459702050,-59617403083601219555583885,-357402568421196323895870,-1447805149384850496240,-4039547238466740000,-7772503157128710,-10127365298050,-8529240720,-4187820,-910],[-353888235327055907829668778635933,-25472736326465494356871585819815,-688508938898275456618501299000,-9812388018405896480946539150,-84901334328960343239930885,-479857126832996610027330,-1843115794660188288240,-4898993868258890400,-9015442103377710,-11273189877950,-9138249120,-4329780,-910]] [532596845387640869901069480216166,39717879508423518990539891940000,1108416653719964298986357991000,16262657413240907033406241200,144518737412561562795514770,837259695254192933923200,3290920944045038784480,8938541106725630400,16787945260506420,21400555176000,17667489840,8517600,1820],
   scaledWave 275876999832834181025843750123156539282861905612487528281600000000000000 [[1042722230801451459072,41081600336073024000,591960748257948800,4290475091011200,17622034145520,42810768000,60883200,46800,15],[354947019828341772000,10889679672671774800,122828783677236000,687951963190800,2117655540000,3641257200,3276000,1200],[-1042722230801451459072,-41081600336073024000,-591960748257948800,-4290475091011200,-17622034145520,-42810768000,-60883200,-46800,-15],[-354947019828341772000,-10889679672671774800,-122828783677236000,-687951963190800,-2117655540000,-3641257200,-3276000,-1200]] [1042722230801451459072,41081600336073024000,591960748257948800,4290475091011200,17622034145520,42810768000,60883200,46800,15],
@@ -4569,16 +4904,17 @@ private def ws : List Wave := [
   scaledWave 6078503921087446943104179733150982911124922556671510792843185370158019379200000000000000000 [[-39],[-40],[-23],[-25],[-9],[-12],[3],[-1],[13],[8],[21],[15],[27],[20],[31],[23],[33],[24],[33],[23],[31],[20],[27],[15],[21],[8],[13],[-1],[3],[-12],[-9],[-25],[-23],[-40],[-39],[-57],[-57]] [57],
   scaledWave 5762792152332905031239350453382060668511093476511979415098560091237069619200000000000000000 [[9],[10],[9],[10],[9],[10],[9],[10],[9],[10],[9],[10],[9],[10],[9],[10],[9],[10],[9],[-9],[-10],[-9],[-10],[-9],[-10],[-9],[-10],[-9],[-10],[-9],[-10],[-9],[-10],[-9],[-10],[-9],[-10],[-9]] [10],
   scaledWave 5471053167632291167067470121422548063990808007944311818147482427183647948800000000000000000 [[24],[1],[1],[-2],[1],[1],[-2],[1],[1],[-2],[1],[1],[-2],[-12],[1],[-2],[1],[1],[-2],[1],[1],[-2],[1],[1],[-2],[1],[-12],[-2],[1],[1],[-2],[1],[1],[-2],[1],[1],[-2],[1],[1]] [24]]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private def C : ℕ := 8321471867968714865109622054683695605330018980083298275402320771746328530124800000000000000000
+def C : ℕ := 8321471867968714865109622054683695605330018980083298275402320771746328530124800000000000000000
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem valid : (principal p::ws).all (fun w => w.valid 39)=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem values : samples 39 C (principal p::ws)=true :=
-  PartitionFastWave.sound 39 (by decide) C _ (by decide +kernel)
+theorem eqModel : ∀ n,(C:ℤ)*PartitionPeriod.q 39 n=waves (principal p::ws) n :=
+  PartitionWaveLinks.advance 38 PartitionWaveCap38.C C (by decide) _ _ PartitionWaveCap38.eqModel (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 4000000 in
+private theorem values : samples 39 C (principal p::ws)=true := PartitionWaveLinks.samples_of_model 39 (C:ℤ) (principal p::ws) eqModel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
