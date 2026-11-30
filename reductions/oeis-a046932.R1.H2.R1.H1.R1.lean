@@ -47,7 +47,6 @@ theorem linearization_reflects_dvd (divisor dividend : (ZMod 2)[X]) (nonconstant
       rcases cases with rfl | rfl
       · simp [lift_zero]
       · simpa only [monomial_one_right_eq_X_pow] using monic_shift index
-a
   have coefficient (word : (ZMod 2)[X]) (index : ℕ) : (lift word).coeff (2 ^ index) = word.coeff index := by
     induction word using Polynomial.induction_on' with
     | add left right ih_left ih_right => rw [additive, coeff_add, coeff_add, ih_left, ih_right]
