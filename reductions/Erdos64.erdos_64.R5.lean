@@ -7,6 +7,10 @@ import Mathlib
 The degree count formalizes Ducoffe and Dumitru, arXiv:2609.28594,
 Lemma 3.5 and Theorem 3.7. The cubic bipartite case uses parity of
 neighborhood counts, length doubling, and completion by a bridge.
+The quotient coloring gives an expansion inequality for independent sets.
+Chevalley–Warning supplies the cut inequality for arbitrary vertex sets.
+The local criticality and cycle helpers also draw on project PRs 466, 28718,
+and 37036.
 -/
 
 /-
@@ -1842,6 +1846,680 @@ theorem strict_cut {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V) 
 
 end Erdos64Cut
 
+/- Independent sets expand by at least three neighbors in the relevant range
+in a minimum-order cubic counterexample to Erdős–Gyárfás. -/
+namespace Erdos64Expansion
+open SimpleGraph Finset Erdos64Parity
+open scoped Classical
+universe u
+
+theorem independent_expansion_of_smaller_cubic {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (cubic : ∀ v, G.degree v = 3)
+    (bad : ¬ ∃ k : ℕ, 2 ≤ k ∧ cycleGraph (2^k) ⊑ G)
+    (small : ∀ (W : Type u) [Fintype W] (Q : SimpleGraph W) [DecidableRel Q.Adj],
+      Fintype.card W < Fintype.card V → Nonempty W → (∀ w, Q.degree w = 3) →
+      ∃ k : ℕ, 2 ≤ k ∧ cycleGraph (2^k) ⊑ Q)
+    (S : Finset V) (indep : G.IsIndepSet (S : Set V)) (two : 2 ≤ S.card)
+    (half : 2 * S.card < Fintype.card V) : S.card + 3 ≤ (S.biUnion (fun v => G.neighborFinset v)).card := by
+  classical
+  let incidenceGraph {L R : Type u} (rel : L → R → Prop) : SimpleGraph (L ⊕ R) := {
+    Adj
+      | .inl l, .inr r => rel l r
+      | .inr r, .inl l => rel l r
+      | _, _ => False
+    symm := ⟨fun x y => by cases x <;> cases y <;> exact id⟩
+    loopless := ⟨fun x => by cases x <;> exact id⟩ }
+
+  let syndrome {L R : Type u} [Fintype R] (a : L → R → Prop) [DecidableRel a] (S : Finset L) : Finset R :=
+    univ.filter (fun r => Odd ((S.filter (fun l => a l r)).card))
+
+  let addLeaves {A B D : Type u} (b : A → B → Prop) (owner : D → A)
+      (x : A) : B ⊕ D → Prop := Sum.elim (b x) (fun d => x = owner d)
+
+  let CubicWitness (limit : ℕ) : Prop :=
+    ∃ (W : Type u) (_ : Fintype W) (Q : SimpleGraph W) (_ : DecidableRel Q.Adj),
+      Nonempty W ∧ Fintype.card W ≤ limit ∧ (∀ x, Q.degree x = 3) ∧
+        (∀ k : ℕ, 2 ≤ k → ¬cycleGraph (2^k) ⊑ Q)
+
+  -- An injective incidence map which hits no singleton has a two-dimensional quotient.
+  have binary (x : ZMod 2) : x = 0 ∨ x = 1 := by
+    decide +revert
+
+  have self_add_zero {Q : Type u} [AddCommGroup Q] [Module (ZMod 2) Q] (x : Q) :
+      x + x = 0 := by
+    rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 by decide, zero_smul]
+
+  have triple_injective {R Q : Type u} [AddCommGroup Q] [Module (ZMod 2) Q]
+      (N : Finset R) (hN : N.card = 3) (v : R → Q) (hnz : ∀ r, v r ≠ 0)
+      (hzero : ∑ r ∈ N, v r = 0) : Set.InjOn v (N : Set R) := by
+    classical
+    intro r hr s hs eq
+    by_contra ne
+    have hcard : ((N.erase r).erase s).card = 1 := by
+      rw [card_erase_of_mem (mem_erase.mpr ⟨Ne.symm ne, hs⟩), card_erase_of_mem hr, hN]
+    obtain ⟨t, ht⟩ := card_eq_one.mp hcard
+    have h1 := sum_erase_add N v hr
+    have h2 := sum_erase_add (N.erase r) v (mem_erase.mpr ⟨Ne.symm ne, hs⟩)
+    rw [ht, sum_singleton] at h2
+    rw [← h2, hzero, eq, add_assoc, self_add_zero, add_zero] at h1
+    exact hnz t h1
+
+  have small_syndrome_or_rainbow {L R : Type u} [Fintype L] [Fintype R]
+      (a : L → R → Prop) [DecidableRel a]
+      (hleft : ∀ l, ((univ : Finset R).filter (a l)).card = 3)
+      (hsize : 2 ≤ Fintype.card L) (hcard : Fintype.card R ≤ Fintype.card L + 2) :
+      (∃ S : Finset L, S.Nonempty ∧
+        (syndrome a S = ∅ ∨ ∃ r, syndrome a S = {r})) ∨
+      (∃ color : R → Fin 3, Fintype.card R = Fintype.card L + 2 ∧
+        ∀ l i, ∃! r, a l r ∧ color r = i) := by
+    classical
+    by_cases hsmall : ∃ S : Finset L, S.Nonempty ∧
+        (syndrome a S = ∅ ∨ ∃ r, syndrome a S = {r})
+    · exact Or.inl hsmall
+    right
+    let B : (L → ZMod 2) →ₗ[ZMod 2] (R → ZMod 2) :=
+      { toFun := fun w r => ∑ l ∈ univ.filter (fun l => a l r), w l
+        map_add' := by
+          intro w z
+          ext r
+          simp [Finset.sum_add_distrib]
+        map_smul' := by
+          intro c w
+          ext r
+          simp [Finset.mul_sum] }
+    let selection (w : L → ZMod 2) : Finset L := univ.filter (fun l => w l ≠ 0)
+    have coordinate (w : L → ZMod 2) (r : R) :
+        B w r = (((selection w).filter (fun l => a l r)).card : ZMod 2) := by
+      change (∑ l ∈ univ.filter (fun l => a l r), w l) = _
+      rw [← sum_filter_of_ne (p := fun l => w l ≠ 0) (fun _ _ hn => hn)]
+      have filters : (univ.filter (fun l => a l r)).filter (fun l => w l ≠ 0) =
+          (selection w).filter (fun l => a l r) := by
+        ext l
+        simp only [selection, mem_filter, mem_univ, true_and]
+        exact and_comm
+      rw [filters]
+      calc
+        _ = ∑ _l ∈ (selection w).filter (fun l => a l r), (1 : ZMod 2) := by
+          apply sum_congr rfl
+          intro l hl
+          exact (binary (w l)).resolve_left (mem_filter.mp (mem_filter.mp hl).1).2
+        _ = _ := by simp
+    have memSyndrome (w : L → ZMod 2) (r : R) :
+        r ∈ syndrome a (selection w) ↔ B w r ≠ 0 := by
+      simp only [coordinate, ne_eq, ZMod.natCast_eq_zero_iff,
+        syndrome, mem_filter, mem_univ, true_and,
+        ← even_iff_two_dvd, Nat.not_even_iff_odd]
+    have sel_nonempty (w : L → ZMod 2) (hn : w ≠ 0) : (selection w).Nonempty := by
+      obtain ⟨l, hl⟩ := Function.ne_iff.mp hn
+      exact ⟨l, mem_filter.mpr ⟨mem_univ _, hl⟩⟩
+    have inj : Function.Injective B := by
+      apply (LinearMap.ker_eq_bot).mp
+      rw [Submodule.eq_bot_iff]
+      intro w hw
+      by_contra hn
+      apply hsmall
+      refine ⟨selection w, sel_nonempty w hn, Or.inl ?_⟩
+      apply eq_empty_iff_forall_notMem.mpr
+      intro r hr
+      exact (memSyndrome w r).mp hr
+        (congrFun (LinearMap.mem_ker.mp hw) r)
+    let E (r : R) : R → ZMod 2 := Pi.single r 1
+    let Q := (R → ZMod 2) ⧸ B.range
+    let q : (R → ZMod 2) →ₗ[ZMod 2] Q := B.range.mkQ
+    let label (r : R) : Q := q (E r)
+    have nonzero (r : R) : label r ≠ 0 := by
+      intro h
+      obtain ⟨w, hw⟩ : E r ∈ B.range := (Submodule.Quotient.mk_eq_zero B.range).mp h
+      have hn : w ≠ 0 := by
+        intro he
+        rw [he, map_zero] at hw
+        have hz := congrFun hw r
+        simp [E] at hz
+      apply hsmall
+      refine ⟨selection w, sel_nonempty w hn, Or.inr ⟨r, ?_⟩⟩
+      ext s
+      rw [memSyndrome, hw, mem_singleton]
+      by_cases hs : s = r <;> simp [E, hs]
+    let N (l : L) := univ.filter (a l)
+    have label_sum (l : L) : ∑ r ∈ N l, label r = 0 := by
+      change (∑ r ∈ N l, q (E r)) = 0
+      rw [← map_sum]
+      have h : ∑ r ∈ N l, E r = B (Pi.single l 1) := by
+        ext r
+        rw [Finset.sum_apply]
+        change (∑ s ∈ N l, E s r) = ∑ j ∈ univ.filter (fun j => a j r), Pi.single l 1 j
+        by_cases ha : a l r
+        · rw [sum_eq_single r, sum_eq_single l]
+          · simp [E]
+          · intro j _ hj
+            simp [hj]
+          · exact fun h => (h (mem_filter.mpr ⟨mem_univ _, ha⟩)).elim
+          · intro s _ hs
+            simp [E, Ne.symm hs]
+          · exact fun h => (h (mem_filter.mpr ⟨mem_univ _, ha⟩)).elim
+        · rw [sum_eq_zero, sum_eq_zero]
+          · intro j hj
+            have ne : j ≠ l := fun he => ha (he ▸ (mem_filter.mp hj).2)
+            simp [ne]
+          · intro s hs
+            have ne : r ≠ s := fun he => ha (he ▸ (mem_filter.mp hs).2)
+            simp [E, ne]
+      rw [h]
+      exact (Submodule.Quotient.mk_eq_zero B.range).mpr ⟨_, rfl⟩
+    have injects (l : L) : Set.InjOn label (N l : Set R) :=
+      triple_injective (N l) (hleft l) label nonzero (label_sum l)
+    let : Finite Q := Finite.of_surjective q B.range.mkQ_surjective
+    let : Fintype Q := Fintype.ofFinite Q
+    let Qnz := {v : Q // v ≠ 0}
+    let colors (l : L) (r : N l) : Qnz := ⟨label r, nonzero r⟩
+    have colors_inj (l : L) : Function.Injective (colors l) := by
+      intro r s eq
+      exact Subtype.ext (injects l r.property s.property (congrArg Subtype.val eq))
+    have dimsum := B.range.finrank_quotient_add_finrank
+    have dimrange : Module.finrank (ZMod 2) B.range = Fintype.card L := by
+      rw [← (LinearEquiv.ofInjective B inj).finrank_eq, Module.finrank_pi]
+    rw [dimrange, Module.finrank_pi] at dimsum
+    change Module.finrank (ZMod 2) Q + Fintype.card L = Fintype.card R at dimsum
+    have dimle : Module.finrank (ZMod 2) Q ≤ 2 := by omega
+    have cardQ : Fintype.card Q = 2 ^ Module.finrank (ZMod 2) Q := by
+      rw [Module.card_eq_pow_finrank (K := ZMod 2) (V := Q), ZMod.card 2]
+    have cardEq : Fintype.card Qnz = Fintype.card Q - 1 := by
+      change Fintype.card {v : Q // ¬ v = 0} = _
+      rw [Fintype.card_subtype_compl]
+      congr 1
+    obtain ⟨l₀⟩ : Nonempty L := Fintype.card_pos_iff.mp (by omega)
+    have Ncard (l : L) : (N l).card = 3 := hleft l
+    have card3 : 3 ≤ Fintype.card Qnz := by
+      simpa only [Fintype.card_coe, Ncard l₀] using
+        (Fintype.card_le_of_injective (colors l₀) (colors_inj l₀))
+    have card4 : Fintype.card Q ≤ 4 := by
+      rw [cardQ]
+      exact Nat.pow_le_pow_right (by decide) dimle
+    have dim2 : Module.finrank (ZMod 2) Q = 2 := by
+      have hlt : Module.finrank (ZMod 2) Q < 2 → Fintype.card Q ≤ 2 := by
+        intro hh
+        rw [cardQ]
+        exact Nat.pow_le_pow_right (by decide) (show Module.finrank (ZMod 2) Q ≤ 1 by omega)
+      omega
+    have exact3 : Fintype.card Qnz = 3 := by omega
+    let c := Fintype.equivFinOfCardEq exact3
+    let color (r : R) := c ⟨label r, nonzero r⟩
+    refine ⟨color, by omega, ?_⟩
+    intro l i
+    have surj : Function.Surjective (colors l) :=
+      ((Fintype.bijective_iff_injective_and_card _).mpr
+        ⟨colors_inj l, by rw [Fintype.card_coe, exact3, Ncard]⟩).2
+    obtain ⟨r, hr⟩ := surj (c.symm i)
+    refine ⟨r, ⟨(mem_filter.mp r.property).2, ?_⟩, ?_⟩
+    · change c (colors l r) = i
+      rw [hr, Equiv.apply_symm_apply]
+    · intro s hs
+      have hcolor : colors l (⟨s, mem_filter.mpr ⟨mem_univ _, hs.1⟩⟩ : N l) = colors l r := by
+        apply c.injective
+        have hcolor_r : c (colors l r) = i := by rw [hr, Equiv.apply_symm_apply]
+        exact hs.2.trans hcolor_r.symm
+      exact congrArg Subtype.val (colors_inj l hcolor)
+
+  -- A selection with at most one odd right vertex contracts to a cubic graph,
+  -- possibly after doubling across the unique degree defect.
+  have cubic_of_small_syndrome {L : Type u} {R : Type u} [Fintype L] [Fintype R] [Nonempty L]
+      (rel chosen : L → R → Prop) [DecidableRel rel] [DecidableRel chosen]
+      (within : ∀ l r, chosen l r → rel l r)
+      (smallSyndrome : ∃ S : Finset L, S.Nonempty ∧ (syndrome chosen S).card ≤ 1)
+      (left : ∀ l, (univ.filter (chosen l)).card = 3)
+      (right : ∀ r, (univ.filter (fun l => chosen l r)).card ≤ 3)
+      (bad : ∀ k : ℕ, 2 ≤ k → ¬ cycleGraph (2 ^ k) ⊑ incidenceGraph rel) :
+      ∃ (W : Type u) (_ : Fintype W) (Q : SimpleGraph W) (_ : DecidableRel Q.Adj),
+        Nonempty W ∧ Fintype.card W ≤ 2 * Fintype.card L ∧
+        (∀ x, Q.degree x = 3) ∧ (∀ k : ℕ, 2 ≤ k → ¬ cycleGraph (2 ^ k) ⊑ Q) := by
+    classical
+    obtain ⟨S, someS, atMost⟩ := smallSyndrome
+    let hits (r : R) := S.filter (fun l => chosen l r)
+    have bound (r : R) : (hits r).card ≤ 3 :=
+      (card_le_card (filter_subset_filter _ (subset_univ S))).trans (right r)
+    have included (r : R) : hits r ⊆ S.filter (fun l => rel l r) := by
+      intro l hl
+      exact mem_filter.mpr ⟨(mem_filter.mp hl).1, within l r (mem_filter.mp hl).2⟩
+    have no4 : ¬ cycleGraph 4 ⊑ incidenceGraph rel := bad 2 (by decide)
+    have cardS : Fintype.card S ≤ Fintype.card L :=
+      Fintype.card_le_of_injective (fun s : S => s.val) Subtype.val_injective
+    have noDyadic {W : Type u} (Q : SimpleGraph W)
+        (lift : ∀ m, 3 ≤ m → cycleGraph m ⊑ Q → cycleGraph (2 * m) ⊑ incidenceGraph rel)
+        (k : ℕ) (hk : 2 ≤ k) (hcycle : cycleGraph (2 ^ k) ⊑ Q) : False := by
+      have hm : 3 ≤ 2 ^ k := (by decide : 3 ≤ 2 ^ 2).trans (Nat.pow_le_pow_right (by decide) hk)
+      apply bad (k + 1) (by omega)
+      rw [pow_succ, Nat.mul_comm]
+      exact lift _ hm hcycle
+    by_cases noOdd : syndrome chosen S = ∅
+    · have even (r : R) : Even (hits r).card := by
+        apply Nat.not_odd_iff_even.mp
+        intro odd
+        have member : r ∈ syndrome chosen S := mem_filter.mpr ⟨mem_univ _, odd⟩
+        rw [noOdd] at member
+        exact notMem_empty _ member
+      obtain ⟨Q, count, lift⟩ := contract_pairs rel (incidenceGraph rel) ⟨Sum.inl, Sum.inl_injective⟩
+        ⟨Sum.inr, Sum.inr_injective⟩ (fun _ _ h => by cases h) (fun _ _ h => h) no4 S hits included
+        (fun r h => card_two_of_even _ h (bound r) (even r))
+      have degree (x : S) : Q.degree x = 3 := by
+        rw [count, ← left x.val]
+        congr 1
+        ext r
+        simp [hits, x.property]
+      refine ⟨S, inferInstance, Q, fun _ _ => Classical.propDecidable _, ?_, ?_, degree, noDyadic Q lift⟩
+      · exact ⟨⟨someS.choose, someS.choose_spec⟩⟩
+      · omega
+    · obtain ⟨r₀, hr₀⟩ := nonempty_iff_ne_empty.mpr noOdd
+      have odd : Odd (hits r₀).card := (mem_filter.mp hr₀).2
+      have even (r : R) (hr : r ≠ r₀) : Even (hits r).card := by
+        apply Nat.not_odd_iff_even.mp
+        intro h
+        have member : r ∈ syndrome chosen S := mem_filter.mpr ⟨mem_univ _, h⟩
+        exact hr ((Finset.card_le_one.mp atMost) r member r₀ hr₀)
+      have oddSize : 0 < (hits r₀).card ∧ ((hits r₀).card = 1 ∨ (hits r₀).card = 3) := by
+        obtain ⟨k, hk⟩ := odd
+        have h := bound r₀
+        omega
+      obtain ⟨w, hw⟩ := card_pos.mp oddSize.1
+      let z : S := ⟨w, (mem_filter.mp hw).1⟩
+      let pairs (r : R) := if r = r₀ then (hits r).erase w else hits r
+      have pairsSubset (r : R) : pairs r ⊆ hits r := by
+        by_cases h : r = r₀
+        · simpa only [pairs, if_pos h] using (erase_subset w (hits r))
+        · simp [pairs, h]
+      have pairSize (r : R) (hn : (pairs r).Nonempty) : (pairs r).card = 2 := by
+        by_cases h : r = r₀
+        · subst r
+          have hp := card_pos.mpr hn
+          simp only [pairs, if_pos rfl, card_erase_of_mem hw] at hp ⊢
+          have h := oddSize.2
+          omega
+        · have ne : (hits r).Nonempty := by simpa only [pairs, if_neg h] using hn
+          simpa only [pairs, if_neg h] using card_two_of_even _ ne (bound r) (even r h)
+      obtain ⟨Q, count, lift⟩ := contract_pairs rel (incidenceGraph rel) ⟨Sum.inl, Sum.inl_injective⟩
+        ⟨Sum.inr, Sum.inr_injective⟩ (fun _ _ h => by cases h) (fun _ _ h => h) no4 S pairs
+        (fun r => (pairsSubset r).trans (included r)) pairSize
+      have pair_mem (x : S) (r : R) :
+          x.val ∈ pairs r ↔ chosen x.val r ∧ (r ≠ r₀ ∨ x.val ≠ w) := by
+        by_cases h : r = r₀ <;> simp [pairs, hits, h, x.property, and_comm]
+      have countedRoot : univ.filter (fun r => z.val ∈ pairs r) =
+          (univ.filter (chosen w)).erase r₀ := by
+        ext r
+        simp only [mem_filter, mem_univ, true_and, mem_erase, pair_mem]
+        simp [z, and_comm]
+      have rootDegree : Q.degree z = 2 := by
+        rw [count, countedRoot, card_erase_of_mem (mem_filter.mpr ⟨mem_univ _, (mem_filter.mp hw).2⟩),
+          left]
+      have other (x : S) (hx : x ≠ z) : Q.degree x = 3 := by
+        have ne : x.val ≠ w := fun h => hx (Subtype.ext h)
+        have counted : univ.filter (fun r => x.val ∈ pairs r) = univ.filter (chosen x.val) := by
+          ext r
+          simp [pair_mem, ne]
+        rw [count, counted, left]
+      obtain ⟨H, degree, carry⟩ := Erdos64Double.complete_defect Q z rootDegree other
+      refine ⟨S ⊕ S, inferInstance, H, fun _ _ => Classical.propDecidable _, ⟨Sum.inl z⟩, ?_,
+        degree, noDyadic H (fun m hm c => lift m hm (carry m hm c))⟩
+      rw [Fintype.card_sum]
+      omega
+
+  -- Interleave distinct right witnesses to lift every projected cycle.
+  have lift_edge_witnesses {X Y Z : Type u} {F : SimpleGraph X} {G : SimpleGraph Z}
+      (front : X → Z) (back : Y → Z) (hf : Function.Injective front) (hb : Function.Injective back)
+      (apart : ∀ x y, front x ≠ back y) (hit : X → Y → Prop)
+      (edge : ∀ {x z}, F.Adj x z → ∃ y, hit x y ∧ hit z y)
+      (atMost : ∀ {x z y}, F.Adj x z → hit x y → hit z y → ∀ w, hit w y → w = x ∨ w = z)
+      (adj : ∀ x y, hit x y → G.Adj (front x) (back y)) :
+      ∀ m, 3 ≤ m → cycleGraph m ⊑ F → cycleGraph (2*m) ⊑ G := by
+    intro m hm hc
+    obtain ⟨c⟩ := hc
+    let : NeZero m := ⟨by omega⟩
+    have step (i : Fin m) : F.Adj (c i) (c (i+1)) := by
+      apply c.toHom.map_rel'
+      apply cycleGraph_adj'.mpr
+      right
+      simp [Nat.mod_eq_of_lt (show 1 < m by omega)]
+    choose mid hfirst hsecond using fun i => edge (step i)
+    have midInj : Function.Injective mid := by
+      intro i j e
+      have contains (x : X) (hx : hit x (mid j)) : x = c i ∨ x = c (i+1) :=
+        atMost (step i) (e ▸ hfirst i) (e ▸ hsecond i) x hx
+      rcases contains (c j) (hfirst j) with e1 | e1
+      · exact (c.injective e1).symm
+      · have jnext : j = i+1 := c.injective e1
+        rcases contains (c (j+1)) (hsecond j) with e2 | e2
+        · have e3 : j+1 = i := c.injective e2
+          have twozero : (1 : Fin m)+1 = 0 := add_left_cancel
+            (show i+(1+1) = i+0 by rw [← add_assoc, ← jnext, e3, add_zero])
+          have bad : (2 : ℕ) = 0 := by
+            simpa only [Fin.val_add, Fin.val_one', Fin.val_zero, Nat.mod_eq_of_lt (show 1 < m by omega),
+              Nat.mod_eq_of_lt (show 1+1 < m by omega)] using congrArg Fin.val twozero
+          exact (by decide : ¬ (2 : ℕ) = 0) bad |>.elim
+        · exact (add_right_cancel (c.injective e2)).symm
+    exact interleave_cycle G hm (fun i => front (c i)) (back ∘ mid)
+      (hf.comp c.injective) (hb.comp midInj) (fun i j => apart (c i) (mid j))
+      (fun i => adj _ _ (hfirst i)) (fun i => (adj _ _ (hsecond i)).symm)
+
+  have strip_leaves {A B D : Type u} (b : A → B → Prop) (owner : D → A)
+      {m : ℕ} (hm : 3 ≤ m) (hc : cycleGraph m ⊑ incidenceGraph (addLeaves b owner)) :
+      cycleGraph m ⊑ incidenceGraph b := by
+    classical
+    obtain ⟨c⟩ := hc
+    let inc : A ⊕ B → A ⊕ (B ⊕ D) := Sum.map id Sum.inl
+    have only (d : D) {z} (h : (incidenceGraph (addLeaves b owner)).Adj
+        (Sum.inr (Sum.inr d)) z) : z = Sum.inl (owner d) := by
+      cases z with
+      | inl x => exact congrArg Sum.inl h
+      | inr y => exact h.elim
+    have inside (i : Fin m) : ∃ x, inc x = c i := by
+      cases h : c i with
+      | inl x => exact ⟨Sum.inl x, rfl⟩
+      | inr z =>
+        cases z with
+        | inl y => exact ⟨Sum.inr y, rfl⟩
+        | inr d =>
+          have two : (cycleGraph m).degree i = 2 := by
+            obtain ⟨n, hn⟩ := Nat.exists_eq_add_of_le hm
+            rw [Nat.add_comm] at hn
+            subst m
+            exact cycleGraph_degree_three_le
+          obtain ⟨j, hj, k, hk, diff⟩ := Finset.one_lt_card.mp
+            (show 1 < ((cycleGraph m).neighborFinset i).card by rw [card_neighborFinset_eq_degree, two]; decide)
+          have hj' := c.toHom.map_rel' (((cycleGraph m).mem_neighborFinset _ _).mp hj)
+          have hk' := c.toHom.map_rel' (((cycleGraph m).mem_neighborFinset _ _).mp hk)
+          change (incidenceGraph (addLeaves b owner)).Adj (c i) (c j) at hj'
+          change (incidenceGraph (addLeaves b owner)).Adj (c i) (c k) at hk'
+          rw [h] at hj' hk'
+          exact (diff (c.injective ((only d hj').trans (only d hk').symm))).elim
+    choose f hf using inside
+    refine ⟨⟨⟨f, ?_⟩, ?_⟩⟩
+    · intro i j h
+      have old := c.toHom.map_rel' h
+      change (incidenceGraph (addLeaves b owner)).Adj (c i) (c j) at old
+      rw [← hf i, ← hf j] at old
+      cases hi : f i <;> cases hj : f j <;> rw [hi, hj] at old <;> exact old
+    · intro i j h
+      exact c.injective ((hf i).symm.trans ((congrArg inc h).trans (hf j)))
+
+  have projection_lifts {L R A B : Type u} (a : L → R → Prop)
+      (f : L → A) (g : L → B) (p : A → R) (q : B → R)
+      (hp : Function.Injective p) (hq : Function.Injective q)
+      (sep : ∀ x y, p x ≠ q y) (hf : ∀ l, a l (p (f l))) (hg : ∀ l, a l (q (g l))) :
+      ∀ m, 3 ≤ m → cycleGraph m ⊑ incidenceGraph (fun x y => ∃ l, f l = x ∧ g l = y) →
+        cycleGraph (2*m) ⊑ incidenceGraph a := by
+    let label : A ⊕ B → R := Sum.elim p q
+    have injective : Function.Injective label := by
+      rintro (x | x) (y | y) h
+      · exact congrArg Sum.inl (hp h)
+      · exact (sep _ _ h).elim
+      · exact (sep _ _ h.symm).elim
+      · exact congrArg Sum.inr (hq h)
+    let hit (z : A ⊕ B) (l : L) : Prop := Sum.elim (fun x => f l = x) (fun y => g l = y) z
+    apply lift_edge_witnesses (fun z => Sum.inr (label z)) Sum.inl
+      (Sum.inr_injective.comp injective) Sum.inl_injective (fun _ _ h => by cases h) hit
+    · rintro (x | x) (y | y) h
+      · exact h.elim
+      · exact h
+      · exact h.imp (fun _ h' => h'.symm)
+      · exact h.elim
+    · rintro (x | x) (y | y) l e hx hy (z | z) hz
+      · exact e.elim
+      · exact e.elim
+      · exact Or.inl (congrArg Sum.inl (hz.symm.trans hx))
+      · exact Or.inr (congrArg Sum.inr (hz.symm.trans hy))
+      · exact Or.inr (congrArg Sum.inl (hz.symm.trans hy))
+      · exact Or.inl (congrArg Sum.inr (hz.symm.trans hx))
+      · exact e.elim
+      · exact e.elim
+    · rintro (x | x) l h
+      · exact (show f l = x from h) ▸ hf l
+      · exact (show g l = x from h) ▸ hg l
+
+  have projected_degree {L A B : Type u} [Fintype L] [Fintype A] [Fintype B]
+      (f : L → A) (g : L → B) (pair : Function.Injective (fun l => (f l, g l))) (x : A) :
+      (univ.filter (fun y => ∃ l, f l = x ∧ g l = y)).card =
+        (univ.filter (fun l => f l = x)).card := by
+    classical
+    symm
+    apply Finset.card_bij (fun l _ => g l)
+    · intro l h
+      exact mem_filter.mpr ⟨mem_univ _, l, (mem_filter.mp h).2, rfl⟩
+    · intro l hl l' hl' e
+      exact pair (Prod.ext ((mem_filter.mp hl).2.trans (mem_filter.mp hl').2.symm) e)
+    · intro y hy
+      obtain ⟨l, hl, e⟩ := (mem_filter.mp hy).2
+      exact ⟨l, mem_filter.mpr ⟨mem_univ _, hl⟩, e⟩
+
+  -- Fill the missing left incidences by attaching fresh degree-one right vertices.
+  have pad_projection {A B : Type u} [Fintype A] [Fintype B]
+      (b : A → B → Prop)
+      (left : ∀ x, (univ.filter (b x)).card ≤ 3)
+      (right : ∀ y, (univ.filter (fun x => b x y)).card ≤ 3) :
+      ∃ (R' : Type u) (_ : Fintype R') (a' : A → R' → Prop) (_ : DecidableRel a'),
+        (∀ x, (univ.filter (a' x)).card = 3) ∧
+        (∀ y, (univ.filter (fun x => a' x y)).card ≤ 3) ∧
+        Fintype.card R' + ∑ x, (univ.filter (b x)).card =
+          Fintype.card B + 3 * Fintype.card A ∧
+        (∀ m, 3 ≤ m → cycleGraph m ⊑ incidenceGraph a' → cycleGraph m ⊑ incidenceGraph b) := by
+    classical
+    let d (x : A) := (univ.filter (b x)).card
+    let D := (x : A) × Fin (3 - d x)
+    let own : D → A := Sigma.fst
+    let a' := addLeaves b own
+    refine ⟨B ⊕ D, inferInstance, a', fun _ _ => Classical.propDecidable _, ?_, ?_, ?_,
+      fun _ hm hc => strip_leaves b own hm hc⟩
+    · intro x
+      have fiber : Fintype.card {l : D // x = own l} = 3 - d x := by
+        let e : {l : D // x = own l} ≃ Fin (3 - d x) := {
+          toFun := fun ⟨⟨_, t⟩, h⟩ => h.symm ▸ t
+          invFun := fun t => ⟨⟨x, t⟩, rfl⟩
+          left_inv := by rintro ⟨⟨y,t⟩, h⟩; change x = y at h; subst y; rfl
+          right_inv := fun _ => rfl }
+        exact (Fintype.card_congr e).trans (Fintype.card_fin _)
+      have count := Fintype.card_congr (Equiv.subtypeSum (p := a' x))
+      rw [Fintype.card_sum] at count
+      have old : Fintype.card {y : B // a' x (.inl y)} = d x := by
+        change Fintype.card {y : B // b x y} = _
+        exact Fintype.card_subtype _
+      rw [old, show Fintype.card {z : D // a' x (.inr z)} = _ from fiber,
+        Fintype.card_subtype] at count
+      exact count.trans (Nat.add_sub_of_le (left x))
+    · rintro (y | l)
+      · exact right y
+      · change (univ.filter (fun x => x = own l)).card ≤ 3
+        rw [show univ.filter (fun x : A => x = own l) = {own l} by ext; simp]
+        simp
+    · change Fintype.card (B ⊕ D) + ∑ x, d x = _
+      rw [Fintype.card_sum]
+      have total : Fintype.card D + ∑ x, d x = 3 * Fintype.card A := by
+        change Fintype.card ((x : A) × Fin (3 - d x)) + ∑ x, d x = _
+        simp only [Fintype.card_sigma, Fintype.card_fin, ← sum_add_distrib]
+        calc
+          _ = ∑ _x : A, 3 := sum_congr rfl (fun x _ => Nat.sub_add_cancel (left x))
+          _ = _ := by simp [Nat.mul_comm]
+      omega
+
+  -- Project onto the smallest color class and one other. After completion by
+  -- leaves, the new right part still has at most two excess vertices.
+  have rainbow_step {L R : Type u} [Fintype L] [Fintype R] (a : L → R → Prop)
+      [DecidableRel a] (right : ∀ r, (univ.filter (fun l => a l r)).card ≤ 3)
+      (hsize : 2 ≤ Fintype.card L) (color : R → Fin 3)
+      (total : Fintype.card R = Fintype.card L + 2)
+      (rainbow : ∀ l i, ∃! r, a l r ∧ color r = i)
+      (no4 : ¬cycleGraph 4 ⊑ incidenceGraph a) :
+      ∃ (A B : Type u) (_ : Fintype A) (_ : Fintype B) (b : A → B → Prop) (_ : DecidableRel b),
+        2 ≤ Fintype.card A ∧ Fintype.card A < Fintype.card L ∧
+        Fintype.card B ≤ Fintype.card A + 2 ∧
+        (∀ x, (univ.filter (b x)).card = 3) ∧
+        (∀ y, (univ.filter (fun x => b x y)).card ≤ 3) ∧
+        (∀ m, 3 ≤ m → cycleGraph m ⊑ incidenceGraph b → cycleGraph (2*m) ⊑ incidenceGraph a) := by
+    classical
+    let V (i : Fin 3) := {r : R // color r = i}
+    let v (i : Fin 3) := Fintype.card (V i)
+    let e (i : Fin 3) (l : L) : V i := ⟨(rainbow l i).choose, (rainbow l i).choose_spec.1.2⟩
+    have adj (i : Fin 3) (l : L) : a l (e i l).val := (rainbow l i).choose_spec.1.1
+    have sep {i j : Fin 3} (diff : i ≠ j) (x : V i) (y : V j) : x.val ≠ y.val := by
+      intro h
+      exact diff (x.prop.symm.trans ((congrArg color h).trans y.prop))
+    have pair {i j : Fin 3} (diff : i ≠ j) : Function.Injective (fun l => (e i l, e j l)) := by
+      intro l t same
+      by_contra distinct
+      have hi : (e i l).val = (e i t).val := congrArg Subtype.val (Prod.mk.inj same).1
+      have hj : (e j l).val = (e j t).val := congrArg Subtype.val (Prod.mk.inj same).2
+      exact no4 (Erdos64HighVertices.square_of_four (G := incidenceGraph a) (a := Sum.inl l) (b := Sum.inr (e i l).val)
+        (c := Sum.inl t) (d := Sum.inr (e j l).val) (adj i l) (hi ▸ adj i t)
+        (hj ▸ adj j t) (adj j l) (fun h => distinct (Sum.inl.inj h))
+        (fun h => sep diff _ _ (Sum.inr.inj h)))
+    have fiber (i : Fin 3) (x : V i) : (univ.filter (fun l => e i l = x)).card ≤ 3 := by
+      apply le_trans _ (right x.val)
+      apply card_le_card
+      intro l hl
+      exact mem_filter.mpr ⟨mem_univ _, (mem_filter.mp hl).2 ▸ adj i l⟩
+    obtain ⟨i, _, least⟩ := univ.exists_min_image v univ_nonempty
+    let j := i+1
+    let k := i+2
+    have ij : i ≠ j := by fin_cases i <;> decide
+    have ik : i ≠ k := by fin_cases i <;> decide
+    have totalV : v i + v j + v k = Fintype.card R := by
+      have partition := Fintype.card_congr (Equiv.sigmaFiberEquiv color)
+      rw [Fintype.card_sigma] at partition
+      change ∑ t : Fin 3, v t = _ at partition
+      simp only [Fin.sum_univ_three] at partition
+      fin_cases i <;> dsimp [j, k] <;> omega
+    have aMin := least j (mem_univ j)
+    have aMin' := least k (mem_univ k)
+    have smaller : v i < Fintype.card L := by omega
+    have two : 2 ≤ v i := by
+      by_contra! tiny
+      let : Subsingleton (V i) := Fintype.card_le_one_iff_subsingleton.mp (show v i ≤ 1 by omega)
+      have inj (t : Fin 3) (it : i ≠ t) : Function.Injective (e t) := by
+        intro l l' h
+        exact pair it (Prod.ext (Subsingleton.elim _ _) h)
+      have mJ := Fintype.card_le_of_injective _ (inj j ij)
+      have mK := Fintype.card_le_of_injective _ (inj k ik)
+      have lne : Nonempty L := Fintype.card_pos_iff.mp (by omega)
+      have pos : 0 < v i := Fintype.card_pos_iff.mpr ⟨e i lne.some⟩
+      change Fintype.card L ≤ v j at mJ
+      change Fintype.card L ≤ v k at mK
+      omega
+    let b (x : V i) (y : V j) : Prop := ∃ l, e i l = x ∧ e j l = y
+    let : DecidableRel b := fun _ _ => Classical.propDecidable _
+    have leftDegree (x : V i) : (univ.filter (b x)).card = (univ.filter (fun l => e i l = x)).card := by
+      convert! projected_degree (e i) (e j) (pair ij) x using 2 <;> apply Finset.ext <;> intro z <;> simp only [mem_filter, mem_univ, true_and, b]
+    have rightDegree (y : V j) : (univ.filter (fun x => b x y)).card ≤ 3 := by
+      have sw : (univ.filter (fun x => b x y)) = univ.filter (fun x => ∃ l, e j l = y ∧ e i l = x) := by
+        exact filter_congr (fun _ _ => exists_congr (fun _ => and_comm))
+      rw [sw]
+      apply le_trans _ (fiber j y)
+      apply le_of_eq
+      convert! projected_degree (e j) (e i) (pair ij.symm) y using 2 <;> apply Finset.ext <;> intro z <;> simp only [mem_filter, mem_univ, true_and]
+    obtain ⟨B, fB, a', da', hl, hr, count, prune⟩ := pad_projection b
+      (fun x => (leftDegree x).le.trans (fiber i x)) rightDegree
+    have sum : ∑ x : V i, (univ.filter (b x)).card = Fintype.card L := by
+      simp only [leftDegree]
+      simpa using sum_card_fiberwise_eq_card_filter (univ : Finset L) (univ : Finset (V i)) (e i)
+    rw [sum] at count
+    change Fintype.card B + Fintype.card L = v j + 3 * v i at count
+    refine ⟨V i, B, inferInstance, fB, a', da', two, smaller, (by change _ ≤ v i + 2; omega), hl, hr, ?_⟩
+    intro m hm hc
+    exact projection_lifts a (e i) (e j) Subtype.val Subtype.val Subtype.val_injective
+      Subtype.val_injective (sep ij) (adj i) (adj j) m hm (prune _ hm hc)
+
+  have descend (n : ℕ) : ∀ {L R : Type u} [Fintype L] [Fintype R]
+      (a : L → R → Prop) [DecidableRel a],
+      Fintype.card L = n → 2 ≤ n → Fintype.card R ≤ n + 2 →
+      (∀ l, (univ.filter (a l)).card = 3) →
+      (∀ r, (univ.filter (fun l => a l r)).card ≤ 3) →
+      (∀ k : ℕ, 2 ≤ k → ¬cycleGraph (2^k) ⊑ incidenceGraph a) → CubicWitness (2*n) := by
+    induction n using Nat.strong_induction_on with
+    | h n ih =>
+      intro L R fl fr a da hn hn2 hsize left right bad
+      classical
+      rcases small_syndrome_or_rainbow a left (by omega) (by omega) with
+        ⟨S, ne, synd⟩ | ⟨color, size, rainbow⟩
+      · have : Nonempty L := ⟨ne.choose⟩
+        have atMost : (syndrome a S).card ≤ 1 := by
+          rcases synd with h | ⟨r, h⟩ <;> simp [h]
+        rw [← hn]
+        exact cubic_of_small_syndrome a a (fun _ _ h => h)
+          ⟨S, ne, atMost⟩ left right bad
+      · obtain ⟨A, B, fa, fb, b, db, htwo, hlt, rows, ldeg, rdeg, lift⟩ :=
+          rainbow_step a right (by omega) color size rainbow (bad 2 (by decide))
+        have bad' (k : ℕ) (hk : 2 ≤ k) (hc : cycleGraph (2^k) ⊑ incidenceGraph b) : False := by
+          apply bad (k+1) (by omega)
+          rw [pow_succ, Nat.mul_comm]
+          exact lift _ ((by decide : 3 ≤ 2^2).trans (Nat.pow_le_pow_right (by decide) hk)) hc
+        obtain ⟨W, fw, Q, dq, ne, bound, reg, noCycles⟩ :=
+          ih (Fintype.card A) (by omega) b rfl htwo rows ldeg rdeg bad'
+        exact ⟨W, fw, Q, dq, ne, by omega, reg, noCycles⟩
+
+  have cubic_of_two_surplus {L R : Type u} [Fintype L] [Fintype R] (a : L → R → Prop)
+      [DecidableRel a] (two : 2 ≤ Fintype.card L) (rows : Fintype.card R ≤ Fintype.card L + 2)
+      (left : ∀ l, (univ.filter (a l)).card = 3)
+      (right : ∀ r, (univ.filter (fun l => a l r)).card ≤ 3)
+      (bad : ∀ k : ℕ, 2 ≤ k → ¬cycleGraph (2^k) ⊑ incidenceGraph a) :
+      CubicWitness (2 * Fintype.card L) :=
+    descend _ a rfl two rows left right bad
+
+  by_contra! few
+  let N := S.biUnion (fun v => G.neighborFinset v)
+  have cross (s : S) (t : N) : s.val ≠ t.val := by
+    intro eq
+    obtain ⟨v,hv,ht⟩ := Finset.mem_biUnion.mp t.prop
+    have adj := (G.mem_neighborFinset ..).mp ht
+    have hts : t.val ∈ S := eq ▸ s.prop
+    exact indep hv hts adj.ne adj
+  let rel (s : S) (t : N) := G.Adj s.val t.val
+  have left (s : S) : (univ.filter (rel s)).card = 3 := by
+    rw [← cubic s.val, ← G.card_neighborFinset_eq_degree]
+    refine Finset.card_bij (fun t _ => t.val) ?_ (fun _ _ _ _ eq => Subtype.ext eq) ?_
+    · intro t ht
+      exact (G.mem_neighborFinset ..).mpr (mem_filter.mp ht).2
+    · intro v hv
+      have hn : v ∈ N := mem_biUnion.mpr ⟨s.val,s.prop,hv⟩
+      exact ⟨⟨v,hn⟩,mem_filter.mpr ⟨mem_univ _,(G.mem_neighborFinset ..).mp hv⟩,rfl⟩
+  have right (t : N) : (univ.filter (fun s => rel s t)).card ≤ 3 := by
+    rw [← cubic t.val, ← G.card_neighborFinset_eq_degree]
+    apply Finset.card_le_card_of_injOn (fun s : S => s.val)
+    · intro s hs
+      exact (G.mem_neighborFinset ..).mpr ((mem_filter.mp hs).2.symm)
+    · exact fun _ _ _ _ eq => Subtype.ext eq
+  let f : S ⊕ N → V := Sum.elim Subtype.val Subtype.val
+  have inj : Function.Injective f := by
+    rintro (s | t) (s' | t') eq
+    · exact congrArg Sum.inl (Subtype.ext eq)
+    · exact (cross s t' eq).elim
+    · exact (cross s' t eq.symm).elim
+    · exact congrArg Sum.inr (Subtype.ext eq)
+  let hom : incidenceGraph rel →g G := ⟨f,by
+    rintro (s | t) (s' | t') edge
+    · exact edge.elim
+    · exact edge
+    · exact (show G.Adj s'.val t.val from edge).symm
+    · exact edge.elim⟩
+  have sub : incidenceGraph rel ⊑ G := ⟨hom.toCopy inj⟩
+  have rowBound : Fintype.card N ≤ Fintype.card S + 2 := by
+    simp only [Fintype.card_coe]
+    change N.card < S.card + 3 at few
+    omega
+  obtain ⟨W,finW,Q,decQ,inhabited,bound,degree,absent⟩ :=
+    cubic_of_two_surplus rel (by simpa using two) rowBound left right
+      (fun k hk copy => bad ⟨k,hk,copy.trans sub⟩)
+  have less : Fintype.card W < Fintype.card V := bound.trans_lt (by simpa using half)
+  obtain ⟨k,hk,copy⟩ := small W Q less inhabited degree
+  exact absent k hk copy
+
+theorem independent_expansion {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (cubic : ∀ v, G.degree v = 3)
+    (bad : ¬ ∃ k : ℕ, 2 ≤ k ∧ cycleGraph (2^k) ⊑ G)
+    (small : ∀ (W : Type u) [Fintype W] (Q : SimpleGraph W) [DecidableRel Q.Adj],
+      Fintype.card W < Fintype.card V → 3 ≤ Q.minDegree →
+      ∃ k : ℕ, 2 ≤ k ∧ cycleGraph (2^k) ⊑ Q)
+    (S : Finset V) (indep : G.IsIndepSet (S : Set V)) (two : 2 ≤ S.card)
+    (half : 2 * S.card < Fintype.card V) : S.card + 3 ≤ (S.biUnion (fun v => G.neighborFinset v)).card :=
+  independent_expansion_of_smaller_cubic G cubic bad (fun W _ Q _ less _ deg =>
+    small W Q less (Q.le_minDegree_of_forall_le_degree 3 (fun w => (deg w).ge))) S indep two half
+
+end Erdos64Expansion
+
 -- Reduction Erdos64.erdos_64.R5 of Erdős Problem 64
 -- Credit: @edjez
 namespace OMA.R_Erdos64_erdos_64_R5
@@ -1849,9 +2527,12 @@ namespace OMA.R_Erdos64_erdos_64_R5
 open SimpleGraph Finset
 open scoped Classical
 
-/-- It suffices to consider nonbipartite graphs in the cubic case. -/
+/-- In the nonbipartite cubic case each independent set of size at least two
+and less than half the order has at least three excess neighbors. -/
 def H1 : Prop :=
   ∀ (n : ℕ) (G : SimpleGraph (Fin n)), (∀ v, G.degree v = 3) → ¬ G.IsBipartite →
+    (∀ S : Finset (Fin n), G.IsIndepSet (S : Set (Fin n)) → 2 ≤ S.card → 2*S.card < n →
+      S.card + 3 ≤ (S.biUnion (fun v => G.neighborFinset v)).card) →
     ∃ k : ℕ, 2 ≤ k ∧ cycleGraph (2^k) ⊑ G
 
 /-- In the mixed-degree case every proper nonempty induced subgraph has a
@@ -1875,6 +2556,12 @@ theorem main : H1 → H2 → type_of% @Erdos64.erdos_64 := by
   by_contra bad
   obtain ⟨n, _, H, hmin, absent, induced, edge, neighbor, smaller, count⟩ :=
     Erdos64HighVertices.exists_small_counterexample_with_cubic_bound G minimum bad
+  have noCopy : ¬ ∃ k : ℕ, 2 ≤ k ∧ cycleGraph (2^k) ⊑ H := by
+    rintro ⟨k,hk,copy⟩
+    have length : 3 ≤ 2^k :=
+      (by decide : 3 ≤ 2^2).trans (Nat.pow_le_pow_right (by decide) hk)
+    obtain ⟨w,c,cycle,size⟩ := (cycleGraph_isContained_iff length).mp copy
+    exact absent ⟨k,w,c,hk,cycle,size⟩
   have found : ∃ k : ℕ, 2 ≤ k ∧ cycleGraph (2^k) ⊑ H := by
     by_cases regular : ∀ v, H.degree v = 3
     · by_cases bip : H.IsBipartite
@@ -1885,22 +2572,18 @@ theorem main : H1 → H2 → type_of% @Erdos64.erdos_64 := by
           intro W finiteW Q decQ size inhabitedW cubic
           exact smaller W Q (by simpa using size)
             (Q.le_minDegree_of_forall_le_degree 3 (fun v => (cubic v).ge))
-      · exact nonbipartite n H regular bip
+      · apply nonbipartite n H regular bip
+        intro S indep two less
+        apply Erdos64Expansion.independent_expansion H regular noCopy _ S indep two
+          (by simpa using less)
+        intro W _ K _ size
+        exact smaller W K (by simpa using size)
     · obtain ⟨v,hv⟩ := Classical.not_forall.mp regular
       have low := hmin.trans (H.minDegree_le_degree v)
       apply mixed n H hmin ⟨v,by omega⟩ induced edge neighbor count
-      apply Erdos64Cut.strict_cut H
-      · rintro ⟨k,hk,copy⟩
-        have length : 3 ≤ 2^k :=
-          (by decide : 3 ≤ 2^2).trans (Nat.pow_le_pow_right (by decide) hk)
-        obtain ⟨w,c,cycle,size⟩ := (cycleGraph_isContained_iff length).mp copy
-        exact absent ⟨k,w,c,hk,cycle,size⟩
-      · intro W _ K _ size
-        exact smaller W K (by simpa using size)
-  obtain ⟨k,hk,found⟩ := found
-  have length : 3 ≤ 2^k :=
-    (by decide : 3 ≤ 2^2).trans (Nat.pow_le_pow_right (by decide) hk)
-  obtain ⟨v,c,cycle,size⟩ := (cycleGraph_isContained_iff length).mp found
-  exact absent ⟨k,v,c,hk,cycle,size⟩
+      apply Erdos64Cut.strict_cut H noCopy
+      intro W _ K _ size
+      exact smaller W K (by simpa using size)
+  exact noCopy found
 
 end OMA.R_Erdos64_erdos_64_R5
