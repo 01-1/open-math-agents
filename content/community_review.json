@@ -91,6 +91,21 @@
     "tox5tox5"
    ],
    "issue": 104907
+  },
+  "opg-chromatic-number-of-associahedron": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2611.05323",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100370"
+   ],
+   "reason": "Community review (issue 100370): **Statement.** `statements/opg-chromatic-number-of-associahedron.lean` states the conjecture of Fabila-Monroy, Flores-Peñaloza, Huemer, Hurtado, Urrutia and Wood (Open Problem Garden) that associahedra have unbounded chromatic number, on the flip graph of triangulations of a convex n-gon. **Already disproved, before the PR.** Jane Tan, *Associahedra are 12-colourable*, arXiv:2611.05323, submitted **3 Nov 2026**: https://arxiv.org/abs/2611.05323 . Abstract: \"We present a proper 12-colouring for all associahedra. This gives the first constant upper bound on chromatic number for this family, and disproves a conjecture of Fabila-Monroy et al. from 2009.\" The disproof of #52836 says so: header \"# Jane Tan's 12-colouring of binary tree rotations. The label and two parity statistics implement Theorem 2 of Jane Tan, Associahedra are 12-colourable, arXiv:2611.05323v1\", and the PR description \"Formalizes Jane Tan's uniform 12-colouring of associahedra … Source: https://arxiv.org/abs/2611.05323\". PR #52836 was opened 2026-11-29T01:39Z. So the outcome should be **known** (a published refutation, now formalized in Lean), not an open problem settled here.",
+   "reporter": "ThomasRbr",
+   "confirmed_by": [
+    "K0-3A",
+    "ivanstambuk",
+    "jswiergo"
+   ],
+   "issue": 100370
   }
  },
  "checked": {}
