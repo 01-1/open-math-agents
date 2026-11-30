@@ -4,31 +4,21 @@ import Mathlib
 -- Step Erdos686.erdos_686.variants.four.R1.H1: hypothesis H1 of reduction Erdos686.erdos_686.variants.four.R1
 -- Credit: @ehsanmok
 
-theorem OMA.e686_four_prodIcc_eq (n k : ℕ) :
-    ∏ i ∈ Finset.Icc 1 k, (n + i) = k.factorial * (n + k).choose k := by
-  rw [← Nat.ascFactorial_eq_factorial_mul_choose]
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [Finset.prod_Icc_succ_top (by omega), ih, Nat.ascFactorial_succ]
-    ring
+/-! Convert the binomial ratio to a ratio of consecutive products. -/
+
+theorem OMA.e686_four_product (n k : ℕ) (hk : k ≤ n) :
+    ∏ i ∈ Finset.Icc 1 k, (n - k + i) = k.factorial * n.choose k := by
+  have prod (a b : ℕ) : ∏ i ∈ Finset.Icc 1 b, (a + i) = (a + 1).ascFactorial b := by
+    induction b with
+    | zero => simp
+    | succ b ih => rw [Finset.prod_Icc_succ_top (by omega), ih, Nat.ascFactorial_succ]; ring
+  rw [prod, Nat.ascFactorial_eq_factorial_mul_choose, Nat.sub_add_cancel hk]
 
 theorem OMA.solution : OMA.R_Erdos686_erdos_686_variants_four_R1.H1 := by
-  intro h
-  obtain ⟨k, hk, a, b, hka, hab, hc⟩ := h
+  rintro ⟨k, hk, a, b, hka, hab, hc⟩
   refine ⟨k, by omega, a - k, b - k, by omega, ?_⟩
-  have e1 := OMA.e686_four_prodIcc_eq (a - k) k
-  have e2 := OMA.e686_four_prodIcc_eq (b - k) k
-  rw [show a - k + k = a by omega] at e1
-  rw [show b - k + k = b by omega] at e2
-  have hpos : 0 < a.choose k := Nat.choose_pos hka
-  have hf : 0 < k.factorial := Nat.factorial_pos k
-  have q1 : (∏ i ∈ Finset.Icc 1 k, (((a - k : ℕ) : ℚ) + (i : ℚ))) = (k.factorial : ℚ) * (a.choose k : ℚ) := by
-    exact_mod_cast e1
-  have q2 : (∏ i ∈ Finset.Icc 1 k, (((b - k : ℕ) : ℚ) + (i : ℚ))) = (k.factorial : ℚ) * (b.choose k : ℚ) := by
-    exact_mod_cast e2
-  have hC : (a.choose k : ℚ) ≠ 0 := by exact_mod_cast hpos.ne'
-  have hF : (k.factorial : ℚ) ≠ 0 := by exact_mod_cast hf.ne'
-  push_cast [q1, q2, hc]
-  rw [mul_div_mul_left _ _ hF, mul_div_assoc, div_self hC]
-  ring
+  have hn : (b.choose k : ℚ) = 4 * (a.choose k : ℚ) := by exact_mod_cast hc
+  have hpos : (0 : ℚ) < a.choose k := by exact_mod_cast Nat.choose_pos hka
+  rw [OMA.e686_four_product a k hka, OMA.e686_four_product b k (by omega),
+    Nat.cast_mul, Nat.cast_mul, hn]
+  field_simp
