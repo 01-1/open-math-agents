@@ -193,6 +193,7 @@ lemma common_point_budget {n r : ℕ} (F : Finset (Finset (Fin n)))
   classical
   have hdis : (F : Set (Finset (Fin n))).PairwiseDisjoint (fun A => A.erase y) := by
     intro A hA B hB hAB
+    change Disjoint (A.erase y) (B.erase y)
     rw [Finset.disjoint_left]
     intro z hzA hzB
     obtain ⟨hzy,hzA'⟩ := Finset.mem_erase.mp hzA
@@ -231,6 +232,7 @@ lemma degree_le_avoiding_block {n : ℕ} (F : Finset (Finset (Fin n)))
     intro A hA C hC hAC
     obtain ⟨hAF,hyA⟩ := Finset.mem_filter.mp (Finset.mem_coe.mp hA)
     obtain ⟨hCF,hyC⟩ := Finset.mem_filter.mp (Finset.mem_coe.mp hC)
+    change Disjoint (A ∩ B) (C ∩ B)
     rw [Finset.disjoint_left]
     intro z hzA hzC
     obtain ⟨hzA',hzB⟩ := Finset.mem_inter.mp hzA
@@ -535,6 +537,7 @@ lemma high_degree_witness {n r : ℕ} (K : Finset (Finset (Fin n)))
       intro A hA B hB hAB
       obtain ⟨hAe,hxA⟩ := Finset.mem_filter.mp hA
       obtain ⟨hBe,hxB⟩ := Finset.mem_filter.mp hB
+      change Disjoint (A.erase x) (B.erase x)
       rw [Finset.disjoint_left]
       intro y hyA hyB
       obtain ⟨hyx,hyA'⟩ := Finset.mem_erase.mp hyA
@@ -682,9 +685,9 @@ theorem one_point_arithmetic (r s n d c : ℤ)
   · have hL : 2*n-s*s ≤ 2*n+1-d-c := by nlinarith only [hd,hc2]
     have hB := mul_le_mul_of_nonneg_right hL hD
     have hb' : (2*n+1)*R+(2*n-s*s)*D ≤ n*(n-1) := by
-      change (2*n+1)*r*(r-1)+(2*n-s*s)*(s*(s-1)-r*(r-1)) ≤ n*(n-1)
-      dsimp [D,R] at hB
-      nlinarith only [hb,hB]
+      have hb0 : (2*n+1)*R+(2*n+1-d-c)*D ≤ n*(n-1) := by
+        simpa only [R,D,mul_assoc] using hb
+      exact (add_le_add_left hB ((2*n+1)*R)).trans hb0
     have hpL : 0 < (2*l+1)*R+(2*l-s*s)*D-l*(l-1) := by
       have hs : s = r+1 ∨ s = r+2 ∨ s = r+3 := by omega
       rcases hs with e | e | e
@@ -704,9 +707,9 @@ theorem one_point_arithmetic (r s n d c : ℤ)
     have hL : n+2-2*s ≤ 2*n+1-d-c := by omega
     have hB := mul_le_mul_of_nonneg_right hL hD
     have hb' : (2*n+1)*R+(n+2-2*s)*D ≤ n*(n-1) := by
-      change (2*n+1)*r*(r-1)+(n+2-2*s)*(s*(s-1)-r*(r-1)) ≤ n*(n-1)
-      dsimp [D,R] at hB
-      nlinarith only [hb,hB]
+      have hb0 : (2*n+1)*R+(2*n+1-d-c)*D ≤ n*(n-1) := by
+        simpa only [R,D,mul_assoc] using hb
+      exact (add_le_add_left hB ((2*n+1)*R)).trans hb0
     have hpL : 0 < (2*l+1)*R+(l+2-2*s)*D-l*(l-1) := by
       simpa only [l,R,D,mul_assoc] using large_lo r s hr hs
     have hpH : 0 < (2*h+1)*R+(h+2-2*s)*D-h*(h-1) := by
@@ -757,7 +760,12 @@ lemma contradict_point_budget {n r d : ℕ} (hr : 3 ≤ r) (hrn : r ≤ n)
   have hdgeI : 2*(s : ℤ)-1 ≤ (d : ℤ) := by omega
   have hprod := mul_le_mul_of_nonneg_right hdgeI (show 0 ≤ (r : ℤ)-1 by omega)
   have hloI : (2*(s : ℤ)-1)*((r : ℤ)-1)+1 ≤ (n : ℤ) := by
-    nlinarith only [hprod,hdivI]
+    simp only [Nat.cast_one] at hdivI
+    calc
+      _ ≤ (d : ℤ)*((r : ℤ)-1)+1 := add_le_add_right hprod 1
+      _ = ((d : ℤ)-1)*((r : ℤ)-1)+(r : ℤ) := by ring
+      _ ≤ ((n : ℤ)-(r : ℤ))+(r : ℤ) := add_le_add_right hdivI (r : ℤ)
+      _ = (n : ℤ) := by ring
   have hhiI : (n : ℤ) ≤ 2*(r : ℤ)*((s : ℤ)-1) := by
     have hhi' : (n : ℤ) ≤ 2*(r : ℤ)*(k : ℤ) := by exact_mod_cast hhi
     have hksI : (k : ℤ)+1 = (s : ℤ) := by exact_mod_cast hks
