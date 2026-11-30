@@ -40267,6 +40267,34 @@
   "opg-monadic-second-order-logic-with-cardinality-predicates": {
    "date": "2026-11-30",
    "reason": "Night review: Degenerate literal reading: since A may be any recursive set, the disproof takes edgeless graphs and the formula Card(V) in A for an A that cannot be decided in polynomial time (unary input), which is trivially no poly-time test and says nothing about the treewidth/MSO question Courcelle meant (A with tractable membership)."
+  },
+  "arxiv-2110.02654": {
+   "date": "2026-11-30",
+   "reason": "Night review: Mis-stated: the source (Moreto, 'Character codegrees') proves an almost-quadratic bound for SOLVABLE groups and asks about linear bounds, but the statement asserts linear bounds for all finite groups; the 1262-line 'refutation' uses SL2(2^m) (boundedly many codegrees, unboundedly many prime divisors), which only shows that the formal statement is not the source's question."
+  },
+  "arxiv-1910.01961": {
+   "date": "2026-11-30",
+   "reason": "Night review: Doubtful statement: it bundles five of Guillera's displayed p-adic expansions with p-adic L-values replaced by classical special values, and keeps the example-2 coefficient '-(35/216) L5(4-p) p^3 ... as printed'; the 66-line disproof is just an evaluation at p=11 against that printed term, so it most likely catches a misprint or a modelling slip, not a real failure of Guillera's expansions."
+  },
+  "arxiv-2611.30506": {
+   "date": "2026-11-30",
+   "reason": "Night review: Likely mis-stated (off-by-one): the 29-line disproof notes that for n=2, ell=3 (the smallest case allowed, C(3,2) <= 3) the index set has one element, so the dimension cannot be 2! = 2; a counterexample this trivial means the formal domain or threshold (degree < ell vs <= ell, or the ell bound) does not match Conjecture 5.1 of Chaput-Dos Santos Ferreira-Feray."
+  },
+  "arxiv-2301.09405": {
+   "date": "2026-11-30",
+   "reason": "Night review: Degenerate loophole: the 112-line disproof of Conjecture 3.11 (cyclic iff convex-hull volume equals the top alternating signature on every subpath) uses a planar path that oscillates along a line, where both sides vanish identically, so it refutes only the literal wording, not the intended (non-degenerate) conjecture of Amendola-Lee-Meroni."
+  },
+  "arxiv-2504.21628": {
+   "date": "2026-11-30",
+   "reason": "Night review: Statement deliberately formalizes the literal wording (digraphs not assumed strong), which its own docstring calls false with a 5-vertex counterexample, while the intended strong-digraph conjecture of Zhang-Wu-He stays open; the 62-line proof is that trivial counterexample, so nothing open is solved."
+  },
+  "arxiv-2606.23089": {
+   "date": "2026-11-30",
+   "reason": "Night review: Trivialized by the encoding: the formal 'Saddle' condition (|x'| < |x| implies f(x',y) < f(x,y), and the same in y) plus continuity forces f to be even in each variable, so the axis-parallel square centred at 0 always has four equal corners; the 46-line proof is exactly this, so Yang's Conjecture 4.6 on saddle surfaces is not addressed (Def. 4.2 was presumably not meant to compare the two sides of an axis)."
+  },
+  "arxiv-2003.06929": {
+   "date": "2026-11-30",
+   "reason": "Night review: Mis-stated: the conjectured trailing degree sums 1 + d_i(a_ii - 1) over every vertex with a loop, even when d_i = 0; the 88-line 'disproof' uses a loop at a vertex outside the support of d (Kac polynomial 1, predicted degree 1), so it exploits a missing 'i in supp(d)' condition, not Hennecart's Conjecture 3.1."
   }
  },
  "known": {
@@ -68332,6 +68360,272 @@
     "https://arxiv.org/abs/1605.06572"
    ],
    "reason": "Night review: Faithful (ex(Q_n, C_10) = o(e(Q_n))), but disproved by Grebennikov and Marciano (arXiv:2402.19409), with the Axenovich-Martin common-prefix parity colouring; the proof follows and credits them; 1658 lines, no sorry/axiom/native_decide."
+  },
+  "arxiv-2611.16960": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2611.16960"
+   ],
+   "reason": "Night review: The statement is the source paper's own theorem (Ketover's metric on S^2 with no embedded closed curve of constant geodesic curvature 1/2, a counterexample to Novikov's conjecture), not an open conjecture; the proof (7678 lines, no sorry/axiom/native_decide) formalizes a published result."
+  },
+  "arxiv-2110.02024": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2110.02024"
+   ],
+   "reason": "Night review: The statement is a result proved in the source (some finite-order alternating sign matrix has an order no permutation matrix of the same size has; the paper gives 10x10 examples); the 27-line proof finds a 6x6 ASM of order 8 by decide, so it formalizes a known fact."
+  },
+  "arxiv-1909.08577": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1909.08577"
+   ],
+   "reason": "Night review: Not an open problem: the statement is Proposition 2.7(c-e) of Tchernev's paper, a short ring identity about normalizing a homotopy (32-line algebraic proof), so it formalizes the source's own proved result."
+  },
+  "arxiv-2410.16249": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2410.16249"
+   ],
+   "reason": "Night review: Not an open problem: the statement is Lemma 4 (elementary properties of the s/f-join rates) plus the silver-rate computation from the proof of Lemma 6 of Grimmer-Shu-Wang, both proved in the source; 131-line algebraic proof."
+  },
+  "arxiv-1805.07329": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1805.07329"
+   ],
+   "reason": "Night review: Not open: the statement is the paper's headline proved Width Theorem (an N-Queens solution of width <= 3 for every N > 3, Lemmas 1.6-1.10); the 209-line proof follows the paper's explicit constructions; the paper's open width-4 conjecture is not stated."
+  },
+  "arxiv-2408.09059": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2408.09059"
+   ],
+   "reason": "Night review: Not open: the statement is the source's own easy evaluations (q_B(C4)=4, q_B(K4-e)=5, q_B(K_{2,n})=2n, Thm 1.6(i) and a remark), proved in 144 lines by edge-injectivity; the paper's Conjecture 1.7 is not stated."
+  },
+  "arxiv-2302.06224": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2302.06224"
+   ],
+   "reason": "Night review: Not open: the statement is a result proved in the source's abstract (for every n, 3^a n is stable for some a; integer complexity via 1,+,* expressions); 167-line proof."
+  },
+  "arxiv-2206.10321": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2206.10321"
+   ],
+   "reason": "Night review: Not open: the statement is Lemmas 3.14, 3.18, 4.1 and 5.1 of Roberson's oddomorphism paper (basic properties, all proved there); the paper's conjectures are explicitly not stated."
+  },
+  "arxiv-2603.17983": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2603.17983"
+   ],
+   "reason": "Night review: Not open: the statement is labelled Theorem 2.1 of the source (nonnegative linearization for both parity-complementary random-walk polynomial families under the stated conditions on s), i.e. a proved result; 1596-line proof."
+  },
+  "arxiv-2605.04105": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2605.04105"
+   ],
+   "reason": "Night review: Not open: the statement is the main theorem of Fan et al., arXiv:2605.04105 (r_4(5,n) >= 2^{2^{c n^{1/5}}}), and the proof follows their stepping-up construction, as its header says; 1937 lines, no sorry/axiom/native_decide."
+  },
+  "arxiv-2203.11422": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2203.11422"
+   ],
+   "reason": "Night review: Not open: the statement is Theorem 5.12 of Dion-Ray (mu = 0 and lambda = p^t for the slope-1/n two-bridge link Alexander series), a proved result; 52-line power-series proof."
+  },
+  "arxiv-2310.05735": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2310.05735"
+   ],
+   "reason": "Night review: Not open: the statement is Lemmas 3.2-3.4 of Abchir-Sabak (order relations in left-ordered involutory quandles), proved in the source, as the docstring says; 118-line proof."
+  },
+  "arxiv-2610.40245": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2610.40245"
+   ],
+   "reason": "Night review: Not open: the statement is the elementary counting Lemma 3.6 of Kar's paper (sums in S_m + S_n), proved there; 77-line proof."
+  },
+  "arxiv-2310.01705": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2310.01705"
+   ],
+   "reason": "Night review: Not open: the statement is Lemma 2.3 and Example 2.7 (the K14n26330 Alexander polynomial is 2-Hartley, with factorizations) of Boyle-Rouse-Williams, proved in the source."
+  },
+  "arxiv-2610.04567": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2610.04567"
+   ],
+   "reason": "Night review: Not open: the statement is Lemmas 3.2-3.4 of Sababheh-Bourin (closed formulas for the singular values of real 2x2 matrices), elementary and proved in the source; 71-line proof."
+  },
+  "arxiv-2302.10378": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2302.10378"
+   ],
+   "reason": "Night review: Not open: the statement is Lemma 3.3's matrix conditions for the paper's explicit M_{2,4}, M_{3,7} and Example 3.4 (Hussain-Schleischitz), all displayed and verified in the source; determinant identities only."
+  },
+  "arxiv-2011.07708": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2011.07708"
+   ],
+   "reason": "Night review: Not open: the statement is auxiliary Lemmas 8.7-8.8 of Truong's ghost-conjecture paper (base-p digit-sum identities via Legendre's formula), proved in the source; 85-line proof."
+  },
+  "arxiv-2205.15907": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2205.15907"
+   ],
+   "reason": "Night review: Not open: the statement is auxiliary Lemma 2.6 of Nebe's paper (squares of K[sqrt delta] lying in K), a textbook fact proved in the source; 84-line proof."
+  },
+  "arxiv-1803.07468": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1803.07468"
+   ],
+   "reason": "Night review: Not open: the statement is the arithmetic part of Theorem 3.1 of Fickus-Jasper (parameters of positive/negative ETF types), proved in the source; 48-line proof."
+  },
+  "arxiv-2006.10708": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2006.10708"
+   ],
+   "reason": "Night review: Not open: the statement is auxiliary Lemma 2 of Steinerberger's Leja-sequence paper (sawtooth counting identity), proved there; 31-line proof."
+  },
+  "arxiv-1905.10319": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1905.10319"
+   ],
+   "reason": "Night review: Not open: the statement is Lemma 5.1 of Harris-Rahmoeller-Schneider-Simpson (q-Kostant partition function of a consecutive root sum in type B_r), proved there; the paper's conjecture is explicitly not stated."
+  },
+  "arxiv-2511.14304": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2511.14304"
+   ],
+   "reason": "Night review: Not open: the statement is auxiliary Lemma 27 of Chen-Naserasr (r-regular graphs with all odd cuts >= r have a perfect matching), a standard consequence of Tutte's theorem proved there; 102-line proof."
+  },
+  "arxiv-2411.17670": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2411.17670"
+   ],
+   "reason": "Night review: Not open: the statement is Theorem 2.3 of Szabo's paper (the product of completely monotone functions is completely monotone, a classical fact via Leibniz), proved there; 51-line proof."
+  },
+  "arxiv-2208.00117": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2208.00117"
+   ],
+   "reason": "Night review: Not open: the statement is deterministic Lemma 4 of Bohman-Hofstad (independence number = largest order of an augmented independent set), proved there; 189-line proof."
+  },
+  "arxiv-2403.09497": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2403.09497"
+   ],
+   "reason": "Night review: Not open: the statement is Proposition 3.4 of Bonanzinga-Eliahou (iterating the partial-sum map on monomial exponents), proved in the source; the docstring itself says the open part is not stated; 62-line proof."
+  },
+  "arxiv-2401.13143": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2401.13143"
+   ],
+   "reason": "Night review: Not open: the statement is Lemma 2.3 of Vershynin (resilient subsets inject into intersection subspaces), which the docstring calls the paper's proved lemma; 54-line proof."
+  },
+  "arxiv-2512.25058": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2512.25058"
+   ],
+   "reason": "Night review: Not open: the statement is Lemma 7.1 of Casabella-Sammartano (parity-split thresholds as a single minimum), proved in the source; 66-line proof."
+  },
+  "arxiv-1810.00915": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1810.00915"
+   ],
+   "reason": "Night review: Not open: the statement is Proposition 3.1 of Kupavskii (sufficient condition for small minimum t-degree of intersecting families), proved in the source; 122-line proof."
+  },
+  "arxiv-2512.12418": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2512.12418"
+   ],
+   "reason": "Night review: Not open: the statement is Remark 2.2 of Garcia-Martinez and Perez-Rodriguez (a real invertible matrix whose quadratic system has no two-nonzero solution), an example given in the source; 31-line proof."
+  },
+  "arxiv-2512.24689": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2512.24689"
+   ],
+   "reason": "Night review: Not open: the statement is auxiliary Lemma 2.8 of Csajbok et al. (fibres of a nonzero linear functional on F_{q^h} have size q^{h-1}), a standard fact; 33-line proof."
+  },
+  "arxiv-2008.09692": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2008.09692"
+   ],
+   "reason": "Night review: Not open: the statement is Lemma 24 of Hertrich-Schroder-Steiner (complete bipartite graphs admit modulo-3-orientations), proved in the source; 96-line proof."
+  },
+  "arxiv-2009.10439": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2009.10439"
+   ],
+   "reason": "Night review: Not open: the statement certifies Proposition 3.1 of Defant-Elvey Price-Guttmann (a modular computation of 3-stack-sortable permutation counts) already done in the source; their asymptotic conjectures are not stated; 234-line proof."
+  },
+  "arxiv-2507.21966": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2507.21966"
+   ],
+   "reason": "Night review: Not open: the statement is Lemma 5.2 of Huang (dimensions of l-closure and l-interior of a k-subspace), which the docstring calls a proved lemma; 114-line proof."
+  },
+  "arxiv-2408.03792": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2408.03792"
+   ],
+   "reason": "Night review: Not open: the statement is Lemma 5.2 and Theorem 5.3(3) of Chen-Huang-Sun (log-concavity of certain type A_2 cluster monomials), proved in the source; 159-line proof."
+  },
+  "arxiv-2108.00531": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2108.00531"
+   ],
+   "reason": "Night review: Not open: the statement is Proposition 1.2 of Bandari-Qureshi (exchange-property characterization of componentwise polymatroidal ideals), proved there; the open question is explicitly not stated; 57-line proof."
+  },
+  "arxiv-2604.17080": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2604.17080"
+   ],
+   "reason": "Night review: Not open: the statement is Lemma 3.8 with the numerical content of Cor. 3.9 and Prop. 3.19 of Micheli-Papikian, proved there; their open Conjecture 3.10 is explicitly not stated; 156-line proof."
+  },
+  "arxiv-2401.04869": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2401.04869"
+   ],
+   "reason": "Night review: Not open: the statement is auxiliary Lemma 3 of Le-Rodriguez-Sahutoglu (polynomials in z, zbar with infinitely many zeros on the circle), 'proved there in full' per the docstring; 121-line proof."
+  },
+  "arxiv-2603.04876": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2603.04876"
+   ],
+   "reason": "Night review: Not open: the statement is Proposition 3.2 and Lemma 3.4 of Biswas-Mandal-Saha (v-number bounds), proved auxiliary results; the paper's conjecture is explicitly not stated; 223-line proof."
   }
  },
  "reviewed": "2026-11-28"
