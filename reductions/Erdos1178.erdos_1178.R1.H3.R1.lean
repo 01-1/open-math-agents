@@ -153,7 +153,8 @@ theorem thin {n e : ℕ} (H : Finset (Finset (Fin n))) (hU : H.IsUniform 3)
         have := hdeg p (mem_powersetCard.mp hp).2
         omega)
     have hb3 : (b.powersetCard 2).card = 3 := by
-      rw [card_powersetCard, hU b (hGH hb)] <;> decide
+      rw [card_powersetCard, hU b (hGH hb)]
+      decide
     simpa only [B, hb3] using h
   exact (card_le_card hcover).trans (by
     simpa only [Nat.mul_comm G.card] using card_biUnion_le_card_mul G B (3*(e-1)) hsize)
@@ -190,7 +191,8 @@ lemma pack_four {n : ℕ} (H : Finset (Finset (Fin n))) :
       ¬ (H \ B.biUnion id).ContainsSubgraph 7 4 := by
   classical
   let C := H.powerset.filter (fun t => t.card = 4 ∧ t.ContainsSubgraph 7 4)
-  let D := C.powerset.filter (fun B => (B : Set (Finset (Finset (Fin n)))).Pairwise Disjoint)
+  let D := C.powerset.filter (fun B : Finset (Finset (Finset (Fin n))) =>
+    (B : Set (Finset (Finset (Fin n)))).Pairwise Disjoint)
   have h0 : ∅ ∈ D := mem_filter.mpr ⟨mem_powerset.mpr (empty_subset _),by simp⟩
   obtain ⟨B,hB,hmax⟩ := exists_max_image D Finset.card ⟨_,h0⟩
   obtain ⟨hBC,hdis⟩ := mem_filter.mp hB
