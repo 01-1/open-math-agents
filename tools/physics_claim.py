@@ -72,9 +72,12 @@ def same(a, b, tol):
     if isinstance(a, bool) or isinstance(b, bool):
         return a is b
     if isinstance(a, (int, float)) and isinstance(b, (int, float)):
-        if not (math.isfinite(a) and math.isfinite(b)):
-            return False
-        return math.isclose(a, b, rel_tol=tol, abs_tol=tol * 1e-3)
+        try:
+            if not (math.isfinite(a) and math.isfinite(b)):
+                return False
+            return math.isclose(a, b, rel_tol=tol, abs_tol=tol * 1e-3)
+        except OverflowError:  # an integer beyond the float range: only an exactly equal one matches
+            return a == b
     if isinstance(a, list) and isinstance(b, list):
         return len(a) == len(b) and all(same(x, y, tol) for x, y in zip(a, b))
     if isinstance(a, dict) and isinstance(b, dict):

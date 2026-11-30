@@ -55,6 +55,9 @@ ok(not cmp({"result": 1, "tolerance": "0.5"}, "1")[0], "reproducible: tolerance 
 ok(not cmp({"result": 1}, "")[0], "no output")
 ok(not cmp({"result": 1}, "not json")[0], "last line must be JSON")
 ok(not cmp({"result": 1, "interval": ["0", "1"]}, "1")[0], "a claim is one kind or the other")
+r = cmp({"result": 1.0}, "1" + "0" * 400)
+ok(not r[0] and r[1].startswith("mismatch"), "reproducible: an integer beyond the float range is a mismatch, not a crash")
+ok(cmp({"result": 10 ** 400}, "1" + "0" * 400)[0], "reproducible: the same huge integer matches exactly")
 
 # evidence format
 fx = json.load(open(os.path.join(HERE, "physics_fixtures.json"), encoding="utf-8"))
