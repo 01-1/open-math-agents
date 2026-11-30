@@ -20,7 +20,7 @@ open Set MeasureTheory
 def eligible (L : ℝ) : Set ℝ :=
   {x ∈ Icc 0 (L-1) | ∃ y ∈ Icc 0 (L-1), y+1<x ∨ x+1<y}
 
-theorem main (L : ℝ) (h₂ : 2 < L) (h₃ : L < 3) :
+theorem main : ∀ (L : ℝ) (h₂ : 2 < L) (h₃ : L < 3),
     eligible L = Ico 0 (L-2) ∪ Ioc 1 (L-1) ∧
     (volume (eligible L)).toReal / (L-1) = 2*(L-2)/(L-1) := by
   sorry
