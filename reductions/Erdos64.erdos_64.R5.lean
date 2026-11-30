@@ -1300,6 +1300,548 @@ theorem bipartite_of_smaller {V : Type} [Fintype V] [Nonempty V] (G : SimpleGrap
 
 end Erdos64Descent
 
+/-
+# Selecting pairs by polynomial parity
+
+Each right vertex carrying a triple has two binary variables. The three
+incidences use the values x, y, and x + y. A quadratic polynomial at a left
+vertex rules out selected degree one or two. Chevalley–Warning gives a
+nonzero assignment when the number of constrained left vertices is
+less than the number of right triples.
+-/
+
+namespace Erdos64Polynomial
+
+open Finset MvPolynomial
+open scoped Classical
+
+/-- Select pairs from the right triples, requiring selected degree zero or at
+least three at each member of a strictly smaller constrained left set. -/
+theorem exists_even_pairs_on {L R : Type*} [Fintype L] [Fintype R]
+    (triples : R → Fin 3 ↪ L) (T : Finset L) (strict : T.card < Fintype.card R) :
+    ∃ pairs : R → Finset L, (∃ r, (pairs r).Nonempty) ∧
+      (∀ r, pairs r ⊆ univ.image (triples r)) ∧
+      (∀ r, (pairs r).Nonempty → (pairs r).card = 2) ∧
+      ∀ l ∈ T, let d := (univ.filter (fun r => l ∈ pairs r)).card; d = 0 ∨ 3 ≤ d := by
+  classical
+  let U (l : L) : Finset (R × Fin 3) := univ.filter (fun e => triples e.1 e.2 = l)
+  let forms (x y : ZMod 2) (i : Fin 3) : ZMod 2 :=
+    if i = 0 then x else if i = 1 then y else x + y
+  let edgeValue (w : R × Fin 2 → ZMod 2) (e : R × Fin 3) : ZMod 2 :=
+    forms (w (e.1, 0)) (w (e.1, 1)) e.2
+  let edgePoly (e : R × Fin 3) : MvPolynomial (R × Fin 2) (ZMod 2) :=
+    if e.2 = 0 then X (e.1, 0) else if e.2 = 1 then X (e.1, 1) else X (e.1, 0) + X (e.1, 1)
+  let badTest (U : Finset (R × Fin 3)) :
+      MvPolynomial (R × Fin 2) (ZMod 2) :=
+    (∑ e ∈ U, edgePoly e) + ∑ T ∈ U.powersetCard 2, ∏ e ∈ T, edgePoly e
+  have edge_degree (e : R × Fin 3) : (edgePoly e).totalDegree ≤ 1 := by
+    dsimp only [edgePoly]
+    split_ifs
+    · simp
+    · simp
+    · exact (totalDegree_add _ _).trans (by simp)
+  have eval_edge (w : R × Fin 2 → ZMod 2) (e : R × Fin 3) :
+      eval w (edgePoly e) = edgeValue w e := by
+    dsimp only [edgePoly, edgeValue, forms]
+    split_ifs <;> simp
+  have test_degree (U : Finset (R × Fin 3)) : (badTest U).totalDegree ≤ 2 := by
+    classical
+    have hLinear : (∑ e ∈ U, edgePoly e).totalDegree ≤ 1 :=
+      totalDegree_finsetSum_le (fun e _ => edge_degree e)
+    have hQuadratic : (∑ T ∈ U.powersetCard 2, ∏ e ∈ T, edgePoly e).totalDegree ≤ 2 := by
+      apply totalDegree_finsetSum_le
+      intro T hT
+      calc
+        _ ≤ ∑ e ∈ T, (edgePoly e).totalDegree := totalDegree_finsetProd _ _
+        _ ≤ ∑ _e ∈ T, (1 : ℕ) := sum_le_sum (fun e _ => edge_degree e)
+        _ = 2 := by simp [(mem_powersetCard.mp hT).2]
+    exact (totalDegree_add _ _).trans (max_le (hLinear.trans (by decide)) hQuadratic)
+  have eq_one_of_ne_zero (x : ZMod 2) (h : x ≠ 0) : x = 1 := by
+    fin_cases x <;> first | contradiction | rfl
+  have eval_test (U : Finset (R × Fin 3)) (w : R × Fin 2 → ZMod 2) :
+      let S := U.filter (fun e => edgeValue w e ≠ 0)
+      eval w (badTest U) = (S.card : ZMod 2) + ((S.card.choose 2 : ℕ) : ZMod 2) := by
+    classical
+    intro S
+    simp only [badTest, map_add, map_sum, map_prod, eval_edge]
+    congr 1
+    · calc
+        _ = ∑ e ∈ U, if edgeValue w e ≠ 0 then (1 : ZMod 2) else 0 := by
+          apply sum_congr rfl
+          intro e _
+          by_cases h : edgeValue w e = 0
+          · simp [h]
+          · simp [eq_one_of_ne_zero _ h]
+        _ = _ := sum_boole _ _
+    · have prod_indicator (T : Finset (R × Fin 3)) (hT : T ⊆ U) :
+          (∏ e ∈ T, edgeValue w e) = if T ⊆ S then 1 else 0 := by
+        by_cases h : T ⊆ S
+        · rw [if_pos h]
+          exact prod_eq_one (fun e he => eq_one_of_ne_zero _ (mem_filter.mp (h he)).2)
+        · rw [if_neg h]
+          obtain ⟨e, he, notS⟩ := Finset.not_subset.mp h
+          have hz : edgeValue w e = 0 := by
+            by_contra! hn
+            exact notS (mem_filter.mpr ⟨hT he, hn⟩)
+          exact prod_eq_zero he hz
+      calc
+        _ = ∑ T ∈ U.powersetCard 2, if T ⊆ S then (1 : ZMod 2) else 0 := by
+          apply sum_congr rfl
+          intro T hT
+          exact prod_indicator T (mem_powersetCard.mp hT).1
+        _ = (((U.powersetCard 2).filter (fun T => T ⊆ S)).card : ZMod 2) := sum_boole _ _
+        _ = _ := by
+          have hSet : (U.powersetCard 2).filter (fun T => T ⊆ S) = S.powersetCard 2 := by
+            ext T
+            simp only [mem_filter, mem_powersetCard]
+            exact ⟨fun h => ⟨h.2, h.1.2⟩, fun h => ⟨⟨h.1.trans (filter_subset _ _), h.2⟩, h.1⟩⟩
+          rw [hSet, card_powersetCard]
+  have right_support (x y : ZMod 2) :
+      ((univ : Finset (Fin 3)).filter fun i => forms x y i ≠ 0).card =
+        if x = 0 ∧ y = 0 then 0 else 2 := by
+    simp only [forms]
+    decide +revert
+  have degree_zero_or_at_least_three (d : ℕ)
+      (heval : (d : ZMod 2) + ((d.choose 2 : ℕ) : ZMod 2) = 0) : d = 0 ∨ 3 ≤ d := by
+    by_contra! bad
+    have small : d = 1 ∨ d = 2 := by omega
+    rcases small with h | h
+    · subst d
+      exact (by decide : (↑(1 : ℕ) : ZMod 2) + ↑((1 : ℕ).choose 2) ≠ 0) heval
+    · subst d
+      exact (by decide : (↑(2 : ℕ) : ZMod 2) + ↑((2 : ℕ).choose 2) ≠ 0) heval
+  have assignment : ∃ w : R × Fin 2 → ZMod 2, w ≠ 0 ∧ ∀ l ∈ T,
+        eval w (badTest (univ.filter (fun e : R × Fin 3 => triples e.1 e.2 = l))) = 0 := by
+    let test (l : L) := badTest (U l)
+    have smaller : (∑ l ∈ T, (test l).totalDegree) < Fintype.card (R × Fin 2) := by
+      calc
+        _ ≤ ∑ _l ∈ T, (2 : ℕ) := sum_le_sum (fun l _ => test_degree (U l))
+        _ < _ := by
+          rw [sum_const, nsmul_eq_mul, Fintype.card_prod, Fintype.card_fin]
+          change T.card * 2 < Fintype.card R * 2
+          omega
+    have even := char_dvd_card_solutions_of_sum_lt (s := T) (f := test) 2 smaller
+    let Sol := {w : R × Fin 2 → ZMod 2 // ∀ l ∈ T, eval w (test l) = 0}
+    let zero : Sol := ⟨0, by
+      intro l _
+      have he (e : R × Fin 3) : edgeValue (0 : R × Fin 2 → ZMod 2) e = 0 := by
+        dsimp only [edgeValue, forms]
+        split_ifs <;> simp
+      simpa [test, he] using (eval_test (U l) (0 : R × Fin 2 → ZMod 2))⟩
+    have many : 1 < Fintype.card Sol := by
+      have pos : 0 < Fintype.card Sol := Fintype.card_pos_iff.mpr ⟨zero⟩
+      obtain ⟨k, hk⟩ := even
+      simp only [← Nat.card_eq_fintype_card] at hk pos ⊢
+      change Nat.card Sol = 2 * k at hk
+      omega
+    let : Nontrivial Sol := Fintype.one_lt_card_iff_nontrivial.mp many
+    obtain ⟨s, different⟩ := exists_ne zero
+    exact ⟨s.val, fun h => different (Subtype.ext h),
+      fun l hl => s.property l hl⟩
+  obtain ⟨w, wne, roots⟩ := assignment
+  let active (r : R) : Finset (Fin 3) := univ.filter (fun i => edgeValue w (r, i) ≠ 0)
+  let pairs (r : R) := (active r).image (triples r)
+  have size (r : R) : (pairs r).card = if w (r, 0) = 0 ∧ w (r, 1) = 0 then 0 else 2 := by
+    rw [show pairs r = (active r).image (triples r) from rfl, card_image_of_injective _ (triples r).injective]
+    exact right_support _ _
+  have somePair : ∃ r, (pairs r).Nonempty := by
+    by_contra! no
+    apply wne
+    funext x
+    obtain ⟨r, i⟩ := x
+    have count : (pairs r).card = 0 := card_eq_zero.mpr (no r)
+    rw [size] at count
+    split_ifs at count with h
+    · fin_cases i <;> first | exact h.1 | exact h.2
+  refine ⟨pairs, somePair, ?_, ?_, ?_⟩
+  · intro r
+    exact image_subset_image (subset_univ _)
+  · intro r h
+    have positive := card_pos.mpr h
+    rw [size] at positive ⊢
+    split_ifs at positive ⊢ <;> omega
+  · intro l hl
+    let S := (U l).filter (fun e => edgeValue w e ≠ 0)
+    have rel (r : R) : l ∈ pairs r ↔ ∃ i : Fin 3, edgeValue w (r, i) ≠ 0 ∧ triples r i = l := by
+      simp [pairs, active]
+    have hCard : S.card = (univ.filter (fun r => l ∈ pairs r)).card := by
+      refine card_bij (fun e _ => e.1) ?_ ?_ ?_
+      · rintro ⟨r, i⟩ h
+        have h' := mem_filter.mp h
+        exact mem_filter.mpr ⟨mem_univ _, (rel r).mpr ⟨i, h'.2, (mem_filter.mp h'.1).2⟩⟩
+      · rintro ⟨r, i⟩ hi ⟨r', j⟩ hj eq
+        change r = r' at eq
+        subst r'
+        congr 1
+        apply (triples r).injective
+        exact ((mem_filter.mp (mem_filter.mp hi).1).2).trans ((mem_filter.mp (mem_filter.mp hj).1).2).symm
+      · intro r hr
+        obtain ⟨i, hv, ht⟩ := (rel r).mp (mem_filter.mp hr).2
+        exact ⟨(r, i), mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _, ht⟩, hv⟩, rfl⟩
+    have root : eval w (badTest (U l)) = 0 := roots l hl
+    have hEval := eval_test (U l) w
+    change eval w (badTest (U l)) = (S.card : ZMod 2) + ((S.card.choose 2 : ℕ) : ZMod 2) at hEval
+    rw [root, hCard] at hEval
+    exact degree_zero_or_at_least_three _ hEval.symm
+
+/-- At equal color-class sizes, at most one left vertex needs exemption. -/
+theorem exists_even_pairs_away_from {L R : Type*} [Fintype L] [Fintype R]
+    (triples : R → Fin 3 ↪ L) (a : L) (balance : Fintype.card L ≤ Fintype.card R) :
+    ∃ pairs : R → Finset L, (∃ r, (pairs r).Nonempty) ∧
+      (∀ r, pairs r ⊆ univ.image (triples r)) ∧
+      (∀ r, (pairs r).Nonempty → (pairs r).card = 2) ∧
+      ∀ l ≠ a, let d := (univ.filter (fun r => l ∈ pairs r)).card; d = 0 ∨ 3 ≤ d := by
+  classical
+  have smaller : ((univ : Finset L).erase a).card < Fintype.card R := by
+    rw [card_erase_of_mem (mem_univ a), card_univ]
+    have pos : 0 < Fintype.card L := Fintype.card_pos_iff.mpr ⟨a⟩
+    omega
+  obtain ⟨pairs, nonempty, subset, size, degree⟩ := exists_even_pairs_on triples _ smaller
+  exact ⟨pairs, nonempty, subset, size, fun l h => degree l (mem_erase.mpr ⟨h, mem_univ _⟩)⟩
+
+/-- With strictly more right triples, all used left vertices have degree at
+least three. -/
+theorem exists_even_pairs {L R : Type*} [Fintype L] [Fintype R]
+    (triples : R → Fin 3 ↪ L) (strict : Fintype.card L < Fintype.card R) :
+    ∃ pairs : R → Finset L, (∃ r, (pairs r).Nonempty) ∧
+      (∀ r, pairs r ⊆ univ.image (triples r)) ∧
+      (∀ r, (pairs r).Nonempty → (pairs r).card = 2) ∧
+      ∀ l, let d := (univ.filter (fun r => l ∈ pairs r)).card; d = 0 ∨ 3 ≤ d := by
+  obtain ⟨pairs, nonempty, subset, size, degree⟩ :=
+    exists_even_pairs_on triples univ (card_univ.trans_lt strict)
+  exact ⟨pairs, nonempty, subset, size, fun l => degree l (mem_univ _)⟩
+
+end Erdos64Polynomial
+
+namespace Erdos64BipartiteProjection
+
+open SimpleGraph Finset
+
+universe u
+
+open Classical in
+/-- Join two copies across the deficient vertex. The joining edge belongs to no cycle. -/
+private theorem double_min_defect {X : Type u} [Fintype X] (Q : SimpleGraph X)
+    [DecidableRel Q.Adj] (a : X) (ha : 2 ≤ Q.degree a) (other : ∀ x ≠ a, 3 ≤ Q.degree x) :
+    ∃ H : SimpleGraph (X ⊕ X), (∀ x, 3 ≤ H.degree x) ∧
+      ∀ m, 3 ≤ m → cycleGraph m ⊑ H → cycleGraph m ⊑ Q := by
+  classical
+  let H : SimpleGraph (X ⊕ X) := {
+    Adj := fun x y => match x, y with
+      | .inl u, .inl v | .inr u, .inr v => Q.Adj u v
+      | .inl u, .inr v | .inr u, .inl v => u = a ∧ v = a
+    symm := ⟨by intro x y h; cases x <;> cases y <;> simp_all [Q.adj_comm]⟩
+    loopless := ⟨by intro x; cases x <;> exact Q.loopless.irrefl _⟩ }
+  refine ⟨H, ?_, ?_⟩
+  · have side (u : X) : H.neighborFinset (.inl u) =
+        (Q.neighborFinset u).map ⟨Sum.inl, Sum.inl_injective⟩ ∪
+          (if u = a then {Sum.inr a} else ∅) := by
+      ext (v | v) <;> by_cases h : u = a <;> simp [h, mem_neighborFinset, H, eq_comm]
+    have side' (u : X) : H.neighborFinset (.inr u) =
+        (Q.neighborFinset u).map ⟨Sum.inr, Sum.inr_injective⟩ ∪
+          (if u = a then {Sum.inl a} else ∅) := by
+      ext (v | v) <;> by_cases h : u = a <;> simp [h, mem_neighborFinset, H, eq_comm]
+    intro x
+    rw [← card_neighborFinset_eq_degree]
+    cases x with
+    | inl u =>
+      rw [side]
+      by_cases hu : u = a
+      · subst u; simpa using Nat.succ_le_succ ha
+      · simpa [hu] using other u hu
+    | inr u =>
+      rw [side']
+      by_cases hu : u = a
+      · subst u; simpa using Nat.succ_le_succ ha
+      · simpa [hu] using other u hu
+  intro m hm contained
+  obtain ⟨start, c, hc, hlen⟩ := (cycleGraph_isContained_iff hm).mp contained
+  let bridge : Sym2 (X ⊕ X) := s(Sum.inl a, Sum.inr a)
+  have sameSide : ∀ {x y : X ⊕ X} (w : H.Walk x y), bridge ∉ w.edges → x.isLeft = y.isLeft := by
+    intro x y w
+    induction w with
+    | nil => intro _; rfl
+    | @cons x y z hxy w ih =>
+      intro h
+      have h₁ : s(x,y) ≠ bridge := fun e => h (by simp [e])
+      have h₂ : bridge ∉ w.edges := fun e => h (by simp [e])
+      have hs : x.isLeft = y.isLeft := by
+        cases x <;> cases y
+        · rfl
+        · obtain ⟨rfl,rfl⟩ := hxy; exact (h₁ rfl).elim
+        · obtain ⟨rfl,rfl⟩ := hxy; exact (h₁ Sym2.eq_swap).elim
+        · rfl
+      exact hs.trans (ih h₂)
+  have hb : H.IsBridge bridge := by
+    apply isBridge_iff_forall_walk_mem_edges.mpr
+    intro w
+    by_contra nh
+    have eq := sameSide w nh
+    simp at eq
+  have avoided := hb.notMem_edges_of_isCycle hc
+  let U : SimpleGraph (X ⊕ X) := Q.sum Q
+  have inside (e : Sym2 (X ⊕ X)) (he : e ∈ c.edges) : e ∈ U.edgeSet := by
+    have old := c.edges_subset_edgeSet he
+    have diff : e ≠ bridge := fun h => avoided (h ▸ he)
+    induction e using Sym2.inductionOn with
+    | hf x y =>
+      cases x <;> cases y
+      · exact old
+      · obtain ⟨rfl,rfl⟩ := old; exact (diff rfl).elim
+      · obtain ⟨rfl,rfl⟩ := old; exact (diff Sym2.eq_swap).elim
+      · exact old
+  let collapse : X ⊕ X → X := Sum.elim id id
+  let fold : U →g Q := ⟨collapse, by
+    rintro (x | x) (y | y) h
+    · exact h
+    · cases h
+    · cases h
+    · exact h⟩
+  let d := (c.transfer U inside).map fold
+  have hl : d.length = m := by simpa [d] using hlen
+  have hs (x : X ⊕ X) (hx : x ∈ c.support) : start.isLeft = x.isLeft :=
+    sameSide (c.takeUntil x hx) (fun e => avoided (c.edges_takeUntil_subset_edges hx e))
+  have hn : d.support.tail.Nodup := by
+    rw [show d.support = c.support.map collapse by simp [d, fold], ← List.map_tail]
+    apply (List.nodup_map_iff_inj_on hc.support_nodup).mpr
+    intro x hx y hy he
+    have side := (hs x (List.mem_of_mem_tail hx)).symm.trans (hs y (List.mem_of_mem_tail hy))
+    cases x <;> cases y <;> simp_all [collapse]
+  have hdc : d.IsCycle := by
+    have dnil : ¬d.Nil := by
+      intro h
+      have hz : d.length = 0 := by rw [h.eq_nil]; rfl
+      omega
+    apply Walk.isCycle_iff_isPath_tail_and_le_length.mpr
+    refine ⟨?_, hl ▸ hm⟩
+    rw [Walk.isPath_def, d.support_tail_of_not_nil dnil]
+    exact hn
+  exact (cycleGraph_isContained_iff hm).mpr ⟨_, d, hdc, hl⟩
+
+open Classical in
+private theorem complete_or_keep {X : Type u} [Fintype X] (Q : SimpleGraph X)
+    (a : X) (ha : 2 ≤ Q.degree a) (other : ∀ x ≠ a, 3 ≤ Q.degree x) :
+    ∃ (W : Type u) (_ : Fintype W) (H : SimpleGraph W), Nonempty W ∧
+      (∀ w, 3 ≤ H.degree w) ∧ Fintype.card W ≤ 2 * Fintype.card X ∧
+      ∀ m, 3 ≤ m → cycleGraph m ⊑ H → cycleGraph m ⊑ Q := by
+  by_cases h : 3 ≤ Q.degree a
+  · refine ⟨X, inferInstance, Q, ⟨a⟩, ?_, by omega, fun _ _ h => h⟩
+    intro x
+    by_cases hx : x = a
+    · exact hx.symm ▸ h
+    · exact other x hx
+  · obtain ⟨H, hd, lift⟩ := double_min_defect Q a ha other
+    exact ⟨X ⊕ X, inferInstance, H, ⟨Sum.inl a⟩, hd, by rw [Fintype.card_sum]; omega, lift⟩
+
+open Classical in
+private theorem degree_remove_vertex {X : Type u} [Fintype X] (Q : SimpleGraph X)
+    [DecidableRel Q.Adj] (a : X) (x : {y : X // y ≠ a}) :
+    (Q.induce {y | y ≠ a}).degree x = if Q.Adj x.val a then Q.degree x.val - 1 else Q.degree x.val := by
+  classical
+  let S : Set X := {y | y ≠ a}
+  have h := Q.map_neighborFinset_induce (s := S) x
+  have he : Q.neighborFinset x.val ∩ S.toFinset = (Q.neighborFinset x.val).erase a := by
+    ext y
+    simp [S, and_comm]
+  rw [he] at h
+  have hc := congrArg Finset.card h
+  rw [card_map, card_neighborFinset_eq_degree] at hc
+  change (Q.induce S).degree x = _
+  rw [hc]
+  by_cases ha : Q.Adj x.val a
+  · rw [if_pos ha, card_erase_of_mem ((Q.mem_neighborFinset _ _).mpr ha), card_neighborFinset_eq_degree]
+  · rw [if_neg ha, erase_eq_of_notMem (by simpa using ha), card_neighborFinset_eq_degree]
+
+open Classical in
+private theorem repair_min_defect {X : Type u} [Fintype X] (Q : SimpleGraph X)
+    (a : X) (ha : 0 < Q.degree a) (other : ∀ x ≠ a, 3 ≤ Q.degree x) :
+    ∃ (W : Type u) (_ : Fintype W) (H : SimpleGraph W), Nonempty W ∧
+      (∀ w, 3 ≤ H.degree w) ∧ Fintype.card W ≤ 2 * Fintype.card X ∧
+      ∀ m, 3 ≤ m → cycleGraph m ⊑ H → cycleGraph m ⊑ Q := by
+  classical
+  by_cases hd : 2 ≤ Q.degree a
+  · exact complete_or_keep Q a hd other
+  have one : Q.degree a = 1 := by omega
+  obtain ⟨y, adj, unique⟩ := Q.degree_eq_one_iff_existsUnique_adj.mp one
+  let S : Set X := {z | z ≠ a}
+  let b : S := ⟨y, adj.ne.symm⟩
+  let Q' := Q.induce S
+  have bdegree : 2 ≤ Q'.degree b := by
+    change 2 ≤ (Q.induce {z | z ≠ a}).degree b
+    rw [degree_remove_vertex Q a b, if_pos adj.symm]
+    have h := other y adj.ne.symm
+    change 2 ≤ Q.degree y - 1
+    omega
+  have hnormal (w : S) (hw : w ≠ b) : 3 ≤ Q'.degree w := by
+    have hnot : ¬Q.Adj w.val a := fun h => hw (Subtype.ext (unique _ h.symm))
+    change 3 ≤ (Q.induce {z | z ≠ a}).degree w
+    rw [degree_remove_vertex Q a w, if_neg hnot]
+    exact other w.val w.prop
+  obtain ⟨W, inst, H, ne, h, size, lift⟩ := complete_or_keep Q' b bdegree hnormal
+  have bound : Fintype.card S ≤ Fintype.card X :=
+    Fintype.card_le_of_injective Subtype.val Subtype.val_injective
+  refine ⟨W, inst, H, ne, h, ?_, ?_⟩
+  · let := inst
+    omega
+  · exact fun m hm h => (lift m hm h).trans (SimpleGraph.Embedding.induce S).isContained
+
+open Classical in
+/-- Nontrivial pairs of selected incidences contract to a smaller graph of minimum degree
+at least three, allowing one selected left degree to be less than three. -/
+theorem project_pairs {V L R : Type u} [Fintype V] [Fintype L] [Fintype R]
+    (G : SimpleGraph V) (front : L ↪ V) (back : R ↪ V) (apart : ∀ l r, front l ≠ back r)
+    (balance : Fintype.card L ≤ Fintype.card R) (three : 3 ≤ Fintype.card L)
+    (a : L) (pairs : R → Finset L) (somePair : ∃ r, (pairs r).Nonempty)
+    (adj : ∀ r l, l ∈ pairs r → G.Adj (front l) (back r))
+    (pairSize : ∀ r, (pairs r).Nonempty → (pairs r).card = 2)
+    (leftDegrees : ∀ l ≠ a, let d := (univ.filter (fun r => l ∈ pairs r)).card; d = 0 ∨ 3 ≤ d)
+    (no4 : ¬cycleGraph 4 ⊑ G) :
+    ∃ (W : Type u) (_ : Fintype W) (H : SimpleGraph W), Nonempty W ∧
+      (∀ w, 3 ≤ H.degree w) ∧ Fintype.card W < Fintype.card V ∧
+      ∀ m, 3 ≤ m → cycleGraph m ⊑ H → cycleGraph (2*m) ⊑ G := by
+  classical
+  let rel (l : L) (r : R) := G.Adj (front l) (back r)
+  let f : L ⊕ R → V := Sum.elim front back
+  have injective : Function.Injective f := by
+    rintro (l | r) (l' | r') h
+    · exact congrArg Sum.inl (front.injective h)
+    · exact (apart l r' h).elim
+    · exact (apart l' r h.symm).elim
+    · exact congrArg Sum.inr (back.injective h)
+  have sides : Fintype.card L + Fintype.card R ≤ Fintype.card V := by
+    simpa only [Fintype.card_sum] using Fintype.card_le_of_injective f injective
+  let d (l : L) := (univ.filter (fun r => l ∈ pairs r)).card
+  let S : Finset L := univ.filter (fun l => 0 < d l)
+  have memS {l : L} {r : R} (hl : l ∈ pairs r) : l ∈ S :=
+    mem_filter.mpr ⟨mem_univ _, card_pos.mpr ⟨r, mem_filter.mpr ⟨mem_univ _, hl⟩⟩⟩
+  have included (r : R) : pairs r ⊆ S.filter (fun l => rel l r) :=
+    fun l hl => mem_filter.mpr ⟨memS hl, adj r l hl⟩
+  obtain ⟨Q, count, lift⟩ := Erdos64Parity.contract_pairs rel G front back apart
+    (fun _ _ h => h) no4 S pairs included pairSize
+  have positive (l : S) : 0 < Q.degree l := (count l).symm ▸ (mem_filter.mp l.prop).2
+  have other (l : S) (h : l.val ≠ a) : 3 ≤ Q.degree l := by
+    rcases leftDegrees l.val h with hz | h3
+    · have hpos := positive l
+      rw [count] at hpos
+      omega
+    · exact (count l).symm ▸ h3
+  have subCard : Fintype.card S ≤ Fintype.card L :=
+    Fintype.card_le_of_injective Subtype.val Subtype.val_injective
+  have hS : Nonempty S := by
+    obtain ⟨r, l, hl⟩ := somePair
+    exact ⟨⟨l, memS hl⟩⟩
+  by_cases ha : a ∈ S
+  · let z : S := ⟨a, ha⟩
+    have normal (l : S) (h : l ≠ z) : 3 ≤ Q.degree l := other l (fun e => h (Subtype.ext e))
+    have total : (∑ l : S, Q.degree l) ≤ 2 * Fintype.card R := by
+      have hfilter (r : R) : S.filter (fun l => l ∈ pairs r) = pairs r := by
+        ext l
+        exact mem_filter.trans ⟨And.right, fun h => ⟨memS h, h⟩⟩
+      calc
+        _ = ∑ l : S, (univ.filter (fun r => l.val ∈ pairs r)).card := sum_congr rfl (fun l _ => count l)
+        _ = ∑ l ∈ S, (univ.filter (fun r => l ∈ pairs r)).card := by rw [← sum_attach S]; rfl
+        _ = ∑ r : R, (pairs r).card := by
+          simpa only [bipartiteAbove, bipartiteBelow, hfilter] using
+            sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (fun l r => l ∈ pairs r) (s := S) (t := univ)
+        _ ≤ ∑ _r : R, 2 := by
+          apply sum_le_sum
+          intro r _
+          by_cases h : (pairs r).Nonempty
+          · exact (pairSize r h).le
+          · simp [Finset.not_nonempty_iff_eq_empty.mp h]
+        _ = _ := by simp [Nat.mul_comm]
+    have lower : 3 * (Fintype.card S - 1) + 1 ≤ (∑ l : S, Q.degree l) := by
+      have le : (∑ _l ∈ (univ : Finset S).erase z, 3) ≤ ∑ l ∈ (univ : Finset S).erase z, Q.degree l :=
+        sum_le_sum (fun l hl => normal l (mem_erase.mp hl).1)
+      have hsum : (∑ l ∈ (univ : Finset S).erase z, Q.degree l) + Q.degree z = ∑ l : S, Q.degree l :=
+        sum_erase_add _ _ (mem_univ z)
+      have hc : (∑ _l ∈ (univ : Finset S).erase z, 3) = 3 * (Fintype.card S - 1) := by
+        simp [Nat.mul_comm]
+      have hz := positive z
+      omega
+    have less : 2 * Fintype.card S < Fintype.card V := by
+      by_cases eq : Fintype.card L = Fintype.card R
+      · omega
+      · omega
+    obtain ⟨W, fin, H, ne, reg, size, project⟩ := repair_min_defect Q z (positive z) normal
+    exact ⟨W, fin, H, ne, reg, size.trans_lt less, fun m hm h => lift m hm (project m hm h)⟩
+  · have reg (l : S) : 3 ≤ Q.degree l := other l (fun e => ha (e ▸ l.prop))
+    exact ⟨S, inferInstance, Q, hS, reg, by omega, lift⟩
+
+end Erdos64BipartiteProjection
+
+
+namespace Erdos64Cut
+open Finset SimpleGraph
+open scoped Classical
+universe u
+
+/-- A cut with at least as many triple suppliers as endpoints gives an
+original square or a smaller graph with minimum degree three. -/
+theorem majority_of_smaller {V L R : Type u} [Fintype V] [Fintype L] [Fintype R]
+    (G : SimpleGraph V) (front : L ↪ V) (back : R ↪ V)
+    (apart : ∀ l r, front l ≠ back r) (size : Fintype.card L ≤ Fintype.card R)
+    (three : 3 ≤ Fintype.card L) (triples : R → Fin 3 ↪ L)
+    (edges : ∀ r i, G.Adj (front (triples r i)) (back r))
+    (small : ∀ (W : Type u) [Fintype W] (Q : SimpleGraph W) [DecidableRel Q.Adj],
+      Fintype.card W < Fintype.card V → 3 ≤ Q.minDegree →
+      ∃ k : ℕ, 2 ≤ k ∧ cycleGraph (2^k) ⊑ Q) :
+    ∃ k : ℕ, 2 ≤ k ∧ cycleGraph (2^k) ⊑ G := by
+  classical
+  by_cases square : cycleGraph 4 ⊑ G
+  · exact ⟨2,by decide,square⟩
+  have nonemptyL : Nonempty L := Fintype.card_pos_iff.mp (by omega)
+  obtain ⟨a⟩ := nonemptyL
+  obtain ⟨pairs, used, within, counts, degrees⟩ :=
+    Erdos64Polynomial.exists_even_pairs_away_from triples a size
+  have adjacent (r : R) (l : L) (h : l ∈ pairs r) : G.Adj (front l) (back r) := by
+    obtain ⟨i,_,eq⟩ := Finset.mem_image.mp (within r h)
+    exact eq ▸ edges r i
+  obtain ⟨W,finW,Q,nonemptyW,minimum,less,lift⟩ :=
+    Erdos64BipartiteProjection.project_pairs G front back apart size three a pairs used
+      adjacent counts degrees square
+  obtain ⟨k,hk,copy⟩ := small W Q less (Q.le_minDegree_of_forall_le_degree 3 minimum)
+  have lower : 3 ≤ 2^k := (by decide : 3 ≤ 2^2).trans (Nat.pow_le_pow_right (by decide) hk)
+  refine ⟨k+1,by omega,?_⟩
+  rw [pow_succ,Nat.mul_comm (2^k) 2]
+  exact lift (2^k) lower copy
+
+/-- The strict cut inequality in any minimum-order counterexample. -/
+theorem strict_cut {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (bad : ¬ ∃ k : ℕ, 2 ≤ k ∧ cycleGraph (2^k) ⊑ G)
+    (small : ∀ (W : Type u) [Fintype W] (Q : SimpleGraph W) [DecidableRel Q.Adj],
+      Fintype.card W < Fintype.card V → 3 ≤ Q.minDegree →
+      ∃ k : ℕ, 2 ≤ k ∧ cycleGraph (2^k) ⊑ Q) (S : Finset V) (nonempty : S.Nonempty) :
+    (univ.filter (fun v => v ∉ S ∧ 3 ≤ (G.neighborFinset v ∩ S).card)).card < S.card := by
+  classical
+  by_contra! many
+  let B := univ.filter (fun v => v ∉ S ∧ 3 ≤ (G.neighborFinset v ∩ S).card)
+  change S.card ≤ B.card at many
+  have right (r : B) : r.val ∉ S ∧ 3 ≤ (G.neighborFinset r.val ∩ S).card :=
+    (mem_filter.mp r.prop).2
+  have build (r : B) : ∃ e : Fin 3 ↪ S, ∀ i, G.Adj (e i).val r.val := by
+    obtain ⟨T, inside, count⟩ := exists_subset_card_eq (right r).2
+    let index := (Fintype.equivFinOfCardEq ((Fintype.card_coe T).trans count)).symm
+    have subset (i : Fin 3) := Finset.mem_inter.mp (inside (index i).prop)
+    refine ⟨⟨fun i => ⟨(index i).val,(subset i).2⟩,?_⟩,?_⟩
+    · intro i j eq
+      exact index.injective (Subtype.ext (congrArg (fun w : S => w.val) eq))
+    · intro i
+      exact ((G.mem_neighborFinset ..).mp (subset i).1).symm
+  choose triples edge using build
+  have nonemptyB : B.Nonempty := card_pos.mp ((card_pos.mpr nonempty).trans_le many)
+  obtain ⟨v,hv⟩ := nonemptyB
+  have order := Fintype.card_le_of_injective _ (triples ⟨v,hv⟩).injective
+  apply bad
+  exact majority_of_smaller G (Function.Embedding.subtype (fun x => x ∈ S))
+    (Function.Embedding.subtype (fun x => x ∈ B))
+    (fun l r eq => (right r).1 ((show l.val = r.val from eq) ▸ l.prop))
+    (by simpa using many) (by simpa using order)
+    triples edge small
+
+
+end Erdos64Cut
+
 -- Reduction Erdos64.erdos_64.R5 of Erdős Problem 64
 -- Credit: @edjez
 namespace OMA.R_Erdos64_erdos_64_R5
@@ -1314,13 +1856,17 @@ def H1 : Prop :=
 
 /-- In the mixed-degree case every proper nonempty induced subgraph has a
 vertex of degree below three. The cubic vertices cover every edge, give every
-vertex a cubic neighbor, and satisfy the Ducoffe–Dumitru lower bound. -/
+vertex a cubic neighbor, and satisfy the Ducoffe–Dumitru lower bound. Each
+nonempty set has fewer outside vertices with three neighbors in it than it
+has vertices. -/
 def H2 : Prop :=
   ∀ (n : ℕ) (G : SimpleGraph (Fin n)), 3 ≤ G.minDegree → (∃ v, 3 < G.degree v) →
     (∀ S : Set (Fin n), S.Nonempty → S ≠ Set.univ → (G.induce S).minDegree < 3) →
     (∀ ⦃a b⦄, G.Adj a b → G.degree a = 3 ∨ G.degree b = 3) →
     (∀ a, ∃ b, G.Adj a b ∧ G.degree b = 3) →
     2 * n + 3 ≤ 3 * (univ.filter (fun x => G.degree x = 3)).card →
+    (∀ S : Finset (Fin n), S.Nonempty →
+      (univ.filter (fun v => v ∉ S ∧ 3 ≤ (G.neighborFinset v ∩ S).card)).card < S.card) →
     ∃ k : ℕ, 2 ≤ k ∧ cycleGraph (2^k) ⊑ G
 
 theorem main : H1 → H2 → type_of% @Erdos64.erdos_64 := by
@@ -1342,7 +1888,15 @@ theorem main : H1 → H2 → type_of% @Erdos64.erdos_64 := by
       · exact nonbipartite n H regular bip
     · obtain ⟨v,hv⟩ := Classical.not_forall.mp regular
       have low := hmin.trans (H.minDegree_le_degree v)
-      exact mixed n H hmin ⟨v,by omega⟩ induced edge neighbor count
+      apply mixed n H hmin ⟨v,by omega⟩ induced edge neighbor count
+      apply Erdos64Cut.strict_cut H
+      · rintro ⟨k,hk,copy⟩
+        have length : 3 ≤ 2^k :=
+          (by decide : 3 ≤ 2^2).trans (Nat.pow_le_pow_right (by decide) hk)
+        obtain ⟨w,c,cycle,size⟩ := (cycleGraph_isContained_iff length).mp copy
+        exact absent ⟨k,w,c,hk,cycle,size⟩
+      · intro W _ K _ size
+        exact smaller W K (by simpa using size)
   obtain ⟨k,hk,found⟩ := found
   have length : 3 ≤ 2^k :=
     (by decide : 3 ≤ 2^2).trans (Nat.pow_le_pow_right (by decide) hk)
