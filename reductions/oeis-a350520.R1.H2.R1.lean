@@ -6,6 +6,7 @@ import Mathlib.Algebra.Polynomial.Expand
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.FinCases
 import Mathlib.Data.Nat.BinaryRec
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Degree and derivative restrictions on binary compositional-square collisions
@@ -28,6 +29,12 @@ The highest non-Frobenius terms reduce the remaining cases to a family of
 case, coefficient 2736 of the second iterate recovers input coefficient 44.
 In the finite family, bit-parallel verification recovers the twelve positive
 optional coefficients from 29 coefficients of the second iterate.
+
+In degree 128, a finite comparison of leading degrees leaves a short list of possible collisions.
+For the small differences, three applications of Frobenius square root and formal
+differentiation force both inputs to be affine additive. For the large differences,
+individual coefficients of the self-composition recover the disputed input coefficient.
+The resulting count is 2^128 minus 2^63.
 -/
 
 open Polynomial OMA.R_oeis_a350520_R1
@@ -3099,10 +3106,2354 @@ theorem degree64_collision : ∀ f g : (ZMod 2)[X], IsMonicOfDegree f 64 →
 theorem image_count_64 : OMA.S_oeis_a350520.a 64 = 18446744071562067968 :=
   (even_image_of_classification 31 degree64_collision).trans (by decide)
 
+end OMA.R_oeis_a350520_R1_H2_R1
+
+open Polynomial OMA.R_oeis_a350520_R1 OMA.R_oeis_a350520_R1_H2_R1
+
+namespace OMA.A350520.Degree128
+
+
+set_option maxHeartbeats 650000 in
+private lemma frob_comp (p : (ZMod 2)[X]) (k : ℕ) : p.comp (X^(2^k) : (ZMod 2)[X]) = p^(2^k) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have hx : (X^(2^(k+1)) : (ZMod 2)[X]) = (X^2).comp (X^(2^k)) := by
+      rw [pow_comp,X_comp, ← pow_mul, pow_succ]
+    rw [hx,← comp_assoc, show p.comp (X^2) = p^2 from expand_as_square p, pow_comp,ih,
+      ← pow_mul,pow_succ]
+
+set_option maxHeartbeats 650000 in
+/-- Removing the leading Frobenius turns an equality of iterates into an equality
+of two composition differences with different inner difference degrees. -/
+theorem collision_peak_identity {k : ℕ} {f g u : (ZMod 2)[X]}
+    (hf : f = X^(2^k)+u) (he : f.comp f = g.comp g) :
+    u.comp f-u.comp g = (f-g).comp g-(f-g).comp (X^(2^k)) := by
+  have hff : f.comp f = f^(2^k)+u.comp f := by
+    conv_lhs => lhs; rw [hf]
+    simp [add_comp,pow_comp]
+  have hfg : f.comp g = g^(2^k)+u.comp g := by
+    conv_lhs => lhs; rw [hf]
+    simp [add_comp,pow_comp]
+  have hgf : (f-g)^(2^k) = f^(2^k)-g^(2^k) := sub_pow_char_pow _ _ _
+  rw [frob_comp, hgf, sub_comp, ← he, hff,hfg]
+  simp only [CharTwo.sub_eq_add]
+  simp [add_assoc,add_left_comm,add_comm]
+  rw [← add_assoc (g^(2^k)) (g^(2^k)), CharTwo.add_self_eq_zero, zero_add,
+    ← add_assoc (f^(2^k)) (f^(2^k)), CharTwo.add_self_eq_zero, zero_add]
+
+set_option maxHeartbeats 650000 in
+theorem positive_term {k w j : ℕ} (hw : 0 < w) (hwn : w < 2^k) (hj : 0 < j) :
+    0 < (2^k*j-(2^k-w)*2^(Nat.factorization j 2)) := by
+  obtain ⟨s,m,⟨u,rfl⟩,hs⟩ := Nat.exists_eq_two_pow_mul_odd hj.ne'
+  rw [degree_at_index hwn.le hs]
+  exact Nat.mul_pos (by positivity) (by omega)
+
+set_option maxHeartbeats 650000 in
+/-- A positive composition difference attains its highest degree at a supported
+positive exponent of the outer polynomial. -/
+theorem peak_index {k w : ℕ} {f g p : (ZMod 2)[X]}
+    (hf : IsMonicOfDegree f (2^k)) (hg : IsMonicOfDegree g (2^k))
+    (hd : (f-g).natDegree = w) (hw : 0 < w) (hwn : w < 2^k)
+    (hp : 0 < p.natDegree) :
+    ∃ j ∈ p.support, 0 < j ∧
+      (p.comp f-p.comp g).natDegree = (2^k*j-(2^k-w)*2^(Nat.factorization j 2)) ∧
+      ∀ i ∈ p.support, 0 < i → (2^k*i-(2^k-w)*2^(Nat.factorization i 2)) ≤ (2^k*j-(2^k-w)*2^(Nat.factorization j 2)) := by
+  classical
+  have hpower (j : ℕ) (hj : 0 < j) :
+      (f^j-g^j).natDegree = (2^k*j-(2^k-w)*2^(Nat.factorization j 2)) := power_difference_degree hf hg hd hw hwn hj
+  have hlower (i : ℕ) (hi : i ∈ p.support) (hp' : 0 < i) :
+      (2^k*i-(2^k-w)*2^(Nat.factorization i 2)) ≤ (p.comp f-p.comp g).natDegree :=
+    index_le_comp_difference hw hwn hpower p hp' hi
+  have hp0 : p ≠ 0 := by rintro rfl; simp at hp
+  have hlead := natDegree_mem_support_of_nonzero hp0
+  have pos := (positive_term hw hwn hp).trans_le (hlower _ hlead hp)
+  let T (j : ℕ) := (f^j-g^j).natDegree
+  obtain ⟨j,hj,hmax⟩ := Finset.exists_mem_eq_sup p.support ⟨p.natDegree, hlead⟩ T
+  have hupper : (p.comp f-p.comp g).natDegree ≤ T j := by
+    rw [binary_comp_expansion p f,binary_comp_expansion p g,← Finset.sum_sub_distrib]
+    apply natDegree_sum_le_of_forall_le
+    intro i hi
+    exact hmax ▸ Finset.le_sup (f := T) hi
+  have hjpos : 0 < j := by
+    by_contra! h
+    have h0 : j = 0 := by omega
+    simp [T,h0] at hupper
+    omega
+  have hmax' : (p.comp f-p.comp g).natDegree = (2^k*j-(2^k-w)*2^(Nat.factorization j 2)) :=
+    (hupper.trans_eq (hpower j hjpos)).antisymm (hlower j hj hjpos)
+  exact ⟨j,hj,hjpos,hmax',fun i hi hpos => hmax' ▸ hlower i hi hpos⟩
+
+end OMA.A350520.Degree128
+
+open Polynomial OMA.R_oeis_a350520_R1 OMA.R_oeis_a350520_R1_H2_R1
+
+namespace OMA.A350520.Degree128
+
+set_option maxHeartbeats 650000 in
+private lemma frobSub (f : (ZMod 2)[X]) (hf : (∀ j ∈ f.support, ∃ r : ℕ, j=2^r)) (u v : (ZMod 2)[X]) :
+    f.comp (u-v) = f.comp u - f.comp v := by
+  rw [binary_comp_expansion, binary_comp_expansion f u, binary_comp_expansion f v,
+    ← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro i hi
+  obtain ⟨r,rfl⟩ := hf i hi
+  exact sub_pow_char_pow u v r
+
+set_option maxHeartbeats 650000 in
+private lemma frobAdd (f : (ZMod 2)[X]) (hf : (∀ j ∈ f.support, ∃ r : ℕ, j=2^r)) (u v : (ZMod 2)[X]) :
+    f.comp (u+v) = f.comp u + f.comp v := by
+  simpa only [CharTwo.sub_eq_add] using frobSub f hf u v
+
+set_option maxHeartbeats 650000 in
+private lemma frobDoubleSum (f g : (ZMod 2)[X]) (hf : (∀ j ∈ f.support, ∃ r : ℕ, j=2^r)) :
+    f.comp g = ∑ i ∈ f.support, ∑ j ∈ g.support, (X^(i*j) : (ZMod 2)[X]) := by
+  rw [binary_comp_expansion]
+  apply Finset.sum_congr rfl
+  intro i hi
+  obtain ⟨r,rfl⟩ := hf i hi
+  rw [← frob_comp, binary_comp_expansion]
+  simp only [pow_mul]
+
+set_option maxHeartbeats 650000 in
+private lemma frobComm (f g : (ZMod 2)[X]) (hf : (∀ j ∈ f.support, ∃ r : ℕ, j=2^r)) (hg : (∀ j ∈ g.support, ∃ r : ℕ, j=2^r)) :
+    f.comp g = g.comp f := by
+  rw [frobDoubleSum f g hf, frobDoubleSum g f hg, Finset.sum_comm]
+  simp only [Nat.mul_comm]
+
+set_option maxHeartbeats 650000 in
+private lemma clearConst (f : (ZMod 2)[X]) (hf : ∀ j ∈ f.support, 0 < j → ∃ r : ℕ, j = 2^r) :
+    (∀ j ∈ (f.erase 0).support, ∃ r : ℕ, j=2^r) := by
+  intro j hj
+  rw [support_erase] at hj
+  exact hf j (Finset.mem_erase.mp hj).2 (Nat.pos_of_ne_zero (Finset.mem_erase.mp hj).1)
+
+set_option maxHeartbeats 650000 in
+private lemma affine_repr (f : (ZMod 2)[X]) : f = C (f.coeff 0) + f.erase 0 :=
+  (f.monomial_add_erase 0).symm
+
+set_option maxHeartbeats 650000 in
+private lemma affine_iterate (f : (ZMod 2)[X]) (hf : (∀ j ∈ (f.erase 0).support, ∃ r : ℕ, j=2^r)) :
+    ∃ c : ZMod 2, f.comp f = (f.erase 0).comp (f.erase 0) + C c := by
+  use f.coeff 0 + (f.erase 0).eval (f.coeff 0)
+  calc
+    f.comp f = (C (f.coeff 0) + f.erase 0).comp f := congrArg (fun p : (ZMod 2)[X] => p.comp f) (affine_repr f)
+    _ = C (f.coeff 0) + (f.erase 0).comp f := by rw [add_comp, C_comp]
+    _ = C (f.coeff 0) + (f.erase 0).comp (C (f.coeff 0) + f.erase 0) :=
+      congrArg (fun p : (ZMod 2)[X] => C (f.coeff 0) + (f.erase 0).comp p) (affine_repr f)
+    _ = _ := by rw [frobAdd _ hf, comp_C, map_add]; abel
+
+set_option maxHeartbeats 650000 in
+/-- With only a constant and Frobenius monomials in each polynomial, equality of
+the second iterates forces their nonconstant terms to agree. -/
+theorem affine_additive_rigidity {f g : (ZMod 2)[X]}
+    (hf : ∀ j ∈ f.support, 0 < j → ∃ r : ℕ, j = 2^r)
+    (hg : ∀ j ∈ g.support, 0 < j → ∃ r : ℕ, j = 2^r)
+    (he : f.comp f = g.comp g) : (f-g).natDegree = 0 := by
+  let F := f.erase 0
+  let G := g.erase 0
+  have hF : (∀ j ∈ F.support, ∃ r : ℕ, j=2^r) := clearConst f hf
+  have hG : (∀ j ∈ G.support, ∃ r : ℕ, j=2^r) := clearConst g hg
+  obtain ⟨a,ha⟩ := affine_iterate f hF
+  obtain ⟨b,hb⟩ := affine_iterate g hG
+  have hes : F.comp F + C a = G.comp G + C b := ha.symm.trans (he.trans hb)
+  have hq : (F-G).comp (F-G) = C (b-a) := by
+    rw [sub_comp, frobSub F hF, frobSub G hG, frobComm F G hF hG, map_sub]
+    have cancel (u v w : (ZMod 2)[X]) : u-v-(v-w) = u-w := by
+      simp only [CharTwo.sub_eq_add]
+      calc u+v+(v+w) = u+(v+v)+w := by ac_rfl
+           _ = _ := by rw [CharTwo.add_self_eq_zero, add_zero]
+    rw [cancel, sub_eq_sub_iff_add_eq_add, add_comm (C b)]
+    exact hes
+  have deg : (F-G).natDegree = 0 := by
+    have h := congrArg Polynomial.natDegree hq
+    rw [natDegree_comp, natDegree_C] at h
+    exact (Nat.mul_eq_zero.mp h).elim id id
+  have hd : f-g = (F-G) + C (f.coeff 0 - g.coeff 0) := by
+    conv_lhs => rw [affine_repr f, affine_repr g]
+    rw [map_sub]; dsimp [F,G]; abel
+  rw [hd]
+  exact Nat.eq_zero_of_le_zero ((natDegree_add_le ..).trans (by simp [deg]))
+
+end OMA.A350520.Degree128
+
+open Polynomial OMA.R_oeis_a350520_R1 OMA.R_oeis_a350520_R1_H2_R1
+
+namespace OMA.A350520.Degree128
+
+set_option maxHeartbeats 650000 in
+private lemma binary_monic {p : (ZMod 2)[X]} (hp : p ≠ 0) : p.Monic :=
+  (show ∀ x : ZMod 2, x=0 ∨ x=1 by decide) p.leadingCoeff |>.resolve_left
+    (leadingCoeff_ne_zero.mpr hp)
+
+set_option maxHeartbeats 650000 in
+private lemma D_small (j : ℕ) (hj : 1 ≤ j) (h7 : j ≤ 7) :
+    ((2^7*j-(2^7-32)*2^(Nat.factorization j 2)) = 128 → j=4) ∧
+    (∀ t, (2^7*j-(2^7-32)*2^(Nat.factorization j 2)) = 128*t → j=4 ∧ t=1) ∧
+    ((2^7*j-(2^7-32)*2^(Nat.factorization j 2)) ≤ 128 → j=1 ∨ j=2 ∨ j=4) := by
+  have test : ∀ t : Fin 8, let j : Nat := t.val; let deg := (2^7*j-(2^7-32)*2^(Nat.factorization j 2)); 0<j →
+    ((j=1 ∧ deg=32) ∨
+     (j=2 ∧ deg=64) ∨
+     (j=3 ∧ deg=288) ∨
+     (j=4 ∧ deg=128) ∨
+     (j=5 ∧ deg=544) ∨
+     (j=6 ∧ deg=576) ∨
+     (j=7 ∧ deg=800)) := by decide +kernel
+  obtain ⟨hjv,hv⟩ | ⟨hjv,hv⟩ | ⟨hjv,hv⟩ | ⟨hjv,hv⟩ | ⟨hjv,hv⟩ | ⟨hjv,hv⟩ | ⟨hjv,hv⟩ := test ⟨j,by omega⟩ hj
+  all_goals
+    change (2^7*j-(2^7-32)*2^(Nat.factorization j 2))=_ at hv
+    rw [hv]
+    change j=_ at hjv
+    exact ⟨by omega, fun t ht => by omega, by omega⟩
+
+set_option maxHeartbeats 650000 in
+/-- The only possible nonconstant outer polynomials of degree at most seven
+in this near-invariance identity have additive support and differ linearly. -/
+theorem low_outer_structure {f g U V : (ZMod 2)[X]} {c : ZMod 2}
+    (hf : IsMonicOfDegree f 128) (hg : IsMonicOfDegree g 128)
+    (hd : (f-g).natDegree = 32)
+    (hU : U.natDegree ≤ 7) (hV : V.natDegree ≤ 7)
+    (he : U.comp f - V.comp g = U-V+C c) :
+    (U.natDegree=0 ∧ V.natDegree=0) ∨
+    ((U-V).natDegree=1 ∧ U.coeff 4=1 ∧ V.coeff 4=1 ∧
+      (∀ j ∈ U.support, j=0 ∨ j=1 ∨ j=2 ∨ j=4) ∧
+      (∀ j ∈ V.support, j=0 ∨ j=1 ∨ j=2 ∨ j=4)) := by
+  have hrhs : (U-V+C c).natDegree ≤ 7 := by
+    apply natDegree_add_le_of_degree_le
+    · exact natDegree_sub_le_of_le hU hV
+    · simp
+  have huv : U.natDegree = V.natDegree := by
+    rcases lt_trichotomy U.natDegree V.natDegree with h | h | h
+    · have hh : (U.comp f-V.comp g).natDegree = V.natDegree*128 := by
+        apply (natDegree_sub_eq_right_of_natDegree_lt ?_).trans
+          (by rw [natDegree_comp,hg.1])
+        simp only [natDegree_comp,hf.1,hg.1]
+        omega
+      rw [he] at hh
+      omega
+    · exact h
+    · have hh : (U.comp f-V.comp g).natDegree = U.natDegree*128 := by
+        apply (natDegree_sub_eq_left_of_natDegree_lt ?_).trans
+          (by rw [natDegree_comp,hf.1])
+        simp only [natDegree_comp,hf.1,hg.1]
+        omega
+      rw [he] at hh
+      omega
+  by_cases h0 : U.natDegree=0
+  · exact Or.inl ⟨h0,huv ▸ h0⟩
+  have hu : 0<U.natDegree := Nat.pos_of_ne_zero h0
+  have u0 : U ≠ 0 := by intro h; simp [h] at hu
+  have v0 : V ≠ 0 := by intro h; simp [h] at huv; omega
+  have hdiff : (U-V).natDegree < U.natDegree :=
+    (show IsMonicOfDegree U U.natDegree from ⟨rfl,binary_monic u0⟩).natDegree_sub_lt
+      hu.ne' ⟨huv.symm,binary_monic v0⟩
+  have rep : U.comp f-U.comp g = (V-U).comp g+(U-V)+C c := by
+    rw [sub_comp,add_assoc,←he]
+    abel
+  have negdeg : (V-U).natDegree = (U-V).natDegree := by
+    rw [←natDegree_neg (U-V),neg_sub]
+  have vrep : V.comp f-V.comp g = (V-U).comp f+(U-V)+C c := by
+    rw [sub_comp,add_assoc,←he]
+    abel
+  have bigdeg : (U.comp f-U.comp g).natDegree = 128*(U-V).natDegree := by
+    by_cases ht0 : (U-V).natDegree=0
+    · have small : (U.comp f-U.comp g).natDegree ≤ 0 := by
+        rw [rep]
+        apply natDegree_add_le_of_degree_le
+        · apply natDegree_add_le_of_degree_le
+          · simp only [natDegree_comp,hg.1,negdeg,ht0,zero_mul,le_refl]
+          · omega
+        · simp
+      rw [ht0]
+      omega
+    · rw [rep]
+      rw [natDegree_add_eq_left_of_natDegree_lt]
+      · rw [natDegree_add_eq_left_of_natDegree_lt]
+        · rw [natDegree_comp,hg.1,negdeg,Nat.mul_comm]
+        · rw [natDegree_comp,hg.1,negdeg]; omega
+      · rw [natDegree_C,natDegree_add_eq_left_of_natDegree_lt]
+        · rw [natDegree_comp,hg.1,negdeg]; omega
+        · rw [natDegree_comp,hg.1,negdeg]; omega
+  obtain ⟨j,hj,hjpos,hjpeak,hmax⟩ := peak_index (k:=7) hf hg hd
+    (by decide) (by decide) hu
+  have j7 : j≤7 := (le_natDegree_of_mem_supp _ hj).trans hU
+  have jt : j=4 ∧ (U-V).natDegree=1 :=
+    (D_small j (by omega) j7).2.1 _ (hjpeak.symm.trans bigdeg)
+  obtain ⟨rfl,ht⟩ := jt
+  have hfour : (2^7*4-(2^7-32)*2^(Nat.factorization 4 2)) = 128 := by
+    rw [degree_at_index (s:=2) (u:=0) (by decide) (by decide)]
+    norm_num
+  have shapeU : ∀ j ∈ U.support, j=0 ∨ j=1 ∨ j=2 ∨ j=4 := by
+    intro j hj
+    by_cases hz : j=0
+    · exact Or.inl hz
+    · exact Or.inr ((D_small j (by omega)
+        ((le_natDegree_of_mem_supp _ hj).trans hU)).2.2
+        (by simpa only [hfour] using hmax j hj (by omega)))
+  have udeg : U.natDegree=4 := by
+    have hlo := le_natDegree_of_mem_supp _ hj
+    have hsh := shapeU _ (natDegree_mem_support_of_nonzero u0)
+    omega
+  have vdeg : V.natDegree=4 := huv.symm.trans udeg
+  have vbound : (V.comp f-V.comp g).natDegree ≤ 128 := by
+    rw [vrep]
+    apply natDegree_add_le_of_degree_le
+    · apply natDegree_add_le_of_degree_le
+      · simp only [natDegree_comp,hf.1,negdeg,ht,one_mul,le_refl]
+      · omega
+    · simp
+  have hpow (i : ℕ) (hi : 0 < i) : (f^i-g^i).natDegree = (2^7*i-(2^7-32)*2^(Nat.factorization i 2)) :=
+    power_difference_degree (k:=7) hf hg hd (by decide) (by decide) hi
+  have shapeV : ∀ j ∈ V.support, j=0 ∨ j=1 ∨ j=2 ∨ j=4 := by
+    intro j hj
+    by_cases hz : j=0
+    · exact Or.inl hz
+    · have hi := index_le_comp_difference (k:=7) (b:=32)
+        (by decide) (by decide) hpow V (by omega : 0 < j) hj
+      exact Or.inr ((D_small j (by omega)
+        ((le_natDegree_of_mem_supp _ hj).trans hV)).2.2 (hi.trans vbound))
+  exact Or.inr ⟨ht,udeg ▸ (binary_monic u0).coeff_natDegree,
+    vdeg ▸ (binary_monic v0).coeff_natDegree,shapeU,shapeV⟩
+
+end OMA.A350520.Degree128
+
+open Polynomial OMA.R_oeis_a350520_R1
+namespace OMA.A350520.Degree128
+
+set_option maxHeartbeats 650000 in
+/-- In the next extraction stages even the exceptional outer exponent four
+is unavailable. The additive constant error does not change the conclusion. -/
+theorem low_outer_degree3_constant {f g U V : (ZMod 2)[X]} {c : ZMod 2}
+    (hf : IsMonicOfDegree f 128) (hg : IsMonicOfDegree g 128)
+    (hd : (f-g).natDegree = 32)
+    (hU : U.natDegree ≤ 3) (hV : V.natDegree ≤ 3)
+    (he : U.comp f - V.comp g = U-V+C c) :
+    U.natDegree=0 ∧ V.natDegree=0 := by
+  rcases low_outer_structure hf hg hd (by omega) (by omega) he with h | h
+  · exact h
+  · have hn : U.coeff 4 ≠ 0 := h.2.1 ▸ one_ne_zero
+    have := le_natDegree_of_ne_zero hn
+    omega
+
+set_option maxHeartbeats 650000 in
+private lemma binary_frob_coeff (f : (ZMod 2)[X]) (s d : ℕ) :
+    (f^(2^s)).coeff d = if 2^s ∣ d then f.coeff (d/(2^s)) else 0 := by
+  rw [←map_iterateFrobenius_expand,coeff_map,coeff_expand (by positivity),
+    iterateFrobenius_def]
+  let a : ZMod 2 := if 2^s ∣ d then f.coeff (d/(2^s)) else 0
+  change a^(2^s)=a
+  have h : ∀ x : ZMod 2, x=0 ∨ x=1 := by decide
+  rcases h a with h | h <;> rw [h] <;> simp
+
+set_option maxHeartbeats 650000 in
+private lemma four_shape {U : (ZMod 2)[X]}
+    (hs : ∀ j ∈ U.support, j=0 ∨ j=1 ∨ j=2 ∨ j=4) :
+    U = C (U.coeff 0)+C (U.coeff 1)*X^1+
+      C (U.coeff 2)*X^2+C (U.coeff 4)*X^4 := by
+  ext j
+  by_cases h0 : j=0
+  · subst j; simp
+  by_cases h1 : j=1
+  · subst j; simp
+  by_cases h2 : j=2
+  · subst j; simp
+  by_cases h4 : j=4
+  · subst j; simp
+  have hj : j ∉ U.support := by intro h; rcases hs j h with h | h | h | h <;> contradiction
+  simp [notMem_support_iff.mp hj,coeff_C,coeff_X_pow,coeff_X,h0,h2,h4,Ne.symm h1]
+
+set_option maxHeartbeats 650000 in
+private lemma coeff18_small_comp {U f : (ZMod 2)[X]}
+    (hs : ∀ j ∈ U.support, j=0 ∨ j=1 ∨ j=2 ∨ j=4)
+    (hdf : f.derivative=1) :
+    (U.comp f).coeff 18 = U.coeff 1*f.coeff 18 := by
+  have h9 : f.coeff 9=0 := by
+    have h := congrArg (fun p : (ZMod 2)[X] => p.coeff 8) hdf
+    simpa only [coeff_derivative,show 8+1=9 by rfl,coeff_one,
+      if_neg (by decide : ¬8=0),show ((8:ℕ):ZMod 2)+1=1 by decide,mul_one] using h
+  have h2 : (f^2).coeff 18=0 := by
+    change (f^(2^1)).coeff 18=0
+    rw [binary_frob_coeff]
+    simpa using h9
+  have h4 : (f^4).coeff 18=0 := by
+    change (f^(2^2)).coeff 18=0
+    rw [binary_frob_coeff]
+    norm_num
+  conv_lhs => lhs; rw [four_shape hs]
+  simp only [add_comp,mul_comp,C_comp,pow_comp,X_comp,coeff_add,coeff_C_mul,
+    pow_one,h2,h4,mul_zero,add_zero]
+  simp
+
+set_option maxHeartbeats 650000 in
+/-- The first square-root derivative extraction is also constant: a hypothetical
+exceptional fourth outer coefficient reads the forbidden input coefficient 18. -/
+theorem low_outer_constant {f g U V : (ZMod 2)[X]} {c : ZMod 2}
+    (hf : IsMonicOfDegree f 128) (hg : IsMonicOfDegree g 128)
+    (hd : (f-g).natDegree = 32)
+    (hU : U.natDegree ≤ 7) (hV : V.natDegree ≤ 7)
+    (he : U.comp f - V.comp g = U-V+C c)
+    (hdf : f.derivative=1) (hdg : g.derivative=1)
+    (hbridgeU : U.coeff 4=f.coeff 18) (hbridgeV : V.coeff 4=g.coeff 18) :
+    U.natDegree=0 ∧ V.natDegree=0 := by
+  rcases low_outer_structure hf hg hd hU hV he with h | ⟨ht,hu4,hv4,hsU,hsV⟩
+  · exact h
+  have u180 : U.coeff 18=0 := coeff_eq_zero_of_natDegree_lt (by omega)
+  have v180 : V.coeff 18=0 := coeff_eq_zero_of_natDegree_lt (by omega)
+  have f181 : f.coeff 18=1 := hbridgeU.symm.trans hu4
+  have g181 : g.coeff 18=1 := hbridgeV.symm.trans hv4
+  have he18 := congrArg (fun p : (ZMod 2)[X] => p.coeff 18) he
+  rw [coeff_sub,coeff18_small_comp hsU hdf,coeff18_small_comp hsV hdg,
+    f181,g181,mul_one,mul_one,coeff_add,coeff_sub,u180,v180] at he18
+  have hzero : (U-V).coeff 1=0 := by simpa [coeff_sub] using he18
+  have hn : U-V ≠ 0 := by intro h; simp [h] at ht
+  have hone : (U-V).coeff 1=1 := ht ▸ (binary_monic hn).coeff_natDegree
+  exact False.elim (zero_ne_one (hzero.symm.trans hone))
+
+end OMA.A350520.Degree128
+
+open Polynomial OMA.R_oeis_a350520_R1
+namespace OMA.A350520.Degree128
+
+
+set_option maxHeartbeats 650000 in
+lemma root_coeff (p : (ZMod 2)[X]) (i : ℕ) : (contract 2 p).coeff i=p.coeff (2*i) := by
+  rw [coeff_contract (by decide),Nat.mul_comm]
+
+set_option maxHeartbeats 650000 in
+lemma binary_sq (a : ZMod 2) : a^2=a := by
+  rcases (show ∀ x : ZMod 2, x=0 ∨ x=1 by decide) a with h | h <;> rw [h] <;> simp
+
+set_option maxHeartbeats 650000 in
+lemma second_derivative (p : (ZMod 2)[X]) : p.derivative.derivative=0 := by
+  change derivative^[2] p=0
+  rw [iterate_derivative_eq_factorial_smul_sum]
+  change 2 • _ = (0 : (ZMod 2)[X])
+  rw [two_nsmul,CharTwo.add_self_eq_zero]
+
+set_option maxHeartbeats 650000 in
+lemma root_sq {p : (ZMod 2)[X]} (h : p.derivative=0) : (contract 2 p)^2=p := by
+  rw [←expand_as_square,expand_contract 2 h (by decide)]
+
+set_option maxHeartbeats 650000 in
+lemma root_derivative_sq (p : (ZMod 2)[X]) : (contract 2 p.derivative)^2=p.derivative :=
+  root_sq (second_derivative p)
+
+set_option maxHeartbeats 650000 in
+lemma root_derivative_coeff (p : (ZMod 2)[X]) (i : ℕ) :
+    (contract 2 p.derivative).coeff i=p.coeff (2*i+1) := by
+  rw [root_coeff,coeff_derivative]
+  have hc : ((2*i:ℕ):ZMod 2)+1=1 := by
+    rw [Nat.cast_mul,show ((2:ℕ):ZMod 2)=0 by decide,zero_mul,zero_add]
+  rw [hc,mul_one]
+
+set_option maxHeartbeats 650000 in
+lemma root_decomposition {p : (ZMod 2)[X]} {a : ZMod 2}
+    (h : p.derivative=C a) : p=C a*X+(contract 2 p)^2 := by
+  have hd : (p-C a*X).derivative=0 := by simp [h]
+  have hr : contract 2 (p-C a*X)=contract 2 p := by
+    ext i
+    rw [root_coeff,root_coeff,coeff_sub,coeff_C_mul,coeff_X]
+    simp [show ¬1=2*i by omega]
+  have hs := root_sq hd
+  rw [hr] at hs
+  rw [hs]
+  ring
+
+set_option maxHeartbeats 650000 in
+lemma derivative_of_root_constant {p : (ZMod 2)[X]}
+    (h : (contract 2 p.derivative).natDegree=0) : p.derivative=C (p.coeff 1) := by
+  have hc := eq_C_of_natDegree_eq_zero h
+  rw [root_derivative_coeff] at hc
+  simpa only [zero_mul,zero_add,←C_pow,binary_sq] using
+    (root_derivative_sq p).symm.trans (congrArg (fun q : (ZMod 2)[X] => q^2) hc)
+
+set_option maxHeartbeats 650000 in
+/-- Differentiation followed by the unique binary square root transports the
+functional identity and preserves its constant error. -/
+lemma derivative_extraction {f g p q H : (ZMod 2)[X]} {c : ZMod 2}
+    (hdf : f.derivative=1) (hdg : g.derivative=1)
+    (he : p.comp f-q.comp g=p-q+H) (hH : H.derivative=C c) :
+    (contract 2 p.derivative).comp f-(contract 2 q.derivative).comp g =
+      contract 2 p.derivative-contract 2 q.derivative+C c := by
+  have he' := congrArg derivative he
+  simp only [derivative_sub,derivative_add,derivative_comp,hdf,hdg,one_mul,hH] at he'
+  apply square_inj
+  rw [show ((contract 2 p.derivative).comp f-(contract 2 q.derivative).comp g)^2 =
+      ((contract 2 p.derivative).comp f)^2-((contract 2 q.derivative).comp g)^2 from
+      sub_pow_char_pow (p:=2) _ _ 1,
+    show (contract 2 p.derivative-contract 2 q.derivative+C c)^2 =
+      (contract 2 p.derivative-contract 2 q.derivative)^2+(C c)^2 from add_pow_char_pow _ _ 2 1,
+    show (contract 2 p.derivative-contract 2 q.derivative)^2 =
+      (contract 2 p.derivative)^2-(contract 2 q.derivative)^2 from sub_pow_char_pow (p:=2) _ _ 1,
+    ←pow_comp,←pow_comp,root_derivative_sq,root_derivative_sq,←C_pow,binary_sq]
+  exact he'
+
+end OMA.A350520.Degree128
+
+open Polynomial OMA.R_oeis_a350520_R1
+namespace OMA.A350520.Degree128
+
+set_option maxHeartbeats 650000 in
+lemma square_sub (p q : (ZMod 2)[X]) : (p-q)^2=p^2-q^2 :=
+  sub_pow_char_pow (p:=2) p q 1
+
+set_option maxHeartbeats 650000 in
+lemma square_add (p q : (ZMod 2)[X]) : (p+q)^2=p^2+q^2 :=
+  add_pow_char_pow p q 2 1
+
+set_option maxHeartbeats 650000 in
+lemma square_scalar (a : ZMod 2) (p : (ZMod 2)[X]) : (C a*p)^2=C a*p^2 := by
+  rw [mul_pow,←C_pow,binary_sq]
+
+set_option maxHeartbeats 650000 in
+lemma root_collision_identity {f g P Q : (ZMod 2)[X]}
+    (hf : f=X+P^2) (hg : g=X+Q^2) (he : f.comp f=g.comp g) :
+    P.comp f-Q.comp g=P-Q := by
+  have hff : f.comp f=f+(P.comp f)^2 := by
+    conv_lhs => lhs; rw [hf]
+    simp only [add_comp,X_comp,pow_comp]
+  have hgg : g.comp g=g+(Q.comp g)^2 := by
+    conv_lhs => lhs; rw [hg]
+    simp only [add_comp,X_comp,pow_comp]
+  have hsq : (P.comp f)^2-(Q.comp g)^2=-(P^2-Q^2) := by
+    rw [hff,hgg] at he
+    linear_combination he-hf+hg
+  apply square_inj
+  rw [square_sub,square_sub,hsq,CharTwo.neg_eq]
+
+set_option maxHeartbeats 650000 in
+lemma descent_one {f g P Q R S : (ZMod 2)[X]} {a b : ZMod 2}
+    (hf : f=X+P^2) (hg : g=X+Q^2)
+    (hP : P=C a*X+R^2) (hQ : Q=C b*X+S^2)
+    (he : P.comp f-Q.comp g=P-Q) :
+    R.comp f-S.comp g=R-S-C a*P+C b*Q := by
+  have hp : P.comp f=C a*f+(R.comp f)^2 := by
+    rw [hP,add_comp,mul_comp,C_comp,X_comp,pow_comp]
+  have hq : Q.comp g=C b*g+(S.comp g)^2 := by
+    rw [hQ,add_comp,mul_comp,C_comp,X_comp,pow_comp]
+  have hs : (R.comp f)^2-(S.comp g)^2=R^2-S^2-C a*P^2+C b*Q^2 := by
+    rw [hp,hq] at he
+    linear_combination he-C a*hf+C b*hg+hP-hQ
+  apply square_inj
+  rw [square_sub,square_add,square_sub,square_sub,square_scalar,square_scalar,hs]
+
+set_option maxHeartbeats 650000 in
+lemma descent_two {f g P Q R S T W : (ZMod 2)[X]} {a b r s : ZMod 2}
+    (hf : f=X+P^2) (hg : g=X+Q^2)
+    (hP : P=C a*X+R^2) (hQ : Q=C b*X+S^2)
+    (hR : R=C r*X+T^2) (hS : S=C s*X+W^2) (hab : a=b)
+    (he : R.comp f-S.comp g=R-S-C a*P+C b*Q) :
+    T.comp f-W.comp g=T-W-C r*P+C s*Q-C a*R+C b*S := by
+  have hr : R.comp f=C r*f+(T.comp f)^2 := by
+    rw [hR,add_comp,mul_comp,C_comp,X_comp,pow_comp]
+  have hs : S.comp g=C s*g+(W.comp g)^2 := by
+    rw [hS,add_comp,mul_comp,C_comp,X_comp,pow_comp]
+  have hsq : (T.comp f)^2-(W.comp g)^2=
+      T^2-W^2-C r*P^2+C s*Q^2-C a*R^2+C b*S^2 := by
+    rw [hr,hs] at he
+    have hc : C a=C b := congrArg C hab
+    linear_combination he-C r*hf+C s*hg+hR-hS-C a*hP+C b*hQ-
+      (C a+C b)*X*hc
+  apply square_inj
+  simp only [square_sub,square_add,square_scalar]
+  exact hsq
+
+end OMA.A350520.Degree128
+
+open Polynomial OMA.R_oeis_a350520_R1
+namespace OMA.A350520.Degree128
+
+set_option maxHeartbeats 650000 in
+lemma roots_coeff (f : (ZMod 2)[X]) (n i : ℕ) :
+    (((contract 2)^[n]) f).coeff i=f.coeff (2^n*i) := by
+  induction n generalizing i with
+  | zero => simp
+  | succ n ih =>
+    rw [Function.iterate_succ_apply',root_coeff,ih]
+    congr 1
+    rw [pow_succ]
+    ring
+
+set_option maxHeartbeats 650000 in
+lemma roots_derivative_coeff (f : (ZMod 2)[X]) (n i : ℕ) :
+    (contract 2 (((contract 2)^[n]) f).derivative).coeff i=f.coeff (2^n*(2*i+1)) := by
+  rw [root_derivative_coeff,roots_coeff]
+
+set_option maxHeartbeats 650000 in
+lemma roots_derivative_bound {f : (ZMod 2)[X]} (ht : (∀ j : ℕ, 32<j → j≠64 → j≠128 → f.coeff j=0)) {n B : ℕ}
+    (hidx : ∀ i : ℕ, B < i → 32 < 2^n*(2*i+1) ∧
+      2^n*(2*i+1)≠64 ∧ 2^n*(2*i+1)≠128) :
+    (contract 2 (((contract 2)^[n]) f).derivative).natDegree ≤ B := by
+  apply natDegree_le_iff_coeff_eq_zero.mpr
+  intro i hi
+  rw [roots_derivative_coeff]
+  exact ht _ (hidx i hi).1 (hidx i hi).2.1 (hidx i hi).2.2
+
+set_option maxHeartbeats 650000 in
+lemma first_bound {f : (ZMod 2)[X]} (ht : (∀ j : ℕ, 32<j → j≠64 → j≠128 → f.coeff j=0)) :
+    (contract 2 (contract 2 f).derivative).natDegree ≤ 7 := by
+  apply roots_derivative_bound (n:=1) ht
+  intro i hi
+  norm_num
+  omega
+
+set_option maxHeartbeats 650000 in
+lemma second_bound {f : (ZMod 2)[X]} (ht : (∀ j : ℕ, 32<j → j≠64 → j≠128 → f.coeff j=0)) :
+    (contract 2 (contract 2 (contract 2 f)).derivative).natDegree ≤ 3 := by
+  apply roots_derivative_bound (n:=2) ht
+  intro i hi
+  norm_num
+  omega
+
+set_option maxHeartbeats 650000 in
+lemma third_bound {f : (ZMod 2)[X]} (ht : (∀ j : ℕ, 32<j → j≠64 → j≠128 → f.coeff j=0)) :
+    (contract 2 (contract 2 (contract 2 (contract 2 f))).derivative).natDegree ≤ 1 := by
+  apply roots_derivative_bound (n:=3) ht
+  intro i hi
+  norm_num
+  omega
+
+set_option maxHeartbeats 650000 in
+lemma first_derivatives {f g : (ZMod 2)[X]}
+    (hf : IsMonicOfDegree f 128) (hg : IsMonicOfDegree g 128)
+    (hd : (f-g).natDegree=32) (htf : (∀ j : ℕ, 32<j → j≠64 → j≠128 → f.coeff j=0)) (htg : (∀ j : ℕ, 32<j → j≠64 → j≠128 → g.coeff j=0))
+    (hdf : f.derivative=1) (hdg : g.derivative=1) (he : f.comp f=g.comp g) :
+    (contract 2 f).derivative=C (f.coeff 2) ∧ (contract 2 g).derivative=C (g.coeff 2) := by
+  have hfrep : f=X+(contract 2 f)^2 := by
+    simpa using root_decomposition (a:=1) (by simpa using hdf)
+  have hgrep : g=X+(contract 2 g)^2 := by
+    simpa using root_decomposition (a:=1) (by simpa using hdg)
+  have hex := root_collision_identity hfrep hgrep he
+  have hdex := derivative_extraction hdf hdg (H:=0)
+    (by simpa using hex) (c:=0) (by simp)
+  have hbu : (contract 2 (contract 2 f).derivative).coeff 4=f.coeff 18 := by
+    rw [root_derivative_coeff,root_coeff]
+  have hbv : (contract 2 (contract 2 g).derivative).coeff 4=g.coeff 18 := by
+    rw [root_derivative_coeff,root_coeff]
+  obtain ⟨hu,hv⟩ := low_outer_constant hf hg hd (first_bound htf) (first_bound htg)
+    hdex hdf hdg hbu hbv
+  exact ⟨by simpa only [root_coeff] using derivative_of_root_constant hu,
+    by simpa only [root_coeff] using derivative_of_root_constant hv⟩
+
+set_option maxHeartbeats 650000 in
+lemma constant_identity_error {f g U V : (ZMod 2)[X]} {c : ZMod 2}
+    (hU : U.natDegree=0) (hV : V.natDegree=0)
+    (he : U.comp f-V.comp g=U-V+C c) : c=0 := by
+  rw [eq_C_of_natDegree_eq_zero hU,eq_C_of_natDegree_eq_zero hV,C_comp,C_comp] at he
+  have hc : C c=(0 : (ZMod 2)[X]) := by linear_combination -he
+  simpa using congrArg (fun p : (ZMod 2)[X] => p.coeff 0) hc
+
+set_option maxHeartbeats 2400000 in
+/-- Three square-root/derivative descents remove all nonlinear slots below 32. -/
+theorem tower_of_constants {f g : (ZMod 2)[X]}
+    (htf : (∀ j : ℕ, 32<j → j≠64 → j≠128 → f.coeff j=0)) (htg : (∀ j : ℕ, 32<j → j≠64 → j≠128 → g.coeff j=0))
+    (hdf : f.derivative=1) (hdg : g.derivative=1) (he : f.comp f=g.comp g)
+    (h1 : (contract 2 f).derivative=C (f.coeff 2) ∧ (contract 2 g).derivative=C (g.coeff 2))
+    (h3 : ∀ {U V : (ZMod 2)[X]} {c : ZMod 2}, U.natDegree≤3 → V.natDegree≤3 →
+      U.comp f-V.comp g=U-V+C c → U.natDegree=0 ∧ V.natDegree=0) :
+    (∀ n ∈ ([1,2,3] : List ℕ), (((contract 2)^[n]) f).derivative=C (f.coeff (2^n))) ∧
+    (∀ n ∈ ([1,2,3] : List ℕ), (((contract 2)^[n]) g).derivative=C (g.coeff (2^n))) := by
+  generalize hρ : (contract 2 : (ZMod 2)[X] → (ZMod 2)[X])=ρ at *
+  have root_coeffAux := @root_coeff
+  have root_decompositionAux := @root_decomposition
+  have second_boundAux := @second_bound
+  have third_boundAux := @third_bound
+  have derivative_extractionAux := @derivative_extraction
+  have derivative_of_root_constantAux := @derivative_of_root_constant
+  simp only [hρ] at root_coeffAux root_decompositionAux second_boundAux third_boundAux derivative_extractionAux derivative_of_root_constantAux
+  let P := ρ f
+  let Q := ρ g
+  let R := ρ P
+  let S := ρ Q
+  let T := ρ R
+  let W := ρ S
+  let a := f.coeff 2
+  let b := g.coeff 2
+  let r := f.coeff 4
+  let s := g.coeff 4
+  obtain ⟨hPd,hQd⟩ := h1
+  change P.derivative=C a at hPd
+  change Q.derivative=C b at hQd
+  have hfrep : f=X+P^2 := by simpa using root_decompositionAux (a:=1) (by simpa using hdf)
+  have hgrep : g=X+Q^2 := by simpa using root_decompositionAux (a:=1) (by simpa using hdg)
+  have hPrep : P=C a*X+R^2 := root_decompositionAux hPd
+  have hQrep : Q=C b*X+S^2 := root_decompositionAux hQd
+  have hex1 := root_collision_identity hfrep hgrep he
+  have hex2 := descent_one hfrep hgrep hPrep hQrep hex1
+  have hH2 : (-C a*P+C b*Q).derivative=C (b-a) := by
+    simp only [derivative_add,derivative_C_mul,hPd,hQd,
+      ←C_mul,←C_neg,←C_add]
+    congr 1
+    have hfield : ∀ a b : ZMod 2, -a*a+b*b=b-a := by decide
+    exact hfield a b
+  have hex2' := derivative_extractionAux (p:=R) (q:=S) hdf hdg (H:= -C a*P+C b*Q)
+    (by simpa only [sub_eq_add_neg,neg_mul,add_assoc] using hex2) hH2
+  obtain ⟨hu2,hv2⟩ := h3 (U:=ρ R.derivative) (V:=ρ S.derivative)
+    (second_boundAux htf) (second_boundAux htg) hex2'
+  have hab : a=b := (sub_eq_zero.mp (constant_identity_error hu2 hv2 hex2')).symm
+  have hRd : R.derivative=C r := by
+    simpa only [R,P,r,root_coeffAux] using derivative_of_root_constantAux hu2
+  have hSd : S.derivative=C s := by
+    simpa only [S,Q,s,root_coeffAux] using derivative_of_root_constantAux hv2
+  have hRrep : R=C r*X+T^2 := root_decompositionAux hRd
+  have hSrep : S=C s*X+W^2 := root_decompositionAux hSd
+  have hex3 := descent_two hfrep hgrep hPrep hQrep hRrep hSrep hab hex2
+  have hH3 : (-C r*P+C s*Q-C a*R+C b*S).derivative=C (0:ZMod 2) := by
+    simp only [derivative_add,derivative_sub,derivative_C_mul,
+      hPd,hQd,hRd,hSd,←C_mul,←C_neg,←C_add,←C_sub]
+    congr 1
+    have hfield : ∀ a b r s : ZMod 2, -r*a+s*b-a*r+b*s=0 := by decide
+    exact hfield a b r s
+  have hex3' := derivative_extractionAux (p:=T) (q:=W) hdf hdg (H:= -C r*P+C s*Q-C a*R+C b*S)
+    (by simpa only [sub_eq_add_neg,neg_mul,add_assoc] using hex3) hH3
+  have hu3b : (ρ T.derivative).natDegree ≤ 3 :=
+    (third_boundAux htf).trans (by decide : 1≤3)
+  have hv3b : (ρ W.derivative).natDegree ≤ 3 :=
+    (third_boundAux htg).trans (by decide : 1≤3)
+  obtain ⟨hu3,hv3⟩ := h3 (U:=ρ T.derivative) (V:=ρ W.derivative) hu3b hv3b hex3'
+  have hTd : T.derivative=C (f.coeff 8) := by
+    simpa only [T,R,P,root_coeffAux] using derivative_of_root_constantAux hu3
+  have hWd : W.derivative=C (g.coeff 8) := by
+    simpa only [W,S,Q,root_coeffAux] using derivative_of_root_constantAux hv3
+  constructor
+  · intro n hn
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at hn
+    rcases hn with rfl | rfl | rfl
+    · exact hPd
+    · exact hRd
+    · exact hTd
+  · intro n hn
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at hn
+    rcases hn with rfl | rfl | rfl
+    · exact hQd
+    · exact hSd
+    · exact hWd
+
+set_option maxHeartbeats 650000 in
+theorem derivative_tower {f g : (ZMod 2)[X]}
+    (hf : IsMonicOfDegree f 128) (hg : IsMonicOfDegree g 128)
+    (hd : (f-g).natDegree=32) (htf : (∀ j : ℕ, 32<j → j≠64 → j≠128 → f.coeff j=0)) (htg : (∀ j : ℕ, 32<j → j≠64 → j≠128 → g.coeff j=0))
+    (hdf : f.derivative=1) (hdg : g.derivative=1) (he : f.comp f=g.comp g) :
+    (∀ n ∈ ([1,2,3] : List ℕ), (((contract 2)^[n]) f).derivative=C (f.coeff (2^n))) ∧
+    (∀ n ∈ ([1,2,3] : List ℕ), (((contract 2)^[n]) g).derivative=C (g.coeff (2^n))) := by
+  apply tower_of_constants htf htg hdf hdg he (first_derivatives hf hg hd htf htg hdf hdg he)
+  intro U V c hu hv hx
+  exact low_outer_degree3_constant hf hg hd hu hv hx
+
+end OMA.A350520.Degree128
+
+open Polynomial OMA.R_oeis_a350520_R1
+namespace OMA.A350520.Degree128
+
+set_option maxHeartbeats 650000 in
+/-- Constancy of the first three extracted derivatives eliminates every
+nonlinear index at most 32; above that only the two additive slots remain. -/
+lemma affine_of_derivative_tower {f : (ZMod 2)[X]} (ht : (∀ j : ℕ, 32<j → j≠64 → j≠128 → f.coeff j=0))
+    (hdf : f.derivative=1)
+    (hd : ∀ n ∈ ([1,2,3] : List ℕ), (((contract 2)^[n]) f).derivative=C (f.coeff (2^n))) :
+    ∀ j ∈ f.support, 0 < j → ∃ n : ℕ, j=2^n := by
+  intro j hj hjpos
+  have hjnz := mem_support_iff.mp hj
+  by_cases j64 : j=64
+  · exact ⟨6,j64⟩
+  by_cases j128 : j=128
+  · exact ⟨7,j128⟩
+  have j32 : j≤32 := by
+    by_contra! h
+    exact hjnz (ht j h j64 j128)
+  obtain ⟨n,m,⟨i,hi⟩,hjm⟩ := Nat.exists_eq_two_pow_mul_odd hjpos.ne'
+  have hjform : j=2^n*(2*i+1) := by
+    rw [hjm,hi]
+  by_cases hi0 : i=0
+  · exact ⟨n,by simpa [hi0] using hjform⟩
+  have hn3 : n≤3 := by
+    by_contra! hn
+    have hp := Nat.pow_le_pow_right (by decide : 0<2) (show 4≤n by omega)
+    have hm := Nat.mul_le_mul_left (2^n) (show 3≤2*i+1 by omega)
+    norm_num at hp
+    omega
+  obtain ⟨a,ha⟩ : ∃ a : ZMod 2, (((contract 2)^[n]) f).derivative=C a := by
+    by_cases hn0 : n=0
+    · subst n
+      exact ⟨1,by simpa only [Function.iterate_zero_apply,C_1] using hdf⟩
+    · refine ⟨f.coeff (2^n),hd n ?_⟩
+      simp only [List.mem_cons,List.not_mem_nil,or_false]
+      omega
+  have hz : (contract 2 (((contract 2)^[n]) f).derivative).coeff i=0 := by
+    rw [ha,contract_C,coeff_C,if_neg hi0]
+  rw [roots_derivative_coeff,←hjform] at hz
+  exact False.elim (hjnz hz)
+
+set_option maxHeartbeats 650000 in
+/-- The sparse degree-128 collision branch with difference degree 32 is empty.
+This proof uses square-root derivatives and exact degree comparisons only. -/
+theorem exclude_low32 {f g : (ZMod 2)[X]}
+    (hf : IsMonicOfDegree f 128) (hg : IsMonicOfDegree g 128)
+    (hd : (f-g).natDegree=32) (htf : (∀ j : ℕ, 32<j → j≠64 → j≠128 → f.coeff j=0)) (htg : (∀ j : ℕ, 32<j → j≠64 → j≠128 → g.coeff j=0))
+    (hdf : f.derivative=1) (hdg : g.derivative=1) (he : f.comp f=g.comp g) : False := by
+  obtain ⟨hft,hgt⟩ := derivative_tower hf hg hd htf htg hdf hdg he
+  have ha := OMA.A350520.Degree128.affine_additive_rigidity
+    (affine_of_derivative_tower htf hdf hft)
+    (affine_of_derivative_tower htg hdg hgt) he
+  omega
+
+end OMA.A350520.Degree128
+
+open Polynomial OMA.R_oeis_a350520_R1 OMA.R_oeis_a350520_R1_H2_R1
+namespace OMA.A350520.Degree128
+
+set_option maxHeartbeats 650000 in
+/-- The exact collision-degree bound leaves no nonadditive support above 32. -/
+theorem low_tail_of_collision {b : ℕ} {f g : (ZMod 2)[X]}
+    (hf : IsMonicOfDegree f 128) (hg : IsMonicOfDegree g 128)
+    (hd : (f-g).natDegree=b) (hb : 0 < b) (hb32 : b≤32)
+    (he : f.comp f=g.comp g) : (∀ j : ℕ, 32<j → j≠64 → j≠128 → f.coeff j=0) := by
+  intro j hj32 hj64 hj128
+  by_contra hj0
+  have hj := mem_support_iff.mpr hj0
+  have hjdeg : j≤128 := hf.1 ▸ le_natDegree_of_mem_supp _ hj
+  have hbn : b<2^7 := by norm_num; omega
+  have hpow (i : ℕ) (hi : 0 < i) : (f^i-g^i).natDegree=(2^7*i-(2^7-b)*2^(Nat.factorization i 2)) :=
+    power_difference_degree (k:=7) hf hg hd hb hbn hi
+  have hD : (2^7*j-(2^7-b)*2^(Nat.factorization j 2))≤128*b := by
+    have h := index_le_comp_difference hb hbn hpow f (by omega : 0 < j) hj
+    rw [he,←sub_comp,natDegree_comp,hg.1,←natDegree_neg (g-f),neg_sub,hd] at h
+    simpa only [Nat.mul_comm] using h
+  obtain ⟨s,m,⟨u,hu⟩,hs⟩ := Nat.exists_eq_two_pow_mul_odd (by omega : j≠0)
+  rw [hu] at hs
+  have hs7 : s≤7 := by
+    have hp : 2^s≤j := by
+      have hh := Nat.mul_le_mul_left (2^s) (show 1≤2*u+1 by omega)
+      simpa only [mul_one,←hs] using hh
+    by_contra! h
+    have hh := Nat.pow_le_pow_right (by decide : 0 < 2) (show 8≤s by omega)
+    norm_num at hh
+    omega
+  rw [degree_at_index (s:=s) (u:=u) (by norm_num; omega) hs] at hD
+  interval_cases s <;> norm_num at hs hD <;> omega
+
+set_option maxHeartbeats 650000 in
+theorem low_tails_of_collision {b : ℕ} {f g : (ZMod 2)[X]}
+    (hf : IsMonicOfDegree f 128) (hg : IsMonicOfDegree g 128)
+    (hd : (f-g).natDegree=b) (hb : 0 < b) (hb32 : b≤32)
+    (he : f.comp f=g.comp g) : (∀ j : ℕ, 32<j → j≠64 → j≠128 → f.coeff j=0) ∧ (∀ j : ℕ, 32<j → j≠64 → j≠128 → g.coeff j=0) := by
+  have hgd : (g-f).natDegree=b := by rw [←natDegree_neg (g-f),neg_sub]; exact hd
+  exact ⟨low_tail_of_collision hf hg hd hb hb32 he,
+    low_tail_of_collision hg hf hgd hb hb32 he.symm⟩
+
+set_option maxHeartbeats 650000 in
+/-- No separable degree-128 collision has difference degree exactly 32. -/
+theorem exclude_difference32 {f g : (ZMod 2)[X]}
+    (hf : IsMonicOfDegree f 128) (hg : IsMonicOfDegree g 128)
+    (hd : (f-g).natDegree=32) (hdf : f.derivative≠0)
+    (he : f.comp f=g.comp g) : False := by
+  obtain ⟨htf,htg⟩ := low_tails_of_collision hf hg hd (by decide) (by decide) he
+  obtain ⟨hfd,hgd⟩ := small_derivative_one (k:=7) hf hg hd
+    (by decide) (by decide) hdf he
+  exact exclude_low32 hf hg hd htf htg hfd hgd he
+
+end OMA.A350520.Degree128
+
+open Polynomial OMA.R_oeis_a350520_R1 OMA.R_oeis_a350520_R1_H2_R1
+namespace OMA.A350520.Degree128
+
+set_option maxHeartbeats 650000 in
+private lemma D_no128 {b j t : ℕ} (hb : 0 < b) (hb16 : b ≤ 16)
+    (hj : 1 ≤ j) (hj7 : j ≤ 7) (he : (2^7*j-(2^7-b)*2^(Nat.factorization j 2))=128*t) : False := by
+  have h1 : (2^7*1-(2^7-b)*2^(Nat.factorization 1 2)) = b := by
+    rw [degree_at_index (s:=0) (u:=0) (by norm_num; omega) (by decide)]
+    ring
+  have h2 : (2^7*2-(2^7-b)*2^(Nat.factorization 2 2)) = 2*b := by
+    rw [degree_at_index (s:=1) (u:=0) (by norm_num; omega) (by decide)]
+    ring
+  have h3 : (2^7*3-(2^7-b)*2^(Nat.factorization 3 2)) = 256+b := by
+    rw [degree_at_index (s:=0) (u:=1) (by norm_num; omega) (by decide)]
+    ring
+  have h4 : (2^7*4-(2^7-b)*2^(Nat.factorization 4 2)) = 4*b := by
+    rw [degree_at_index (s:=2) (u:=0) (by norm_num; omega) (by decide)]
+    ring
+  have h5 : (2^7*5-(2^7-b)*2^(Nat.factorization 5 2)) = 512+b := by
+    rw [degree_at_index (s:=0) (u:=2) (by norm_num; omega) (by decide)]
+    ring
+  have h6 : (2^7*6-(2^7-b)*2^(Nat.factorization 6 2)) = 512+2*b := by
+    rw [degree_at_index (s:=1) (u:=1) (by norm_num; omega) (by decide)]
+    ring
+  have h7 : (2^7*7-(2^7-b)*2^(Nat.factorization 7 2)) = 768+b := by
+    rw [degree_at_index (s:=0) (u:=3) (by norm_num; omega) (by decide)]
+    ring
+  interval_cases j <;> simp only [h1,h2,h3,h4,h5,h6,h7] at he <;> omega
+
+set_option maxHeartbeats 650000 in
+/-- For positive difference degree at most 16, no positive outer index at most
+seven can supply the degree of a composed positive difference. -/
+theorem small_outer_constant {f g U V : (ZMod 2)[X]} {c : ZMod 2} {b : ℕ}
+    (hf : IsMonicOfDegree f 128) (hg : IsMonicOfDegree g 128)
+    (hd : (f-g).natDegree=b) (hb : 0 < b) (hb16 : b≤16)
+    (hU : U.natDegree≤7) (hV : V.natDegree≤7)
+    (he : U.comp f-V.comp g=U-V+C c) :
+    U.natDegree=0 ∧ V.natDegree=0 := by
+  have hrhs : (U-V+C c).natDegree ≤ 7 := by
+    apply natDegree_add_le_of_degree_le
+    · exact natDegree_sub_le_of_le hU hV
+    · simp
+  have huv : U.natDegree = V.natDegree := by
+    rcases lt_trichotomy U.natDegree V.natDegree with h | h | h
+    · have hh : (U.comp f-V.comp g).natDegree = V.natDegree*128 := by
+        apply (natDegree_sub_eq_right_of_natDegree_lt ?_).trans
+          (by rw [natDegree_comp,hg.1])
+        simp only [natDegree_comp,hf.1,hg.1]
+        omega
+      rw [he] at hh
+      omega
+    · exact h
+    · have hh : (U.comp f-V.comp g).natDegree = U.natDegree*128 := by
+        apply (natDegree_sub_eq_left_of_natDegree_lt ?_).trans
+          (by rw [natDegree_comp,hf.1])
+        simp only [natDegree_comp,hf.1,hg.1]
+        omega
+      rw [he] at hh
+      omega
+  by_cases h0 : U.natDegree=0
+  · exact ⟨h0,huv ▸ h0⟩
+  have hu : 0<U.natDegree := Nat.pos_of_ne_zero h0
+  have rep : U.comp f-U.comp g = (V-U).comp g+(U-V)+C c := by
+    rw [sub_comp,add_assoc,←he]
+    abel
+  have negdeg : (V-U).natDegree = (U-V).natDegree := by
+    rw [←natDegree_neg (U-V),neg_sub]
+  have bigdeg : (U.comp f-U.comp g).natDegree = 128*(U-V).natDegree := by
+    by_cases ht0 : (U-V).natDegree=0
+    · have small : (U.comp f-U.comp g).natDegree ≤ 0 := by
+        rw [rep]
+        apply natDegree_add_le_of_degree_le
+        · apply natDegree_add_le_of_degree_le
+          · simp only [natDegree_comp,hg.1,negdeg,ht0,zero_mul,le_refl]
+          · omega
+        · simp
+      rw [ht0]
+      omega
+    · rw [rep]
+      rw [natDegree_add_eq_left_of_natDegree_lt]
+      · rw [natDegree_add_eq_left_of_natDegree_lt]
+        · rw [natDegree_comp,hg.1,negdeg,Nat.mul_comm]
+        · rw [natDegree_comp,hg.1,negdeg]; omega
+      · rw [natDegree_C,natDegree_add_eq_left_of_natDegree_lt]
+        · rw [natDegree_comp,hg.1,negdeg]; omega
+        · rw [natDegree_comp,hg.1,negdeg]; omega
+  obtain ⟨j,hj,hjpos,hjpeak,hmax⟩ := peak_index (k:=7) hf hg hd
+    hb (by norm_num; omega) hu
+  have j7 : j≤7 := (le_natDegree_of_mem_supp _ hj).trans hU
+  exact False.elim (D_no128 hb hb16 (by omega) j7 (hjpeak.symm.trans bigdeg))
+
+end OMA.A350520.Degree128
+
+open Polynomial OMA.R_oeis_a350520_R1 OMA.R_oeis_a350520_R1_H2_R1
+namespace OMA.A350520.Degree128
+
+set_option maxHeartbeats 650000 in
+lemma small_first_derivatives {w : ℕ} {f g : (ZMod 2)[X]}
+    (hf : IsMonicOfDegree f 128) (hg : IsMonicOfDegree g 128)
+    (hd : (f-g).natDegree=w) (hb : 0 < w) (hb16 : w≤16) (htf : (∀ j : ℕ, 32<j → j≠64 → j≠128 → f.coeff j=0)) (htg : (∀ j : ℕ, 32<j → j≠64 → j≠128 → g.coeff j=0))
+    (hdf : f.derivative=1) (hdg : g.derivative=1) (he : f.comp f=g.comp g) :
+    (contract 2 f).derivative=C (f.coeff 2) ∧ (contract 2 g).derivative=C (g.coeff 2) := by
+  have hfrep : f=X+(contract 2 f)^2 := by
+    simpa using root_decomposition (a:=1) (by simpa using hdf)
+  have hgrep : g=X+(contract 2 g)^2 := by
+    simpa using root_decomposition (a:=1) (by simpa using hdg)
+  have hex := root_collision_identity hfrep hgrep he
+  have hdex := derivative_extraction hdf hdg (H:=0)
+    (by simpa using hex) (c:=0) (by simp)
+  obtain ⟨hu,hv⟩ := small_outer_constant hf hg hd hb hb16
+    (first_bound htf) (first_bound htg) hdex
+  exact ⟨by simpa only [root_coeff] using derivative_of_root_constant hu,
+    by simpa only [root_coeff] using derivative_of_root_constant hv⟩
+
+set_option maxHeartbeats 2400000 in
+/-- Three square-root/derivative descents remove all nonlinear slots below 32. -/
+theorem small_derivative_tower {w : ℕ} {f g : (ZMod 2)[X]}
+    (hf : IsMonicOfDegree f 128) (hg : IsMonicOfDegree g 128)
+    (hd : (f-g).natDegree=w) (hb : 0 < w) (hb16 : w≤16) (htf : (∀ j : ℕ, 32<j → j≠64 → j≠128 → f.coeff j=0)) (htg : (∀ j : ℕ, 32<j → j≠64 → j≠128 → g.coeff j=0))
+    (hdf : f.derivative=1) (hdg : g.derivative=1) (he : f.comp f=g.comp g) :
+    (∀ n ∈ ([1,2,3] : List ℕ), (((contract 2)^[n]) f).derivative=C (f.coeff (2^n))) ∧
+    (∀ n ∈ ([1,2,3] : List ℕ), (((contract 2)^[n]) g).derivative=C (g.coeff (2^n))) := by
+  apply tower_of_constants htf htg hdf hdg he (small_first_derivatives hf hg hd hb hb16 htf htg hdf hdg he)
+  intro U V c hu hv hx
+  exact small_outer_constant hf hg hd hb hb16 (by omega) (by omega) hx
+
+set_option maxHeartbeats 650000 in
+/-- All positive difference degrees at most 16 are excluded analytically. -/
+theorem exclude_difference_le16 {f g : (ZMod 2)[X]} {w : ℕ}
+    (hf : IsMonicOfDegree f 128) (hg : IsMonicOfDegree g 128)
+    (hd : (f-g).natDegree=w) (hw : 0 < w) (hw16 : w≤16)
+    (hdf : f.derivative≠0) (he : f.comp f=g.comp g) : False := by
+  obtain ⟨htf,htg⟩ := low_tails_of_collision hf hg hd hw (by omega) he
+  obtain ⟨hfd,hgd⟩ := small_derivative_one (k:=7) hf hg hd hw (by norm_num; omega) hdf he
+  obtain ⟨hft,hgt⟩ := small_derivative_tower hf hg hd hw hw16 htf htg hfd hgd he
+  have hz := OMA.A350520.Degree128.affine_additive_rigidity
+    (affine_of_derivative_tower htf hfd hft)
+    (affine_of_derivative_tower htg hgd hgt) he
+  omega
+
+end OMA.A350520.Degree128
+
+open Polynomial OMA.R_oeis_a350520_R1 OMA.R_oeis_a350520_R1_H2_R1
+
+namespace OMA.A350520.Degree128
+
+/- The square-tail argument extends the degree-64 high-coefficient lemma. -/
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+lemma high_odd {f : (ZMod 2)[X]} (hf : f.natDegree = 128)
+    {l : ℕ} (h : (f-X^128).natDegree ≤ l) {t d : ℕ}
+    (ht : 0<t) (hd : 2*l < 128+d) :
+    (f^(2*t+1)).coeff (256*t+d) = f.coeff d := by
+  let q := f^t - (X^128)^t
+  have hx : (X^128 : (ZMod 2)[X]).natDegree = 128 := by simp
+  have hq : q.natDegree ≤ 128*(t-1)+l := (powerSubBound hf hx t).trans (by omega)
+  have hqt : (q^2*f).natDegree < 256*t+d := by
+    apply lt_of_le_of_lt (natDegree_mul_le ..)
+    rw [natDegree_pow,hf]
+    omega
+  have small : (q^2*f).coeff (256*t+d)=0 := coeff_eq_zero_of_natDegree_lt hqt
+  have sum : (X^128)^t+q=f^t := by dsimp [q]; ring
+  have rep : f^(2*t+1) = X^(256*t)*f + q^2*f := by
+    rw [pow_succ,Nat.mul_comm 2 t,pow_mul,←sum,
+      show ((X^128)^t+q)^2 = ((X^128)^t)^2+q^2 from add_pow_char_pow _ _ 2 1]
+    rw [add_mul,←pow_mul,←pow_mul]
+    ring_nf
+  rw [rep,coeff_add,small,add_zero,coeff_X_pow_mul',if_pos (by omega)]
+  simp
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+lemma frobCoeff (f : (ZMod 2)[X]) (s d : ℕ) :
+    (f^(2^s)).coeff d = if 2^s ∣ d then f.coeff (d / (2^s)) else 0 := by
+  rw [← map_iterateFrobenius_expand, coeff_map, coeff_expand (by positivity),
+    iterateFrobenius_def]
+  let a : ZMod 2 := if 2^s ∣ d then f.coeff (d/(2^s)) else 0
+  change a^(2^s)=a
+  have h : ∀ x : ZMod 2, x=0 ∨ x=1 := by decide
+  rcases h a with he | he <;> rw [he] <;> simp
+
+/- The first coefficient of a squared odd power below its leading term,
+isolated from all other outer exponents in a self-composition. -/
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+theorem high_readout {f : (ZMod 2)[X]} {b l : ℕ}
+    (hf : f.natDegree = 128) (htail : (f-X^128).natDegree ≤ l)
+    (hbmod : b % 4 = 2) (hblo : 64 < b) (hbhi : b < 128)
+    (hgap : 2*l < 128+b)
+    (hsupp : ∀ j ∈ f.support, b < j → 8 ∣ j) :
+    (f.comp f).coeff (128*b - 2*(128-b)) = f.coeff b := by
+  let M := 128*b - 2*(128-b)
+  have hM : M = 2*(256*(b/4)+b) := by dsimp [M]; omega
+  have hM8 : ¬ 8 ∣ M := by
+    rw [Nat.dvd_iff_mod_eq_zero]
+    dsimp [M]
+    omega
+  have hp : (f^b).coeff M = f.coeff b := by
+    have he : b = (2*(b/4)+1)*2 := by omega
+    conv_lhs => rw [he, pow_mul]
+    change ((f^(2*(b/4)+1))^(2^1)).coeff M = _
+    rw [frobCoeff, if_pos (by rw [hM]; exact dvd_mul_right 2 _)]
+    change (f^(2*(b/4)+1)).coeff (M/2) = f.coeff b
+    rw [show M/2 = 256*(b/4)+b by omega]
+    exact high_odd hf htail (by omega) hgap
+  have hz : ∀ j ∈ f.support, j ≠ b → (f^j).coeff M = 0 := by
+    intro j hj hne
+    rcases lt_or_gt_of_ne hne with hjb | hbj
+    · apply coeff_eq_zero_of_natDegree_lt
+      rw [natDegree_pow,hf]
+      dsimp [M]
+      omega
+    · obtain ⟨k, hk⟩ := hsupp j hj hbj
+      rw [hk, Nat.mul_comm 8 k, pow_mul]
+      change ((f^k)^(2^3)).coeff M = 0
+      rw [frobCoeff]
+      simp only [show 2^3 = 8 by decide, if_neg hM8]
+  change (f.comp f).coeff M = _
+  rw [comp_eq_sum_left, Polynomial.sum_def, finsetSum_coeff]
+  simp only [coeff_C_mul]
+  rw [Finset.sum_eq_single b]
+  · rw [hp]
+    have hbit : f.coeff b = 0 ∨ f.coeff b = 1 := by
+      have h : ∀ x : ZMod 2, x=0 ∨ x=1 := by decide
+      exact h _
+    rcases hbit with h | h <;> rw [h] <;> simp
+  · intro j hj hne
+    rw [hz j hj hne, mul_zero]
+  · intro hb
+    have hc : f.coeff b = 0 := by simpa only [mem_support_iff, not_not] using hb
+    rw [hc, zero_mul]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+theorem coeff9364 {f : (ZMod 2)[X]} (hf : f.natDegree = 128)
+    (htail : (f-X^128).natDegree ≤ 80)
+    (hsupp : ∀ j ∈ f.support, 74 < j → 8 ∣ j) :
+    (f.comp f).coeff 9364 = f.coeff 74 :=
+  high_readout hf htail (by decide) (by decide) (by decide) (by decide) hsupp
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+theorem coeff10924_tail88 {f : (ZMod 2)[X]} (hf : f.natDegree = 128)
+    (htail : (f-X^128).natDegree ≤ 88)
+    (hsupp : ∀ j ∈ f.support, 86 < j → 8 ∣ j) :
+    (f.comp f).coeff 10924 = f.coeff 86 :=
+  high_readout hf htail (by decide) (by decide) (by decide) (by decide) hsupp
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+theorem coeff10924_tail96 {f : (ZMod 2)[X]} (hf : f.natDegree = 128)
+    (htail : (f-X^128).natDegree ≤ 96)
+    (hsupp : ∀ j ∈ f.support, 86 < j → 8 ∣ j) :
+    (f.comp f).coeff 10924 = f.coeff 86 :=
+  high_readout hf htail (by decide) (by decide) (by decide) (by decide) hsupp
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+theorem coeff14044 {f : (ZMod 2)[X]} (hf : f.natDegree = 128)
+    (htail : (f-X^128).natDegree ≤ 112)
+    (hsupp : ∀ j ∈ f.support, 110 < j → 8 ∣ j) :
+    (f.comp f).coeff 14044 = f.coeff 110 :=
+  high_readout hf htail (by decide) (by decide) (by decide) (by decide) hsupp
+
+/- Only five outer powers can reach these output indices. -/
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private lemma top_sum {f : (ZMod 2)[X]} {n : ℕ} (hn : 128*85 < n)
+    (hd : f.natDegree=128) (gap : ∀ j ∈ f.support, 88 < j → j=96 ∨ j=128) :
+    (f.comp f).coeff n =
+      f.coeff 86*(f^86).coeff n + f.coeff 87*(f^87).coeff n +
+      f.coeff 88*(f^88).coeff n + f.coeff 96*(f^96).coeff n +
+      f.coeff 128*(f^128).coeff n := by
+  classical
+  let S : Finset ℕ := {86,87,88,96,128}
+  let term (j : ℕ) := f.coeff j*(f^j).coeff n
+  have hsmall (j : ℕ) (hj : j≤85) : term j=0 := by
+    have h : (f^j).coeff n=0 := coeff_eq_zero_of_natDegree_lt (by rw [natDegree_pow,hd]; omega)
+    simp [term,h]
+  have cut : ∑ j ∈ f.support, term j = ∑ j ∈ S, term j := by
+    calc
+      _ = ∑ j ∈ f.support ∩ S, term j := by
+        symm; apply Finset.sum_subset Finset.inter_subset_left
+        intro j hj h
+        apply hsmall
+        by_contra! hh
+        have : j ∈ S := by
+          by_cases hb : 88<j
+          · rcases gap j hj hb with rfl|rfl <;> decide
+          · rcases (show j=86 ∨ j=87 ∨ j=88 by omega) with rfl|rfl|rfl <;> decide
+        exact h (Finset.mem_inter.mpr ⟨hj,this⟩)
+      _ = _ := by
+        apply Finset.sum_subset Finset.inter_subset_right
+        intro j hj h
+        have zz : f.coeff j = 0 := by
+          by_contra! hc
+          exact h (Finset.mem_inter.mpr ⟨mem_support_iff.mpr hc,hj⟩)
+        simp [term,zz]
+  rw [comp_eq_sum_left, Polynomial.sum_def, finsetSum_coeff]
+  simp only [coeff_C_mul]
+  change ∑ j ∈ f.support, term j = _
+  rw [cut]
+  simp [S,term,add_assoc]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+theorem coeff11096 {f : (ZMod 2)[X]} (hd : f.natDegree=128)
+    (ht : (f-X^128).natDegree ≤ 96) (gap : ∀ j ∈ f.support, 88<j → j=96 ∨ j=128) :
+    (f.comp f).coeff 11096 = f.coeff 87 * f.coeff 88 := by
+  have a : (f^86).coeff 11096=0 := coeff_eq_zero_of_natDegree_lt (by rw [natDegree_pow, hd]; decide)
+  have b : (f^87).coeff 11096=f.coeff 88 := high_odd hd ht (t:=43) (d:=88) (by decide) (by decide)
+  have zero107 : f.coeff 107=0 := by
+    by_contra! h
+    rcases gap 107 (mem_support_iff.mpr h) (by decide) with h1|h2 <;> omega
+  have c : (f^88).coeff 11096=0 := by
+    change (f^(11*2^3)).coeff 11096=0
+    rw [pow_mul,frobCoeff,if_pos (by decide)]
+    exact (high_odd hd ht (t:=5) (d:=107) (by decide) (by decide)).trans zero107
+  have d : (f^96).coeff 11096=0 := by
+    change (f^(3*2^5)).coeff 11096=0
+    rw [pow_mul,frobCoeff,if_neg (by decide)]
+  have e : (f^128).coeff 11096=0 := by
+    change (f^(2^7)).coeff 11096=0
+    rw [frobCoeff,if_neg (by decide)]
+  rw [top_sum (by decide) hd gap,a,b,c,d,e]
+  simp
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+theorem coeff10944_of_zero {f : (ZMod 2)[X]} (hd : f.natDegree=128)
+    (ht : (f-X^128).natDegree ≤96) (gap : ∀ j ∈ f.support, 88<j → j=96 ∨ j=128)
+    (h87 : f.coeff 87=0) :
+    (f.comp f).coeff 10944=f.coeff 88 := by
+  have a : (f^86).coeff 10944=f.coeff 96 := by
+    change (f^(43*2^1)).coeff 10944=_
+    rw [pow_mul,frobCoeff,if_pos (by decide)]
+    exact high_odd hd ht (t:=21) (d:=96) (by decide) (by decide)
+  have b : (f^88).coeff 10944=f.coeff 88 := by
+    change (f^(11*2^3)).coeff 10944=_
+    rw [pow_mul,frobCoeff,if_pos (by decide)]
+    exact high_odd hd ht (t:=5) (d:=88) (by decide) (by decide)
+  have c : (f^96).coeff 10944=f.coeff 86 := by
+    change (f^(3*2^5)).coeff 10944=_
+    rw [pow_mul,frobCoeff,if_pos (by decide)]
+    exact high_odd hd ht (t:=1) (d:=86) (by decide) (by decide)
+  have e : (f^128).coeff 10944=0 := by
+    change (f^(2^7)).coeff 10944=0
+    rw [frobCoeff,if_neg (by decide)]
+  rw [top_sum (by decide) hd gap,a,b,c,e,h87]
+  simp only [zero_mul,mul_zero,add_zero]
+  exact (show ∀ a b c : ZMod 2, a*c+b*b+c*a=b by decide) _ _ _
+
+
+/- Reading the neighboring coefficient tells us which reconstruction of coefficient 88 to use. -/
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+theorem coeff11104 {f : (ZMod 2)[X]} (hd : f.natDegree=128)
+    (ht : (f-X^128).natDegree ≤96) (gap : ∀ j ∈ f.support, 88<j → j=96 ∨ j=128)
+    (h96 : f.coeff 96=1) : (f.comp f).coeff 11104 = f.coeff 87 := by
+  have vanish (j : ℕ) (lo : 88<j) (h : j≠96) (h' : j≠128) : f.coeff j=0 := by
+    by_contra! nz
+    exact (gap j (mem_support_iff.mpr nz) lo).elim h h'
+  have a : (f^86).coeff 11104=0 := coeff_eq_zero_of_natDegree_lt (by rw [natDegree_pow,hd]; decide)
+  have b : (f^87).coeff 11104=f.coeff 96 := high_odd hd ht (t:=43) (d:=96) (by decide) (by decide)
+  have c : (f^88).coeff 11104=0 := by
+    change (f^(11*2^3)).coeff 11104=0
+    rw [pow_mul,frobCoeff,if_pos (by decide)]
+    exact (high_odd hd ht (t:=5) (d:=108) (by decide) (by decide)).trans
+      (vanish 108 (by decide) (by decide) (by decide))
+  have d : (f^96).coeff 11104=0 := by
+    change (f^(3*2^5)).coeff 11104=0
+    rw [pow_mul,frobCoeff,if_pos (by decide)]
+    exact (high_odd hd ht (t:=1) (d:=91) (by decide) (by decide)).trans
+      (vanish 91 (by decide) (by decide) (by decide))
+  have e : (f^128).coeff 11104=0 := by
+    change (f^(2^7)).coeff 11104=0
+    rw [frobCoeff,if_neg (by decide)]
+  rw [top_sum (by decide) hd gap,a,b,c,d,e,h96]
+  simp
+
+/- The self-composition determines coefficient 88, including when coefficient 87 is nonzero. -/
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+theorem recover88 {f : (ZMod 2)[X]} (hd : f.natDegree=128)
+    (ht : (f-X^128).natDegree ≤96) (gap : ∀ j ∈ f.support, 88<j → j=96 ∨ j=128)
+    (h96 : f.coeff 96=1) :
+    (if (f.comp f).coeff 11104=0 then (f.comp f).coeff 10944 else (f.comp f).coeff 11096)
+      = f.coeff 88 := by
+  rw [coeff11104 hd ht gap h96]
+  split_ifs with h
+  · exact coeff10944_of_zero hd ht gap h
+  · rw [coeff11096 hd ht gap,(show ∀ z : ZMod 2, z ≠ 0 → z = 1 by decide) _ h,one_mul]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private lemma tail_coeff {f : (ZMod 2)[X]} {j : ℕ} (hj : j≠128) :
+    (f-X^128).coeff j = f.coeff j := by
+  rw [coeff_sub,coeff_X_pow,if_neg (by omega),sub_zero]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private lemma finite_shape {f g : (ZMod 2)[X]} {b l : ℕ} (hf : IsMonicOfDegree f 128)
+    (hg : IsMonicOfDegree g 128) (hd : (f-g).natDegree=b)
+    (he : f.comp f=g.comp g) (ht : (f-X^128).natDegree≤l)
+    (bounds : 0<b ∧ b<128)
+    (cut : ∀ j : ℕ, b<j → j≤l → ¬8∣j → 128*b<(fun k b j : ℕ => 2^k*j-(2^k-b)*2^(j.factorization 2)) 7 b j) :
+    ∀ j ∈ f.support, b<j → 8∣j := by
+  intro j hj hi
+  by_contra no
+  have neq : j≠128 := by rintro rfl; exact no (by decide)
+  have h : (f-X^128).coeff j≠0 := by rw [tail_coeff neq]; exact mem_support_iff.mp hj
+  have bound : j ≤ l := (le_natDegree_of_mem_supp (p:=f-X^128) j (mem_support_iff.mpr h)).trans ht
+  have hpow (i : ℕ) (hi : 0 < i) : (f^i-g^i).natDegree=(fun k b j : ℕ => 2^k*j-(2^k-b)*2^(j.factorization 2)) 7 b i :=
+    power_difference_degree hf hg hd bounds.1 bounds.2 hi
+  have hD := index_le_comp_difference (k:=7) bounds.1 bounds.2 hpow f (by omega : 0 < j) hj
+  rw [he,←sub_comp,natDegree_comp,hg.1,←natDegree_neg (g-f),neg_sub,hd,Nat.mul_comm b 128] at hD
+  exact (cut j hi bound no).not_ge hD
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem cut74_80 (j : ℕ) (lo : 74<j) (hi : j≤80) (nd : ¬8∣j) :
+    128*74<(fun k b j : ℕ => 2^k*j-(2^k-b)*2^(j.factorization 2)) 7 74 j := by
+  interval_cases j
+  · dsimp only; rw [degree_at_index (s:=0) (u:=37) (by decide) (by decide)]; decide
+  · dsimp only; rw [degree_at_index (s:=2) (u:=9) (by decide) (by decide)]; decide
+  · dsimp only; rw [degree_at_index (s:=0) (u:=38) (by decide) (by decide)]; decide
+  · dsimp only; rw [degree_at_index (s:=1) (u:=19) (by decide) (by decide)]; decide
+  · dsimp only; rw [degree_at_index (s:=0) (u:=39) (by decide) (by decide)]; decide
+  · exact (nd (by decide)).elim
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem cut86_88 (j : ℕ) (lo : 86<j) (hi : j≤88) (nd : ¬8∣j) :
+    128*86<(fun k b j : ℕ => 2^k*j-(2^k-b)*2^(j.factorization 2)) 7 86 j := by
+  interval_cases j
+  · dsimp only; rw [degree_at_index (s:=0) (u:=43) (by decide) (by decide)]; decide
+  · exact (nd (by decide)).elim
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem cut86_96 (j : ℕ) (lo : 86<j) (hi : j≤96) (nd : ¬8∣j) :
+    128*86<(fun k b j : ℕ => 2^k*j-(2^k-b)*2^(j.factorization 2)) 7 86 j := by
+  interval_cases j
+  · dsimp only; rw [degree_at_index (s:=0) (u:=43) (by decide) (by decide)]; decide
+  · exact (nd (by decide)).elim
+  · dsimp only; rw [degree_at_index (s:=0) (u:=44) (by decide) (by decide)]; decide
+  · dsimp only; rw [degree_at_index (s:=1) (u:=22) (by decide) (by decide)]; decide
+  · dsimp only; rw [degree_at_index (s:=0) (u:=45) (by decide) (by decide)]; decide
+  · dsimp only; rw [degree_at_index (s:=2) (u:=11) (by decide) (by decide)]; decide
+  · dsimp only; rw [degree_at_index (s:=0) (u:=46) (by decide) (by decide)]; decide
+  · dsimp only; rw [degree_at_index (s:=1) (u:=23) (by decide) (by decide)]; decide
+  · dsimp only; rw [degree_at_index (s:=0) (u:=47) (by decide) (by decide)]; decide
+  · exact (nd (by decide)).elim
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem cut88_96 (j : ℕ) (lo : 88<j) (hi : j≤96) (nd : ¬8∣j) :
+    128*88<(fun k b j : ℕ => 2^k*j-(2^k-b)*2^(j.factorization 2)) 7 88 j := by
+  interval_cases j
+  · dsimp only; rw [degree_at_index (s:=0) (u:=44) (by decide) (by decide)]; decide
+  · dsimp only; rw [degree_at_index (s:=1) (u:=22) (by decide) (by decide)]; decide
+  · dsimp only; rw [degree_at_index (s:=0) (u:=45) (by decide) (by decide)]; decide
+  · dsimp only; rw [degree_at_index (s:=2) (u:=11) (by decide) (by decide)]; decide
+  · dsimp only; rw [degree_at_index (s:=0) (u:=46) (by decide) (by decide)]; decide
+  · dsimp only; rw [degree_at_index (s:=1) (u:=23) (by decide) (by decide)]; decide
+  · dsimp only; rw [degree_at_index (s:=0) (u:=47) (by decide) (by decide)]; decide
+  · exact (nd (by decide)).elim
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem cut110_112 (j : ℕ) (lo : 110<j) (hi : j≤112) (nd : ¬8∣j) :
+    128*110<(fun k b j : ℕ => 2^k*j-(2^k-b)*2^(j.factorization 2)) 7 110 j := by
+  interval_cases j
+  · dsimp only; rw [degree_at_index (s:=0) (u:=55) (by decide) (by decide)]; decide
+  · exact (nd (by decide)).elim
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private lemma disagrees {f g : (ZMod 2)[X]} {b : ℕ} (hb : 0<b)
+    (hd : (f-g).natDegree=b) : f.coeff b ≠ g.coeff b := by
+  intro eq
+  have hfg : f-g≠0 := by intro h; simp [h] at hd; omega
+  apply (leadingCoeff_ne_zero.mpr hfg)
+  rw [Polynomial.leadingCoeff,hd,coeff_sub,eq,sub_self]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private lemma top96 {f : (ZMod 2)[X]} (ht : (f-X^128).natDegree=96) : f.coeff 96=1 := by
+  have nz : f-X^128≠0 := by rintro h; simp [h] at ht
+  have h : (f-X^128).coeff (f-X^128).natDegree ≠ 0 := leadingCoeff_ne_zero.mpr nz
+  rw [ht,tail_coeff (by decide)] at h
+  exact (show ∀ z : ZMod 2, z ≠ 0 → z = 1 by decide) _ h
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+theorem exclude74_80 {f g : (ZMod 2)[X]} (hf : IsMonicOfDegree f 128)
+    (hg : IsMonicOfDegree g 128) (hd : (f-g).natDegree=74)
+    (ht : (f-X^128).natDegree≤80) (ht' : (g-X^128).natDegree≤80)
+    (he : f.comp f=g.comp g) : False := by
+  have hd' : (g-f).natDegree=74 := by rw [←natDegree_neg (g-f),neg_sub,hd]
+  have a := coeff9364 hf.1 ht (finite_shape hf hg hd he ht (by decide) cut74_80)
+  have b := coeff9364 hg.1 ht' (finite_shape hg hf hd' he.symm ht' (by decide) cut74_80)
+  exact disagrees (by decide) hd (a.symm.trans (he ▸ b))
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+theorem exclude86_88 {f g : (ZMod 2)[X]} (hf : IsMonicOfDegree f 128)
+    (hg : IsMonicOfDegree g 128) (hd : (f-g).natDegree=86)
+    (ht : (f-X^128).natDegree≤88) (ht' : (g-X^128).natDegree≤88)
+    (he : f.comp f=g.comp g) : False := by
+  have hd' : (g-f).natDegree=86 := by rw [←natDegree_neg (g-f),neg_sub,hd]
+  have a := coeff10924_tail88 hf.1 ht (finite_shape hf hg hd he ht (by decide) cut86_88)
+  have b := coeff10924_tail88 hg.1 ht' (finite_shape hg hf hd' he.symm ht' (by decide) cut86_88)
+  exact disagrees (by decide) hd (a.symm.trans (he ▸ b))
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+theorem exclude86_96 {f g : (ZMod 2)[X]} (hf : IsMonicOfDegree f 128)
+    (hg : IsMonicOfDegree g 128) (hd : (f-g).natDegree=86)
+    (ht : (f-X^128).natDegree≤96) (ht' : (g-X^128).natDegree≤96)
+    (he : f.comp f=g.comp g) : False := by
+  have hd' : (g-f).natDegree=86 := by rw [←natDegree_neg (g-f),neg_sub,hd]
+  have a := coeff10924_tail96 hf.1 ht (finite_shape hf hg hd he ht (by decide) cut86_96)
+  have b := coeff10924_tail96 hg.1 ht' (finite_shape hg hf hd' he.symm ht' (by decide) cut86_96)
+  exact disagrees (by decide) hd (a.symm.trans (he ▸ b))
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+theorem exclude110_112 {f g : (ZMod 2)[X]} (hf : IsMonicOfDegree f 128)
+    (hg : IsMonicOfDegree g 128) (hd : (f-g).natDegree=110)
+    (ht : (f-X^128).natDegree≤112) (ht' : (g-X^128).natDegree≤112)
+    (he : f.comp f=g.comp g) : False := by
+  have hd' : (g-f).natDegree=110 := by rw [←natDegree_neg (g-f),neg_sub,hd]
+  have a := coeff14044 hf.1 ht (finite_shape hf hg hd he ht (by decide) cut110_112)
+  have b := coeff14044 hg.1 ht' (finite_shape hg hf hd' he.symm ht' (by decide) cut110_112)
+  exact disagrees (by decide) hd (a.symm.trans (he ▸ b))
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem gap88 {f : (ZMod 2)[X]} (ht : (f-X^128).natDegree≤96)
+    (hs : ∀ j ∈ f.support, 88<j → 8∣j) :
+    ∀ j ∈ f.support, 88<j → j=96 ∨ j=128 := by
+  intro j hj hi
+  by_cases eq : j=128
+  · exact Or.inr eq
+  have hn : (f-X^128).coeff j≠0 := by rw [tail_coeff eq]; exact mem_support_iff.mp hj
+  have ub : j ≤ 96 := (le_natDegree_of_mem_supp (p:=f-X^128) j (mem_support_iff.mpr hn)).trans ht
+  have hdiv := hs j hj hi
+  exact Or.inl (by omega)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+theorem exclude88_96 {f g : (ZMod 2)[X]} (hf : IsMonicOfDegree f 128)
+    (hg : IsMonicOfDegree g 128) (hd : (f-g).natDegree=88)
+    (ht : (f-X^128).natDegree=96) (ht' : (g-X^128).natDegree=96)
+    (he : f.comp f=g.comp g) : False := by
+  have hd' : (g-f).natDegree=88 := by rw [←natDegree_neg (g-f),neg_sub,hd]
+  have a := recover88 hf.1 ht.le (gap88 ht.le (finite_shape hf hg hd he ht.le (by decide) cut88_96)) (top96 ht)
+  have b := recover88 hg.1 ht'.le (gap88 ht'.le (finite_shape hg hf hd' he.symm ht'.le (by decide) cut88_96)) (top96 ht')
+  apply disagrees (by decide) hd
+  rw [←a,←b,he]
+
+end OMA.A350520.Degree128
+
+open Polynomial OMA.R_oeis_a350520_R1 OMA.R_oeis_a350520_R1_H2_R1
+
+namespace OMA.A350520.Degree128
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+lemma central_root_coeff (p : (ZMod 2)[X]) (i : ℕ) : ((contract 2) p).coeff i=p.coeff (2*i) := by
+  rw [coeff_contract (by decide),Nat.mul_comm]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+lemma central_binary_sq (a : ZMod 2) : a^2=a := by
+  rcases (show ∀ x : ZMod 2, x=0 ∨ x=1 by decide) a with h | h <;> rw [h] <;> simp
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+lemma central_second_derivative (p : (ZMod 2)[X]) : p.derivative.derivative=0 := by
+  change derivative^[2] p=0
+  rw [iterate_derivative_eq_factorial_smul_sum]
+  change 2 • _ = (0 : (ZMod 2)[X])
+  rw [two_nsmul,CharTwo.add_self_eq_zero]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+lemma central_root_sq {p : (ZMod 2)[X]} (h : p.derivative=0) : ((contract 2) p)^2=p := by
+  rw [←expand_as_square,expand_contract 2 h (by decide)]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+lemma central_root_derivative_sq (p : (ZMod 2)[X]) : ((contract 2) p.derivative)^2=p.derivative :=
+  central_root_sq (central_second_derivative p)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+lemma central_root_derivative_coeff (p : (ZMod 2)[X]) (i : ℕ) :
+    ((contract 2) p.derivative).coeff i=p.coeff (2*i+1) := by
+  rw [central_root_coeff,coeff_derivative]
+  have hc : ((2*i:ℕ):ZMod 2)+1=1 := by
+    rw [Nat.cast_mul,show ((2:ℕ):ZMod 2)=0 by decide,zero_mul,zero_add]
+  rw [hc,mul_one]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+lemma central_root_decomposition {p : (ZMod 2)[X]} {a : ZMod 2}
+    (h : p.derivative=C a) : p=C a*X+((contract 2) p)^2 := by
+  have hd : (p-C a*X).derivative=0 := by simp [h]
+  have hr : (contract 2) (p-C a*X)=(contract 2) p := by
+    ext i
+    rw [central_root_coeff,central_root_coeff,coeff_sub,coeff_C_mul,coeff_X]
+    simp [show ¬1=2*i by omega]
+  have hs := central_root_sq hd
+  rw [hr] at hs
+  rw [hs]
+  ring
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+lemma central_derivative_of_root_constant {p : (ZMod 2)[X]}
+    (h : ((contract 2) p.derivative).natDegree=0) : p.derivative=C (p.coeff 1) := by
+  have hc := eq_C_of_natDegree_eq_zero h
+  rw [central_root_derivative_coeff] at hc
+  simpa only [zero_mul,zero_add,←C_pow,central_binary_sq] using
+    (central_root_derivative_sq p).symm.trans (congrArg (fun q : (ZMod 2)[X] => q^2) hc)
+
+/- Differentiation followed by the unique binary square (contract 2) transports the
+functional identity and preserves its constant error. -/
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+lemma central_derivative_extraction {f g p q H : (ZMod 2)[X]} {c : ZMod 2}
+    (hdf : f.derivative=1) (hdg : g.derivative=1)
+    (he : p.comp f-q.comp g=p-q+H) (hH : H.derivative=C c) :
+    ((contract 2) p.derivative).comp f-((contract 2) q.derivative).comp g =
+      (contract 2) p.derivative-(contract 2) q.derivative+C c := by
+  have he' := congrArg derivative he
+  simp only [derivative_sub,derivative_add,derivative_comp,hdf,hdg,one_mul,hH] at he'
+  apply square_inj
+  rw [show (((contract 2) p.derivative).comp f-((contract 2) q.derivative).comp g)^2 =
+      (((contract 2) p.derivative).comp f)^2-(((contract 2) q.derivative).comp g)^2 from
+      sub_pow_char_pow (p:=2) _ _ 1,
+    show ((contract 2) p.derivative-(contract 2) q.derivative+C c)^2 =
+      ((contract 2) p.derivative-(contract 2) q.derivative)^2+(C c)^2 from add_pow_char_pow _ _ 2 1,
+    show ((contract 2) p.derivative-(contract 2) q.derivative)^2 =
+      ((contract 2) p.derivative)^2-((contract 2) q.derivative)^2 from sub_pow_char_pow (p:=2) _ _ 1,
+    ←pow_comp,←pow_comp,central_root_derivative_sq,central_root_derivative_sq,←C_pow,central_binary_sq]
+  exact he'
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+lemma central_square_sub (p q : (ZMod 2)[X]) : (p-q)^2=p^2-q^2 :=
+  sub_pow_char_pow (p:=2) p q 1
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+lemma central_square_add (p q : (ZMod 2)[X]) : (p+q)^2=p^2+q^2 :=
+  add_pow_char_pow p q 2 1
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+lemma central_square_scalar (a : ZMod 2) (p : (ZMod 2)[X]) : (C a*p)^2=C a*p^2 := by
+  rw [mul_pow,←C_pow,central_binary_sq]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+lemma central_root_collision_identity {f g P Q : (ZMod 2)[X]}
+    (hf : f=X+P^2) (hg : g=X+Q^2) (he : f.comp f=g.comp g) :
+    P.comp f-Q.comp g=P-Q := by
+  have hff : f.comp f=f+(P.comp f)^2 := by
+    conv_lhs => lhs; rw [hf]
+    simp only [add_comp,X_comp,pow_comp]
+  have hgg : g.comp g=g+(Q.comp g)^2 := by
+    conv_lhs => lhs; rw [hg]
+    simp only [add_comp,X_comp,pow_comp]
+  have hsq : (P.comp f)^2-(Q.comp g)^2=-(P^2-Q^2) := by
+    rw [hff,hgg] at he
+    linear_combination he-hf+hg
+  apply square_inj
+  rw [central_square_sub,central_square_sub,hsq,CharTwo.neg_eq]
+
+
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem capped_ninth {p f : (ZMod 2)[X]} (hf : IsMonicOfDegree f 128)
+    (hp : p.natDegree≤9) : (p.comp f).coeff 1152=p.coeff 9 := by
+  by_cases e : p.natDegree=9
+  · have h := coeff_comp_degree_mul_degree (p:=p) (q:=f) (show f.natDegree≠0 by rw [hf.1]; decide)
+    rw [hf.1,e,hf.leadingCoeff_eq,one_pow,mul_one] at h
+    simpa [Polynomial.leadingCoeff,e] using h
+  · rw [coeff_eq_zero_of_natDegree_lt (p:=p.comp f) (by rw [natDegree_comp,hf.1]; omega),
+        coeff_eq_zero_of_natDegree_lt (p:=p) (by omega)]
+
+/- In a collision of difference degree at most 40, a first (contract 2) derivative has degree ≤ 9. -/
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem center_bound {f g : (ZMod 2)[X]} {b : ℕ} (hf : IsMonicOfDegree f 128)
+    (hg : IsMonicOfDegree g 128) (hd : (f-g).natDegree=b) (hb : 0<b) (hb' : b≤40)
+    (he : f.comp f=g.comp g) : ((contract 2) ((contract 2) f).derivative).natDegree≤9 := by
+  apply natDegree_le_iff_coeff_eq_zero.mpr
+  intro i hi
+  rw [central_root_derivative_coeff,central_root_coeff]
+  by_contra! h
+  let j := 2*(2*i+1)
+  have mem : j ∈ f.support := mem_support_iff.mpr h
+  have hbn : b<2^7 := by norm_num; omega
+  have fact : j.factorization 2=1 := by
+    dsimp [j]
+    rw [Nat.factorization_mul (by decide) (by omega),Finsupp.add_apply,
+      Nat.factorization_eq_zero_of_not_dvd (by omega : ¬ 2 ∣ 2*i+1)]
+    simp [Nat.Prime.factorization_self Nat.prime_two]
+  have hh := OMA.R_oeis_a350520_R1_H2_R1.index_le_comp_difference (k:=7) hb hbn
+    (fun _ hi => OMA.R_oeis_a350520_R1_H2_R1.power_difference_degree hf hg hd hb hbn hi) f (j:=j)
+    (by dsimp [j]; omega) mem
+  rw [he, ←sub_comp,natDegree_comp,hg.1,←natDegree_neg (g-f),neg_sub,hd,fact] at hh
+  norm_num at hh
+  dsimp [j] at hh
+  omega
+
+/- The top coefficient of the extracted derivative forces agreement at input index 38. -/
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+theorem coeff38_eq {f g : (ZMod 2)[X]} {b : ℕ} (hf : IsMonicOfDegree f 128)
+    (hg : IsMonicOfDegree g 128) (hd : (f-g).natDegree=b) (hb : 0<b) (hb' : b≤40)
+    (hdf : f.derivative=1) (hdg : g.derivative=1) (he : f.comp f=g.comp g) :
+    f.coeff 38=g.coeff 38 := by
+  let U := (contract 2) ((contract 2) f).derivative
+  let V := (contract 2) ((contract 2) g).derivative
+  have hu : U.natDegree≤9 := center_bound hf hg hd hb hb' he
+  have hd' : (g-f).natDegree=b := by rw [←natDegree_neg (g-f),neg_sub,hd]
+  have hv : V.natDegree≤9 := center_bound hg hf hd' hb hb' he.symm
+  have hf' : f=X+((contract 2) f)^2 := by simpa using central_root_decomposition (a:=1) (by simpa using hdf)
+  have hg' : g=X+((contract 2) g)^2 := by simpa using central_root_decomposition (a:=1) (by simpa using hdg)
+  have hh := central_derivative_extraction hdf hdg (H:=0)
+    (by simpa using central_root_collision_identity hf' hg' he) (c:=0) (by simp)
+  have h : U.comp f-V.comp g=U-V := by simpa [U,V] using hh
+  have eq := congrArg (fun s : (ZMod 2)[X] => s.coeff 1152) h
+  simp only [coeff_sub,capped_ninth hf hu,capped_ninth hg hv,
+    coeff_eq_zero_of_natDegree_lt (p:=U) (by omega : U.natDegree<1152),
+    coeff_eq_zero_of_natDegree_lt (p:=V) (by omega : V.natDegree<1152),sub_self] at eq
+  have co := sub_eq_zero.mp eq
+  change ((contract 2) ((contract 2) f).derivative).coeff 9=((contract 2) ((contract 2) g).derivative).coeff 9 at co
+  rw [central_root_derivative_coeff,central_root_derivative_coeff,central_root_coeff,central_root_coeff] at co
+  exact co
+
+/- The derivative-one collision cannot have difference degree 38. -/
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+theorem exclude38 {f g : (ZMod 2)[X]} (hf : IsMonicOfDegree f 128)
+    (hg : IsMonicOfDegree g 128) (hd : (f-g).natDegree=38)
+    (hdf : f.derivative=1) (hdg : g.derivative=1) (he : f.comp f=g.comp g) : False := by
+  have eq := coeff38_eq hf hg hd (by decide) (by decide) hdf hdg he
+  have nz : f-g≠0 := by intro h; simp [h] at hd
+  apply (leadingCoeff_ne_zero.mpr nz)
+  rw [Polynomial.leadingCoeff,hd,coeff_sub,eq,sub_self]
+
+/- At difference degree 40, the only numerical peak would require this forbidden index. -/
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+theorem exclude_peak40 {f g : (ZMod 2)[X]} (hf : IsMonicOfDegree f 128)
+    (hg : IsMonicOfDegree g 128) (hd : (f-g).natDegree=40)
+    (hdf : f.derivative=1) (hdg : g.derivative=1) (he : f.comp f=g.comp g) :
+    38 ∉ (f-g).support := by
+  have eq := coeff38_eq hf hg hd (by decide) (by decide) hdf hdg he
+  exact notMem_support_iff.mpr (by rw [coeff_sub,eq,sub_self])
+
+end OMA.A350520.Degree128
+
+open Polynomial OMA.R_oeis_a350520_R1 OMA.R_oeis_a350520_R1_H2_R1
+
+namespace OMA.A350520.Degree128
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 100000000 in
+private theorem screen_weight_ok (i : Fin 128) (hi : 0  <  i.val) :
+  let weight : ℕ → ℕ := fun i => if i % 2 = 1 then 1 else if i % 4 = 2 then 2 else if i % 8 = 4 then 4
+    else if i % 16 = 8 then 8 else if i % 32 = 16 then 16 else if i % 64 = 32 then 32 else 64;
+  2^(i.val.factorization 2) = weight i.val := by
+  intro weight
+  obtain ⟨t,m,⟨u,hm⟩,ht⟩ := Nat.exists_eq_two_pow_mul_odd hi.ne'
+  have hodd : ¬ 2 ∣ m := by omega
+  have hm0 : 0  <  m := by omega
+  have hval : i.val.factorization 2 = t := by
+    rw [ht,Nat.factorization_mul (by positivity) hm0.ne',Finsupp.add_apply,
+      Nat.factorization_pow_self Nat.prime_two,Nat.factorization_eq_zero_of_not_dvd hodd,add_zero]
+  have hsmall : t  ≤  6 := by
+    by_contra! h
+    have h7 := Nat.pow_le_pow_right (by decide : 0  <  2) (show 7  ≤  t by omega)
+    have hh := Nat.mul_le_mul_left (2^t) hm0
+    have hi128 := i.isLt
+    omega
+  rw [hval]
+  have he := i.isLt
+  interval_cases t <;> norm_num [weight] at * <;> split_ifs <;> omega
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 100000000 in
+private theorem screen_degree_ok (b i : Fin 128) (hi : 0 < i.val) :
+  let weight : ℕ → ℕ := fun i => if i % 2 = 1 then 1 else if i % 4 = 2 then 2 else if i % 8 = 4 then 4
+    else if i % 16 = 8 then 8 else if i % 32 = 16 then 16 else if i % 64 = 32 then 32 else 64;
+  let degree : ℕ → ℕ → ℕ := fun b j => 128*j-(128-b)*weight j;
+  (128*(i.val)-(128-(b.val))*2^((i.val).factorization 2)) = degree b i := by
+  intro weight degree
+  have hw : 2^(i.val.factorization 2)=weight i.val := screen_weight_ok i hi
+  simp only [degree,hw]
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 100000000 in
+private theorem screen_packet0 :
+  let weight : ℕ → ℕ := fun i => if i % 2 = 1 then 1 else if i % 4 = 2 then 2 else if i % 8 = 4 then 4
+    else if i % 16 = 8 then 8 else if i % 32 = 16 then 16 else if i % 64 = 32 then 32 else 64;
+  let degree : ℕ → ℕ → ℕ := fun b j => 128*j-(128-b)*weight j;
+  let GoodPair : ℕ → ℕ → Prop := fun b l => b % 2 = 1 ∨ b ≤ 16 ∨ b = 32 ∨ (b = 38 ∧ l = 48) ∨
+    (b = 74 ∧ l = 80) ∨ (b = 86 ∧ (l = 88 ∨ l = 96)) ∨
+    (b = 88 ∧ l = 96) ∨ (b = 110 ∧ l = 112);
+  let GoodPeak : ℕ → ℕ → ℕ → ℕ → Prop := fun b l i j => GoodPair b l ∨ (b = 40 ∧ l = 64 ∧ i = 48 ∧ j = 38) ∨
+    (b = 64 ∧ ((l = 40 ∧ i = 35 ∧ j = 40) ∨ (l = 52 ∧ i = 39 ∧ j = 48)));
+  let checkPair : ℕ → ℕ → Bool := fun w s =>
+    let a := if w < s then s else w
+    let z := if w < s then w else s
+    let top := max (degree w a) (degree s w)
+    if w=0 ∨ s=0 ∨ w=s ∨ GoodPair w s ∨ 128*(z-1)+s < top then true else
+      (List.range (z+1)).all fun j =>
+        let M := degree s j
+        if j=0 ∨ M < top then true else
+          (List.range 7).all fun e =>
+            let N := M+(128-w)*2^e
+            let i := N/128
+            decide (N%128≠0 ∨ i=0 ∨ a < i ∨ weight i≠2^e ∨ GoodPeak w s i j);
+  ∀ b : Fin 16, ∀ l : Fin 128, checkPair (16*0+b.val) l.val=true := by decide
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 100000000 in
+private theorem screen_packet1 :
+  let weight : ℕ → ℕ := fun i => if i % 2 = 1 then 1 else if i % 4 = 2 then 2 else if i % 8 = 4 then 4
+    else if i % 16 = 8 then 8 else if i % 32 = 16 then 16 else if i % 64 = 32 then 32 else 64;
+  let degree : ℕ → ℕ → ℕ := fun b j => 128*j-(128-b)*weight j;
+  let GoodPair : ℕ → ℕ → Prop := fun b l => b % 2 = 1 ∨ b ≤ 16 ∨ b = 32 ∨ (b = 38 ∧ l = 48) ∨
+    (b = 74 ∧ l = 80) ∨ (b = 86 ∧ (l = 88 ∨ l = 96)) ∨
+    (b = 88 ∧ l = 96) ∨ (b = 110 ∧ l = 112);
+  let GoodPeak : ℕ → ℕ → ℕ → ℕ → Prop := fun b l i j => GoodPair b l ∨ (b = 40 ∧ l = 64 ∧ i = 48 ∧ j = 38) ∨
+    (b = 64 ∧ ((l = 40 ∧ i = 35 ∧ j = 40) ∨ (l = 52 ∧ i = 39 ∧ j = 48)));
+  let checkPair : ℕ → ℕ → Bool := fun w s =>
+    let a := if w < s then s else w
+    let z := if w < s then w else s
+    let top := max (degree w a) (degree s w)
+    if w=0 ∨ s=0 ∨ w=s ∨ GoodPair w s ∨ 128*(z-1)+s < top then true else
+      (List.range (z+1)).all fun j =>
+        let M := degree s j
+        if j=0 ∨ M < top then true else
+          (List.range 7).all fun e =>
+            let N := M+(128-w)*2^e
+            let i := N/128
+            decide (N%128≠0 ∨ i=0 ∨ a < i ∨ weight i≠2^e ∨ GoodPeak w s i j);
+  ∀ b : Fin 16, ∀ l : Fin 128, checkPair (16*1+b.val) l.val=true := by decide
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 100000000 in
+private theorem screen_packet2 :
+  let weight : ℕ → ℕ := fun i => if i % 2 = 1 then 1 else if i % 4 = 2 then 2 else if i % 8 = 4 then 4
+    else if i % 16 = 8 then 8 else if i % 32 = 16 then 16 else if i % 64 = 32 then 32 else 64;
+  let degree : ℕ → ℕ → ℕ := fun b j => 128*j-(128-b)*weight j;
+  let GoodPair : ℕ → ℕ → Prop := fun b l => b % 2 = 1 ∨ b ≤ 16 ∨ b = 32 ∨ (b = 38 ∧ l = 48) ∨
+    (b = 74 ∧ l = 80) ∨ (b = 86 ∧ (l = 88 ∨ l = 96)) ∨
+    (b = 88 ∧ l = 96) ∨ (b = 110 ∧ l = 112);
+  let GoodPeak : ℕ → ℕ → ℕ → ℕ → Prop := fun b l i j => GoodPair b l ∨ (b = 40 ∧ l = 64 ∧ i = 48 ∧ j = 38) ∨
+    (b = 64 ∧ ((l = 40 ∧ i = 35 ∧ j = 40) ∨ (l = 52 ∧ i = 39 ∧ j = 48)));
+  let checkPair : ℕ → ℕ → Bool := fun w s =>
+    let a := if w < s then s else w
+    let z := if w < s then w else s
+    let top := max (degree w a) (degree s w)
+    if w=0 ∨ s=0 ∨ w=s ∨ GoodPair w s ∨ 128*(z-1)+s < top then true else
+      (List.range (z+1)).all fun j =>
+        let M := degree s j
+        if j=0 ∨ M < top then true else
+          (List.range 7).all fun e =>
+            let N := M+(128-w)*2^e
+            let i := N/128
+            decide (N%128≠0 ∨ i=0 ∨ a < i ∨ weight i≠2^e ∨ GoodPeak w s i j);
+  ∀ b : Fin 16, ∀ l : Fin 128, checkPair (16*2+b.val) l.val=true := by decide
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 100000000 in
+private theorem screen_packet3 :
+  let weight : ℕ → ℕ := fun i => if i % 2 = 1 then 1 else if i % 4 = 2 then 2 else if i % 8 = 4 then 4
+    else if i % 16 = 8 then 8 else if i % 32 = 16 then 16 else if i % 64 = 32 then 32 else 64;
+  let degree : ℕ → ℕ → ℕ := fun b j => 128*j-(128-b)*weight j;
+  let GoodPair : ℕ → ℕ → Prop := fun b l => b % 2 = 1 ∨ b ≤ 16 ∨ b = 32 ∨ (b = 38 ∧ l = 48) ∨
+    (b = 74 ∧ l = 80) ∨ (b = 86 ∧ (l = 88 ∨ l = 96)) ∨
+    (b = 88 ∧ l = 96) ∨ (b = 110 ∧ l = 112);
+  let GoodPeak : ℕ → ℕ → ℕ → ℕ → Prop := fun b l i j => GoodPair b l ∨ (b = 40 ∧ l = 64 ∧ i = 48 ∧ j = 38) ∨
+    (b = 64 ∧ ((l = 40 ∧ i = 35 ∧ j = 40) ∨ (l = 52 ∧ i = 39 ∧ j = 48)));
+  let checkPair : ℕ → ℕ → Bool := fun w s =>
+    let a := if w < s then s else w
+    let z := if w < s then w else s
+    let top := max (degree w a) (degree s w)
+    if w=0 ∨ s=0 ∨ w=s ∨ GoodPair w s ∨ 128*(z-1)+s < top then true else
+      (List.range (z+1)).all fun j =>
+        let M := degree s j
+        if j=0 ∨ M < top then true else
+          (List.range 7).all fun e =>
+            let N := M+(128-w)*2^e
+            let i := N/128
+            decide (N%128≠0 ∨ i=0 ∨ a < i ∨ weight i≠2^e ∨ GoodPeak w s i j);
+  ∀ b : Fin 16, ∀ l : Fin 128, checkPair (16*3+b.val) l.val=true := by decide
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 100000000 in
+private theorem screen_packet4 :
+  let weight : ℕ → ℕ := fun i => if i % 2 = 1 then 1 else if i % 4 = 2 then 2 else if i % 8 = 4 then 4
+    else if i % 16 = 8 then 8 else if i % 32 = 16 then 16 else if i % 64 = 32 then 32 else 64;
+  let degree : ℕ → ℕ → ℕ := fun b j => 128*j-(128-b)*weight j;
+  let GoodPair : ℕ → ℕ → Prop := fun b l => b % 2 = 1 ∨ b ≤ 16 ∨ b = 32 ∨ (b = 38 ∧ l = 48) ∨
+    (b = 74 ∧ l = 80) ∨ (b = 86 ∧ (l = 88 ∨ l = 96)) ∨
+    (b = 88 ∧ l = 96) ∨ (b = 110 ∧ l = 112);
+  let GoodPeak : ℕ → ℕ → ℕ → ℕ → Prop := fun b l i j => GoodPair b l ∨ (b = 40 ∧ l = 64 ∧ i = 48 ∧ j = 38) ∨
+    (b = 64 ∧ ((l = 40 ∧ i = 35 ∧ j = 40) ∨ (l = 52 ∧ i = 39 ∧ j = 48)));
+  let checkPair : ℕ → ℕ → Bool := fun w s =>
+    let a := if w < s then s else w
+    let z := if w < s then w else s
+    let top := max (degree w a) (degree s w)
+    if w=0 ∨ s=0 ∨ w=s ∨ GoodPair w s ∨ 128*(z-1)+s < top then true else
+      (List.range (z+1)).all fun j =>
+        let M := degree s j
+        if j=0 ∨ M < top then true else
+          (List.range 7).all fun e =>
+            let N := M+(128-w)*2^e
+            let i := N/128
+            decide (N%128≠0 ∨ i=0 ∨ a < i ∨ weight i≠2^e ∨ GoodPeak w s i j);
+  ∀ b : Fin 16, ∀ l : Fin 128, checkPair (16*4+b.val) l.val=true := by decide
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 100000000 in
+private theorem screen_packet5 :
+  let weight : ℕ → ℕ := fun i => if i % 2 = 1 then 1 else if i % 4 = 2 then 2 else if i % 8 = 4 then 4
+    else if i % 16 = 8 then 8 else if i % 32 = 16 then 16 else if i % 64 = 32 then 32 else 64;
+  let degree : ℕ → ℕ → ℕ := fun b j => 128*j-(128-b)*weight j;
+  let GoodPair : ℕ → ℕ → Prop := fun b l => b % 2 = 1 ∨ b ≤ 16 ∨ b = 32 ∨ (b = 38 ∧ l = 48) ∨
+    (b = 74 ∧ l = 80) ∨ (b = 86 ∧ (l = 88 ∨ l = 96)) ∨
+    (b = 88 ∧ l = 96) ∨ (b = 110 ∧ l = 112);
+  let GoodPeak : ℕ → ℕ → ℕ → ℕ → Prop := fun b l i j => GoodPair b l ∨ (b = 40 ∧ l = 64 ∧ i = 48 ∧ j = 38) ∨
+    (b = 64 ∧ ((l = 40 ∧ i = 35 ∧ j = 40) ∨ (l = 52 ∧ i = 39 ∧ j = 48)));
+  let checkPair : ℕ → ℕ → Bool := fun w s =>
+    let a := if w < s then s else w
+    let z := if w < s then w else s
+    let top := max (degree w a) (degree s w)
+    if w=0 ∨ s=0 ∨ w=s ∨ GoodPair w s ∨ 128*(z-1)+s < top then true else
+      (List.range (z+1)).all fun j =>
+        let M := degree s j
+        if j=0 ∨ M < top then true else
+          (List.range 7).all fun e =>
+            let N := M+(128-w)*2^e
+            let i := N/128
+            decide (N%128≠0 ∨ i=0 ∨ a < i ∨ weight i≠2^e ∨ GoodPeak w s i j);
+  ∀ b : Fin 16, ∀ l : Fin 128, checkPair (16*5+b.val) l.val=true := by decide
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 100000000 in
+private theorem screen_packet6 :
+  let weight : ℕ → ℕ := fun i => if i % 2 = 1 then 1 else if i % 4 = 2 then 2 else if i % 8 = 4 then 4
+    else if i % 16 = 8 then 8 else if i % 32 = 16 then 16 else if i % 64 = 32 then 32 else 64;
+  let degree : ℕ → ℕ → ℕ := fun b j => 128*j-(128-b)*weight j;
+  let GoodPair : ℕ → ℕ → Prop := fun b l => b % 2 = 1 ∨ b ≤ 16 ∨ b = 32 ∨ (b = 38 ∧ l = 48) ∨
+    (b = 74 ∧ l = 80) ∨ (b = 86 ∧ (l = 88 ∨ l = 96)) ∨
+    (b = 88 ∧ l = 96) ∨ (b = 110 ∧ l = 112);
+  let GoodPeak : ℕ → ℕ → ℕ → ℕ → Prop := fun b l i j => GoodPair b l ∨ (b = 40 ∧ l = 64 ∧ i = 48 ∧ j = 38) ∨
+    (b = 64 ∧ ((l = 40 ∧ i = 35 ∧ j = 40) ∨ (l = 52 ∧ i = 39 ∧ j = 48)));
+  let checkPair : ℕ → ℕ → Bool := fun w s =>
+    let a := if w < s then s else w
+    let z := if w < s then w else s
+    let top := max (degree w a) (degree s w)
+    if w=0 ∨ s=0 ∨ w=s ∨ GoodPair w s ∨ 128*(z-1)+s < top then true else
+      (List.range (z+1)).all fun j =>
+        let M := degree s j
+        if j=0 ∨ M < top then true else
+          (List.range 7).all fun e =>
+            let N := M+(128-w)*2^e
+            let i := N/128
+            decide (N%128≠0 ∨ i=0 ∨ a < i ∨ weight i≠2^e ∨ GoodPeak w s i j);
+  ∀ b : Fin 16, ∀ l : Fin 128, checkPair (16*6+b.val) l.val=true := by decide
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 100000000 in
+private theorem screen_packet7 :
+  let weight : ℕ → ℕ := fun i => if i % 2 = 1 then 1 else if i % 4 = 2 then 2 else if i % 8 = 4 then 4
+    else if i % 16 = 8 then 8 else if i % 32 = 16 then 16 else if i % 64 = 32 then 32 else 64;
+  let degree : ℕ → ℕ → ℕ := fun b j => 128*j-(128-b)*weight j;
+  let GoodPair : ℕ → ℕ → Prop := fun b l => b % 2 = 1 ∨ b ≤ 16 ∨ b = 32 ∨ (b = 38 ∧ l = 48) ∨
+    (b = 74 ∧ l = 80) ∨ (b = 86 ∧ (l = 88 ∨ l = 96)) ∨
+    (b = 88 ∧ l = 96) ∨ (b = 110 ∧ l = 112);
+  let GoodPeak : ℕ → ℕ → ℕ → ℕ → Prop := fun b l i j => GoodPair b l ∨ (b = 40 ∧ l = 64 ∧ i = 48 ∧ j = 38) ∨
+    (b = 64 ∧ ((l = 40 ∧ i = 35 ∧ j = 40) ∨ (l = 52 ∧ i = 39 ∧ j = 48)));
+  let checkPair : ℕ → ℕ → Bool := fun w s =>
+    let a := if w < s then s else w
+    let z := if w < s then w else s
+    let top := max (degree w a) (degree s w)
+    if w=0 ∨ s=0 ∨ w=s ∨ GoodPair w s ∨ 128*(z-1)+s < top then true else
+      (List.range (z+1)).all fun j =>
+        let M := degree s j
+        if j=0 ∨ M < top then true else
+          (List.range 7).all fun e =>
+            let N := M+(128-w)*2^e
+            let i := N/128
+            decide (N%128≠0 ∨ i=0 ∨ a < i ∨ weight i≠2^e ∨ GoodPeak w s i j);
+  ∀ b : Fin 16, ∀ l : Fin 128, checkPair (16*7+b.val) l.val=true := by decide
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 100000000 in
+private theorem screen_allPairs :
+  let weight : ℕ → ℕ := fun i => if i % 2 = 1 then 1 else if i % 4 = 2 then 2 else if i % 8 = 4 then 4
+    else if i % 16 = 8 then 8 else if i % 32 = 16 then 16 else if i % 64 = 32 then 32 else 64;
+  let degree : ℕ → ℕ → ℕ := fun b j => 128*j-(128-b)*weight j;
+  let GoodPair : ℕ → ℕ → Prop := fun b l => b % 2 = 1 ∨ b ≤ 16 ∨ b = 32 ∨ (b = 38 ∧ l = 48) ∨
+    (b = 74 ∧ l = 80) ∨ (b = 86 ∧ (l = 88 ∨ l = 96)) ∨
+    (b = 88 ∧ l = 96) ∨ (b = 110 ∧ l = 112);
+  let GoodPeak : ℕ → ℕ → ℕ → ℕ → Prop := fun b l i j => GoodPair b l ∨ (b = 40 ∧ l = 64 ∧ i = 48 ∧ j = 38) ∨
+    (b = 64 ∧ ((l = 40 ∧ i = 35 ∧ j = 40) ∨ (l = 52 ∧ i = 39 ∧ j = 48)));
+  let checkPair : ℕ → ℕ → Bool := fun w s =>
+    let a := if w < s then s else w
+    let z := if w < s then w else s
+    let top := max (degree w a) (degree s w)
+    if w=0 ∨ s=0 ∨ w=s ∨ GoodPair w s ∨ 128*(z-1)+s < top then true else
+      (List.range (z+1)).all fun j =>
+        let M := degree s j
+        if j=0 ∨ M < top then true else
+          (List.range 7).all fun e =>
+            let N := M+(128-w)*2^e
+            let i := N/128
+            decide (N%128≠0 ∨ i=0 ∨ a < i ∨ weight i≠2^e ∨ GoodPeak w s i j);
+  ∀ b l : Fin 128, checkPair b.val l.val=true := by
+  intro weight degree GoodPair GoodPeak checkPair
+  have block (q : Fin 8) (r : Fin 16) (l : Fin 128) :
+      checkPair (16*q.val+r.val) l.val=true := by
+    fin_cases q
+    · exact screen_packet0 r l
+    · exact screen_packet1 r l
+    · exact screen_packet2 r l
+    · exact screen_packet3 r l
+    · exact screen_packet4 r l
+    · exact screen_packet5 r l
+    · exact screen_packet6 r l
+    · exact screen_packet7 r l
+  intro b l
+  let q : Fin 8 := ⟨b.val/16,by have := b.isLt; omega⟩
+  let r : Fin 16 := ⟨b.val%16,Nat.mod_lt _ (by decide)⟩
+  have h := block q r l
+  have he : 16*q.val+r.val=b.val := by dsimp [q,r]; omega
+  simpa only [he] using h
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 100000000 in
+private lemma screen_weight_exponent (i : Fin 128) (hi : 0  <  i.val) :
+  let weight : ℕ → ℕ := fun i => if i % 2 = 1 then 1 else if i % 4 = 2 then 2 else if i % 8 = 4 then 4
+    else if i % 16 = 8 then 8 else if i % 32 = 16 then 16 else if i % 64 = 32 then 32 else 64;
+    ∃ e : Fin 7, weight i=2^e.val ∧ weight i ≤ i.val := by
+  intro weight
+  obtain ⟨t,m,hm,ht⟩ := Nat.exists_eq_two_pow_mul_odd hi.ne'
+  have hm0 : 0 < m := by obtain ⟨u,hu⟩ := hm; omega
+  have hnot : ¬2∣m := by obtain ⟨u,hu⟩ := hm; omega
+  have hv : i.val.factorization 2=t := by
+    rw [ht,Nat.factorization_mul (by positivity) hm0.ne',Finsupp.add_apply,
+      Nat.factorization_pow_self Nat.prime_two,Nat.factorization_eq_zero_of_not_dvd hnot,add_zero]
+  have hle : 2^t ≤ i.val := by
+    have hh := Nat.mul_le_mul_left (2^t) (show 1 ≤ m by omega)
+    simpa only [mul_one,←ht] using hh
+  have ht7 : t < 7 := by
+    by_contra! h
+    have hh := Nat.pow_le_pow_right (by decide : 0  <  2) h
+    have hi128 := i.isLt
+    norm_num at hh
+    omega
+  have hw0 : 2^(i.val.factorization 2)=weight i.val := screen_weight_ok i hi
+  have hw : weight i=2^t := by rw [←hw0,hv]
+  exact ⟨⟨t,ht7⟩,hw,hw.symm ▸ hle⟩
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 100000000 in
+private lemma screen_degree_restore (b i : Fin 128) (hi : 0  <  i.val) :
+  let weight : ℕ → ℕ := fun i => if i % 2 = 1 then 1 else if i % 4 = 2 then 2 else if i % 8 = 4 then 4
+    else if i % 16 = 8 then 8 else if i % 32 = 16 then 16 else if i % 64 = 32 then 32 else 64;
+  let degree : ℕ → ℕ → ℕ := fun b j => 128*j-(128-b)*weight j;
+    degree b i+(128-b.val)*weight i=128*i.val := by
+  intro weight degree
+  obtain ⟨e,he,hle⟩ := screen_weight_exponent i hi
+  have hsub : (128-b.val)*weight i ≤ 128*i.val := by
+    exact (Nat.mul_le_mul_right (weight i) (Nat.sub_le 128 b.val)).trans
+      (Nat.mul_le_mul_left 128 hle)
+  exact Nat.sub_add_cancel hsub
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 100000000 in
+private lemma screen_degree_upper {l j : ℕ} (hl : l  <  128) (hj : 0  <  j) :
+  let weight : ℕ → ℕ := fun i => if i % 2 = 1 then 1 else if i % 4 = 2 then 2 else if i % 8 = 4 then 4
+    else if i % 16 = 8 then 8 else if i % 32 = 16 then 16 else if i % 64 = 32 then 32 else 64;
+  let degree : ℕ → ℕ → ℕ := fun b j => 128*j-(128-b)*weight j;
+    degree l j  ≤  128*(j-1)+l := by
+  intro weight degree
+  have hw : 1  ≤  weight j := by unfold weight; split_ifs <;> decide
+  have h := Nat.mul_le_mul_left (128-l) hw
+  unfold degree
+  omega
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 100000000 in
+private theorem screen_checked {b l i j : Fin 128} (hb : 0  <  b.val) (hl : 0  <  l.val)
+    (hd : b.val  ≠  l.val) (hi : 0  <  i.val) (hj : 0  <  j.val)
+    (him : i.val  ≤  if b.val  <  l.val then l.val else b.val)
+    (hjm : j.val  ≤  if b.val  <  l.val then b.val else l.val)
+    (eq : (128*(i.val)-(128-(b.val))*2^((i.val).factorization 2)) = (128*(j.val)-(128-(l.val))*2^((j.val).factorization 2)))
+    (ht1 : (128*(if b.val < l.val then l.val else b.val)-(128-(b.val))*2^((if b.val < l.val then l.val else b.val).factorization 2))  ≤  (128*(i.val)-(128-(b.val))*2^((i.val).factorization 2)))
+    (ht2 : (128*(b.val)-(128-(l.val))*2^((b.val).factorization 2))  ≤  (128*(i.val)-(128-(b.val))*2^((i.val).factorization 2))) : (((b.val) % 2 = 1 ∨ (b.val) ≤ 16 ∨ (b.val) = 32 ∨ ((b.val) = 38 ∧ (l.val) = 48) ∨
+    ((b.val) = 74 ∧ (l.val) = 80) ∨ ((b.val) = 86 ∧ ((l.val) = 88 ∨ (l.val) = 96)) ∨
+    ((b.val) = 88 ∧ (l.val) = 96) ∨ ((b.val) = 110 ∧ (l.val) = 112)) ∨ ((b.val) = 40 ∧ (l.val) = 64 ∧ (i.val) = 48 ∧ (j.val) = 38) ∨
+    ((b.val) = 64 ∧ (((l.val) = 40 ∧ (i.val) = 35 ∧ (j.val) = 40) ∨ ((l.val) = 52 ∧ (i.val) = 39 ∧ (j.val) = 48)))) := by
+  let weight : ℕ → ℕ := fun i => if i % 2 = 1 then 1 else if i % 4 = 2 then 2 else if i % 8 = 4 then 4
+    else if i % 16 = 8 then 8 else if i % 32 = 16 then 16 else if i % 64 = 32 then 32 else 64
+  let degree : ℕ → ℕ → ℕ := fun b j => 128*j-(128-b)*weight j
+  let GoodPair : ℕ → ℕ → Prop := fun b l => b % 2 = 1 ∨ b ≤ 16 ∨ b = 32 ∨ (b = 38 ∧ l = 48) ∨
+    (b = 74 ∧ l = 80) ∨ (b = 86 ∧ (l = 88 ∨ l = 96)) ∨
+    (b = 88 ∧ l = 96) ∨ (b = 110 ∧ l = 112)
+  let GoodPeak : ℕ → ℕ → ℕ → ℕ → Prop := fun b l i j => GoodPair b l ∨ (b = 40 ∧ l = 64 ∧ i = 48 ∧ j = 38) ∨
+    (b = 64 ∧ ((l = 40 ∧ i = 35 ∧ j = 40) ∨ (l = 52 ∧ i = 39 ∧ j = 48)))
+  let checkPair : ℕ → ℕ → Bool := fun w s =>
+    let a := if w < s then s else w
+    let z := if w < s then w else s
+    let top := max (degree w a) (degree s w)
+    if w=0 ∨ s=0 ∨ w=s ∨ GoodPair w s ∨ 128*(z-1)+s < top then true else
+      (List.range (z+1)).all fun j =>
+        let M := degree s j
+        if j=0 ∨ M < top then true else
+          (List.range 7).all fun e =>
+            let N := M+(128-w)*2^e
+            let i := N/128
+            decide (N%128≠0 ∨ i=0 ∨ a < i ∨ weight i≠2^e ∨ GoodPeak w s i j)
+  change GoodPeak b l i j
+  have local_degree_ok (B I : Fin 128) (hI : 0 < I.val) :
+      128*I.val-(128-B.val)*2^(I.val.factorization 2)=degree B I := screen_degree_ok B I hI
+  by_cases hg : GoodPair b l
+  · exact Or.inl hg
+  let a := if b.val  <  l.val then l.val else b.val
+  let z := if b.val  <  l.val then b.val else l.val
+  let top := max (degree b a) (degree l b)
+  have ha : (128*(a)-(128-(b.val))*2^((a).factorization 2))=degree b a := by
+    dsimp [a]; split
+    · exact local_degree_ok b l hl
+    · exact local_degree_ok b b hb
+  have htop : top  ≤  degree b i := by
+    apply max_le
+    · rw [←ha,←local_degree_ok b i hi]
+      exact ht1
+    · rw [←local_degree_ok l b hb,←local_degree_ok b i hi]
+      exact ht2
+  rw [local_degree_ok b i hi,local_degree_ok l j hj] at eq
+  have hu : degree l j ≤ 128*(j.val-1)+l.val := screen_degree_upper l.isLt hj
+  have hz : j.val ≤ z := hjm
+  have stop : ¬(b.val=0 ∨ l.val=0 ∨ b.val=l.val ∨ GoodPair b l ∨
+      128*(z-1)+l.val < top) := by
+    intro h
+    rcases h with h | h | h | h | h
+    · exact hb.ne' h
+    · exact hl.ne' h
+    · exact hd h
+    · exact hg h
+    · have hbound : top ≤ 128*(z-1)+l.val := calc
+        top ≤ degree b i := htop
+        _=degree l j := eq
+        _ ≤ 128*(j.val-1)+l.val := hu
+        _ ≤ 128*(z-1)+l.val := Nat.add_le_add_right
+          (Nat.mul_le_mul_left 128 (Nat.sub_le_sub_right hz 1)) _
+      exact (not_lt_of_ge hbound) h
+  have h := screen_allPairs b l
+  change (if b.val=0 ∨ l.val=0 ∨ b.val=l.val ∨ GoodPair b l ∨
+      128*(z-1)+l.val < top then true else
+      (List.range (z+1)).all fun y =>
+        if y=0 ∨ degree l y < top then true else
+          (List.range 7).all fun e =>
+            decide ((degree l y+(128-b.val)*2^e)%128 ≠ 0 ∨
+              (degree l y+(128-b.val)*2^e)/128=0 ∨
+              a < (degree l y+(128-b.val)*2^e)/128 ∨
+              weight ((degree l y+(128-b.val)*2^e)/128) ≠ 2^e ∨
+              GoodPeak b l ((degree l y+(128-b.val)*2^e)/128) y))=true at h
+  rw [if_neg stop,List.all_eq_true] at h
+  have hjcheck := h j.val (List.mem_range.mpr (by omega))
+  rw [if_neg (by omega),List.all_eq_true] at hjcheck
+  obtain ⟨e,hew,hle⟩ := screen_weight_exponent i hi
+  change weight i=2^e.val at hew
+  have hecheck := hjcheck e.val (List.mem_range.mpr e.isLt)
+  have hrestore : degree l j+(128-b.val)*2^e.val=128*i.val := by
+    rw [←hew,←eq]
+    exact screen_degree_restore b i hi
+  have hdiv : (degree l j+(128-b.val)*2^e.val)/128=i.val := by rw [hrestore]; omega
+  have hmod : (degree l j+(128-b.val)*2^e.val)%128=0 := by rw [hrestore]; omega
+  simp only [decide_eq_true_eq,hdiv] at hecheck
+  rcases hecheck with h | h | h | h | h
+  · exact False.elim (h hmod)
+  · exact False.elim (hi.ne' h)
+  · exact False.elim (Nat.not_lt_of_ge him h)
+  · exact False.elim (h hew)
+  · exact h
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 100000000 in
+/-- Complete finite classification, preserving both numerical witnesses. -/
+theorem checked_peak {b l i j : ℕ} (hb : 0  <  b) (hl : 0  <  l) (hd : b ≠ l)
+    (hbn : b < 128) (hln : l < 128) (hi : 0  <  i) (hj : 0  <  j)
+    (him : i ≤ if b < l then l else b) (hjm : j ≤ if b < l then b else l)
+    (he : (128*(i)-(128-(b))*2^((i).factorization 2))=(128*(j)-(128-(l))*2^((j).factorization 2)))
+    (ht1 : (128*(if b < l then l else b)-(128-(b))*2^((if b < l then l else b).factorization 2)) ≤ (128*(i)-(128-(b))*2^((i).factorization 2)))
+    (ht2 : (128*(b)-(128-(l))*2^((b).factorization 2)) ≤ (128*(i)-(128-(b))*2^((i).factorization 2))) : (((b) % 2 = 1 ∨ (b) ≤ 16 ∨ (b) = 32 ∨ ((b) = 38 ∧ (l) = 48) ∨
+    ((b) = 74 ∧ (l) = 80) ∨ ((b) = 86 ∧ ((l) = 88 ∨ (l) = 96)) ∨
+    ((b) = 88 ∧ (l) = 96) ∨ ((b) = 110 ∧ (l) = 112)) ∨ ((b) = 40 ∧ (l) = 64 ∧ (i) = 48 ∧ (j) = 38) ∨
+    ((b) = 64 ∧ (((l) = 40 ∧ (i) = 35 ∧ (j) = 40) ∨ ((l) = 52 ∧ (i) = 39 ∧ (j) = 48)))) := by
+  have hin : i < 128 := by split_ifs at him <;> omega
+  have hjn : j < 128 := by split_ifs at hjm <;> omega
+  exact screen_checked (b:=⟨b,hbn⟩) (l:=⟨l,hln⟩) (i:=⟨i,hin⟩) (j:=⟨j,hjn⟩)
+    hb hl hd hi hj him hjm he ht1 ht2
+
+end OMA.A350520.Degree128
+
+open Polynomial OMA.R_oeis_a350520_R1 OMA.R_oeis_a350520_R1_H2_R1
+namespace OMA.A350520.Degree128
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 100000000 in
+private lemma screen_D_strict {k b s j : ℕ} (h : s  <  b) (hb : b  <  2^k) (hj : 0  <  j) :
+    (2^k*(j)-(2^k-(s))*2^((j).factorization 2))  <  (2^k*(j)-(2^k-(b))*2^((j).factorization 2)) := by
+  obtain ⟨e,_,⟨u,rfl⟩,hu⟩ := Nat.exists_eq_two_pow_mul_odd hj.ne'
+  rw [degree_at_index (h.trans hb).le hu,degree_at_index hb.le hu]
+  exact Nat.mul_lt_mul_of_pos_left (by omega) (by positivity)
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 100000000 in
+/-- The classified peak witnesses retain their original polynomial support. -/
+theorem tail_patterns_supported {b : ℕ} {f g u v : (ZMod 2)[X]}
+    (hf : IsMonicOfDegree f 128) (hg : IsMonicOfDegree g 128)
+    (hfu : f=X^128+u) (hgv : g=X^128+v)
+    (hcol : f.comp f=g.comp g) (hb : 0  <  b) (hdeg : (f-g).natDegree=b)
+    (hlo : 0  <  v.natDegree) (hord : v.natDegree ≤ u.natDegree)
+    (hu : u.natDegree < 128) :
+    ∃ i∈u.support, ∃ j∈(f-g).support, (((b) % 2 = 1 ∨ (b) ≤ 16 ∨ (b) = 32 ∨ ((b) = 38 ∧ (v.natDegree) = 48) ∨
+    ((b) = 74 ∧ (v.natDegree) = 80) ∨ ((b) = 86 ∧ ((v.natDegree) = 88 ∨ (v.natDegree) = 96)) ∨
+    ((b) = 88 ∧ (v.natDegree) = 96) ∨ ((b) = 110 ∧ (v.natDegree) = 112)) ∨ ((b) = 40 ∧ (v.natDegree) = 64 ∧ (i) = 48 ∧ (j) = 38) ∨
+    ((b) = 64 ∧ (((v.natDegree) = 40 ∧ (i) = 35 ∧ (j) = 40) ∨ ((v.natDegree) = 52 ∧ (i) = 39 ∧ (j) = 48)))) ∧
+      ((v.natDegree < b ∧ u.natDegree=b) ∨
+        (b < v.natDegree ∧ u.natDegree=v.natDegree)) := by
+  have he := collision_peak_identity (k:=7) hfu hcol
+  change u.comp f-u.comp g=(f-g).comp g-(f-g).comp (X^128) at he
+  have hz : f-g = u-v := by rw [hfu,hgv]; ring
+  have hvw : (g-X^(128)).natDegree = v.natDegree := by rw [hgv,add_sub_cancel_left]
+  have hun : u  ≠  0 := by rintro rfl; simp at hord; omega
+  have hvn : v  ≠  0 := by rintro rfl; simp at hlo
+  have hhn : f-g  ≠  0 := by intro e; rw [e,natDegree_zero] at hdeg; omega
+  have hbn : b < 128 := by rw [←hdeg]; exact hf.natDegree_sub_lt (by positivity) hg
+  obtain ⟨i,hi,hip,hw,hmax⟩ := peak_index (k:=7) hf hg hdeg hb hbn (hlo.trans_le hord)
+  obtain ⟨j,hj,hjp,hr,hmax'⟩ := peak_index (k:=7) hg (isMonicOfDegree_X_pow (ZMod 2) (128)) hvw hlo
+    (hord.trans_lt hu) (show 0  <  (f-g).natDegree by omega)
+  simp only [show (2:ℕ)^7=128 by decide] at hw hmax hr hmax'
+  have hpeak : (128*(i)-(128-(b))*2^((i).factorization 2)) = (128*(j)-(128-(v.natDegree))*2^((j).factorization 2)) := by rw [←hw,←hr,he]
+  have hi' := le_natDegree_of_mem_supp _ hi
+  have hj' := le_natDegree_of_mem_supp _ hj
+  have topu := hmax _ (natDegree_mem_support_of_nonzero hun) (hlo.trans_le hord)
+  have toph := hmax' _ (natDegree_mem_support_of_nonzero hhn) (show 0  <  (f-g).natDegree by omega)
+  rw [hdeg,← hpeak] at toph
+  by_cases hl : v.natDegree < u.natDegree
+  · have hub : u.natDegree=b := by
+      rw [hz,natDegree_sub_eq_left_of_natDegree_lt hl] at hdeg
+      exact hdeg
+    have hjs : j ≤ v.natDegree := by
+      by_contra! hx
+      have hjnz := mem_support_iff.mp hj
+      rw [hz,coeff_sub,coeff_eq_zero_of_natDegree_lt hx,sub_zero] at hjnz
+      have hh := hmax j (mem_support_iff.mpr hjnz) hjp
+      rw [hpeak] at hh
+      have hsmall : v.natDegree < b := hl.trans_eq hub
+      exact (Nat.not_le_of_lt (screen_D_strict (k:=7) hsmall hbn hjp)) hh
+    have hfalse : ¬b < v.natDegree := by omega
+    have hgnum : (((b) % 2 = 1 ∨ (b) ≤ 16 ∨ (b) = 32 ∨ ((b) = 38 ∧ (v.natDegree) = 48) ∨
+    ((b) = 74 ∧ (v.natDegree) = 80) ∨ ((b) = 86 ∧ ((v.natDegree) = 88 ∨ (v.natDegree) = 96)) ∨
+    ((b) = 88 ∧ (v.natDegree) = 96) ∨ ((b) = 110 ∧ (v.natDegree) = 112)) ∨ ((b) = 40 ∧ (v.natDegree) = 64 ∧ (i) = 48 ∧ (j) = 38) ∨
+    ((b) = 64 ∧ (((v.natDegree) = 40 ∧ (i) = 35 ∧ (j) = 40) ∨ ((v.natDegree) = 52 ∧ (i) = 39 ∧ (j) = 48)))) := checked_peak hb hlo (by omega)
+      hbn (hord.trans_lt hu) hip hjp
+      (by rw [if_neg hfalse]; exact hi'.trans_eq hub)
+      (by rw [if_neg hfalse]; exact hjs) hpeak
+      (by rw [if_neg hfalse]; simpa only [hub] using topu) toph
+    exact ⟨i,hi,j,hj,hgnum,Or.inl ⟨hl.trans_eq hub,hub⟩⟩
+  · have huv : u.natDegree=v.natDegree := by omega
+    have hmono (p : (ZMod 2)[X]) (hnp : p ≠ 0) : p.Monic := P_monic p hnp
+    have hlt := (show IsMonicOfDegree u v.natDegree from ⟨huv,hmono u hun⟩).natDegree_sub_lt
+      hlo.ne' (show IsMonicOfDegree v v.natDegree from ⟨rfl,hmono v hvn⟩)
+    rw [←hz,hdeg] at hlt
+    have hgnum : (((b) % 2 = 1 ∨ (b) ≤ 16 ∨ (b) = 32 ∨ ((b) = 38 ∧ (v.natDegree) = 48) ∨
+    ((b) = 74 ∧ (v.natDegree) = 80) ∨ ((b) = 86 ∧ ((v.natDegree) = 88 ∨ (v.natDegree) = 96)) ∨
+    ((b) = 88 ∧ (v.natDegree) = 96) ∨ ((b) = 110 ∧ (v.natDegree) = 112)) ∨ ((b) = 40 ∧ (v.natDegree) = 64 ∧ (i) = 48 ∧ (j) = 38) ∨
+    ((b) = 64 ∧ (((v.natDegree) = 40 ∧ (i) = 35 ∧ (j) = 40) ∨ ((v.natDegree) = 52 ∧ (i) = 39 ∧ (j) = 48)))) := checked_peak hb hlo hlt.ne
+      hbn (hord.trans_lt hu) hip hjp
+      (by rw [if_pos hlt]; exact hi'.trans_eq huv)
+      (by rw [if_pos hlt]; exact hj'.trans_eq hdeg) hpeak
+      (by rw [if_pos hlt]; simpa only [huv] using topu) toph
+    exact ⟨i,hi,j,hj,hgnum,Or.inr ⟨hlt,huv⟩⟩
+
+
+end OMA.A350520.Degree128
+
+open Polynomial OMA.R_oeis_a350520_R1 OMA.R_oeis_a350520_R1_H2_R1
+
+namespace OMA.A350520.Degree128
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 3000000 in
+private lemma nondiff_binary_monic {p : (ZMod 2)[X]} (hp : p ≠ 0) : p.Monic :=
+  (show ∀ x : ZMod 2, x = 0 ∨ x = 1 by decide) p.leadingCoeff |>.resolve_left
+    (leadingCoeff_ne_zero.mpr hp)
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 3000000 in
+private lemma nondiff_deriv_bounded {b : ℕ} (hb : 0 < b) (f : (ZMod 2)[X])
+    (hs : ∀ j ∈ f.support, Odd j → j ≤ b) : f.derivative.natDegree < b := by
+  suffices f.derivative.natDegree ≤ b-1 by omega
+  apply natDegree_le_iff_coeff_eq_zero.mpr
+  intro i hi
+  rw [coeff_derivative]
+  rcases Nat.even_or_odd (i+1) with ⟨t,ht⟩ | hodd
+  · have hx : (i : ZMod 2)+1 = 0 := by
+      rw [← Nat.cast_add_one, ht, Nat.cast_add, CharTwo.add_self_eq_zero]
+    rw [hx, mul_zero]
+  · have hnot : i+1 ∉ f.support := by intro h; have := hs _ h hodd; omega
+    rw [notMem_support_iff.mp hnot, zero_mul]
+
+/- The chain rule makes the two nonzero derivatives have the same degree. -/
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 3000000 in
+theorem derivative_degree_eq {k : ℕ} {f g : (ZMod 2)[X]}
+    (hf : f.natDegree = 2^k) (hg : g.natDegree = 2^k)
+    (hdf : f.derivative ≠ 0) (he : f.comp f = g.comp g) :
+    g.derivative ≠ 0 ∧ f.derivative.natDegree = g.derivative.natDegree := by
+  let p := f.derivative
+  let q := g.derivative
+  have chain : p * p.comp f = q * q.comp g := by
+    simpa only [derivative_comp] using congrArg derivative he
+  have nz (r v : (ZMod 2)[X]) (hr : r ≠ 0) (hv : v.natDegree = 2^k) : r.comp v ≠ 0 := by
+    intro hh
+    rcases comp_eq_zero_iff.mp hh with h | h
+    · exact hr h
+    · have := congrArg natDegree h.2
+      simp [hv] at this
+  have p0 : p ≠ 0 := hdf
+  have pf0 := nz p f p0 hf
+  have nzprod : p * p.comp f ≠ 0 := mul_ne_zero p0 pf0
+  have q0 : q ≠ 0 := by intro h; rw [chain,h,zero_mul] at nzprod; contradiction
+  have qg0 := nz q g q0 hg
+  refine ⟨q0, ?_⟩
+  have h := congrArg natDegree chain
+  simp only [natDegree_mul p0 pf0, natDegree_mul q0 qg0, natDegree_comp, hf,hg] at h
+  apply Nat.eq_of_mul_eq_mul_right (Nat.succ_pos (2^k))
+  simpa only [Nat.mul_succ, Nat.add_comm] using h
+
+/- A positive difference degree in a separable binary compositional-square
+collision cannot be odd. This does not require a lower-half bound on b. -/
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 3000000 in
+theorem collision_difference_not_odd {k b : ℕ} {f g : (ZMod 2)[X]}
+    (hf : IsMonicOfDegree f (2^k)) (hg : IsMonicOfDegree g (2^k))
+    (hd : (f-g).natDegree = b) (hb : 0 < b)
+    (hdf : f.derivative ≠ 0) (he : f.comp f = g.comp g) : ¬ Odd b := by
+  intro hodd
+  have hbn : b < 2^k := hd ▸ hf.natDegree_sub_lt (by positivity) hg
+  have hpf : ∀ j : ℕ, 0 < j → (f^j-g^j).natDegree =
+      2^k*j-(2^k-b)*2^(j.factorization 2) :=
+    fun _ hj => power_difference_degree hf hg hd hb hbn hj
+  have hpBound : f.derivative.natDegree < b := nondiff_deriv_bounded hb f (fun j hj ho =>
+    (collision_support hb hbn hg.1 hd he hpf
+      (j := j) (by obtain ⟨z,hz⟩ := ho; omega) hj).1 ho)
+  obtain ⟨hq0, hdeg⟩ := derivative_degree_eq hf.1 hg.1 hdf he
+  have hcoeff : f.derivative.coeff (b-1) = g.derivative.coeff (b-1) := by
+    by_cases htop : f.derivative.natDegree = b-1
+    · have htop' : g.derivative.natDegree = b-1 := hdeg.symm.trans htop
+      rw [←htop, (nondiff_binary_monic hdf).coeff_natDegree]
+      rw [htop, ←htop', (nondiff_binary_monic hq0).coeff_natDegree]
+    · have hpLt : f.derivative.natDegree < b-1 := by omega
+      have hqLt : g.derivative.natDegree < b-1 := by omega
+      rw [coeff_eq_zero_of_natDegree_lt hpLt, coeff_eq_zero_of_natDegree_lt hqLt]
+  have hzero : (f-g).derivative.coeff (b-1) = 0 := by
+    rw [derivative_sub, coeff_sub, hcoeff, sub_self]
+  have hfg0 : f-g ≠ 0 := by
+    intro h
+    rw [h,natDegree_zero] at hd
+    omega
+  have hone : (f-g).derivative.coeff (b-1) = 1 := by
+    rw [coeff_derivative, ←Nat.cast_add_one, show b-1+1=b by omega,
+      ←hd, (nondiff_binary_monic hfg0).coeff_natDegree, hd, hodd.natCast_zmod_two, one_mul]
+  rw [hzero] at hone
+  exact zero_ne_one hone
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 3000000 in
+private theorem odd_tail {f : (ZMod 2)[X]} (hdf : f.derivative=1) {i : ℕ}
+    (hi : i=35 ∨ i=39) : i ∉ (f-X^128).support := by
+  rcases hi with rfl|rfl
+  · have h := congrArg (fun p : (ZMod 2)[X] => p.coeff 34) hdf
+    norm_num [coeff_derivative] at h
+    rw [show (35:ZMod 2)=1 by decide,mul_one,coeff_one,if_neg (by decide)] at h
+    exact notMem_support_iff.mpr (by simpa [coeff_sub,coeff_X_pow] using h)
+  · have h := congrArg (fun p : (ZMod 2)[X] => p.coeff 38) hdf
+    norm_num [coeff_derivative] at h
+    rw [show (39:ZMod 2)=1 by decide,mul_one,coeff_one,if_neg (by decide)] at h
+    exact notMem_support_iff.mpr (by simpa [coeff_sub,coeff_X_pow] using h)
+
+/- All remaining arithmetic peak possibilities contradict the input coefficients. -/
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 3000000 in
+theorem reject_peak {f g u v : (ZMod 2)[X]} {b i j : ℕ} (hf : IsMonicOfDegree f 128)
+    (hg : IsMonicOfDegree g 128) (he : f.comp f=g.comp g) (df : f.derivative≠0)
+    (hd : (f-g).natDegree=b) (hb : 0<b) (hu : u=f-X^128) (hv : v=g-X^128)
+    (hi : i∈u.support) (hj : j∈(f-g).support)
+    (c : (b%2=1 ∨ b≤16 ∨ b=32 ∨ (b=38 ∧ v.natDegree=48) ∨
+      (b=74 ∧ v.natDegree=80) ∨ (b=86 ∧ (v.natDegree=88 ∨ v.natDegree=96)) ∨
+      (b=88 ∧ v.natDegree=96) ∨ (b=110 ∧ v.natDegree=112)) ∨
+      (b=40 ∧ v.natDegree=64 ∧ i=48 ∧ j=38) ∨
+      (b=64 ∧ ((v.natDegree=40 ∧ i=35 ∧ j=40) ∨ (v.natDegree=52 ∧ i=39 ∧ j=48))))
+    (order : (v.natDegree<b ∧ u.natDegree=b) ∨ (b<v.natDegree ∧ u.natDegree=v.natDegree)) : False := by
+  subst u v
+  have der (h : b≤64) := OMA.R_oeis_a350520_R1_H2_R1.small_derivative_one (k:=7)
+    hf hg hd hb (by norm_num; omega) df he
+  rcases c with (odd | small | eq32 | ⟨eq38,_⟩ | ⟨eq74,l⟩ | ⟨eq86,l|l⟩ | ⟨eq88,l⟩ | ⟨eq110,l⟩) |
+    ⟨eq40,_,_,rfl⟩ | ⟨eq64,(⟨_,eqi,_⟩|⟨_,eqi,_⟩)⟩
+  · exact collision_difference_not_odd (k:=7) hf hg hd hb df he (Nat.odd_iff.mpr odd)
+  · exact exclude_difference_le16 hf hg hd hb small df he
+  · exact exclude_difference32 hf hg (hd.trans eq32) df he
+  · exact exclude38 hf hg (hd.trans eq38) (der (by omega)).1 (der (by omega)).2 he
+  · exact exclude74_80 hf hg (hd.trans eq74) (by omega) l.le he
+  · exact exclude86_88 hf hg (hd.trans eq86) (by omega) l.le he
+  · exact exclude86_96 hf hg (hd.trans eq86) (by omega) l.le he
+  · exact exclude88_96 hf hg (hd.trans eq88) (by omega) l he
+  · exact exclude110_112 hf hg (hd.trans eq110) (by omega) l.le he
+  · exact exclude_peak40 hf hg (hd.trans eq40) (der (by omega)).1 (der (by omega)).2 he hj
+  · exact odd_tail (der (by omega)).1 (Or.inl eqi) hi
+  · exact odd_tail (der (by omega)).1 (Or.inr eqi) hi
+
+/- Any collision of monic binary polynomials of degree 128 has constant difference. -/
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 3000000 in
+theorem degree128_from64
+    (small : ∀ f g : (ZMod 2)[X], IsMonicOfDegree f 64 → IsMonicOfDegree g 64 →
+      f.comp f=g.comp g → (f-g).natDegree=0)
+    (f g : (ZMod 2)[X]) (hf : IsMonicOfDegree f 128) (hg : IsMonicOfDegree g 128)
+    (he : f.comp f=g.comp g) : (f-g).natDegree=0 := by
+  have ordered {f g : (ZMod 2)[X]} (hf : IsMonicOfDegree f 128) (hg : IsMonicOfDegree g 128)
+      (df : f.derivative≠0) (dg : g.derivative≠0) (he : f.comp f=g.comp g)
+      (hord : (g-X^128).natDegree≤(f-X^128).natDegree) : (f-g).natDegree=0 := by
+    by_contra hn
+    let b := (f-g).natDegree
+    have hb : 0<b := Nat.pos_of_ne_zero hn
+    let u := f-X^128
+    let v := g-X^128
+    have hfu : f=X^128+u := by dsimp [u]; ring
+    have hgv : g=X^128+v := by dsimp [v]; ring
+    have hv : 0<v.natDegree := by
+      by_contra! h
+      have hh := eq_C_of_natDegree_eq_zero (show v.natDegree=0 by omega)
+      apply dg
+      rw [hgv,hh,derivative_add,derivative_C,add_zero,derivative_pow]
+      norm_num [derivative_X]
+      decide
+    have hu : u.natDegree<128 := hf.natDegree_sub_X_pow (by decide)
+    obtain ⟨i,hi,j,hj,hc,ho⟩ := tail_patterns_supported hf hg hfu hgv he hb (b:=b) rfl hv hord hu
+    exact reject_peak hf hg he df rfl hb (u:=u) (v:=v) rfl rfl hi hj hc ho
+  by_cases hdf : f.derivative=0
+  · apply inseparable_descent (by decide : 0<128) ⟨hf.2,hf.1⟩ ⟨hg.2,hg.1⟩ he hdf
+    intro p hp q hq hc
+    exact small p q ⟨hp.2,hp.1⟩ ⟨hq.2,hq.1⟩ hc
+  have hdg := (derivative_degree_eq (k:=7) hf.1 hg.1 hdf he).1
+  rcases Nat.le_total (g-X^128).natDegree (f-X^128).natDegree with h|h
+  · exact ordered hf hg hdf hdg he h
+  · rw [←natDegree_neg (f-g),neg_sub]
+    exact ordered hg hf hdg hdf he.symm h
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 3000000 in
+theorem degree128_collision (f g : (ZMod 2)[X]) (hf : IsMonicOfDegree f 128)
+    (hg : IsMonicOfDegree g 128) (he : f.comp f=g.comp g) : (f-g).natDegree=0 :=
+  degree128_from64 OMA.R_oeis_a350520_R1_H2_R1.degree64_collision f g hf hg he
+
+/- Number of distinct self-compositions of monic degree-128 polynomials over the binary field. -/
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 3000000 in
+theorem image_count_128 : OMA.S_oeis_a350520.a 128 =
+    340282366920938463454151235394913435648 :=
+  (even_image_of_classification 63 degree128_collision).trans (by decide)
+
+end OMA.A350520.Degree128
+
+open Polynomial OMA.R_oeis_a350520_R1
+namespace OMA.R_oeis_a350520_R1_H2_R1
+
 /-- Exclude a collision of sparse polynomials of the form X plus a polynomial
 in X². Their formal derivatives are both one. -/
 def H1 : Prop :=
-  ∀ k : ℕ, 7 ≤ k → ∀ f g : (ZMod 2)[X],
+  ∀ k : ℕ, 8 ≤ k → ∀ f g : (ZMod 2)[X],
     IsMonicOfDegree f (2^k) → IsMonicOfDegree g (2^k) →
     ∀ b : ℕ, (f-g).natDegree = b → 0 < b → b < 2^k →
     (∀ p : (ZMod 2)[X], p = f ∨ p = g → ∀ j ∈ p.support, 0 < j →
@@ -3112,7 +5463,7 @@ def H1 : Prop :=
 /-- Exclude collisions with a nonconstant derivative. It suffices to consider
 sparse pairs whose difference has degree strictly greater than half the degree. -/
 def H2 : Prop :=
-  ∀ k : ℕ, 7 ≤ k → ∀ f g : (ZMod 2)[X],
+  ∀ k : ℕ, 8 ≤ k → ∀ f g : (ZMod 2)[X],
     IsMonicOfDegree f (2^k) → IsMonicOfDegree g (2^k) →
     ∀ b : ℕ, (f-g).natDegree = b → b < 2^k → 2^k < 2*b →
     (∀ p : (ZMod 2)[X], p = f ∨ p = g → ∀ j ∈ p.support, 0 < j →
@@ -3121,13 +5472,16 @@ def H2 : Prop :=
 
 theorem main : H1 → H2 → OMA.R_oeis_a350520_R1.H2 := by
   intro hone hlarge k hk f g hfm hfn hgm hgn hdn he
+  by_cases h7 : k=7
+  · subst k
+    exact OMA.A350520.Degree128.degree128_collision f g ⟨hfn,hfm⟩ ⟨hgn,hgm⟩ he
   by_cases hsmall : k < 7
   · have hmax : k ≤ 6 := by omega
     by_cases ha : k=6
     · subst k; exact degree64_collision f g ⟨hfn,hfm⟩ ⟨hgn,hgm⟩ he
     · have hs : 2^k ∈ [4,8,16,32] := by interval_cases k <;> first | decide | omega
       exact through_degree32 (2^k) hs f g ⟨hfn,hfm⟩ ⟨hgn,hgm⟩ he
-  have hk7 : 7 ≤ k := by omega
+  have hk8 : 8 ≤ k := by omega
   by_contra hb'
   let b := (f-g).natDegree
   have hb : 0 < b := Nat.pos_of_ne_zero hb'
@@ -3150,9 +5504,9 @@ theorem main : H1 → H2 → OMA.R_oeis_a350520_R1.H2 := by
     · exact sf
     · exact sg
   by_cases hu : f.derivative = 1 ∧ g.derivative = 1
-  · exact hone k hk7 f g hf hg b rfl hb hbn both hu.1 hu.2 he
+  · exact hone k hk8 f g hf hg b rfl hb hbn both hu.1 hu.2 he
   · have hgt : 2^k < 2*b := Nat.lt_of_not_ge (fun hhalf =>
       hu (small_derivative_one hf hg rfl hb hhalf hdn he))
-    exact hlarge k hk7 f g hf hg b rfl hbn hgt both hdn hu he
+    exact hlarge k hk8 f g hf hg b rfl hbn hgt both hdn hu he
 
 end OMA.R_oeis_a350520_R1_H2_R1
