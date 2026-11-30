@@ -7,8 +7,9 @@ The 14 unit vectors have inner product 501/1000 on every edge, hence their
 edge angle is strictly below pi/3. Positive balancing weights sum the vectors
 to zero, and the triangular certificate shows that they span the full space.
 The latter two facts exclude containment even in a closed hemisphere.
--/
 
+Original question: https://mathoverflow.net/q/48712
+-/
 
 namespace Heawood48712
 
