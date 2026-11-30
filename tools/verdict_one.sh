@@ -103,8 +103,27 @@ prerequisite_of() {  # the file a proof of $PID waits for: its step's reduction,
 # 29 Nov 21:25, merged 30 Nov 08:58), so it is never used. No API here reads base: the slots share it, and its
 # FETCH_HEAD can be another slot's fetch (two good PRs were closed that way on 30 Nov).
 # Prints "absent", or "at <ISO time>"; fails on any doubt (an error, an odd answer, no merged pull request).
+# Once a prerequisite's first commit has reached main its merge time never changes, so validated "at <ISO>" answers
+# are cached atomically across worker slots on the same runner (never "absent" or errors).
 prerequisite_reached() {
-  local first n at
+  local first n at cache_dir cache_key="" cache_file="" c_repo c_prereq cached tmp
+  cache_dir="${OMA_PREREQ_CACHE:-${GITHUB_WORKSPACE:+${RUNNER_TEMP:+$RUNNER_TEMP/oma-prereq-merged}}}"
+  if [[ -n "$cache_dir" ]]; then
+    if command -v sha256sum >/dev/null 2>&1; then
+      read -r cache_key _ < <(printf '%s\0%s' "$REPO" "$PREREQ" | sha256sum) || cache_key=""
+    elif command -v shasum >/dev/null 2>&1; then
+      read -r cache_key _ < <(printf '%s\0%s' "$REPO" "$PREREQ" | shasum -a 256) || cache_key=""
+    fi
+    if [[ $cache_key =~ ^[0-9a-f]{64}$ ]]; then
+      cache_file="$cache_dir/$cache_key"
+      if [[ -r "$cache_file" ]] && IFS=$'\t' read -r c_repo c_prereq cached < "$cache_file" 2>/dev/null; then
+        if [[ "$c_repo" == "$REPO" && "$c_prereq" == "$PREREQ" && $cached =~ ^at\ [0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$ ]]; then
+          echo "$cached"
+          return 0
+        fi
+      fi
+    fi
+  fi
   read -r n first < <(timeout 20 gh api "repos/$REPO/commits?sha=main&path=$PREREQ&per_page=100" \
     --jq 'if type == "array" then "\(length) \(if length > 0 then last.sha else "-" end)" else empty end' 2>/dev/null) || return 1
   [[ $n =~ ^[0-9]+$ ]] || return 1
@@ -116,12 +135,22 @@ prerequisite_reached() {
     jq -r --arg id "$(basename "$PREREQ" .lean)" '[.[] | select(.merged_at != null and .base.ref == "main" and
       ((.title // "") | gsub("^\\s+|\\s+$"; "")) == $id) | .merged_at] | min // empty' 2>/dev/null) || return 1
   [[ $at =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$ ]] || return 1
+  if [[ -n "$cache_file" ]]; then
+    mkdir -p "$cache_dir" 2>/dev/null || true
+    tmp="$cache_file.tmp.${BASHPID:-$$}.$RANDOM"
+    if printf '%s\t%s\tat %s\n' "$REPO" "$PREREQ" "$at" > "$tmp" 2>/dev/null; then
+      mv -f "$tmp" "$cache_file" 2>/dev/null || rm -f "$tmp" 2>/dev/null || true
+    fi
+  fi
   echo "at $at"
 }
 filed_before_prerequisite() {  # $1 = rejected (a missing prerequisite counts) or accepted (it must have been merged)
   local created r
   [[ $FPATH =~ ^proofs/ ]] || return 1
   PREREQ=$(prerequisite_of)
+  # Accepted proofs just passed trusted_lint against base/ (which always checks out statements/ and reductions/):
+  # if base/$PREREQ does not exist, this is a catalogue problem with no prerequisite file on main.
+  if [[ $1 == accepted && ! -f "base/$PREREQ" ]]; then return 1; fi
   created=$(jq -r '.created_at // empty' pr.json)
   [[ $created =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$ ]] || return 1
   r=$(prerequisite_reached) || return 1
