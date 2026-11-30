@@ -4,9 +4,12 @@ import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.NumberTheory.LSeries.Deriv
 
 /-!
+Credit: @Krissy-H
+
 Taylor expansion at 4 gives a sufficient criterion for entire continuation.
 H1 is a coarse absolute-convergence bound, implied by the already merged
-number-field absolute-convergence step. H2 is the remaining arithmetic
+step WeierstrassCurve.Affine.NumberField.weakBSD.R3.H1.R1.H1.
+H2 is the remaining arithmetic
 estimate on the even logarithmic moments. It is conjectural. Reflection across
 the center recovers the left half-plane from the even part and the known
 right half-plane.
@@ -108,6 +111,7 @@ theorem main : H1 → H2 → OMA.R_WeierstrassCurve_Affine_NumberField_weakBSD_R
   rfl
 
 end OMA.R_WeierstrassCurve_Affine_NumberField_weakBSD_R3_H1_R1_H2_R1_H2_R1
+
 
 
 
