@@ -25,11 +25,12 @@ cat > "$T/bin/gh" <<'EOF'
 if [ "$1" = "api" ] && [ "$2" = "user" ]; then echo tester; exit 0; fi
 if [[ "$1 $2 $3 $4" == "api -X GET repos/lefttosolve2/open-math-agents/pulls" ]]; then
   if [[ " $* " == *" state=closed "* ]]; then
-    # Real gh rejects --slurp with --jq. Return the raw page arrays.
-    [[ " $* " == *" --paginate --slurp "* && " $* " != *" --jq "* ]] || exit 1
-    if [[ -z ${CLOSED_PR_TIP:-} ]]; then echo '[[]]'; exit 0; fi
+    # Real gh rejects --slurp with --jq and applies the filter to each page.
+    [[ " $* " == *" --paginate --jq "* && " $* " != *" --slurp "* ]] || exit 1
+    if [[ -z ${CLOSED_PR_TIP:-} ]]; then exit 0; fi
     jq -n --arg sha "$CLOSED_PR_TIP" --arg state "${CLOSED_PR_STATE:-closed}" \
-      '[[{head:{sha:"unrelated"}}],[{head:{sha:$sha},html_url:"https://github.com/x/y/pull/4242",merged_at:(if $state=="merged" then "2026-11-30" else null end)}]]'
+      '[{head:{sha:"unrelated"}}], [{head:{sha:$sha},html_url:"https://github.com/x/y/pull/4242",merged_at:(if $state=="merged" then "2026-11-30" else null end)}]' |
+      jq -r "${!#}"
     exit $?
   fi
   if [ -n "${EXISTING_PR_TIP:-}" ]; then printf '4242\t%s\n' "$EXISTING_PR_TIP"; fi
