@@ -46,6 +46,21 @@
     "tox5tox5"
    ],
    "issue": 100132
+  },
+  "wp-is-every-group-surjunctive": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://github.com/openai/math",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100654"
+   ],
+   "reason": "Community review (issue 100654): The accepted disproof (#45531, opened 2026-11-28T22:39Z) is a port of an earlier public result, as its own header says: \"Is every group surjunctive? (Gottschalk) Refuted via a counterexample to Kaplansky's direct-finiteness conjecture. The ported part of this file is NOT the work of the submitter. Source: https://github.com/openai/math , commit adc7f1241b42e322a6451854ab7e4b4c146bf78a — Authors: OpenAI — Paper: OpenAI, A Counterexample to Kaplansky's Direct-Finiteness Conjecture in Characteristic Two (September 2026)\". The submitter's own part is the bridge `OMA.SurjBridge.refute` (a non-directly-finite group ring gives a non-surjunctive group, by the classical cellular-automaton argument) and the final theorem. Dates (GitHub API): commit adc7f124 of openai/math is from 2026-10-06T21:58Z; its `preprints` folder contains \"A-Counterexample-to-Kaplanskys-Direct-Finiteness-Conjecture-in-Characteristic-Two-September-23-2026\". Since a surjunctive group G has directly finite group rings K[G] over finite fields K (a classical implication, see Ceccherini-Silberstein–Coornaert, *Cellular Automata and Groups*; it is exactly what the bridge formalizes), a counterexample to direct finiteness is…",
+   "reporter": "ThomasRbr",
+   "confirmed_by": [
+    "K0-3A",
+    "ivanstambuk",
+    "jswiergo"
+   ],
+   "issue": 100654
   }
  },
  "checked": {}
