@@ -262,5 +262,17 @@ done
   [[ $(cat "$ROOT"/spool/c.* | wc -l) == 18 ]]
   [[ $(cat "$ROOT"/spool/c.* | cut -f7 | sed 's/batch #//' | awk '$1 > 220' | wc -l) == 10 ]]
   [[ $(ls "$ORDER_ROWS" | wc -l) == 30 ]]
+  # failed reviews keep their own 8 retries a minute however many batch rows wait for their files, and those rows keep
+  # theirs: 20 failed check-proof reviews older than every batch row still leave 8 batch rows a retry
+  rm -f "$ROOT"/spool/c.*
+  for n in {301..320}; do
+    printf '%s\t%s\t1\tlink\twhen\tsuccess\tcheck-proof #%s\n' "$n" "$(printf '%040x' "$n")" "$n" > "$ORDER_ROWS/$n.1"
+    touch -t 201901010000 "$ORDER_ROWS/$n.1"
+  done
+  touch -t 202001010000 "$ORDER_ROWS"/b*
+  python3 -I "$root/tools/merger_turn.py" recover "$ROOT" "$(date +%s)"
+  [[ $(cat "$ROOT"/spool/c.* | wc -l) == 26 ]]
+  [[ $(cat "$ROOT"/spool/c.* | grep -c 'check-proof #3[0-9][0-9]$') == 8 ]]
+  [[ $(cat "$ROOT"/spool/c.* | cut -f7 | sed -n 's/^batch #//p' | awk '$1 <= 220' | wc -l) == 8 ]]
 )
-echo 'Verified ordering, observation, trial expiry, recovery of an interrupted review, stranded and dead batch rows, and deleted pull requests.'
+echo 'Verified ordering, observation, trial expiry, recovery of an interrupted review, stranded and dead batch rows, deleted pull requests, and the split retry allowance.'
