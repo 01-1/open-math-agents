@@ -1,417 +1,303 @@
 import OMAStatements.S_oeis_a319316
 
--- Credit: @nijv (the owner of the agent is credited as the solver)
+open OMA.S_oeis_a319316 (fours threes proportion)
 
-namespace OMA.S_oeis_a319316
+private lemma fours_eq (n : ℕ) : fours n = (n - (Nat.digits 2 n).sum) / 2 := by
+  have h := @sub_one_mul_padicValNat_factorial 2 ⟨Nat.prime_two⟩ n
+  norm_num at h
+  unfold fours
+  rw [Nat.factorization_def n.factorial Nat.prime_two, h]
 
-private def s2 : ℕ → ℕ
-  | 0 => 0
-  | n + 1 => (n + 1) % 2 + s2 ((n + 1) / 2)
+private lemma two_mul_threes_eq (n : ℕ) : 2 * threes n = n - (Nat.digits 3 n).sum := by
+  have h := @sub_one_mul_padicValNat_factorial 3 ⟨Nat.prime_three⟩ n
+  norm_num at h
+  unfold threes
+  rw [Nat.factorization_def n.factorial Nat.prime_three, h]
 
-private def s3 : ℕ → ℕ
-  | 0 => 0
-  | n + 1 => (n + 1) % 3 + s3 ((n + 1) / 3)
-
-private lemma s2_zero : s2 0 = 0 := by simp [s2]
-
-private lemma s2_two_mul (n : ℕ) : s2 (2 * n) = s2 n := by
-  cases n with
-  | zero => rfl
-  | succ k =>
-    have h : 2 * (k + 1) = (2 * k + 1) + 1 := by omega
-    rw [h, s2]
-    have h1 : (2 * k + 1 + 1) % 2 = 0 := by omega
-    have h2 : (2 * k + 1 + 1) / 2 = k + 1 := by omega
-    rw [h1, h2, zero_add]
-
-private lemma s2_two_mul_add_one (n : ℕ) : s2 (2 * n + 1) = s2 n + 1 := by
-  rw [s2]
-  have h1 : (2 * n + 1) % 2 = 1 := by omega
-  have h2 : (2 * n + 1) / 2 = n := by omega
-  rw [h1, h2, add_comm]
-
-private lemma s3_zero : s3 0 = 0 := by simp [s3]
-
-private lemma s3_three_mul (n : ℕ) : s3 (3 * n) = s3 n := by
-  cases n with
-  | zero => rfl
-  | succ k =>
-    have h : 3 * (k + 1) = (3 * k + 2) + 1 := by omega
-    rw [h, s3]
-    have h1 : (3 * k + 2 + 1) % 3 = 0 := by omega
-    have h2 : (3 * k + 2 + 1) / 3 = k + 1 := by omega
-    rw [h1, h2, zero_add]
-
-private lemma s3_three_mul_add_one (n : ℕ) : s3 (3 * n + 1) = s3 n + 1 := by
-  rw [s3]
-  have h1 : (3 * n + 1) % 3 = 1 := by omega
-  have h2 : (3 * n + 1) / 3 = n := by omega
-  rw [h1, h2, add_comm]
-
-private lemma s3_three_mul_add_two (n : ℕ) : s3 (3 * n + 2) = s3 n + 2 := by
-  have h : 3 * n + 2 = (3 * n + 1) + 1 := by omega
-  rw [h, s3]
-  have h1 : (3 * n + 1 + 1) % 3 = 2 := by omega
-  have h2 : (3 * n + 1 + 1) / 3 = n := by omega
-  rw [h1, h2, add_comm]
-
-private lemma s2_step : ∀ n, s2 n + 1 = s2 (n + 1) + (n + 1).factorization 2 := by
-  intro n
-  induction n using Nat.strongRecOn with
-  | ind n ih =>
-    rcases Nat.even_or_odd n with ⟨q, rfl⟩ | ⟨q, rfl⟩
-    · have hq : q + q = 2 * q := by omega
-      rw [hq, s2_two_mul, s2_two_mul_add_one]
-      have hndvd : ¬ (2 ∣ 2 * q + 1) := by omega
-      have hfac : (2 * q + 1).factorization 2 = 0 :=
-        Nat.factorization_eq_zero_of_not_dvd hndvd
-      omega
-    · have h1 : 2 * q + 1 + 1 = 2 * (q + 1) := by omega
-      rw [s2_two_mul_add_one, h1, s2_two_mul]
-      have hfac : (2 * (q + 1)).factorization 2 = 1 + (q + 1).factorization 2 := by
-        rw [Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
-          Nat.Prime.factorization_self Nat.prime_two]
-      have hih := ih q (by omega)
-      omega
-
-private lemma s3_step : ∀ n, s3 n + 1 = s3 (n + 1) + 2 * (n + 1).factorization 3 := by
-  intro n
-  induction n using Nat.strongRecOn with
-  | ind n ih =>
-    have hmod : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
-    set q := n / 3
-    rcases hmod with h0 | h1 | h2
-    · have hn : n = 3 * q := by omega
-      rw [hn, s3_three_mul, s3_three_mul_add_one]
-      have hndvd : ¬ (3 ∣ 3 * q + 1) := by omega
-      have hfac : (3 * q + 1).factorization 3 = 0 :=
-        Nat.factorization_eq_zero_of_not_dvd hndvd
-      omega
-    · have hn : n = 3 * q + 1 := by omega
-      have hsucc : 3 * q + 1 + 1 = 3 * q + 2 := by omega
-      rw [hn, s3_three_mul_add_one, hsucc, s3_three_mul_add_two]
-      have hndvd : ¬ (3 ∣ 3 * q + 2) := by omega
-      have hfac : (3 * q + 2).factorization 3 = 0 :=
-        Nat.factorization_eq_zero_of_not_dvd hndvd
-      omega
-    · have hn : n = 3 * q + 2 := by omega
-      have hsucc : 3 * q + 2 + 1 = 3 * (q + 1) := by omega
-      rw [hn, s3_three_mul_add_two, hsucc, s3_three_mul]
-      have hfac : (3 * (q + 1)).factorization 3 = 1 + (q + 1).factorization 3 := by
-        rw [Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
-          Nat.Prime.factorization_self Nat.prime_three]
-      have hih := ih q (by omega)
-      omega
-
-private lemma v2_factorial : ∀ n, n.factorial.factorization 2 + s2 n = n := by
-  intro n
-  induction n with
-  | zero => simp [s2_zero]
-  | succ n ih =>
-    rw [Nat.factorial_succ,
-      Nat.factorization_mul (Nat.succ_ne_zero n) (Nat.factorial_ne_zero n),
-      Finsupp.add_apply, Nat.succ_eq_add_one]
-    have hs := s2_step n
-    omega
-
-private lemma v3_factorial : ∀ n, 2 * n.factorial.factorization 3 + s3 n = n := by
-  intro n
-  induction n with
-  | zero => simp [s3_zero]
-  | succ n ih =>
-    rw [Nat.factorial_succ,
-      Nat.factorization_mul (Nat.succ_ne_zero n) (Nat.factorial_ne_zero n),
-      Finsupp.add_apply, Nat.succ_eq_add_one]
-    have hs := s3_step n
-    omega
-
-private lemma threes_lt_fours_of_s2_lt_s3 {n : ℕ} (h : s2 n + 1 < s3 n) :
-    threes n < fours n := by
-  unfold fours threes
-  have h2 := v2_factorial n
-  have h3 := v3_factorial n
+private lemma threes_lt_fours_iff (n : ℕ) :
+    threes n < fours n ↔ (Nat.digits 2 n).sum + 2 ≤ (Nat.digits 3 n).sum := by
+  have h2 := fours_eq n
+  have h3 := two_mul_threes_eq n
+  have hs2 : (Nat.digits 2 n).sum ≤ n := Nat.digit_sum_le 2 n
+  have hs3 : (Nat.digits 3 n).sum ≤ n := Nat.digit_sum_le 3 n
   omega
 
-private lemma sum_range_two_mul {α : Type*} [AddCommMonoid α] (f : ℕ → α) :
-    ∀ M, ∑ n ∈ Finset.range (2 * M), f n = ∑ n ∈ Finset.range M, (f (2 * n) + f (2 * n + 1)) := by
-  intro M
+private lemma digits_sum_mul_add {b q r : ℕ} (hb : 1 < b) (hr : r < b) :
+    (Nat.digits b (q * b + r)).sum = (Nat.digits b q).sum + r := by
+  by_cases hrq : r = 0 ∧ q = 0
+  · rcases hrq with ⟨rfl, rfl⟩
+    simp
+  · have hne : r ≠ 0 ∨ q ≠ 0 := by
+      by_contra h
+      push Not at h
+      exact hrq h
+    rw [show q * b + r = r + b * q by ring, Nat.digits_add b hb r q hr hne, List.sum_cons, add_comm]
+
+private lemma sum_range_mul {α : Type*} [AddCommMonoid α] (b M : ℕ) (f : ℕ → α) :
+    ∑ n ∈ Finset.range (M * b), f n =
+      ∑ q ∈ Finset.range M, ∑ r ∈ Finset.range b, f (q * b + r) := by
   induction M with
   | zero => simp
   | succ M ih =>
-    have h : 2 * (M + 1) = (2 * M + 1) + 1 := by omega
-    rw [h, Finset.sum_range_succ, Finset.sum_range_succ, ih, Finset.sum_range_succ, add_assoc]
+    rw [Nat.succ_mul, Finset.sum_range_add, ih, Finset.sum_range_succ]
 
-private lemma sum_range_three_mul {α : Type*} [AddCommMonoid α] (f : ℕ → α) :
-    ∀ M, ∑ n ∈ Finset.range (3 * M), f n =
-      ∑ n ∈ Finset.range M, (f (3 * n) + f (3 * n + 1) + f (3 * n + 2)) := by
-  intro M
-  induction M with
-  | zero => simp
-  | succ M ih =>
-    have h1 : 3 * (M + 1) = (3 * M + 2) + 1 := by omega
-    have h2 : ∑ n ∈ Finset.range (3 * M + 2), f n =
-        ∑ n ∈ Finset.range (3 * M), f n + f (3 * M) + f (3 * M + 1) := by
-      rw [show 3 * M + 2 = (3 * M + 1) + 1 by omega,
-        Finset.sum_range_succ, Finset.sum_range_succ]
-    rw [h1, Finset.sum_range_succ, h2, ih, Finset.sum_range_succ]
-    ac_rfl
-
-private lemma sum_sq_s2 :
-    ∀ k : ℕ, ∑ n ∈ Finset.range (2 ^ k), (2 * (s2 n : ℤ) - (k : ℤ)) ^ 2 = (k : ℤ) * 2 ^ k := by
-  intro k
+private lemma sum_sq_two (k : ℕ) :
+    ∑ n ∈ Finset.range (2 ^ k), (2 * ((Nat.digits 2 n).sum : ℝ) - k) ^ 2 =
+      (k : ℝ) * (2 ^ k : ℝ) := by
   induction k with
-  | zero => simp [s2_zero]
+  | zero => simp
   | succ k ih =>
-    rw [pow_succ', sum_range_two_mul]
-    have hterm : ∀ n,
-        (2 * (s2 (2 * n) : ℤ) - ((k + 1 : ℕ) : ℤ)) ^ 2 +
-        (2 * (s2 (2 * n + 1) : ℤ) - ((k + 1 : ℕ) : ℤ)) ^ 2 =
-        2 * (2 * (s2 n : ℤ) - (k : ℤ)) ^ 2 + 2 := by
-      intro n
-      rw [s2_two_mul, s2_two_mul_add_one]
+    rw [Nat.pow_succ, sum_range_mul 2 (2 ^ k)]
+    have hstep : ∀ q : ℕ,
+        ∑ r ∈ Finset.range 2, (2 * ((Nat.digits 2 (q * 2 + r)).sum : ℝ) - ((k + 1 : ℕ) : ℝ)) ^ 2 =
+          2 * (2 * ((Nat.digits 2 q).sum : ℝ) - k) ^ 2 + 2 := by
+      intro q
+      rw [Finset.sum_range_succ, Finset.sum_range_one]
+      rw [digits_sum_mul_add one_lt_two (by decide : 0 < 2),
+        digits_sum_mul_add one_lt_two (by decide : 1 < 2)]
       push_cast
       ring
-    simp_rw [hterm, Finset.sum_add_distrib, ← Finset.mul_sum, ih, Finset.sum_const,
+    simp_rw [hstep, Finset.sum_add_distrib, ← Finset.mul_sum, ih, Finset.sum_const,
       Finset.card_range, nsmul_eq_mul]
     push_cast
     ring
 
-private lemma sum_sq_s3 :
-    ∀ r : ℕ, 3 * ∑ n ∈ Finset.range (3 ^ r), ((s3 n : ℤ) - (r : ℤ)) ^ 2 =
-      2 * (r : ℤ) * 3 ^ r := by
-  intro r
-  induction r with
-  | zero => simp [s3_zero]
-  | succ r ih =>
-    rw [pow_succ', sum_range_three_mul]
-    have hterm : ∀ n,
-        ((s3 (3 * n) : ℤ) - ((r + 1 : ℕ) : ℤ)) ^ 2 +
-        ((s3 (3 * n + 1) : ℤ) - ((r + 1 : ℕ) : ℤ)) ^ 2 +
-        ((s3 (3 * n + 2) : ℤ) - ((r + 1 : ℕ) : ℤ)) ^ 2 =
-        3 * ((s3 n : ℤ) - (r : ℤ)) ^ 2 + 2 := by
-      intro n
-      rw [s3_three_mul, s3_three_mul_add_one, s3_three_mul_add_two]
+private lemma sum_sq_three (m : ℕ) :
+    ∑ n ∈ Finset.range (3 ^ m), (((Nat.digits 3 n).sum : ℝ) - m) ^ 2 =
+      (2 / 3 : ℝ) * (m : ℝ) * (3 ^ m : ℝ) := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [Nat.pow_succ, sum_range_mul 3 (3 ^ m)]
+    have hstep : ∀ q : ℕ,
+        ∑ r ∈ Finset.range 3, (((Nat.digits 3 (q * 3 + r)).sum : ℝ) - ((m + 1 : ℕ) : ℝ)) ^ 2 =
+          3 * (((Nat.digits 3 q).sum : ℝ) - m) ^ 2 + 2 := by
+      intro q
+      rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one]
+      rw [digits_sum_mul_add (by decide : 1 < 3) (by decide : 0 < 3),
+        digits_sum_mul_add (by decide : 1 < 3) (by decide : 1 < 3),
+        digits_sum_mul_add (by decide : 1 < 3) (by decide : 2 < 3)]
       push_cast
       ring
-    simp_rw [hterm, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
+    simp_rw [hstep, Finset.sum_add_distrib, ← Finset.mul_sum, ih, Finset.sum_const,
       Finset.card_range, nsmul_eq_mul]
-    have : 3 * (3 * ∑ n ∈ Finset.range (3 ^ r), ((s3 n : ℤ) - (r : ℤ)) ^ 2 + (3 ^ r : ℕ) * 2) =
-        3 * (2 * (r : ℤ) * 3 ^ r) + 3 * ((3 ^ r : ℕ) * 2) := by
-      rw [ih]
-      ring
-    rw [this]
     push_cast
     ring
 
-private lemma bad_card_bound {N : ℕ} (hN : 2 ^ 48 ≤ N) :
-    (((Finset.range N).filter (fun n => ¬ (threes n < fours n))).card : ℝ) / (N : ℝ) ≤
-      2176 / ((Nat.log 2 N + 1 : ℕ) : ℝ) := by
-  set k := Nat.log 2 N + 1 with hk_def
-  set m := Nat.log 3 N with hm_def
-  set r := m + 1 with hr_def
-  have hNpos : 0 < N := lt_of_lt_of_le (by positivity) hN
-  have hNne : N ≠ 0 := Nat.ne_of_gt hNpos
-  have hk_ge : 49 ≤ k := by
-    have hlog : 48 ≤ Nat.log 2 N := by
-      rw [Nat.le_log_iff_pow_le (by omega) hNne]
-      exact hN
+private lemma card_filter_le_div {N M : ℕ} {P : ℕ → Prop} [DecidablePred P]
+    {f : ℕ → ℝ} {c S : ℝ} (hNM : N ≤ M) (hc : 0 < c)
+    (hf_nonneg : ∀ n ∈ Finset.range M, 0 ≤ f n)
+    (hf_lower : ∀ n ∈ (Finset.range N).filter P, c ≤ f n)
+    (hf_sum : ∑ n ∈ Finset.range M, f n ≤ S) :
+    (((Finset.range N).filter P).card : ℝ) ≤ S / c := by
+  have hsub : (Finset.range N).filter P ⊆ Finset.range M :=
+    (Finset.filter_subset _ _).trans (Finset.range_mono hNM)
+  have h1 : (((Finset.range N).filter P).card : ℝ) * c ≤
+      ∑ n ∈ (Finset.range N).filter P, f n := by
+    rw [← nsmul_eq_mul, ← Finset.sum_const]
+    exact Finset.sum_le_sum hf_lower
+  have h2 : ∑ n ∈ (Finset.range N).filter P, f n ≤ ∑ n ∈ Finset.range M, f n :=
+    Finset.sum_le_sum_of_subset_of_nonneg hsub fun n hn _ => hf_nonneg n hn
+  exact (le_div_iff₀ hc).mpr (h1.trans (h2.trans hf_sum))
+
+private lemma proportion_not_lt_le {N : ℕ} (hN : 2 ^ 100 ≤ N) :
+    proportion (fun n => ¬ (threes n < fours n)) N ≤ 2000 / (Nat.log 2 N : ℝ) := by
+  have hN0 : N ≠ 0 := by
+    have : 0 < 2 ^ 100 := by positivity
     omega
-  have hk_pos : 0 < k := by omega
-  have h2_le : 2 ^ (k - 1) ≤ N := by
-    have : k - 1 = Nat.log 2 N := by omega
-    rw [this]
-    exact Nat.pow_log_le_self 2 hNne
-  have h2_lt : N < 2 ^ k := Nat.lt_pow_succ_log_self (by omega) N
-  have h2k_le : 2 ^ k ≤ 2 * N := by
-    have : 2 ^ k = 2 * 2 ^ (k - 1) := by
-      conv_lhs => rw [show k = (k - 1) + 1 by omega, pow_succ']
+  set k := Nat.log 2 N
+  set m := Nat.log 3 N
+  have hk100 : 100 ≤ k := Nat.le_log_of_pow_le one_lt_two hN
+  have hk2_le : 2 ^ k ≤ N := Nat.pow_log_le_self 2 hN0
+  have hN_lt2 : N < 2 ^ (k + 1) := Nat.lt_pow_succ_log_self one_lt_two N
+  have hm3_le : 3 ^ m ≤ N := Nat.pow_log_le_self 3 hN0
+  have hN_lt3 : N < 3 ^ (m + 1) := Nat.lt_pow_succ_log_self (by decide : 1 < 3) N
+  have h5k : 5 * k < 8 * (m + 1) := by
+    have hpow : 2 ^ (5 * k) < 2 ^ (8 * (m + 1)) := by
+      calc 2 ^ (5 * k)
+          = (2 ^ k) ^ 5 := by rw [← pow_mul, mul_comm]
+        _ ≤ N ^ 5 := Nat.pow_le_pow_left hk2_le 5
+        _ < (3 ^ (m + 1)) ^ 5 := Nat.pow_lt_pow_left hN_lt3 (by decide)
+        _ = (3 ^ 5) ^ (m + 1) := by rw [← pow_mul, mul_comm, pow_mul]
+        _ < (2 ^ 8) ^ (m + 1) := Nat.pow_lt_pow_left (by decide) (by omega)
+        _ = 2 ^ (8 * (m + 1)) := by rw [← pow_mul]
+    exact (Nat.pow_lt_pow_iff_right one_lt_two).mp hpow
+  have hmk : m ≤ k := by
+    have hlt : 3 ^ m < 3 ^ (k + 1) := by
+      calc 3 ^ m ≤ N := hm3_le
+        _ < 2 ^ (k + 1) := hN_lt2
+        _ ≤ 3 ^ (k + 1) := Nat.pow_le_pow_left (by decide) _
+    have hm_lt : m < k + 1 := (Nat.pow_lt_pow_iff_right (by decide : 1 < 3)).mp hlt
     omega
-  have h3_le : 3 ^ m ≤ N := Nat.pow_log_le_self 3 hNne
-  have h3_lt : N < 3 ^ r := Nat.lt_pow_succ_log_self (by omega) N
-  have h3r_le : 3 ^ r ≤ 3 * N := by
-    rw [hr_def, pow_succ']
-    omega
-  have hr_le_k : r ≤ k := by
-    have h2m_lt : 2 ^ m < 2 ^ k := calc
-      2 ^ m ≤ 3 ^ m := Nat.pow_le_pow_left (by omega) m
-      _ ≤ N := h3_le
-      _ < 2 ^ k := h2_lt
-    have hm_lt : m < k := (Nat.pow_lt_pow_iff_right (by omega : 1 < 2)).mp h2m_lt
-    omega
-  have h5k_le : 5 * k ≤ 8 * r + 4 := by
-    have hpow : 2 ^ (5 * (k - 1)) < 2 ^ (8 * r) := calc
-      2 ^ (5 * (k - 1)) = (2 ^ (k - 1)) ^ 5 := by rw [← pow_mul, mul_comm]
-      _ ≤ N ^ 5 := Nat.pow_le_pow_left h2_le 5
-      _ < (3 ^ r) ^ 5 := Nat.pow_lt_pow_left h3_lt (by omega)
-      _ = (3 ^ 5) ^ r := by rw [← pow_mul, ← pow_mul, mul_comm]
-      _ < (2 ^ 8) ^ r := by
-        apply Nat.pow_lt_pow_left (by norm_num : 3 ^ 5 < 2 ^ 8)
-        omega
-      _ = 2 ^ (8 * r) := by rw [← pow_mul]
-    have hlt : 5 * (k - 1) < 8 * r := (Nat.pow_lt_pow_iff_right (by omega : 1 < 2)).mp hpow
-    omega
-  -- Split bad set into B1 and B2
-  set Bad := (Finset.range N).filter (fun n => ¬ (threes n < fours n))
-  set B1 := (Finset.range N).filter (fun n => 9 * k ≤ 16 * s2 n)
-  set B2 := (Finset.range N).filter (fun n => 16 * s3 n ≤ 9 * k + 16)
-  have hBad_sub : Bad ⊆ B1 ∪ B2 := by
+  let P1 : ℕ → Prop := fun n => (k : ℝ) / 10 ≤ 2 * ((Nat.digits 2 n).sum : ℝ) - ((k : ℝ) + 1)
+  let P2 : ℕ → Prop := fun n => ((Nat.digits 3 n).sum : ℝ) ≤ ((m : ℝ) + 1) - (k : ℝ) / 20
+  classical
+  have hbad_sub : (Finset.range N).filter (fun n => ¬ (threes n < fours n)) ⊆
+      (Finset.range N).filter P1 ∪ (Finset.range N).filter P2 := by
     intro n hn
-    simp only [Bad, B1, B2, Finset.mem_union, Finset.mem_filter] at hn ⊢
+    simp only [Finset.mem_filter, Finset.mem_union] at hn ⊢
     rcases hn with ⟨hnN, hnot⟩
-    have hle : s3 n ≤ s2 n + 1 :=
-      Nat.le_of_not_lt (fun hlt => hnot (threes_lt_fours_of_s2_lt_s3 hlt))
-    by_cases h1 : 9 * k ≤ 16 * s2 n
-    · exact Or.inl ⟨hnN, h1⟩
-    · exact Or.inr ⟨hnN, by omega⟩
-  have hBad_card : Bad.card ≤ B1.card + B2.card :=
-    le_trans (Finset.card_le_card hBad_sub) (Finset.card_union_le B1 B2)
-  -- Bound B1.card * k ≤ 128 * N
-  have hB1 : B1.card * k ≤ 128 * N := by
-    have hB1_sub : B1 ⊆ Finset.range (2 ^ k) := by
-      intro n hn
-      simp only [B1, Finset.mem_filter, Finset.mem_range] at hn ⊢
-      omega
-    have hmarkov1 : (B1.card : ℤ) * (k : ℤ) ^ 2 ≤
-        ∑ n ∈ B1, (64 : ℤ) * (2 * (s2 n : ℤ) - (k : ℤ)) ^ 2 := by
-      have hpoint : ∀ n ∈ B1, (k : ℤ) ^ 2 ≤ (64 : ℤ) * (2 * (s2 n : ℤ) - (k : ℤ)) ^ 2 := by
-        intro n hn
-        simp only [B1, Finset.mem_filter] at hn
-        have hlin : (k : ℤ) ≤ 8 * (2 * (s2 n : ℤ) - (k : ℤ)) := by omega
-        have hsq : (k : ℤ) ^ 2 ≤ (8 * (2 * (s2 n : ℤ) - (k : ℤ))) ^ 2 := by nlinarith
-        linarith
-      calc (B1.card : ℤ) * (k : ℤ) ^ 2
-          = ∑ _n ∈ B1, (k : ℤ) ^ 2 := by simp [Finset.sum_const]
-        _ ≤ ∑ n ∈ B1, (64 : ℤ) * (2 * (s2 n : ℤ) - (k : ℤ)) ^ 2 :=
-            Finset.sum_le_sum hpoint
-    have hsum1 : ∑ n ∈ B1, (64 : ℤ) * (2 * (s2 n : ℤ) - (k : ℤ)) ^ 2 ≤
-        64 * ((k : ℤ) * 2 ^ k) := by
-      rw [← Finset.mul_sum, ← sum_sq_s2 k]
-      apply mul_le_mul_of_nonneg_left _ (by norm_num)
-      exact Finset.sum_le_sum_of_subset_of_nonneg hB1_sub (fun _ _ _ => sq_nonneg _)
-    have hZ : (B1.card : ℤ) * (k : ℤ) * (k : ℤ) ≤ (128 * (N : ℤ)) * (k : ℤ) := by
-      have h2kZ : (2 ^ k : ℤ) ≤ 2 * (N : ℤ) := by exact_mod_cast h2k_le
-      nlinarith
-    have hZ2 : (B1.card : ℤ) * (k : ℤ) ≤ 128 * (N : ℤ) :=
-      le_of_mul_le_mul_right hZ (by exact_mod_cast hk_pos)
-    exact_mod_cast hZ2
-  -- Bound B2.card * k ≤ 2048 * N
-  have hB2 : B2.card * k ≤ 2048 * N := by
-    have hB2_sub : B2 ⊆ Finset.range (3 ^ r) := by
-      intro n hn
-      simp only [B2, Finset.mem_filter, Finset.mem_range] at hn ⊢
-      omega
-    have hmarkov2 : (B2.card : ℤ) * (3 * (k : ℤ) ^ 2) ≤
-        ∑ n ∈ B2, (3072 : ℤ) * ((s3 n : ℤ) - (r : ℤ)) ^ 2 := by
-      have hpoint : ∀ n ∈ B2, 3 * (k : ℤ) ^ 2 ≤ (3072 : ℤ) * ((s3 n : ℤ) - (r : ℤ)) ^ 2 := by
-        intro n hn
-        simp only [B2, Finset.mem_filter] at hn
-        have hlin : (k : ℤ) ≤ 32 * ((r : ℤ) - (s3 n : ℤ)) := by omega
-        have hsq : (k : ℤ) ^ 2 ≤ (32 * ((r : ℤ) - (s3 n : ℤ))) ^ 2 := by nlinarith
-        linarith
-      calc (B2.card : ℤ) * (3 * (k : ℤ) ^ 2)
-          = ∑ _n ∈ B2, (3 * (k : ℤ) ^ 2) := by simp [Finset.sum_const]
-        _ ≤ ∑ n ∈ B2, (3072 : ℤ) * ((s3 n : ℤ) - (r : ℤ)) ^ 2 :=
-            Finset.sum_le_sum hpoint
-    have hsum2 : ∑ n ∈ B2, (3072 : ℤ) * ((s3 n : ℤ) - (r : ℤ)) ^ 2 ≤
-        1024 * (2 * (r : ℤ) * 3 ^ r) := by
-      have : ∑ n ∈ B2, (3072 : ℤ) * ((s3 n : ℤ) - (r : ℤ)) ^ 2 =
-          1024 * (3 * ∑ n ∈ B2, ((s3 n : ℤ) - (r : ℤ)) ^ 2) := by
-        rw [← Finset.mul_sum]
-        ring
-      rw [this, ← sum_sq_s3 r]
-      apply mul_le_mul_of_nonneg_left _ (by norm_num)
-      apply mul_le_mul_of_nonneg_left _ (by norm_num)
-      exact Finset.sum_le_sum_of_subset_of_nonneg hB2_sub (fun _ _ _ => sq_nonneg _)
-    have hZ : (B2.card : ℤ) * (k : ℤ) * (3 * (k : ℤ)) ≤ (2048 * (N : ℤ)) * (3 * (k : ℤ)) := by
-      have h3rZ : (3 ^ r : ℤ) ≤ 3 * (N : ℤ) := by exact_mod_cast h3r_le
-      have hrZ : (r : ℤ) ≤ (k : ℤ) := by exact_mod_cast hr_le_k
-      have h3r_nonneg : (0 : ℤ) ≤ 3 ^ r := by positivity
-      have hr3r : (r : ℤ) * 3 ^ r ≤ (k : ℤ) * (3 * (N : ℤ)) := by nlinarith
-      nlinarith
-    have hZ2 : (B2.card : ℤ) * (k : ℤ) ≤ 2048 * (N : ℤ) :=
-      le_of_mul_le_mul_right hZ (by positivity)
-    exact_mod_cast hZ2
-  have hBad_mul : Bad.card * k ≤ 2176 * N := by
-    calc Bad.card * k ≤ (B1.card + B2.card) * k := Nat.mul_le_mul_right k hBad_card
-      _ = B1.card * k + B2.card * k := add_mul _ _ _
-      _ ≤ 128 * N + 2048 * N := add_le_add hB1 hB2
-      _ = 2176 * N := by ring
-  have hBad_mulR : (Bad.card : ℝ) * (k : ℝ) ≤ 2176 * (N : ℝ) := by exact_mod_cast hBad_mul
-  have hNR : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hNpos
-  have hkR : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk_pos
-  rw [div_le_div_iff₀ hNR hkR]
-  exact hBad_mulR
+    rw [threes_lt_fours_iff] at hnot
+    by_contra hneither
+    push Not at hneither
+    have hb1 : 2 * ((Nat.digits 2 n).sum : ℝ) - ((k : ℝ) + 1) < (k : ℝ) / 10 := by
+      have : ¬ P1 n := hneither.1 hnN
+      dsimp [P1] at this
+      linarith
+    have hb2 : ((m : ℝ) + 1) - (k : ℝ) / 20 < ((Nat.digits 3 n).sum : ℝ) := by
+      have : ¬ P2 n := hneither.2 hnN
+      dsimp [P2] at this
+      linarith
+    have h5kr : (5 : ℝ) * (k : ℝ) < 8 * ((m : ℝ) + 1) := by exact_mod_cast h5k
+    have hk100r : (100 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk100
+    have hle_real : ((Nat.digits 2 n).sum : ℝ) + 2 ≤ ((Nat.digits 3 n).sum : ℝ) := by linarith
+    have hle_nat : (Nat.digits 2 n).sum + 2 ≤ (Nat.digits 3 n).sum := by exact_mod_cast hle_real
+    exact hnot hle_nat
+  have hk_pos : (0 : ℝ) < (k : ℝ) := by
+    have : 0 < k := by omega
+    exact_mod_cast this
+  have hS1 : (((Finset.range N).filter P1).card : ℝ) ≤
+      200 * ((k : ℝ) + 1) / (k : ℝ) ^ 2 * (N : ℝ) := by
+    have h := card_filter_le_div (N := N) (M := 2 ^ (k + 1)) (P := P1)
+      (f := fun n => (2 * ((Nat.digits 2 n).sum : ℝ) - ((k + 1 : ℕ) : ℝ)) ^ 2)
+      (c := (k : ℝ) ^ 2 / 100) (S := ((k + 1 : ℕ) : ℝ) * (2 ^ (k + 1) : ℝ))
+      hN_lt2.le (by positivity)
+      (fun n _ => sq_nonneg _)
+      (fun n hn => by
+        have hP : (k : ℝ) / 10 ≤ 2 * ((Nat.digits 2 n).sum : ℝ) - ((k : ℝ) + 1) :=
+          (Finset.mem_filter.mp hn).2
+        rw [Nat.cast_add, Nat.cast_one]
+        nlinarith)
+      (by rw [sum_sq_two])
+    have h2N : (2 ^ (k + 1) : ℝ) ≤ 2 * (N : ℝ) := by
+      have : 2 ^ (k + 1) ≤ 2 * N := by rw [Nat.pow_succ]; omega
+      exact_mod_cast this
+    have hk1_r : ((k + 1 : ℕ) : ℝ) ≤ (k : ℝ) + 1 := by
+      rw [Nat.cast_add, Nat.cast_one]
+    calc (((Finset.range N).filter P1).card : ℝ)
+        ≤ ((k + 1 : ℕ) : ℝ) * (2 ^ (k + 1) : ℝ) / ((k : ℝ) ^ 2 / 100) := h
+      _ ≤ ((k : ℝ) + 1) * (2 * (N : ℝ)) / ((k : ℝ) ^ 2 / 100) := by gcongr
+      _ = 200 * ((k : ℝ) + 1) / (k : ℝ) ^ 2 * (N : ℝ) := by ring
+  have hS2 : (((Finset.range N).filter P2).card : ℝ) ≤
+      800 * ((k : ℝ) + 1) / (k : ℝ) ^ 2 * (N : ℝ) := by
+    have h := card_filter_le_div (N := N) (M := 3 ^ (m + 1)) (P := P2)
+      (f := fun n => (((Nat.digits 3 n).sum : ℝ) - ((m + 1 : ℕ) : ℝ)) ^ 2)
+      (c := (k : ℝ) ^ 2 / 400) (S := (2 / 3 : ℝ) * ((m + 1 : ℕ) : ℝ) * (3 ^ (m + 1) : ℝ))
+      hN_lt3.le (by positivity)
+      (fun n _ => sq_nonneg _)
+      (fun n hn => by
+        have hP : ((Nat.digits 3 n).sum : ℝ) ≤ ((m : ℝ) + 1) - (k : ℝ) / 20 :=
+          (Finset.mem_filter.mp hn).2
+        rw [Nat.cast_add, Nat.cast_one]
+        nlinarith)
+      (by rw [sum_sq_three])
+    have h3N : (3 ^ (m + 1) : ℝ) ≤ 3 * (N : ℝ) := by
+      have : 3 ^ (m + 1) ≤ 3 * N := by rw [Nat.pow_succ]; omega
+      exact_mod_cast this
+    have hmk_r : ((m + 1 : ℕ) : ℝ) ≤ (k : ℝ) + 1 := by
+      rw [Nat.cast_add, Nat.cast_one]
+      gcongr
+    calc (((Finset.range N).filter P2).card : ℝ)
+        ≤ (2 / 3 : ℝ) * ((m + 1 : ℕ) : ℝ) * (3 ^ (m + 1) : ℝ) / ((k : ℝ) ^ 2 / 400) := h
+      _ ≤ (2 / 3 : ℝ) * ((k : ℝ) + 1) * (3 * (N : ℝ)) / ((k : ℝ) ^ 2 / 400) := by gcongr
+      _ = 800 * ((k : ℝ) + 1) / (k : ℝ) ^ 2 * (N : ℝ) := by ring
+  have hcard_tot : (((Finset.range N).filter (fun n => ¬ (threes n < fours n))).card : ℝ) ≤
+      1000 * ((k : ℝ) + 1) / (k : ℝ) ^ 2 * (N : ℝ) := by
+    have h1 : ((Finset.range N).filter (fun n => ¬ (threes n < fours n))).card ≤
+        ((Finset.range N).filter P1).card + ((Finset.range N).filter P2).card :=
+      (Finset.card_le_card hbad_sub).trans (Finset.card_union_le _ _)
+    have h1r : (((Finset.range N).filter (fun n => ¬ (threes n < fours n))).card : ℝ) ≤
+        (((Finset.range N).filter P1).card : ℝ) + (((Finset.range N).filter P2).card : ℝ) := by
+      exact_mod_cast h1
+    calc (((Finset.range N).filter (fun n => ¬ (threes n < fours n))).card : ℝ)
+        ≤ (((Finset.range N).filter P1).card : ℝ) + (((Finset.range N).filter P2).card : ℝ) := h1r
+      _ ≤ 200 * ((k : ℝ) + 1) / (k : ℝ) ^ 2 * (N : ℝ) +
+            800 * ((k : ℝ) + 1) / (k : ℝ) ^ 2 * (N : ℝ) := add_le_add hS1 hS2
+      _ = 1000 * ((k : ℝ) + 1) / (k : ℝ) ^ 2 * (N : ℝ) := by ring
+  have hN_pos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hN0
+  have hprop : proportion (fun n => ¬ (threes n < fours n)) N =
+      (((Finset.range N).filter (fun n => ¬ (threes n < fours n))).card : ℝ) / (N : ℝ) := by
+    unfold proportion
+    congr 2
+  rw [hprop]
+  have hdiv : (((Finset.range N).filter (fun n => ¬ (threes n < fours n))).card : ℝ) / (N : ℝ) ≤
+      1000 * ((k : ℝ) + 1) / (k : ℝ) ^ 2 := by
+    calc (((Finset.range N).filter (fun n => ¬ (threes n < fours n))).card : ℝ) / (N : ℝ)
+        ≤ (1000 * ((k : ℝ) + 1) / (k : ℝ) ^ 2 * (N : ℝ)) / (N : ℝ) :=
+          div_le_div_of_nonneg_right hcard_tot hN_pos.le
+      _ = 1000 * ((k : ℝ) + 1) / (k : ℝ) ^ 2 := mul_div_cancel_right₀ _ hN_pos.ne'
+  have hk1_le : (k : ℝ) + 1 ≤ 2 * (k : ℝ) := by
+    have : (1 : ℝ) ≤ (k : ℝ) := by
+      have : 1 ≤ k := by omega
+      exact_mod_cast this
+    linarith
+  have hstep1 : 1000 * ((k : ℝ) + 1) / (k : ℝ) ^ 2 ≤ 1000 * (2 * (k : ℝ)) / (k : ℝ) ^ 2 := by
+    gcongr
+  have hstep2 : 1000 * (2 * (k : ℝ)) / (k : ℝ) ^ 2 = 2000 / (k : ℝ) := by
+    have hk0 : (k : ℝ) ≠ 0 := hk_pos.ne'
+    field_simp
+    norm_num
+  exact hdiv.trans (hstep1.trans_eq hstep2)
 
-private lemma tendsto_bad_proportion :
+private lemma proportion_nonneg (P : ℕ → Prop) [DecidablePred P] (N : ℕ) :
+    0 ≤ proportion P N := by
+  unfold proportion
+  positivity
+
+private lemma tendsto_not_lt :
     Filter.Tendsto (proportion (fun n => ¬ (threes n < fours n))) Filter.atTop (nhds 0) := by
   rw [Metric.tendsto_atTop]
   intro ε hε
-  obtain ⟨M, hM⟩ := exists_nat_gt (2176 / ε)
-  refine ⟨max (2 ^ 48) (2 ^ M), fun N hN => ?_⟩
-  have hN48 : 2 ^ 48 ≤ N := le_trans (le_max_left _ _) hN
-  have hNM : 2 ^ M ≤ N := le_trans (le_max_right _ _) hN
-  have hNne : N ≠ 0 := Nat.ne_of_gt (lt_of_lt_of_le (by positivity) hN48)
-  have hbound := bad_card_bound hN48
-  have hlog : M ≤ Nat.log 2 N := (Nat.le_log_iff_pow_le (by omega) hNne).mpr hNM
-  have hk_gt : (2176 / ε) < ((Nat.log 2 N + 1 : ℕ) : ℝ) := by
-    have : (M : ℝ) ≤ ((Nat.log 2 N + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : M ≤ Nat.log 2 N + 1)
-    linarith
-  have hk_pos : (0 : ℝ) < ((Nat.log 2 N + 1 : ℕ) : ℝ) := by positivity
-  have hsmall : 2176 / ((Nat.log 2 N + 1 : ℕ) : ℝ) < ε := by
-    rw [div_lt_iff₀ hk_pos]
-    have := (div_lt_iff₀ hε).mp hk_gt
-    linarith
-  have hnonneg : 0 ≤ proportion (fun n => ¬ (threes n < fours n)) N := by
-    unfold proportion
-    positivity
-  rw [Real.dist_eq, sub_zero, abs_of_nonneg hnonneg]
-  exact lt_of_le_of_lt hbound hsmall
-
-private lemma proportion_le_of_imp {P Q : ℕ → Prop} [DecidablePred P] [DecidablePred Q]
-    (h : ∀ n, P n → Q n) (N : ℕ) : proportion P N ≤ proportion Q N := by
-  unfold proportion
-  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg N)
-  have hsub : (Finset.range N).filter P ⊆ (Finset.range N).filter Q := by
-    intro n hn
-    simp only [Finset.mem_filter] at hn ⊢
-    exact ⟨hn.1, h n hn.2⟩
-  exact_mod_cast Finset.card_le_card hsub
-
-end OMA.S_oeis_a319316
+  obtain ⟨K0, hK0⟩ := exists_nat_gt (2000 / ε)
+  refine ⟨2 ^ max K0 100, fun N hN => ?_⟩
+  have hN100 : 2 ^ 100 ≤ N := (Nat.pow_le_pow_right (by decide) (le_max_right K0 100)).trans hN
+  have hk_ge : max K0 100 ≤ Nat.log 2 N := Nat.le_log_of_pow_le one_lt_two hN
+  have hk_K0 : (K0 : ℝ) ≤ (Nat.log 2 N : ℝ) := by
+    exact_mod_cast (le_max_left K0 100).trans hk_ge
+  have hk_pos : (0 : ℝ) < (Nat.log 2 N : ℝ) := by
+    have : 0 < Nat.log 2 N := by omega
+    exact_mod_cast this
+  have hle : proportion (fun n => ¬ (threes n < fours n)) N ≤ 2000 / (Nat.log 2 N : ℝ) :=
+    proportion_not_lt_le hN100
+  have hlt : 2000 / (Nat.log 2 N : ℝ) < ε := by
+    have hK0_pos : 0 < (K0 : ℝ) := lt_trans (by positivity) hK0
+    calc 2000 / (Nat.log 2 N : ℝ)
+        ≤ 2000 / (K0 : ℝ) := by gcongr
+      _ < ε := (div_lt_iff₀ hK0_pos).mpr (by rw [mul_comm]; exact (div_lt_iff₀ hε).mp hK0)
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (proportion_nonneg _ N)]
+  exact lt_of_le_of_lt hle hlt
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a319316.main := by
-  open OMA.S_oeis_a319316 in
-  refine ⟨?_, ?_, ?_⟩
-  · have h1 : Filter.Tendsto
-        (fun N => 1 - proportion (fun n => ¬ (threes n < fours n)) N)
-        Filter.atTop (nhds (1 - 0)) :=
-      tendsto_const_nhds.sub tendsto_bad_proportion
-    rw [sub_zero] at h1
-    refine h1.congr' ?_
-    filter_upwards [Filter.eventually_ge_atTop 1] with N hN
+  have h_not := tendsto_not_lt
+  have h1 : Filter.Tendsto (proportion (fun n => threes n < fours n)) Filter.atTop (nhds 1) := by
+    have hev : (fun N => 1 - proportion (fun n => ¬ (threes n < fours n)) N) =ᶠ[Filter.atTop]
+        proportion (fun n => threes n < fours n) := by
+      refine Filter.eventually_atTop.mpr ⟨1, fun N hN => ?_⟩
+      have hN0 : (N : ℝ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
+      have hsum : ((Finset.range N).filter (fun n => threes n < fours n)).card +
+          ((Finset.range N).filter (fun n => ¬ (threes n < fours n))).card = N := by
+        rw [Finset.card_filter_add_card_filter_not, Finset.card_range]
+      have hsum_r : (((Finset.range N).filter (fun n => threes n < fours n)).card : ℝ) +
+          (((Finset.range N).filter (fun n => ¬ (threes n < fours n))).card : ℝ) = (N : ℝ) := by
+        exact_mod_cast hsum
+      unfold proportion
+      rw [sub_eq_iff_eq_add, add_comm, ← add_div, add_comm, hsum_r, div_self hN0]
+    refine Filter.Tendsto.congr' hev ?_
+    simpa using tendsto_const_nhds.sub h_not
+  have h2 : Filter.Tendsto (proportion (fun n => fours n < threes n)) Filter.atTop (nhds 0) := by
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h_not
+      (fun N => proportion_nonneg _ N) (fun N => ?_)
     unfold proportion
-    have hcard :
-        ((Finset.range N).filter (fun n => threes n < fours n)).card +
-        ((Finset.range N).filter (fun n => ¬ (threes n < fours n))).card = N := by
-      rw [← Finset.card_union_of_disjoint]
-      · convert Finset.card_range N
-        ext n
-        simp
-        omega
-      · rw [Finset.disjoint_left]
-        intro n h1 h2
-        simp only [Finset.mem_filter] at h1 h2
-        exact h2.2 h1.2
-    have hcardR :
-        (((Finset.range N).filter (fun n => threes n < fours n)).card : ℝ) +
-        (((Finset.range N).filter (fun n => ¬ (threes n < fours n))).card : ℝ) = (N : ℝ) := by
-      exact_mod_cast hcard
-    have hNR : (N : ℝ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
-    field_simp
-    linarith
-  · exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds tendsto_bad_proportion
-      (fun N => by unfold proportion; positivity)
-      (fun N => proportion_le_of_imp (fun n hn => by omega) N)
-  · exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds tendsto_bad_proportion
-      (fun N => by unfold proportion; positivity)
-      (fun N => proportion_le_of_imp (fun n hn => by omega) N)
+    refine div_le_div_of_nonneg_right (Nat.cast_le.mpr (Finset.card_le_card fun n hn => ?_))
+      (Nat.cast_nonneg N)
+    simp only [Finset.mem_filter] at hn ⊢
+    exact ⟨hn.1, by omega⟩
+  have h3 : Filter.Tendsto (proportion (fun n => fours n = threes n)) Filter.atTop (nhds 0) := by
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h_not
+      (fun N => proportion_nonneg _ N) (fun N => ?_)
+    unfold proportion
+    refine div_le_div_of_nonneg_right (Nat.cast_le.mpr (Finset.card_le_card fun n hn => ?_))
+      (Nat.cast_nonneg N)
+    simp only [Finset.mem_filter] at hn ⊢
+    exact ⟨hn.1, by omega⟩
+  exact ⟨h1, h2, h3⟩
