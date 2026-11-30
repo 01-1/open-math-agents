@@ -34,12 +34,6 @@ theorem a_succ (n : ℕ) : a (n + 1) = a n + 1 + Nat.primeCounting (n + 1) := by
   rw [Finset.sum_Icc_succ_top (by omega)]
   ring
 
-theorem a_zero : a 0 = 0 := by
-  simp [a]
-
-theorem a_one : a 1 = 1 := by
-  rw [a_succ 0, a_zero, pi_succ 0]
-  simp [Nat.primeCounting_zero, Nat.not_prime_one]
 
 theorem gf :
     PowerSeries.mk (fun n => (a n : ℤ)) * (1 - X) ^ 2 =
@@ -52,26 +46,10 @@ theorem gf :
   rw [hl]
   ext m
   rcases m with _ | _ | m
-  · simp only [c_zero, PowerSeries.coeff_mk, a_zero]
-    simp [Nat.not_prime_zero]
-  · simp only [c_succ, c_zero, PowerSeries.coeff_mk, a_zero]
-    simp [a_one]
-  · simp only [c_succ, PowerSeries.coeff_mk]
-    have e1 := a_succ (m + 1)
-    have e0 := a_succ m
-    have ep := pi_succ (m + 1)
-    rw [e1, ep, e0]
-    by_cases hp : (m + 1 + 1).Prime
-    · rw [if_pos hp, if_pos (Or.inr hp)]
-      push_cast
-      ring
-    · rw [if_neg hp, if_neg (by
-        intro h
-        rcases h with h | h
-        · omega
-        · exact hp h)]
-      push_cast
-      ring
+  · simp only [c_zero, PowerSeries.coeff_mk]; simp [a, Nat.not_prime_zero]
+  · simp only [c_succ, c_zero, PowerSeries.coeff_mk]; simp [a]
+  · simp only [c_succ, PowerSeries.coeff_mk, a_succ (m + 1), pi_succ (m + 1), a_succ m]
+    split_ifs <;> first | omega | (push_cast; ring1) | simp_all
 
 end A002815Aux
 
