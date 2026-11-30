@@ -36,8 +36,25 @@ for raw in sys.stdin.buffer.read().split(b"\0"):
         module = prefix + re.sub(r"[^A-Za-z0-9]", "_", name) + ".lean"
         shutil.copyfile(raw, os.path.join(library, module))
 ' "$library" "$prefix" || return 1
-  grep -q "name = \"$library\"" lakefile.toml ||
-    printf '\n[[lean_lib]]\nname = "%s"\nglobs = ["%s.+"]\n' "$library" "$library" >> lakefile.toml
+  # Merged files were accepted when submissions compiled with Lean's defaults (autoImplicit on, until 30 Nov), and
+  # some rely on it (an unbound `n`, an undeclared universe `u`): under the package's autoImplicit = false their library
+  # build failed and every proof of their steps got a fault (#44017, #126030). The libraries keep the options those
+  # files were checked with; new reductions and statements are compiled strictly below, so none relies on them again.
+  # (A checkout prepared by an older check.sh has the library without the options: they are added under its globs.)
+  python3 -I -c '
+import sys
+lib = sys.argv[1]
+opts = "leanOptions = { autoImplicit = true, relaxedAutoImplicit = true }"
+globs = "globs = [\"%s.+\"]" % lib
+text = open("lakefile.toml", encoding="utf-8").read()
+if "name = \"%s\"" % lib not in text:
+    text += "\n[[lean_lib]]\nname = \"%s\"\n%s\n%s\n" % (lib, globs, opts)
+elif globs + "\n" + opts not in text:
+    text = text.replace(globs + "\n", globs + "\n" + opts + "\n", 1)
+else:
+    sys.exit(0)
+open("lakefile.toml", "w", encoding="utf-8").write(text)
+' "$library" || return 1
 }
 if ! prepare_library reductions OMAReductions R_ || ! prepare_library statements OMAStatements S_; then
   emit fault "could not prepare merged Lean modules"

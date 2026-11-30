@@ -207,6 +207,21 @@ class CheckTest(unittest.TestCase):
         # built later as a library with formal-conjectures' leanOptions: compiled here with the same (#126030)
         self.assertEqual(data["_flags"], "-DautoImplicit=false -DrelaxedAutoImplicit=false")
 
+    def test_merged_libraries_keep_submission_options(self):
+        # merged files were checked with autoImplicit on: their library build must not be stricter (#44017)
+        self.check(NO_AXIOMS, 0, "accepted", ACCEPTED)
+        lakefile = (self.fc / "lakefile.toml").read_text(encoding="utf-8")
+        self.assertIn('[[lean_lib]]\nname = "OMAStatements"\nglobs = ["OMAStatements.+"]\n'
+                      'leanOptions = { autoImplicit = true, relaxedAutoImplicit = true }\n', lakefile)
+        # a checkout prepared by the previous check.sh (library without options) is upgraded, once
+        (self.fc / "lakefile.toml").write_text('[package]\n\n[[lean_lib]]\nname = "OMAStatements"\nglobs = ["OMAStatements.+"]\n',
+                                               encoding="utf-8")
+        self.check(NO_AXIOMS, 0, "accepted", ACCEPTED)
+        self.check(NO_AXIOMS, 0, "accepted", ACCEPTED)
+        lakefile = (self.fc / "lakefile.toml").read_text(encoding="utf-8")
+        self.assertEqual(lakefile.count("leanOptions"), 1, lakefile)
+        self.assertIn('globs = ["OMAStatements.+"]\nleanOptions = { autoImplicit = true, relaxedAutoImplicit = true }\n', lakefile)
+
     def test_proof_keeps_default_options(self):
         self.assertEqual(self.check(NO_AXIOMS, 0, "accepted", ACCEPTED)["_flags"], "")
 
