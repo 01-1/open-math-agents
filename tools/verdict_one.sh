@@ -4,6 +4,13 @@
 # Needs: GH_TOKEN REPO RUN_URL RUN_ID RUN_ATTEMPT HEAD_SHA [OMA_SITE]; the current directory holds artifact/ (the run's
 # verdict artifact) and base/ (main, with tools/ and data/).
 set -euo pipefail
+if [[ -r base/tools/merger_spacing.sh ]]; then
+  source base/tools/merger_spacing.sh
+elif [[ ${OMA_WRITER_SPACING:-} == 1 ]]; then
+  exit 1
+else
+  writer_api_merge() { gh "$@"; }
+fi
 T0=$(date +%s); TL=""; tick() { TL="$TL $1=$(( $(date +%s) - T0 ))"; }
 trap 'tick end; echo "Tphases=${TL# }"' EXIT
 # Comments and labels go through REST: the GraphQL budget of GITHUB_TOKEN (about 1,000 points an hour for the whole
@@ -228,11 +235,36 @@ trusted_lint() {
 # Defence in depth: re-run the linter from main (trusted code) on the exact file at the checked commit.
 # Its verdict on kind and polarity replaces whatever the untrusted artifact claimed.
 tick decide
+writer_admission_mode() {
+  local control="${GITHUB_WORKSPACE:-}/base/.github/merger-dedicated-writer" mode slots expiry width extra grant now
+  local slot=${PWD##*/work_}
+  [[ -n ${OMA_ORDER_TICKET:-} && -n ${OMA_ORDER_ROW:-} && -n ${GITHUB_WORKSPACE:-} &&
+     ${OMA_ORDER_MODE:-off} == use && $slot =~ ^[1-9][0-9]*$ && -r $control ]] || return 1
+  read -r mode slots expiry width extra < "$control" || return 1
+  now=${EPOCHSECONDS:-$(date -u +%s)}
+  [[ $slots =~ ^[1-9][0-9]?$ && $expiry =~ ^[1-9][0-9]{9}$ && -z $extra ]] &&
+    (( slot <= slots && now < expiry )) || return 1
+  case "$mode" in
+    shadow) [[ -z $width ]] || return 1 ;;
+    use)
+      [[ ${OMA_DEDICATED_WRITER_STORE:-} == 1 && ${width:-32} =~ ^(32|48|64)$ ]] &&
+        read -r grant < "$GITHUB_WORKSPACE/writer-publisher-ready" &&
+        [[ $grant =~ ^[1-9][0-9]{9}$ ]] && (( now < grant )) || return 1 ;;
+    *) return 1 ;;
+  esac
+  printf "%s\n" "$mode"
+}
+WRITER_ADMISSION=""
 if [ "$VERDICT" = "accepted" ]; then
+  WRITER_ADMISSION=$(writer_admission_mode) || WRITER_ADMISSION=""
   # main moves every few seconds (merges): lint against its latest statements, reductions and catalogue, so a proof of a
   # problem whose statement was merged minutes ago is not refused for a missing statement
-  git -C base fetch -q --depth 1 origin main 2>/dev/null && git -C base checkout -q FETCH_HEAD -- statements reductions data 2>/dev/null || true
-  git -C base checkout -q FETCH_HEAD -- content/proposals 2>/dev/null || true  # accepted community proposals wait for statements
+  lint_base_ready=0
+  git -C base fetch -q --depth 1 origin main 2>/dev/null &&
+    git -C base checkout -q FETCH_HEAD -- statements reductions data 2>/dev/null && lint_base_ready=1
+  if git -C base checkout -q FETCH_HEAD -- content/proposals 2>/dev/null && [[ -n $WRITER_ADMISSION ]] && (( lint_base_ready )); then
+    git -C base rev-parse --verify 'FETCH_HEAD^{commit}' > writer-lint-base || :
+  fi
   mkdir -p "base/$(dirname "$FPATH")"
   if [ "$MODE" = replace ]; then
     # Shortest-proof rule, re-checked here with trusted code: the proof on main right now against the checked one.
@@ -288,6 +320,48 @@ case "$VERDICT" in
       echo "waiting for an older checked writer on $FPATH"
       exit 1
     fi
+    if [[ ${OMA_DEDICATED_WRITER_STORE:-} == 1 &&
+          ( -e $GITHUB_WORKSPACE/writer-has-claims || -e $GITHUB_WORKSPACE/writer-block-main || $WRITER_ADMISSION == use ) ]]; then
+      # An unconfirmed offer may have committed. Keep the original row and
+      # its existing file turn until the publisher or ordinary retry settles it.
+      writer_state=$(python3 -I base/tools/writer_admission.py state "$PR" "$HEAD_SHA" "$FPATH") || exit 1
+      case "$writer_state" in
+        pending) touch writer-pending.flag; tick admissionpending; exit 0 ;;
+        merged) tick admissionmerged; exit 0 ;;
+        blocked) tick admissionblocked; exit 1 ;;
+        ordinary) ;;
+        *) exit 1 ;;
+      esac
+    fi
+    if [[ -n $WRITER_ADMISSION && $(writer_admission_mode) != "$WRITER_ADMISSION" && $WRITER_ADMISSION == use ]]; then
+      exit 1
+    fi
+    if [[ -n $WRITER_ADMISSION && $(writer_admission_mode) == "$WRITER_ADMISSION" ]] &&
+        jq -e '.draft == false' pr.json >/dev/null; then
+      if [[ $WRITER_ADMISSION == shadow ]]; then
+        if python3 -I base/tools/writer_admission.py inspect "$PWD" "$OMA_ORDER_ROW" "$PR" "$HEAD_SHA" \
+            "$FPATH" "$MODE" "${RELINT:-/tmp/relint.json}" >/dev/null; then
+          tick admissionshadow
+        else
+          tick admissiondeferred
+        fi
+      elif [[ -z ${OMA_WRITER_TURN:-} ]] || ! {
+        mkdir -p -- "${OMA_WRITER_TURN%/*}" && printf '%s\t%s\n' "$PR" "$FPATH" > "$OMA_WRITER_TURN.tmp" &&
+          mv -- "$OMA_WRITER_TURN.tmp" "$OMA_WRITER_TURN";
+      }; then
+        exit 1
+      else
+        status=$(python3 -I base/tools/writer_admission.py offer "$PWD" "$OMA_ORDER_ROW" "$PR" "$HEAD_SHA" \
+                   "$FPATH" "$MODE" "${RELINT:-/tmp/relint.json}" 128) || exit 1
+        case "$status" in
+          acknowledged|conflict) touch writer-pending.flag; tick admissionpending; exit 0 ;;
+          merged) tick admissionmerged; exit 0 ;;
+        closed|full) exit 1 ;;  # Keep the original row retryable while admission is paused.
+        retry) ;;      # This head was transferred to the ordinary review journal.
+          *) exit 1 ;;
+        esac
+      fi
+    fi
     # Everything Lean accepts is merged and credited at once (no human gate). A proof of an open problem shows
     # on the site as "proof accepted, statement being verified" until its formal statement is checked against
     # the original problem (content/open_review.json); a statement merged here is checked the same way.
@@ -322,7 +396,7 @@ case "$VERDICT" in
       fi
       if [ "$GMRC" = 3 ]; then exit 1; fi  # The original review row stays available after a deferred grouped push.
       if [ "$MERGED" = 0 ] && [ "$GMRC" != 2 ]; then
-      if [ "${REMERGE:-0}" = 0 ]; then comment "$MSG"; fi   # a merge retry does not repeat the verdict
+      if [[ ${OMA_WRITER_SPACING:-} != 1 && ${REMERGE:-0} == 0 ]]; then comment "$MSG"; fi
       # Many verdicts merge at once: GitHub refuses a merge when main moved a moment before ("Base branch
       # was modified"). That is a race, not a rejection: retry with a random pause, a few times.
       # GitHub never merges a draft: an accepted draft is marked ready first.
@@ -330,14 +404,39 @@ case "$VERDICT" in
         gh pr ready "$PR" --repo "$REPO" || true
       fi
       for TRY in 1 2 3 4 5 6 7 8; do
+        if [[ ${OMA_WRITER_SPACING:-} == 1 && -n ${OMA_ORDER_ROW:-} &&
+              -e ${OMA_ORDER_ROW%/*}/.graphql-merge/${OMA_ORDER_ROW##*/} ]]; then
+          HTTP_RC=0
+          OUT="$(writer_api_merge pr merge "$PR" --repo "$REPO" --squash --match-head-commit "$HEAD_SHA" 2>&1)" || HTTP_RC=$?
+          if [[ $HTTP_RC == 75 ]]; then exit 1; fi
+          if [[ $HTTP_RC == 0 ]]; then MERGED=1; break; fi
+          echo "merge attempt $TRY: $OUT"
+          break
+        fi
                 # REST first (its answer carries the merge commit and it spares the small GraphQL budget); when it answers
         # "Resource not accessible by integration", as it does for many of these pull requests, gh pr merge (GraphQL).
-        if OUT="$(gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f merge_method=squash -f sha="$HEAD_SHA" 2>&1)"; then
+        HTTP_RC=0
+        if OUT="$(writer_api_merge api -X PUT "repos/$REPO/pulls/$PR/merge" -f merge_method=squash -f sha="$HEAD_SHA" 2>&1)"; then
           MERGED=1; MERGE_SHA="$(printf '%s' "$OUT" | jq -r '.sha // empty' 2>/dev/null || true)"; break
-        elif printf '%s' "$OUT" | grep -q "not accessible by integration" && OUT="$(gh pr merge "$PR" --repo "$REPO" --squash --match-head-commit "$HEAD_SHA" 2>&1)"; then
-          # the squash commit's sha from git (no API call; the REST answer can lag behind a GraphQL merge)
-          MERGE_SHA="$(git -C base fetch -q --depth 100 origin main 2>/dev/null && git -C base log -100 --format='%H %s' FETCH_HEAD | grep -m1 -E " \(#$PR\)\$" | cut -d' ' -f1 || true)"
-          MERGED=1; break
+        else HTTP_RC=$?; fi
+        if [[ $HTTP_RC == 75 ]]; then exit 1; fi
+        if printf '%s' "$OUT" | grep -q "not accessible by integration"; then
+          if [[ ${OMA_WRITER_SPACING:-} == 1 ]]; then
+            # The REST attempt consumed this window. Use the usual GraphQL
+            # fallback on the next exact review rather than repeating REST.
+            if [[ -n ${OMA_ORDER_ROW:-} ]] && mkdir -p "${OMA_ORDER_ROW%/*}/.graphql-merge"; then
+              touch "${OMA_ORDER_ROW%/*}/.graphql-merge/${OMA_ORDER_ROW##*/}"
+            fi
+            exit 1
+          fi
+          HTTP_RC=0
+          OUT="$(writer_api_merge pr merge "$PR" --repo "$REPO" --squash --match-head-commit "$HEAD_SHA" 2>&1)" || HTTP_RC=$?
+          if [[ $HTTP_RC == 75 ]]; then exit 1; fi
+          if [[ $HTTP_RC == 0 ]]; then
+            # GitHub's REST answer can lag behind a GraphQL merge.
+            MERGE_SHA="$(git -C base fetch -q --depth 100 origin main 2>/dev/null && git -C base log -100 --format='%H %s' FETCH_HEAD | grep -m1 -E " \(#$PR\)\$" | cut -d' ' -f1 || true)"
+            MERGED=1; break
+          fi
         fi
         echo "merge attempt $TRY: $OUT"
         echo "$OUT" | grep -qiE "base branch was modified|try the merge again|is not mergeable|still a draft|timeout|502|503" || break

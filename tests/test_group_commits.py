@@ -86,7 +86,7 @@ class GroupCommitsTest(unittest.TestCase):
         # Run the production leader and its result publication, with only the
         # remote and the spool redirected to this private fixture.
         functions = (ROOT / "tools/git_merge.sh").read_text().split("try_group_build() {", 1)[1]
-        functions = "try_group_build() {" + functions.split("\nfor ROUND in ", 1)[0]
+        functions = "try_group_build() {" + functions.split("\nfor (( ROUND=", 1)[0]
         functions = functions.replace("/tmp/oma-last-group-push", '"$GITHUB_WORKSPACE/last-group-push"')
         work = root / "work_1"
         work.mkdir()

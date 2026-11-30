@@ -162,6 +162,17 @@ class RetryRecovery(unittest.TestCase):
         with mock.patch.dict(os.environ, REPO=repo), mock.patch.object(module.subprocess, "run") as gh:
             gh.return_value.stdout = json.dumps(reply)
             self.assertEqual(module.batch_inputs([number]), {number: (pr, files)})
+            exact = {number: ("b" * 40, "a" * 40)}
+            row["headRefOid"] = "b" * 40
+            gh.return_value.stdout = json.dumps(reply)
+            self.assertEqual(module.batch_inputs([number], exact=exact), {number: (pr, files)})
+            self.assertIn("headRefOid", json.loads(gh.call_args.kwargs["input"])["query"])
+            for key, value in (("headRefOid", "c" * 40), ("mergeCommit", {"oid": "d" * 40})):
+                response = {**row, key: value}
+                reply["data"]["repository"]["p17"] = response
+                gh.return_value.stdout = json.dumps(reply)
+                self.assertEqual(module.batch_inputs([number], exact=exact), {})
+            reply["data"]["repository"]["p17"] = row
             reply["data"]["rateLimit"]["remaining"] = 50
             gh.return_value.stdout = json.dumps(reply)
             self.assertEqual(module.batch_inputs([number]), {})

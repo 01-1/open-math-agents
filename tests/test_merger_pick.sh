@@ -254,3 +254,17 @@ echo 'Passed merger queue selection, fallback and checkpoint checks.'
   (set +e; OMA_COMMENT_EVERY=99999999999 verdict b7-retry "$SHA_A" 3 url 0 1 failure 'batch #7' batch)
   [[ -e done/b7-retry.3 && -e "done/pr.7.$SHA_A" && $(wc -l < verdicts.log) == 1 ]]
 )
+
+# Acknowledged rows remain checkpointable and should not occupy a review slot.
+(
+  ROOT=$(mktemp -d); trap 'rm -rf -- "$ROOT"' EXIT
+  SLOT_HEADS=(); OMA_ORDER_MODE=off
+  printf '10.%s\t1105.1\n' "$SHA_A" > "$ROOT/writer-pending.tsv"
+  load_durable_writer_hints
+  valid_batch=$(row b10-aaaaaaaaaaaa "$SHA_A" success 'batch #10' batch)
+  QL=("$legacy" "$valid_batch" "$check" "$wrong_batch" "$revised"); QI=0
+  expect "$wrong_batch" ''; expect "$revised" ''
+  [[ $(checkpoint) == "$(printf '%s\n' "$legacy" "$valid_batch" "$check")" ]]
+  : > "$ROOT/writer-pending.tsv"; load_durable_writer_hints
+  expect "$legacy" ''; expect "$valid_batch" ''; expect "$check" ''
+)
