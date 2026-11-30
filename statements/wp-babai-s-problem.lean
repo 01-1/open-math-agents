@@ -20,10 +20,7 @@ def symmetric (S : Finset (Fin 5)) : Prop :=
 instance (S : Finset (Fin 5)) : Decidable (symmetric S) := inferInstanceAs
   (Decidable (∀ x : Fin 5, x ∈ S ↔ -x ∈ S))
 
-theorem main (S T : Finset (Fin 5))
-    (hS : 0 ∉ S) (hT : 0 ∉ T) (sS : symmetric S) (sT : symmetric T)
-    (f : Fin 5 ≃ Fin 5)
-    (hf : ∀ x y, y - x ∈ S ↔ f y - f x ∈ T) :
+theorem main : ∀ (S T : Finset (Fin 5)) (hS : 0 ∉ S) (hT : 0 ∉ T) (sS : symmetric S) (sT : symmetric T) (f : Fin 5 ≃ Fin 5) (hf : ∀ x y, y - x ∈ S ↔ f y - f x ∈ T),
     ∃ u : Fin 5, u ≠ 0 ∧ ∀ x : Fin 5, x ∈ S ↔ u * x ∈ T := by
   sorry
 
