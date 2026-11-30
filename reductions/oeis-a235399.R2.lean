@@ -8,7 +8,7 @@ def H1 : Prop := ∀ block : ℕ, 11 ≤ block → good (9 * block + 1)
 
 def H2 : Prop := ∀ block : ℕ, 11 ≤ block → good (9 * block + 8)
 
-private theorem digit_sum_positive {value : ℕ} (positive : 0 < value) : 0 < digitSum value := by
+theorem digit_sum_positive {value : ℕ} (positive : 0 < value) : 0 < digitSum value := by
   have nonempty : Nat.digits 10 value ≠ [] := Nat.digits_ne_nil_iff_ne_zero.mpr positive.ne'
   have last_positive := Nat.getLast_digit_ne_zero 10 positive.ne'
   have lower := List.le_sum_of_mem (List.getLast_mem nonempty)
