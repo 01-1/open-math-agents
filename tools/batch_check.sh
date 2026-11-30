@@ -140,7 +140,9 @@ PY
   V=$(printf '%s' "$OUT" | python3 -I -c 'import json,sys;print(json.load(sys.stdin)["verdict"])')
   # A worker may have copied main just before a prerequisite landed. Its presence
   # in the merge's first parent is a reason to refresh main. Only a complete
-  # new check can decide the submission.
+  # new check can decide the submission. A prerequisite missing from the merge's first parent too is a proof filed
+  # before its statement or reduction (owner's rule, 30 Nov, #146024): that rejection is published, even when main
+  # has the prerequisite by now, and the merger closes the pull request for good (verdict_one.sh, filed-early).
   if [[ $V == rejected && -s "$W/file" ]] && grep -q '"missingPrerequisite"' "$W/verdict.json"; then
     local dependency entry proof problem
     dependency=$(jq -er '.missingPrerequisite | strings' "$W/verdict.json") || dependency=""
@@ -162,7 +164,7 @@ PY
       fi
       if [[ $V == fault ]]; then
         OUT=$(jq -c '.verdict = "fault" | .reason = "could not verify the prerequisite against main"' <<< "$OUT") || return 0
-      elif [[ -f "$WS/$dependency" ]]; then
+      elif [[ -f "$WS/$dependency" ]] && [[ $(git -C "$WS" ls-tree "$M^1" -- "$dependency" 2>/dev/null) == 100[67][45][45]" blob "* ]]; then
         log "#$PR: main now has the prerequisite; keeping this head eligible for a full check"
         return 0
       fi

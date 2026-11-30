@@ -383,6 +383,16 @@ MOCK
   record "$W" 13 "$merge" "$head"; [[ $RECORDED == 1 ]]
   reject proofs/other.lean "$dep"
   record "$W" 14 "$merge" "$head"; [[ $RECORDED == 1 ]]
+  # Filed early (#146024): the merge's first parent lacks the reduction although main has it now. The rejection is
+  # published (the merger closes the pull request); only a stale worker copy is rechecked.
+  early=$(git -C "$WS" commit-tree "$head^{tree}" -p "$stale" -p "$head" -m early-merge)
+  git -C "$WS" checkout -q --detach "$base"
+  reject proofs/sample.R1.H2.lean "$dep"
+  record "$W" 17 "$early" "$head"; [[ $RECORDED == 1 ]]
+  tail -1 "$BC/verdicts.jsonl" | jq -e '.pr == 17 and .verdict == "rejected"' >/dev/null
+  reject proofs/sample.R1.H2.lean "$dep"
+  record "$W" 18 "$merge" "$head"; [[ $RECORDED == 0 ]]
+  git -C "$WS" checkout -q --detach "$stale"
   # A removal on current main is authoritative. A failed refresh is a bounded checker fault.
   git --git-dir="$scratch/prerequisites.git" update-ref refs/heads/main "$stale"
   git -C "$WS" checkout -q --detach "$stale"

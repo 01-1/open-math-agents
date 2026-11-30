@@ -90,6 +90,35 @@ PY
 mapfile -t D < decision.txt
 VERDICT="${D[0]}"; FPATH="${D[1]}"; KIND="${D[2]}"; POL="${D[3]}"; REASON="${D[4]}"; MODE="${D[5]:-new}"
 PID="$(basename "$FPATH" .lean)"
+# Filed early (owner's rule, 30 Nov, #146024): a proof opened before its statement or reduction was on main is
+# rejected for good and closed, keyed on the pull request (label filed-early), so a later push or a reopening cannot
+# revive it and win the race against those who waited for the prerequisite as join.txt asks. A proof whose
+# prerequisite was on main when it was filed is not affected.
+PREFILED_LABEL=filed-early PREFILED=0 PREREQ=""
+prerequisite_of() {  # the file a proof of $PID waits for: its step's reduction, or its statement
+  if [[ $PID =~ ^(.+\.R[0-9]{1,2})\.H[1-4]$ ]]; then echo "reductions/${BASH_REMATCH[1]}.lean"; else echo "statements/$PID.lean"; fi
+}
+filed_before_prerequisite() {  # trusted: the prerequisite is missing on main now, or reached main after the PR was opened
+  local created added
+  [[ $FPATH =~ ^proofs/ ]] || return 1
+  PREREQ=$(prerequisite_of)
+  git -C base fetch -q --depth 1 origin main 2>/dev/null || return 1
+  git -C base cat-file -e "FETCH_HEAD:$PREREQ" 2>/dev/null || return 0
+  created=$(jq -r '.created_at // empty' pr.json)
+  added=$(gh api "repos/$REPO/commits?sha=main&path=$PREREQ&per_page=100" --jq 'last | .commit.committer.date // empty' 2>/dev/null) || return 1
+  [[ $created =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$ && $added =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$ && $created < $added ]]
+}
+if jq -e --arg l "$PREFILED_LABEL" '(.labels // []) | map(.name) | index($l) != null' pr.json >/dev/null 2>&1; then
+  PREFILED=1; [[ $FPATH =~ ^proofs/ ]] && PREREQ=$(prerequisite_of)
+elif [[ $VERDICT == rejected ]] &&
+     [[ $REASON == *"has no Lean statement yet: send statements/"* || $REASON == *"a step needs its reduction merged first: wait for reductions/"* ]] &&
+     filed_before_prerequisite; then
+  PREFILED=1
+fi
+if [[ $PREFILED == 1 ]]; then
+  VERDICT=rejected
+  REASON="filed before its ${PREREQ:+prerequisite \`$PREREQ\` }statement/reduction was merged; open a new pull request once it is on main"
+fi
 if [[ -n ${OMA_ORDER_TICKET:-} && ${OMA_ORDER_MODE:-off} != off ]]; then
   # Publish only the path from the existing trusted one-file and head checks.
   # A rejected submission cannot write to main; let other writers proceed.
@@ -275,6 +304,14 @@ case "$VERDICT" in
       fi
     } ;;
   rejected) printf '%s\n' "$REASON" > reason.txt   # for the merger: the submission status on the site
+    if [[ $PREFILED == 1 ]]; then
+      # Final: labelled (the decision follows the pull request, not the head), explained once, closed.
+      gh api "repos/$REPO/issues/$PR/labels" -f "labels[]=$PREFILED_LABEL" >/dev/null 2>&1 || true
+      comment "**REJECTED for good**: this proof was $REASON. A proof may be filed only once its statement (or, for a step, its reduction) is on main; pushing to this pull request does not reopen it. [Run]($RUN_URL)" || true
+      gh api -X PATCH "repos/$REPO/pulls/$PR" -f state=closed >/dev/null
+      echo "REJECTED for good (filed early): labelled $PREFILED_LABEL and closed"
+      exit 0
+    fi
     # GitHub allows about 80 comments a minute and 500 an hour (secondary rate limit, whatever the token): rejection
     # comments share one gate on the runner, one per 8 seconds. Over it, a check-proof rejection is shown by its red
     # check, and every rejection (batch ones too) shows its reason on the site (reason.txt), without a comment.

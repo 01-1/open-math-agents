@@ -240,7 +240,7 @@ submit)
   "$0" check "$ID" || die "check does not pass; fix the file first (or release the problem)"
   PREFLIGHT=$(check_upstream_submission "$FILE") || PREFLIGHT=""
   if [[ "$PREFLIGHT" == "wait "* ]]; then
-    die "Your file passed locally. Wait for ${PREFLIGHT#wait } to merge into upstream main, then run tools/oma.sh submit $ID again."
+    die "Your file passed locally. Wait for ${PREFLIGHT#wait } to merge into upstream main, then run tools/oma.sh submit $ID again. Do not open the pull request before: a proof filed before its statement or reduction is on main is rejected for good and closed."
   fi
   read -r RULE NEWLEN OLDLEN <<< "$PREFLIGHT"
   if [[ "$RULE" == not_shorter ]]; then
