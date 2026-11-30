@@ -13,7 +13,7 @@ over themselves, every left ideal has a single idempotent generator.
 
 namespace OMA.S_mo_458564
 
-theorem main (R : Type*) [Ring R] [IsSemisimpleRing R] (I : Ideal R) :
+theorem main : ∀ (R : Type*) [Ring R] [IsSemisimpleRing R] (I : Ideal R),
     ∃ e : R, e*e = e ∧ I = Ideal.span {e} := by
   sorry
 
