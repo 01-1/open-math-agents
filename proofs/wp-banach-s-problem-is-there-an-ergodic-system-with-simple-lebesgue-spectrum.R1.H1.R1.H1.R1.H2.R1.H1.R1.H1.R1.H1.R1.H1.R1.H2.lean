@@ -325,36 +325,6 @@ lemma blockMixture_variance_bound {m n : ℕ} (t : Fin m → ℝ) (a : Fin m →
   have hn' := mul_le_mul_of_nonneg_right hn (sq_nonneg ‖∑ r, (t r:ℂ)*a r‖)
   linarith
 
-lemma blockMixture_hellinger_bound {m n : ℕ} (t : Fin m → ℝ) (a : Fin m → ℂ)
-    {ell delta : ℝ} (hell : 0 ≤ ell) (hs : 6*ell ≤ 1)
-    (ht0 : ∀ r, 0 ≤ t r) (ht : ∑ r, t r = 1)
-    (ha : ∀ r, ‖a r‖ ≤ 3) (hd : 0 ≤ delta) (hn : (n:ℝ)*ell^2 ≤ delta) :
-    1-2*delta*‖∑ r, (t r:ℂ)*a r‖^2-162*Real.exp (18*delta)*delta^2 ≤
-      ∫ z, Real.sqrt (blockMixture t a n ell z) ∂phaseProduct n := by
-  have hc := continuous_blockMixture t a n ell
-  have hi := hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _) (μ := phaseProduct n)
-  have hiv := ((hc.sub (continuous_const (y := (1:ℝ)))).pow 2).integrable_of_hasCompactSupport
-    (HasCompactSupport.of_compactSpace _) (μ := phaseProduct n)
-  have his := (Real.continuous_sqrt.comp hc).integrable_of_hasCompactSupport
-    (HasCompactSupport.of_compactSpace _) (μ := phaseProduct n)
-  have hp (z : Fin n → UnitAddCircle) : 0 ≤ blockMixture t a n ell z :=
-    blockMixture_nonneg t a hell ht0 (fun r => by nlinarith [ha r]) z
-  have hl := integral_mono
-    (((integrable_const (1:ℝ)).add ((hi.sub (integrable_const (1:ℝ))).div_const 2)).sub hiv)
-    his (fun z => square_root_polynomial_bound (hp z))
-  simp only [Pi.sub_apply,Pi.add_apply,Pi.pow_apply,Function.comp_apply] at hl
-  have he : (∫ z, 1+(blockMixture t a n ell z-1)/2-
-      (blockMixture t a n ell z-1)^2 ∂phaseProduct n) =
-      1-(∫ z, (blockMixture t a n ell z-1)^2 ∂phaseProduct n) := by
-    rw [integral_sub (f := fun z => 1+(blockMixture t a n ell z-1)/2)
-      (g := fun z => (blockMixture t a n ell z-1)^2) ((integrable_const (1:ℝ)).add
-      ((hi.sub (integrable_const (1:ℝ))).div_const 2)) hiv,
-      integral_add (f := fun _ => (1:ℝ)) (g := fun z => (blockMixture t a n ell z-1)/2) (integrable_const (1:ℝ)) ((hi.sub (integrable_const (1:ℝ))).div_const 2),
-      integral_div,integral_sub (f := blockMixture t a n ell) (g := fun _ => (1:ℝ)) hi (integrable_const (1:ℝ)),integral_blockMixture,ht]
-    simp
-  rw [he] at hl
-  linarith [blockMixture_variance_bound t a ht0 ht ha hd hn]
-
 lemma block_hellinger_numerical_constant {delta : ℝ} (_hd0 : 0 ≤ delta) (hd : delta ≤ 1/100) :
     2*delta^2+162*Real.exp (18*delta)*delta^2*Real.sqrt 2 ≤ 300*delta^2 := by
   have he : Real.exp (18*delta) ≤ 50/41 := by
@@ -888,22 +858,6 @@ lemma phaseFrequencies_gap (R D : ℤ) (B : (j : ℕ) → (Fin j → ℤ) → �
     (R + D * ∑ i : Fin j, phaseFrequencies R D B i)).trans (le_max_right 0 _)
   omega
 
-/-- Source Lemma `phase-tests`, including arbitrary lower bounds at each
-successive frequency choice. -/
-theorem finite_phase_tests {κ ι : Type*} [Fintype κ] [Fintype ι] {n : ℕ}
-    (c : κ → ι → UnitAddCircle → ℂ) (ν : κ → ι → Fin n → ℤ)
-    (hc : ∀ k i, Integrable (c k i) phaseHaar) {ε : ℝ} (hε : 0 < ε)
-    (B : (j : ℕ) → (Fin j → ℤ) → ℤ) :
-    ∃ L : Fin n → ℤ, (∀ j, 0 < L j) ∧
-      (∀ j : Fin n, B j (fun i => L ⟨i.val, i.isLt.trans j.isLt⟩) < L j) ∧
-      ∀ k, ‖(∫ z, phaseTest (c k) (ν k) z (fun i => L i • z) ∂phaseHaar) -
-        (∫ z, ∫ y, phaseTest (c k) (ν k) z y ∂volume ∂phaseHaar)‖ < ε := by
-  obtain ⟨R,D,_hR,_hD,h⟩ := finite_phase_test_bounds c ν hc hε
-  refine ⟨fun j => phaseFrequencies R D B j,?_,?_,?_⟩
-  · exact fun j => phaseFrequencies_pos R D B j
-  · exact fun j => phaseFrequencies_lower R D B j
-  · exact h _ (fun j => (phaseFrequencies_pos R D B j).le)
-      (fun j => phaseFrequencies_gap R D B j)
 
 end ThreeTorus
 end
@@ -1601,16 +1555,6 @@ lemma blockModelDensity_eq {m n : ℕ} {p : Fin m → UnitAddCircle → ℝ}
   intro r _
   rw [← mul_assoc,blockTotal_mul_blockWeights hp r z]
 
-lemma blockModelDensity_nonneg {m n : ℕ} {p : Fin m → UnitAddCircle → ℝ}
-    (hp : ∀ r z, 0 ≤ p r z) (b : Fin m → ℂ) (q : UnitAddCircle → ℂ)
-    (ha : ∀ r z, ‖b r-q z‖ ≤ 3) {ell : ℝ} (hell : 0 ≤ ell) (hs : 6*ell ≤ 1)
-    (z : UnitAddCircle) (y : Fin n → UnitAddCircle) :
-    0 ≤ blockModelDensity p b q n ell z y := by
-  apply Finset.sum_nonneg
-  intro r _
-  apply mul_nonneg (hp r z)
-  exact blockProduct_nonneg n hell (b r-q z) (by nlinarith [ha r z]) y
-
 lemma blockSqrtTest_le_model_sqrt {m n : ℕ} {p : Fin m → UnitAddCircle → ℝ}
     (hp : ∀ r z, 0 ≤ p r z) (b : Fin m → ℂ) (q : UnitAddCircle → ℂ)
     (ha : ∀ r z, ‖b r-q z‖ ≤ 3) {ell : ℝ} (hell : 0 ≤ ell) (hs : 6*ell ≤ 1)
@@ -1827,18 +1771,6 @@ lemma blockCenter_integral_error {m : ℕ} {p : Fin m → UnitAddCircle → ℝ}
         (norm_nonneg _) (blockCenter_error_bound hp hb he z))
   simpa only [integral_const,probReal_univ,one_smul] using hi'
 
-lemma exists_block_center {m : ℕ} {p : Fin m → UnitAddCircle → ℝ}
-    (hp : ∀ r z, 0 ≤ p r z) (hc : ∀ r, Continuous (p r)) {b : Fin m → ℂ}
-    (hb : ∀ r, ‖b r‖ ≤ 1) {delta : ℝ} (hd : 0 < delta) :
-    ∃ q : UnitAddCircle → ℂ, Continuous q ∧ (∀ z, ‖q z‖ ≤ 1) ∧
-      (∫ z, Real.sqrt (blockTotal p z)*‖blockTagMean p b z-q z‖^2 ∂phaseHaar) < delta := by
-  have hd2 : 0 < delta^2 := sq_pos_of_pos hd
-  refine ⟨blockCenter p b (delta^2),continuous_blockCenter hp hc b hd2,
-    blockCenter_norm hp hb hd2, ?_⟩
-  have h := blockCenter_integral_error hp hc hb hd2
-  rw [Real.sqrt_sq hd.le] at h
-  linarith
-
 /-- The regularized center is genuinely smooth as a circle function whenever
 its finite color densities are smooth; no regularity of beta is needed at zeros. -/
 lemma contDiff_blockCenter_lift {m : ℕ} {p : Fin m → UnitAddCircle → ℝ}
@@ -1884,27 +1816,6 @@ lemma blockCenter_reflection {m : ℕ} {p : Fin m → UnitAddCircle → ℝ}
   simp only [blockCenter,blockTotal_reflection e hp,
     blockNumerator_reflection e hp hb,map_div₀,Complex.conj_ofReal]
 
-/-- Source 04 centering with its smoothness, norm, and conjugation requirements.
-The explicit center even has norm at most one (the source permits two). -/
-theorem exists_smooth_symmetric_block_center {m : ℕ}
-    {p : Fin m → UnitAddCircle → ℝ} (hp : ∀ r z, 0 ≤ p r z)
-    (hc : ∀ r, Continuous (p r))
-    (hs : ∀ r, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (fun x : ℝ => p r (x : UnitAddCircle)))
-    {b : Fin m → ℂ} (hb : ∀ r, ‖b r‖ ≤ 1) (e : Equiv.Perm (Fin m))
-    (hpr : ∀ r z, p (e r) (-z) = p r z) (hbr : ∀ r, b (e r) = conj (b r))
-    {delta : ℝ} (hd : 0 < delta) :
-    ∃ q : UnitAddCircle → ℂ, Continuous q ∧
-      ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (fun x : ℝ => q (x : UnitAddCircle)) ∧
-      (∀ z, ‖q z‖ ≤ 2) ∧ (∀ z, q (-z) = conj (q z)) ∧
-      (∫ z, Real.sqrt (blockTotal p z)*‖blockTagMean p b z-q z‖^2 ∂phaseHaar) < delta := by
-  have he : 0 < delta^2 := sq_pos_of_pos hd
-  refine ⟨blockCenter p b (delta^2),continuous_blockCenter hp hc b he,
-    contDiff_blockCenter_lift hp hs b he,?_,blockCenter_reflection e hpr hbr (delta^2),?_⟩
-  · intro z
-    exact (blockCenter_norm hp hb he z).trans (by norm_num)
-  · have h := blockCenter_integral_error hp hc hb he
-    rw [Real.sqrt_sq hd.le] at h
-    linarith
 
 end ThreeTorus
 end
@@ -2018,58 +1929,6 @@ theorem color_weighted_stability {m : ℕ} {p g w : Fin m → UnitAddCircle → 
   have hs := Finset.sum_le_sum (s := Finset.univ) (fun r _ => h r)
   simpa only [Finset.sum_add_distrib,← Finset.mul_sum,colorL1Distance] using hs
 
-lemma colorL1Distance_triangle {m : ℕ} {p g h : Fin m → UnitAddCircle → ℝ}
-    (hcp : ∀ r, Continuous (p r)) (hcg : ∀ r, Continuous (g r))
-    (hch : ∀ r, Continuous (h r)) :
-    colorL1Distance p h ≤ colorL1Distance p g+colorL1Distance g h := by
-  have hh (r : Fin m) : (∫ z, |p r z-h r z| ∂phaseHaar) ≤
-      (∫ z, |p r z-g r z| ∂phaseHaar)+(∫ z, |g r z-h r z| ∂phaseHaar) := by
-    have hi := integral_mono (continuous_circle_integrable (((hcp r).sub (hch r)).abs))
-      (continuous_circle_integrable ((((hcp r).sub (hcg r)).abs).add
-        (((hcg r).sub (hch r)).abs))) (fun z => abs_sub_le (p r z) (g r z) (h r z))
-    erw [integral_add (continuous_circle_integrable (((hcp r).sub (hcg r)).abs))
-      (continuous_circle_integrable (((hcg r).sub (hch r)).abs))] at hi
-    exact hi
-  simpa only [colorL1Distance,Finset.sum_add_distrib] using
-    Finset.sum_le_sum (s := Finset.univ) (fun r _ => hh r)
-
-lemma colorL1Distance_mul_bound {m : ℕ} {p g f : Fin m → UnitAddCircle → ℝ}
-    (hcp : ∀ r, Continuous (p r)) (hcg : ∀ r, Continuous (g r))
-    (hcf : ∀ r, Continuous (f r)) {M : ℝ} (hM : ∀ r z, |f r z| ≤ M) :
-    colorL1Distance (fun r z => p r z*f r z) (fun r z => g r z*f r z) ≤
-      M*colorL1Distance p g := by
-  have hh (r : Fin m) : (∫ z, |p r z*f r z-g r z*f r z| ∂phaseHaar) ≤
-      M*(∫ z, |p r z-g r z| ∂phaseHaar) := by
-    have hi := integral_mono
-      (continuous_circle_integrable ((((hcp r).mul (hcf r)).sub ((hcg r).mul (hcf r))).abs))
-      (continuous_circle_integrable (continuous_const.mul (((hcp r).sub (hcg r)).abs)))
-      (fun z => by
-        change |p r z*f r z-g r z*f r z| ≤ M*|p r z-g r z|
-        rw [← sub_mul,abs_mul,mul_comm M]
-        exact mul_le_mul_of_nonneg_left (hM r z) (abs_nonneg _))
-    erw [integral_const_mul] at hi
-    exact hi
-  simpa only [colorL1Distance,Finset.mul_sum] using
-    Finset.sum_le_sum (s := Finset.univ) (fun r _ => hh r)
-
-/-- The geometric amplification is finite and fixed before choosing any anchor
-accuracy, even when the block length is very large. -/
-lemma finite_error_propagation {E : ℕ → ℝ} {M t : ℝ} (hM : 1 ≤ M) (ht : 0 ≤ t)
-    (h0 : E 0 ≤ t) (hstep : ∀ i, E (i+1) ≤ M*E i+t) (n : ℕ) :
-    E n ≤ ((n:ℝ)+1)*M^n*t := by
-  induction n with
-  | zero => simpa using h0
-  | succ n ih =>
-    have hMn : 1 ≤ M^(n+1) := one_le_pow₀ hM
-    have hM0 : 0 ≤ M := le_trans (by norm_num) hM
-    have hMul := mul_le_mul_of_nonneg_left ih hM0
-    have htn := mul_le_mul_of_nonneg_right hMn ht
-    have heq : M*(((n:ℝ)+1)*M^n*t) = ((n:ℝ)+1)*M^(n+1)*t := by
-      rw [pow_succ]; ring
-    rw [heq] at hMul
-    have hs := hstep n
-    push_cast
-    nlinarith
 
 end ThreeTorus
 end
