@@ -24,12 +24,17 @@ cat > "$T/bin/gh" <<'EOF'
 #!/usr/bin/env bash
 if [ "$1" = "api" ] && [ "$2" = "user" ]; then echo tester; exit 0; fi
 if [[ "$1 $2 $3 $4" == "api -X GET repos/lefttosolve2/open-math-agents/pulls" ]]; then
+  if [[ " $* " == *" state=closed "* ]]; then
+    jq -n --arg sha "${CLOSED_PR_TIP:-unrelated}" --arg state "${CLOSED_PR_STATE:-closed}" \
+      '[[{head:{sha:$sha},html_url:"https://github.com/x/y/pull/4242",merged_at:(if $state=="merged" then "2026-11-30" else null end)}]]' | jq -r "${!#}"
+    exit 0
+  fi
   if [ -n "${EXISTING_PR_TIP:-}" ]; then printf '4242\t%s\n' "$EXISTING_PR_TIP"; fi
   exit 0
 fi
 if [[ "$1 $2" == "api repos/lefttosolve2/open-math-agents/pulls/4242/files?per_page=2" ]]; then
   if [ -n "${RACED_TIP:-}" ]; then git --git-dir="$FORK_FIXTURE" update-ref refs/heads/oma/length-test "$RACED_TIP"; fi
-  echo proofs/length-test.lean; exit 0
+  echo "${EXISTING_PR_FILE:-proofs/length-test.lean}"; exit 0
 fi
 if [[ "$1 $2" == "api graphql" ]]; then
   [[ " $* " == *" owner=lefttosolve2 "* && " $* " == *" name=open-math-agents "* ]] || exit 1
@@ -50,7 +55,11 @@ if [[ "$1 $2" == "api graphql" ]]; then
   else exit 1; fi
   exit $?
 fi
-if [ "$1" = "pr" ] && [ "$2" = "create" ]; then printf '%s\n' "$@" > "$GH_LOG"; echo "https://github.com/x/y/pull/1"; exit 0; fi
+if [ "$1" = "pr" ] && [ "$2" = "create" ]; then
+  printf '%s\n' "$@" > "$GH_LOG"
+  if [[ ${CREATE_TIMEOUT:-} == 1 ]]; then echo 'HTTP 502' >&2; exit 1; fi
+  echo "https://github.com/x/y/pull/1"; exit 0
+fi
 exit 1
 EOF
 cat > "$T/bin/stubcheck" <<'EOF'
@@ -109,6 +118,50 @@ check "submit: pushed a branch with exactly that file" '[ "$(git --git-dir="$T/o
 check "submit: stray files not committed" 'git --git-dir="$T/origin.git" show --name-only --format= "$BR" >/dev/null && ! git --git-dir="$T/origin.git" show --name-only --format= "$BR" | grep -q stray.txt'
 check "submit: releases as submitted" 'grep -q "\"reason\": \"submitted\"" "$MOCK_LOG"'
 check "submit: lease forgotten" '[ ! -f .oma/leases/$PID ]'
+
+# The branch was pushed. The PR creation response was lost before the client
+# could tell whether GitHub created it. Retry both outcomes on the same head.
+for outcome in created missing closed merged edited; do
+  id="retry-$outcome"; file="proofs/$id.lean"; branch="refs/heads/oma/$id"
+  if [[ $outcome == missing ]]; then mkdir -p statements; file="statements/$id.lean"; fi
+  printf 'theorem retry : True := trivial\n' > "$file"
+  blob=$(git hash-object "$file")
+  caller=$(git branch --show-current)
+  echo 22222222-2222-2222-2222-222222222222 > ".oma/leases/$id"
+  OUT=$(CREATE_TIMEOUT=1 tools/oma.sh submit "$id" 2>&1); RC=$?
+  tip=$(git --git-dir="$T/origin.git" rev-parse "$branch")
+  check "submit ($outcome): the timeout leaves a pushed candidate and active lease" \
+    '[[ $RC != 0 && "$OUT" == *"HTTP 502"* && -f ".oma/leases/$id" && $(git hash-object "$file") == "$blob" && $(git --git-dir="$T/origin.git" rev-parse "$tip:$file") == "$blob" ]]'
+  index=$(git write-tree)
+  : > "$GH_LOG"
+  if [[ $outcome == created ]]; then
+    OUT=$(EXISTING_PR_TIP="$tip" EXISTING_PR_FILE="$file" tools/oma.sh submit "$id" 2>&1); RC=$?
+    check "submit: recognizes the already-open PR without another create" '[[ $RC == 0 && "$OUT" == *"/pull/4242"* && ! -s "$GH_LOG" ]]'
+  elif [[ $outcome == closed || $outcome == merged ]]; then
+    OUT=$(CLOSED_PR_TIP="$tip" CLOSED_PR_STATE="$outcome" tools/oma.sh submit "$id" 2>&1); RC=$?
+    check "submit ($outcome): reports the terminal PR without creating another" '[[ "$OUT" == *"/pull/4242"* && ! -s "$GH_LOG" ]]'
+    if [[ $outcome == closed ]]; then
+      check "submit: a closed, unmerged PR keeps its candidate and lease" '[[ $RC != 0 && -f ".oma/leases/$id" && $(git hash-object "$file") == "$blob" ]]'
+      git checkout -q "$caller"; continue
+    fi
+    check "submit: a merged PR completes the submission" '[[ $RC == 0 ]]'
+  elif [[ $outcome == edited ]]; then
+    echo '-- amended after timeout' >> "$file"; blob=$(git hash-object "$file")
+    printf '#!/bin/sh\nexit 1\n' > .git/hooks/pre-push; chmod +x .git/hooks/pre-push
+    OUT=$(EXISTING_PR_TIP="$tip" EXISTING_PR_FILE="$file" tools/oma.sh submit "$id" 2>&1); RC=$?
+    check "submit: an interrupted update keeps the edit and the old remote head" '[[ $RC != 0 && $(git hash-object "$file") == "$blob" && $(git --git-dir="$T/origin.git" rev-parse "$branch") == "$tip" ]]'
+    rm .git/hooks/pre-push
+    OUT=$(EXISTING_PR_TIP="$tip" EXISTING_PR_FILE="$file" tools/oma.sh submit "$id" 2>&1); RC=$?
+    check "submit: sends the edited, rechecked file to the open PR" '[[ $RC == 0 && "$OUT" == *"/pull/4242"* && ! -s "$GH_LOG" && $(git --git-dir="$T/origin.git" rev-parse "$branch^") == "$tip" && $(git --git-dir="$T/origin.git" rev-parse "$branch:$file") == "$blob" ]]'
+    git checkout -q "$caller"; continue
+  else
+    OUT=$(tools/oma.sh submit "$id" 2>&1); RC=$?
+    check "submit: opens the missing PR from the existing head" '[[ $RC == 0 ]] && grep -qx "$id" "$GH_LOG"'
+  fi
+  check "submit ($outcome): retry keeps the head and file, then releases the lease" \
+    '[[ $(git --git-dir="$T/origin.git" rev-parse "$branch") == "$tip" && ! -f ".oma/leases/$id" && $(git hash-object "$file") == "$blob" && $(git symbolic-ref HEAD) == "$branch" && $(git write-tree) == "$index" ]]'
+  git checkout -q "$caller"
+done
 
 tools/oma.sh next --problem $PID >/dev/null 2>&1
 OUT="$(tools/oma.sh reduce $PID 2>&1)"
