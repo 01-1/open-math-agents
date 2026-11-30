@@ -99,14 +99,18 @@ prerequisite_of() {  # the file a proof of $PID waits for: its step's reduction,
   if [[ $PID =~ ^(.+\.R[0-9]{1,2})\.H[1-4]$ ]]; then echo "reductions/${BASH_REMATCH[1]}.lean"; else echo "statements/$PID.lean"; fi
 }
 filed_before_prerequisite() {  # trusted: the prerequisite is missing on main now, or reached main after the PR was opened
-  local created added
+  # One API answer decides both (no git here: base is shared by the slots, and its FETCH_HEAD can be another slot's
+  # fetch, which closed two good pull requests on 30 Nov). Any doubt (an error, an odd answer) leaves the PR open.
+  local created added n
   [[ $FPATH =~ ^proofs/ ]] || return 1
   PREREQ=$(prerequisite_of)
-  git -C base fetch -q --depth 1 origin main 2>/dev/null || return 1
-  git -C base cat-file -e "FETCH_HEAD:$PREREQ" 2>/dev/null || return 0
   created=$(jq -r '.created_at // empty' pr.json)
-  added=$(gh api "repos/$REPO/commits?sha=main&path=$PREREQ&per_page=100" --jq 'last | .commit.committer.date // empty' 2>/dev/null) || return 1
-  [[ $created =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$ && $added =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$ && $created < $added ]]
+  [[ $created =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$ ]] || return 1
+  read -r n added < <(gh api "repos/$REPO/commits?sha=main&path=$PREREQ&per_page=100" \
+    --jq 'if type == "array" then "\(length) \(if length > 0 then last.commit.committer.date else "-" end)" else empty end' 2>/dev/null) || return 1
+  [[ $n =~ ^[0-9]+$ ]] || return 1
+  (( n == 0 )) && return 0
+  [[ $added =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$ && $created < $added ]]
 }
 if jq -e --arg l "$PREFILED_LABEL" '(.labels // []) | map(.name) | index($l) != null' pr.json >/dev/null 2>&1; then
   PREFILED=1; [[ $FPATH =~ ^proofs/ ]] && PREREQ=$(prerequisite_of)

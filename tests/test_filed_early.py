@@ -74,7 +74,11 @@ class FiledEarlyTest(unittest.TestCase):
         pr = {"number": 7, "state": "open", "base": {"ref": "main"}, "head": {"sha": head}, "changed_files": 1,
               "created_at": created, "draft": False, "labels": [{"name": n} for n in labels]}
         (self.root / "pr.json").write_text(json.dumps(pr))
-        (self.root / "added").write_text(added + "\n")
+        # the commits API answer for the prerequisite, as verdict_one.sh's --jq prints it: "<count> <oldest date>"
+        prereq = (f"reductions/{pid.rsplit('.', 1)[0]}.lean" if ".R" in pid and pid.rsplit(".", 1)[1].startswith("H")
+                  else f"statements/{pid}.lean")
+        present = subprocess.run(["git", "-C", str(self.source), "cat-file", "-e", f"main:{prereq}"]).returncode == 0
+        (self.root / "added").write_text(f"1 {added}\n" if present else "0 -\n")
         log = self.root / "gh.log"
         log.write_text("")
         for name in ("reason.txt", "decision.txt"):
@@ -127,6 +131,12 @@ class FiledEarlyTest(unittest.TestCase):
         out, calls, reason = self.run_verdict("mo-4", "rejected", "does not compile")
         self.assert_open(calls)
         self.assertEqual(reason, "does not compile\n")
+
+    def test_api_failure_leaves_it_open(self):
+        (self.bin / "gh").write_text(GH.replace('"api repos/example/test/commits?"*) cat "$ADDED_AT" ;;',
+                                                '"api repos/example/test/commits?"*) exit 1 ;;'))
+        out, calls, reason = self.run_verdict("mo-6", "rejected", MISSING_STATEMENT.format(id="mo-6"))
+        self.assert_open(calls)
 
     def test_label_keeps_a_new_head_closed(self):
         out, calls, reason = self.run_verdict("mo-5", "accepted", "kernel accepted", labels=("filed-early",))
