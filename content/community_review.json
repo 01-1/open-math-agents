@@ -149,6 +149,21 @@
     "mbilenko03"
    ],
    "issue": 100976
+  },
+  "mo-157475": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://mathoverflow.net/questions/157475",
+    "https://github.com/lefttosolve2/open-math-agents/issues/101616"
+   ],
+   "reason": "Community review (issue 101616): **The claim was already proved on the question page.** MathOverflow 157475 (2014-02-13), \"Prove that there exists n ∈ ℕ such that f^(n) has at least n+1 zeros on (−1,1)\": the asker writes \"I have already post this exercice in Mathematics Stack Exchange and I have succeed to prove it with the following lemma: … Z((fP)^{(n+d)}) ≥ Z(f^{(n)}) + d\", and asks for a more conceptual explanation. John Monroe's answer (2015-08-18, answer 215095) posts a reworked version of that proof. The statement's own docstring says so: \"(An oral exercise of ENS Paris, 2011; the asker has a proof and asks for a more conceptual one.)\" **The accepted proof follows those arguments.** `proofs/mo-157475.lean`, header: \"The linear-factor Rolle argument is due to Julien and David E. Speyer. The choice of two separated peaks by division is from John Monroe's answer. https://mathoverflow.net/questions/157475\". `statements/mo-157475.lean` states exactly the exercise (∃ n and n+1 zeros of `iteratedDeriv n f` in (−1,1)), not the open request for a conceptual explanation. So the formal statement is a known exercise with published proofs on the question page itself; the outcome should be **known**, not an open problem…",
+   "reporter": "ThomasRbr",
+   "confirmed_by": [
+    "RoaringRagnar",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 101616
   }
  },
  "checked": {}
