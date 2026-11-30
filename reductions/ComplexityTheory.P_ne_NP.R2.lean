@@ -1,5 +1,7 @@
 import FormalConjectures.Millennium.PvsNP
 
+-- Credit: @NotoriousPyro
+
 /-!
 A streaming approach to the separation of P from NP via succinct truth tables.
 
@@ -46,11 +48,11 @@ def H2 : Prop :=
       (initialBits.foldl (fun s b => step (s, b)) (init (List.replicate n false))).length ≤
           (n + 1) ^ k + k) ∧
       ∀ (n : ℕ) (table : List Bool), table.length = 2 ^ n →
-        out (table.foldl (fun s b => step (s, b)) (init (List.replicate n false))) = true ↔
+        (out (table.foldl (fun s b => step (s, b)) (init (List.replicate n false))) = true ↔
           ∃ code : List Bool, code.length ≤ (n + 1) ^ 4 ∧
             ∀ addr : List Bool, addr.length = n →
               eval (code, addr) =
-                (table[addr.foldl (fun j b => 2 * j + cond b 1 0) 0]?).getD false
+                (table[addr.foldl (fun j b => 2 * j + cond b 1 0) 0]?).getD false)
 
 /-- For some polynomial-time evaluator, recognizing the short-code truth tables
 requires more than polynomial-size state or polynomial-time updates. -/
@@ -63,11 +65,11 @@ def H3 : Prop :=
       (initialBits.foldl (fun s b => step (s, b)) (init (List.replicate n false))).length ≤
           (n + 1) ^ k + k) ∧
       ∀ (n : ℕ) (table : List Bool), table.length = 2 ^ n →
-        out (table.foldl (fun s b => step (s, b)) (init (List.replicate n false))) = true ↔
+        (out (table.foldl (fun s b => step (s, b)) (init (List.replicate n false))) = true ↔
           ∃ code : List Bool, code.length ≤ (n + 1) ^ 4 ∧
             ∀ addr : List Bool, addr.length = n →
               eval (code, addr) =
-                (table[addr.foldl (fun j b => 2 * j + cond b 1 0) 0]?).getD false)
+                (table[addr.foldl (fun j b => 2 * j + cond b 1 0) 0]?).getD false))
 
 theorem main : H1 → H2 → H3 → type_of% @ComplexityTheory.P_ne_NP := by
   rintro search streaming ⟨eval, evalTime, impossible⟩ same
