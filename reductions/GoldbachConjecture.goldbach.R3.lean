@@ -19,10 +19,12 @@ Splitting the fibres of `q = p^k` at `p ≤ N^{1/3}` and using Chebyshev's `θ(x
 gives `P(N) ≤ (N^{1/3}/2+1) log N + log 4 · √N`; the elementary bound `log N ≤ 2 N^{1/6}`
 then yields `bad(N) ≤ (3/10)N` for `N > 50000`.
 
-* `H1` is the single open input: `T(N) > (3/10)N` for every even `N > 50000`.  It is weaker
-  than the two divisor estimates of R2 (whose `H2` and `H3` already imply `T(N) ≥ 0.3N`),
-  and it follows asymptotically from Gou-Wang-Xu (arXiv 2611.18825) under GRH (now a theorem,
-  Alpoge/Claude, arXiv 2611.29811) together with the Ratios Conjecture `RC_D(ω_D)`.
+* `H1` is the single open input: `T(N) > (3/10)N` for every even `N > 50000`.  It is a weaker
+  quantitative demand than the R2 route: the weighted prime count of R2 is a sub-sum of `T`,
+  and R2's `H2` and `H3` were designed to give it a lower bound of `0.3N`.  Asymptotically,
+  `T(N) = N * S(N) + O(N^{1-omega+eps})` is Theorem 1.1 of Gou-Wang-Xu (arXiv 2611.18825),
+  conditional on GRH for Dirichlet L-functions and on the Ratios Conjecture `RC_D(omega_D)`;
+  both inputs remain open.
 * `H2` is the finite check up to `50000`, already proved by `GoldbachConjecture.goldbach.R2.H1`.
 -/
 
