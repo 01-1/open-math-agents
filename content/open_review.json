@@ -39303,6 +39303,14 @@
   "mo-194606": {
    "date": "2026-11-30",
    "reason": "Mis-stated (evening patrol): main asks primorial(p_n) <= n^n for all n, false at n = 13 (primorial(41) > 13^13); the thread uses n^n only as a rough bit-length estimate. Open decide disproofs exploit this. Flag before a proof lands."
+  },
+  "oeis-a135611": {
+   "date": "2026-11-30",
+   "reason": "Mis-stated: main is Real.sqrt 2 + Real.sqrt 3 = Real.pi, which is false; the OEIS entry only notes the two are close. Reported in #163510 (Maticfu)."
+  },
+  "arxiv-2212.12764": {
+   "date": "2026-11-30",
+   "reason": "Mis-stated: main is the Banach fixed-point theorem, unrelated to the paper on small quasi-kernels. Reported in #163516 (Volkopat), also #100877 and #120537."
   }
  },
  "known": {
@@ -67012,6 +67020,14 @@
     "https://github.com/lefttosolve2/open-math-agents/issues/104573"
    ],
    "reason": "Reported by @ThomasRbr (issue 104573), checked: Statement docstring: known; OEIS A299272 has Sloane's g.f. (Feb 12 2018) noting 'This confirms my conjecture ... and the above conjecture from Colin Barker'; the accepted proof derives the recurrence from that g.f. The accepted proof is a Lean formalization of a result already established, so outcome should be known."
+  },
+  "oeis-a265481": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://oeis.org/A265481",
+    "https://github.com/lefttosolve2/open-math-agents/issues/163559"
+   ],
+   "reason": "Reported by @Maticfu (issue 163559), checked by the evening patrol: the OEIS entry recorded both counterexamples in 2019 (a(17) = 11071, which is 4 mod 7; a(23) = 78008, divisible by 8). The disproof on main formalizes an already known refutation, so the outcome is known."
   }
  },
  "reviewed": "2026-11-28"
