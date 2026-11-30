@@ -134,6 +134,7 @@ source "$ROOT/base/tools/merger_handoff.sh" || exit 1
 source "$ROOT/base/tools/merger_step_read.sh" || exit 1
 source "$ROOT/base/tools/merger_order.sh" || exit 1
 source "$ROOT/base/tools/merger_pick.sh" || exit 1
+source "$ROOT/base/tools/merger_batch_dispatch.sh" || exit 1
 ORDER_DIR=""; ORDER_ROWS="$ROOT/review-rows"
 ORDER_SEQ=0; ORDER_ADMIT_AFTER=0; LAST_ORDER_RETRY=0
 prepare_merger_order || echo "merger: review journal unavailable, will retry before admitting work" >&2
@@ -298,8 +299,13 @@ budget() {  # never let the repository run dry: other jobs (checks, deploys) nee
       # traffic to the first few workers can keep the queue at two workers.
       # Use ordinary budget pacing until a sample shows baseline occupancy.
       local occupied="" warm_key="$generation.$TRIAL_END.$until"
-      if [[ -s "$ROOT/busy" ]] && read -r occupied < "$ROOT/busy" &&
-          [[ "$occupied" =~ ^[1-9][0-9]*$ ]]; then
+      # Slots that stopped only to refresh their copy (a tools/ change, or their age) still count: after each
+      # tools/ push the pool fell from ~46 to ~7 busy slots, the cap dropped to SLOTS, and slots above it could not
+      # even start their refresh, so the pool took 10-12 minutes to recover (30 Nov). See resyncing_slots.
+      if [[ -s "$ROOT/busy" ]] && read -r occupied < "$ROOT/busy" && [[ "$occupied" =~ ^[0-9]+$ ]]; then
+        occupied=$(( occupied + $(resync_occupancy "$ROOT/resyncing" "$NOWB") ))
+      fi
+      if [[ "$occupied" =~ ^[1-9][0-9]*$ ]]; then
         if (( occupied >= SLOTS )); then
           measured=$(( occupied < TARGET_SLOTS ? occupied : TARGET_SLOTS ))
           CAP=$TARGET_SLOTS
@@ -351,7 +357,7 @@ refresh() {  # main moved on (merges): pull it; each verdict slot's copy is sync
     fi
   ) 7> "$ROOT/base.lock"
   BASE_REV=$(git -C "$ROOT/base" rev-parse HEAD 2>/dev/null || date +%s%N)
-  TOOLS_REV=$(git -C "$ROOT/base" rev-parse HEAD:tools 2>/dev/null || echo "$BASE_REV")
+  TOOLS_REV=$(review_tools_rev "$ROOT/base" || git -C "$ROOT/base" rev-parse HEAD:tools 2>/dev/null || echo "$BASE_REV")
   use_reviewed_checkout_revision
   load_held_batch_rows
 }
@@ -539,10 +545,7 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
   elif [ "$MODE" = batch ]; then
     # a batch checker verdict, read from a trusted batch-check run by tools/batch_verdicts.sh (attempt 3: never re-run)
     if [ ! -s "$ROOT/batch/$ID/verdict.json" ]; then
-      # On a fresh runner the saved row can arrive before its trusted artifact.
-      # Let the ordinary batch poll hydrate the artifact and submit the row again.
-      rm -f "$ROOT/done/$ID.$ATT"
-      if [[ -n ${ORDER_ROW:-} ]]; then ORDER_RETRY=1; fi
+      missing_batch_verdict "$ID" "$SHA" "$ATT" "$URL" "$TITLE"   # tools/merger_order.sh: retry, acknowledge or release
       return 0
     fi
     cp -r "$ROOT/batch/$ID" "$W/artifact" || return 1
@@ -628,6 +631,9 @@ fi
 SZ=$(du -sm "$ROOT/base" 2>/dev/null | cut -f1); SZ=$(( ${SZ:-500} + 20 ))
 HAVE=$(ls -d "$ROOT"/base_* 2>/dev/null | wc -l); FREE=$(review_disk_free) || FREE=""
 MAXS=$(( (${FREE:-0} + HAVE * SZ - 3072) / SZ )); [ "$MAXS" -lt 1 ] && MAXS=1
+# Sparse slot copies leave proofs/ out: count them at their real size (see review_slot_budget).
+SPARSE_MAXS=$(review_slot_budget "$ROOT/base" "${FREE:-0}" "$SZ") && (( SPARSE_MAXS > MAXS )) && {
+  echo "merger: disk for $SPARSE_MAXS sparse slots (full-copy estimate $MAXS)"; MAXS=$SPARSE_MAXS; }
 [ "$SLOTS" -gt "$MAXS" ] && { echo "merger: disk for $MAXS slots only (copy of main ${SZ} MB, ${FREE} MB free)"; SLOTS=$MAXS; }
 echo "merger: $SLOTS slots"
 LLID="$$-$(date +%s%N)"; echo "$LLID" > "$ROOT/ledger_loop.id"; bash "$ROOT/base/tools/ledger_post.sh" loop "$LLID" & LLOOP=$!
@@ -704,7 +710,7 @@ fast_poll() {
 }
 slow_poll() {
   local LAST_WRITER_RECEIPTS=0
-  local LAST_SCAN=0 LAST_BATCH=0 LAST_OLD=0 OLDJOBS=1 LAST_CREDIT=0 LAST_SUCC=0 SUCC_N="" LAST_LAT=0 LAT="" LATS="" LATC="" REQ_SHA="" CPID="" NOW REM B LAST_PROP=0 LAST_BACKLOG_COPY=0
+  local LAST_SCAN=0 LAST_BATCH=0 LAST_OLD=0 OLDJOBS=1 LAST_CREDIT=0 LAST_SUCC=0 LAST_DEPLOY=0 LAST_BCHK=0 DEP="" DCH=0 N="" P="" SUCC_N="" LAST_LAT=0 LAT="" LATS="" LATC="" REQ_SHA="" CPID="" NOW REM B LAST_PROP=0 LAST_BACKLOG_COPY=0 LAST_REDO=0
   while [ "$(date -u +%s)" -lt "$END" ]; do
     NOW=$(date -u +%s)
     if [ $(( NOW - LAST_SCAN )) -ge 600 ]; then LAST_SCAN=$NOW; scan 10800 | spool; fi
@@ -736,6 +742,32 @@ slow_poll() {
           && echo "merger: successor requested ($(( (END - NOW) / 60 )) min left)" || echo "merger: successor request refused"
       fi
     fi
+    # The deploy: this merger pushes with GITHUB_TOKEN, and such pushes do not trigger push workflows, so merged
+    # statements reach the site only with the next human push (none from 23:02 to 00:45 on 29-30 November: 107 statement
+    # merges undeployed) and deploy-cloudflare's schedule fired once in its first 6 hours (00:46, 30 Nov). Every hour
+    # (30 Nov: each deploy re-imports the whole D1 catalogue, and Cloudflare costs rose), when statements/, data/ or
+    # content/ changed on main since the last deploy started and no deploy is queued or running, ask for one (a run queued over 2 h ago is
+    # ignored: a dispatched run of 29 Nov, 18:44, stayed "queued" with no job all night without holding the group).
+    if [ -n "${GITHUB_RUN_ID:-}" ] && [ $(( NOW - LAST_DEPLOY )) -ge 3600 ]; then
+      LAST_DEPLOY=$NOW
+      DEP=$(GH_TOKEN="$GH_TOKEN_BASE" timeout 60 "$GH_BIN" api "repos/$REPO/actions/workflows/deploy-cloudflare.yml/runs?per_page=20" \
+        --jq '(if any(.workflow_runs[]; .status != "completed" and (.created_at | fromdateiso8601) > now - 7200) then "busy" else ([.workflow_runs[] | select(.conclusion == "success") | .created_at] | first // "none") end)' 2>/dev/null) || DEP=""
+      if [[ "$DEP" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T ]]; then
+        DCH=0
+        for P in statements data content; do
+          N=$(GH_TOKEN="$GH_TOKEN_BASE" timeout 60 "$GH_BIN" api "repos/$REPO/commits?sha=main&path=$P&since=$DEP&per_page=1" --jq 'length' 2>/dev/null)
+          [[ "$N" =~ ^[1-9] ]] && { DCH=1; break; }
+        done
+        [ "$DCH" = 1 ] && { GH_TOKEN="$GH_TOKEN_BASE" timeout 60 "$GH_BIN" api -X POST "repos/$REPO/actions/workflows/deploy-cloudflare.yml/dispatches" -f ref=main >/dev/null 2>&1 \
+          && echo "merger: deploy requested (catalogue changed since $DEP)" || echo "merger: deploy request refused"; }
+      fi
+    fi
+    # The batch checker: its schedule is dropped under load (no run 02:53-07:45 UTC on 30 Nov), and it alone answers
+    # PRs whose check-proof run never happened. Every 5 minutes, one read; a dispatch only when none is queued or
+    # running and the last one started over 30 minutes ago (tools/merger_batch_dispatch.sh).
+    if [ -n "${GITHUB_RUN_ID:-}" ] && [ $(( NOW - LAST_BCHK )) -ge 300 ]; then
+      LAST_BCHK=$NOW; request_batch_check "$NOW" | tee -a "$ROOT/vlog.txt"
+    fi
     if [ -f base/tools/batch_verdicts.sh ] && [ $(( NOW - LAST_BATCH )) -ge 90 ]; then
       # three hours back even after a hand-over: a queue lost with the previous merger is found again (cheaply: verdicts
       # of pull requests merged or closed since are dropped without an API call)
@@ -753,6 +785,8 @@ slow_poll() {
       REQ_SHA=$(sha1sum base/tools/requeue.tsv | cut -d' ' -f1); grep -v '^#' base/tools/requeue.tsv | spool
       echo "merger: requeued $(grep -vc '^#' base/tools/requeue.tsv) runs"
     fi
+    # heads listed in base/.github/merger-redo.tsv: their verdict is given again, once (tools/merger_order.sh)
+    if [ -s base/.github/merger-redo.tsv ] && [ $(( NOW - LAST_REDO )) -ge 60 ]; then LAST_REDO=$NOW; release_redo_heads "$NOW"; fi
     if (( NOW - LAST_WRITER_RECEIPTS >= 120 )) &&
        [[ -r "$ROOT/base/.github/merger-writer-receipts" || -s "$ROOT/writer-receipt.cursor" ]]; then
       LAST_WRITER_RECEIPTS=$NOW
@@ -771,11 +805,19 @@ slow_poll() {
     # community problem proposals (tools/proposal_vote.py) and review reports (tools/review_vote.py): the tallies run here every 30 minutes, because the separate
     # proposals.yml schedule waits behind the proof checks in the runner queue and its scheduled runs were never started
     # (29 Nov). Same trusted rules: it reads the proposed file through the API and never runs pull request code.
+    # Physics proposals and physics review reports too when the job has PHYSICS_PROPOSALS=1 (backlog.yml passes the
+    # repository variable): without it, the 30 Nov physics proposals waited for proposals.yml's rare runs.
+    # Review reports run first, with their own time limit (30 Nov: one `timeout 900` for all three cut review_vote.py
+    # every pass, and its block-buffered output was lost with it). review_vote stops by itself after MAX_SECONDS and
+    # reads reports that can be decided now first. `-u` because -I ignores PYTHONUNBUFFERED; `sed -u` for live lines.
+    # 1260 + 300 s stays under the 30-minute interval (review_vote is time-bound: ~60 recordings per 840 s); flock -n skips a pass while the previous one still runs.
     if [ -n "${GITHUB_RUN_ID:-}" ] && [ -f "$ROOT/base/tools/proposal_vote.py" ] && [ $(( NOW - LAST_PROP )) -ge 1800 ]; then
       LAST_PROP=$NOW
-      ( GH_TOKEN="$GH_TOKEN_BASE" REPO="$REPO" timeout 900 flock -n "$ROOT/proposals.lock" sh -c '
-          python3 -I "$0/base/tools/proposal_vote.py" 2>&1 | sed "s/^/proposals: /"
-          [ -f "$0/base/tools/review_vote.py" ] && python3 -I "$0/base/tools/review_vote.py" 2>&1 | sed "s/^/reviews: /"' "$ROOT" ) &
+      ( GH_TOKEN="$GH_TOKEN_BASE" REPO="$REPO" PYTHONUNBUFFERED=1 timeout 1560 flock -n "$ROOT/proposals.lock" sh -c '
+          [ -f "$0/base/tools/review_vote.py" ] && REVIEW_VOTE_STATE="$0/review_vote_state.json" MAX_SECONDS=1200 timeout 1260 python3 -I -u "$0/base/tools/review_vote.py" 2>&1 | sed -u "s/^/reviews: /"
+          timeout 300 sh -c '"'"'
+            python3 -I -u "$0/base/tools/proposal_vote.py" 2>&1 | sed -u "s/^/proposals: /"
+            [ "${PHYSICS_PROPOSALS:-}" = 1 ] && [ -f "$0/base/tools/physics_review_vote.py" ] && python3 -I -u "$0/base/tools/physics_review_vote.py" 2>&1 | sed -u "s/^/physics reviews: /"'"'"' "$0"' "$ROOT" ) &
     fi
     # backlog: only when no pass is running and with budget to spare for the verdicts; every 15 minutes while the
     # verdict queue is empty, and at least once an hour otherwise (29 Nov: the queue never empties at ~14,000 pull
@@ -788,7 +830,8 @@ slow_poll() {
       if ( flock -w 300 7 && rm -rf "$B" && review_disk_fits "$SZ" &&
             mkdir -p "$B" && cp -a "$ROOT/base" "$B/base" ) 7> "$ROOT/base.lock"; then
         LAST_BACKLOG=$NOW
-        ( cd "$B" && LANES=1 BACKLOG_MIN_BUDGET=800 timeout 3000 bash "$B/base/tools/backlog_pass.sh" 2>&1 | grep -E "merged|batch|done:|budget" | sed 's/^/backlog: /' ) &
+        ( cd "$B" && LANES=1 BACKLOG_REUSE_BASE=1 BACKLOG_MIN_BUDGET=800 timeout 3000 bash "$B/base/tools/backlog_pass.sh" 2>&1 |
+          grep --line-buffered -E "merged|batch|done:|budget" | sed -u 's/^/backlog: /' | tee -a "$ROOT/merger_out.txt" ) &
         BPID=$!
       fi
     fi
@@ -859,6 +902,7 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
   LIVE_SLOT_LIMIT=$(( TARGET_SLOTS + HANDOFF_SLOTS ))
   HIGH_SLOT=$(( ${HIGH_SLOT:-0} > LIVE_SLOT_LIMIT ? HIGH_SLOT : LIVE_SLOT_LIMIT ))
   finish_slot_sync
+  reclaim_review_disk
   running_reviews
   NEW_CHECKOUT=0
   for (( i=1; i<=HIGH_SLOT; i++ )); do
@@ -875,6 +919,13 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
     ROW=${QL[$QI]}
     IFS=$'\t' read -r ID SHA ATT URL UPD CONC TITLE MODE <<< "$ROW"; QI=$((QI + 1))
     [ -e "done/$ID.$ATT" ] && continue
+    if [[ ! "$ID.$ATT" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]]; then
+      # A row whose id cannot name a turn or a done/ marker was never a real run (30 Nov: a GitHub 404 body glued
+      # to a batch row id). Deferring it paused every admission for 30 s, again and again, once it reached the
+      # head of the queue. It is dropped: a real head still in need of a verdict is found again by the scans.
+      echo "$(date -u +%H:%M:%S) queue: dropped a malformed row: $(printf '%s' "$ROW" | tr '\t' ' ' | cut -c1-160)" >> "$ROOT/merger_out.txt"
+      i=$(( i - 1 )); continue   # this slot takes the next row in the same pass
+    fi
     if (( PICKED_SETTLED )); then
       # An independent worker has delivered this exact PR and head. The old
       # run can retire even when its artifact is unavailable on a cold runner.
@@ -909,6 +960,7 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
   done
   BUSY=$RUNNING_REVIEWS
   echo "$BUSY" > "$ROOT/busy"
+  resyncing_slots > "$ROOT/resyncing.new" && mv "$ROOT/resyncing.new" "$ROOT/resyncing"
   if (( HANDOFF_LIMIT > 0 || WRITER_WAITING > 0 )) && (( NOW - ${LAST_HANDOFF_LOG:-0} >= 15 )); then
     LAST_HANDOFF_LOG=$NOW
     echo "$(date -u +%H:%M:%S) writer handoff: reviews $RUNNING_REVIEWS/$TARGET_SLOTS, waiting $WRITER_WAITING/$HANDOFF_LIMIT" >> "$ROOT/merger_out.txt"

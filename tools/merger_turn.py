@@ -131,18 +131,36 @@ def recover(root, now, active):
         if now - modified >= 120:
             eligible.append((modified, name, row))
 
-    # Repeated failures at the beginning of the directory can fill every sweep. Rotate the bounded
-    # retry allowance by last attempt; normal dispatch still sorts the spool.
-    attempts = 0
-    for _, name, row in sorted(eligible):
+    def respool(name, row):
         try:
             os.utime(directory / name, None)
         except FileNotFoundError:
-            continue
+            return False
         with tempfile.NamedTemporaryFile(dir=root / "spool", prefix=".retry-", delete=False) as staged:
             staged.write(row + b"\n")
         (root / "done" / name).unlink(missing_ok=True)
         os.replace(staged.name, root / "spool" / ("c." + Path(staged.name).name[1:]))
+        return True
+
+    # A saved batch row whose trusted verdict file has arrived since (a historical reload) goes back first and outside
+    # the allowance below, 64 per sweep at most: at 8 a minute, 2,000 waiting rows took longer to come round than a
+    # runner lives, and a cold runner has to reload the files again (30 Nov).
+    def hydrated(row):
+        fields = row.split(b"\t")
+        return (len(fields) == 8 and fields[7] == b"batch"
+                and re.fullmatch(rb"b[1-9][0-9]*-[0-9a-f]{12}(?:-r[1-9][0-9]*)?", fields[0]) is not None
+                and (root / "batch" / fields[0].decode("ascii") / "verdict.json").is_file())
+    ready = [item for item in sorted(eligible) if hydrated(item[2])][:64]
+    for _, name, row in ready:
+        respool(name, row)
+    sent = {name for _, name, _ in ready}
+
+    # Repeated failures at the beginning of the directory can fill every sweep. Rotate the bounded
+    # retry allowance by last attempt; normal dispatch still sorts the spool.
+    attempts = 0
+    for _, name, row in sorted(item for item in eligible if item[1] not in sent):
+        if not respool(name, row):
+            continue
         attempts += 1
         if attempts == 8:
             break
