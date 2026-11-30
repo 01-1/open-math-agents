@@ -5,24 +5,6 @@ namespace OMA.R_Erdos1052_erdos_1052_R2_H1_R3_H2_R2_H1_R2_H2_R2_H1_R1
 
 open scoped Classical
 
-def H1 : Prop := ∀ c : ℕ, ∃ A : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
-    let P := n.primeFactors.filter (fun q => q ≠ 2 ∧ n.factorization q = 1)
-    let R := n.primeFactors.filter (fun r => r ≠ 2 ∧ n.factorization r ≠ 1)
-    4 ≤ P.card → ∀ U : Finset ℕ, U ⊆ R → (∏ r ∈ U, r ^ n.factorization r) = c →
-      (∀ i ∈ U, ∀ j ∈ R \ U, i ^ n.factorization i ≤ j ^ n.factorization j) →
-      (R \ U).Nonempty → (∀ r ∈ R \ U, A < r ^ n.factorization r) →
-      let F := P.filter (fun q => 4 ∣ q+1 ∧ (ordCompl[2] (q+1) = 1 ∨ ordCompl[2] (q+1) ∈ P))
-      (F.filter (fun q => 32 ∣ q+1 ∧ ¬ Even ((q+1).factorization 2))).card ≤ A
-
-def H2 : Prop := ∀ c : ℕ, ∃ A : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
-    let P := n.primeFactors.filter (fun q => q ≠ 2 ∧ n.factorization q = 1)
-    let R := n.primeFactors.filter (fun r => r ≠ 2 ∧ n.factorization r ≠ 1)
-    4 ≤ P.card → ∀ U : Finset ℕ, U ⊆ R → (∏ r ∈ U, r ^ n.factorization r) = c →
-      (∀ i ∈ U, ∀ j ∈ R \ U, i ^ n.factorization i ≤ j ^ n.factorization j) →
-      (R \ U).Nonempty → (∀ r ∈ R \ U, A < r ^ n.factorization r) →
-      let F := P.filter (fun q => 4 ∣ q+1 ∧ (ordCompl[2] (q+1) = 1 ∨ ordCompl[2] (q+1) ∈ P))
-      3 ∈ R \ U → (F.filter (fun q => 32 ∣ q+1 ∧ Even ((q+1).factorization 2))).card ≤ A
-
 private theorem simpleProd {n : ℕ} (bal : (∏ p ∈ n.primeFactors, (1+p^n.factorization p)) = 2*n)
     {s : Finset ℕ} (hs : ∀ p ∈ s, p ∈ n.primeFactors ∧ n.factorization p=1) :
     (∏ p ∈ s,(p+1)) ∣ 2*n := by
@@ -93,6 +75,24 @@ private theorem count (n : ℕ) (hn : n≠0) (bal : (∏ p ∈ n.primeFactors, (
   · have hc : W = Q.image t := Finset.erase_eq_of_notMem hm
     rw [hc,hh] at hcount; omega
 
+def H1 : Prop := ∀ c : ℕ, ∃ A : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
+    let P := n.primeFactors.filter (fun q => q ≠ 2 ∧ n.factorization q = 1)
+    let R := n.primeFactors.filter (fun r => r ≠ 2 ∧ n.factorization r ≠ 1)
+    4 ≤ P.card → ∀ U : Finset ℕ, U ⊆ R → (∏ r ∈ U, r ^ n.factorization r) = c →
+      (∀ i ∈ U, ∀ j ∈ R \ U, i ^ n.factorization i ≤ j ^ n.factorization j) →
+      (R \ U).Nonempty → (∀ r ∈ R \ U, A < r ^ n.factorization r) →
+      let F := P.filter (fun q => 4 ∣ q+1 ∧ (ordCompl[2] (q+1) = 1 ∨ ordCompl[2] (q+1) ∈ P))
+      (F.filter (fun q => 32 ∣ q+1 ∧ ¬ Even ((q+1).factorization 2))).card ≤ A
+
+def H2 : Prop := ∀ c : ℕ, ∃ A : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
+    let P := n.primeFactors.filter (fun q => q ≠ 2 ∧ n.factorization q = 1)
+    let R := n.primeFactors.filter (fun r => r ≠ 2 ∧ n.factorization r ≠ 1)
+    4 ≤ P.card → ∀ U : Finset ℕ, U ⊆ R → (∏ r ∈ U, r ^ n.factorization r) = c →
+      (∀ i ∈ U, ∀ j ∈ R \ U, i ^ n.factorization i ≤ j ^ n.factorization j) →
+      (R \ U).Nonempty → (∀ r ∈ R \ U, A < r ^ n.factorization r) →
+      let F := P.filter (fun q => 4 ∣ q+1 ∧ (ordCompl[2] (q+1) = 1 ∨ ordCompl[2] (q+1) ∈ P))
+      3 ∈ R \ U → (F.filter (fun q => 32 ∣ q+1 ∧ Even ((q+1).factorization 2))).card ≤ A
+
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H1_R3_H2_R2_H1_R2_H2_R2.H1 := by
   classical
   intro h1 h2 c
@@ -122,7 +122,9 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H1_R3_H2_R2_H1_R2_H2_
     have parts (q) (hq : q∈Q) : ordCompl[2] (q+1)=1 ∨ (ordCompl[2] (q+1)∈n.primeFactors ∧ ordCompl[2] (q+1)≠2 ∧ n.factorization (ordCompl[2] (q+1))=1) := by
       have hm : q∈F := (Finset.mem_filter.mp hq).1
       exact (Finset.mem_filter.mp hm).2.2.imp_right (fun ht => Finset.mem_filter.mp ht)
-    have cb := count n hn.2.ne' (OMA.R_Erdos1052_erdos_1052_R1.prod_eq_two_mul hn) Q (fun q => ordCompl[2] (q+1)) (fun q => (q+1).factorization 2) units parts
+    have balance := (OMA.R_Erdos1052_erdos_1052_R2.sum_udiv_eq_prod hn.2.ne').symm.trans
+      (OMA.R_Erdos1052_erdos_1052_R2.sum_udiv_of_isUnitaryPerfect hn).2
+    have cb := count n hn.2.ne' balance Q (fun q => ordCompl[2] (q+1)) (fun q => (q+1).factorization 2) units parts
     by_cases v : n.factorization 3 ≤ 1
     · split at cb <;> omega
     have p3 : 3 ∈ R := by
