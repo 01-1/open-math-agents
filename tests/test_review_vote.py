@@ -166,6 +166,17 @@ class SkipUnchanged(Base):
         seen, _ = self.run_main([issue(9, labeled=False)], [issue(1), issue(2), issue(3)])
         self.assertEqual(seen, [9, 3, 2, 1])
 
+    def test_state_is_saved_during_the_pass(self):
+        """A pass killed by the job's time limit (no final save) still keeps the reports it read."""
+        def p(it):
+            if it["number"] == 30:
+                raise KeyboardInterrupt  # stands for the runner's cancellation
+        with mock.patch.object(rv, "SAVE_EVERY", 10), self.assertRaises(KeyboardInterrupt):
+            self.run_main([], [issue(n) for n in range(1, 41)], p)
+        self.assertEqual(len(self.saved()), 20)
+        seen, _ = self.run_main([], [issue(n) for n in range(1, 41)])
+        self.assertEqual(seen, list(range(21, 41)))  # the next pass skips the 20 saved ones
+
     def test_no_state_file_processes_everything(self):
         with mock.patch.object(rv, "STATE_PATH", ""):
             seen, _ = self.run_main([], [issue(1), issue(2)])

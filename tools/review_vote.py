@@ -51,6 +51,7 @@ STATE_PATH = os.environ.get("REVIEW_VOTE_STATE", "")
 REVISIT_HOURS = float(os.environ.get("REVISIT_HOURS", "6"))
 WRITE_GAP = float(os.environ.get("WRITE_GAP", "1.0"))
 MAX_WRITES = int(os.environ.get("MAX_WRITES", "200"))
+SAVE_EVERY = 25  # reports processed between two saves of the state
 
 
 class WriteBudget(Exception):
@@ -414,7 +415,7 @@ def main():
         return
     ids, _ = proposal_check.known_catalogue()
     reviewed = maintainer_reviewed()
-    wrote = 0
+    wrote = done = 0
     try:
         for it in found:
             try:
@@ -429,6 +430,9 @@ def main():
                 # updated_at as listed: if this pass wrote the tally, the next pass reads the report once more and
                 # finds nothing to change, after which it is skipped until someone touches it
                 state[str(it["number"])] = {"u": it["updated_at"], "t": pv.NOW.strftime("%Y-%m-%dT%H:%M:%SZ")}
+                done += 1
+                if done % SAVE_EVERY == 0:  # a pass cut by the job's time limit keeps what it read
+                    save_state(state)
     except WriteBudget:
         print(f"write budget of {MAX_WRITES} reached: the rest waits for the next pass")
     save_state(state)

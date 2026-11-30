@@ -28,6 +28,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -256,6 +257,31 @@ def process(num, kind="proposal"):
     return True
 
 
+def open_prs(phrase):
+    """Every open pull request with the phrase in its title, all pages (one page of 50 silently left the rest out once
+    more than 50 were open: 46 problem proposals on 30 Nov). A page that fails is retried, then the listing stops there
+    with a message: the pull requests left are taken by the next pass."""
+    q = urllib.parse.quote(f'repo:{REPO} is:pr is:open in:title "{phrase}"')
+    out, seen = [], set()
+    for page in range(1, 11):  # search answers at most 1,000 hits
+        items = None
+        for attempt in range(3):
+            try:
+                items = api(f"search/issues?q={q}&per_page=100&page={page}&sort=created&order=asc")["items"]
+                break
+            except Exception as e:  # secondary rate limit: wait, then retry
+                print(f"search {phrase!r} page {page}: {e}")
+                time.sleep(20 * (attempt + 1))
+        if items is None:
+            print(f"search {phrase!r}: stopped at page {page}, the rest waits for the next pass")
+            break
+        out += [i for i in items if i["number"] not in seen]
+        seen.update(i["number"] for i in items)
+        if len(items) < 100:
+            break
+    return out
+
+
 def main():
     merged = 0
     todo = []
@@ -263,9 +289,7 @@ def main():
     if PHYSICS:
         kinds.append(("physics proposal", "physics proposal:", "physics"))
     for phrase, prefix, kind in kinds:
-        q = f'repo:{REPO} is:pr is:open in:title "{phrase}"'
-        todo += [(it, kind) for it in api(f"search/issues?q={urllib.parse.quote(q)}&per_page=50")["items"]
-                 if it["title"].lower().startswith(prefix)]
+        todo += [(it, kind) for it in open_prs(phrase) if it["title"].lower().startswith(prefix)]
     for it, kind in todo:
         try:
             merged += bool(process(it["number"], kind))
