@@ -9,8 +9,10 @@ def SplitsCompletely (K : Type) [Field K] [NumberField K] (p : ℕ) : Prop :=
       (Fin (Module.finrank ℚ K) → ZMod p))
 
 -- Clearing a denominator coprime to p expresses the congruence at p.
+-- `x ≠ 0` excludes the degenerate case: `0` satisfies every such congruence but is not a
+-- root of unity, so the question concerns `x ∈ Kˣ`.
 theorem main :
-    ∀ (K : Type) [Field K] [NumberField K] (x : K),
+    ∀ (K : Type) [Field K] [NumberField K] (x : K), x ≠ 0 →
       (∀ p : ℕ, Nat.Prime p → SplitsCompletely K p →
         ∀ n : ℕ, 0 < n →
           ∃ a : integralClosure ℤ K, ∃ d : ℕ, ¬ p ∣ d ∧
