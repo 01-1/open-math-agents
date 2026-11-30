@@ -98,25 +98,42 @@ PREFILED_LABEL=filed-early PREFILED=0 PREREQ=""
 prerequisite_of() {  # the file a proof of $PID waits for: its step's reduction, or its statement
   if [[ $PID =~ ^(.+\.R[0-9]{1,2})\.H[1-4]$ ]]; then echo "reductions/${BASH_REMATCH[1]}.lean"; else echo "statements/$PID.lean"; fi
 }
-filed_before_prerequisite() {  # trusted: the prerequisite is missing on main now, or reached main after the PR was opened
-  # One API answer decides both (no git here: base is shared by the slots, and its FETCH_HEAD can be another slot's
-  # fetch, which closed two good pull requests on 30 Nov). Any doubt (an error, an odd answer) leaves the PR open.
-  local created added n
+# When the prerequisite reached main: the merged_at of the pull request that brought its first commit (REST
+# commits/<sha>/pulls). A commit's own date is the contributor's, hours before the merge (statements/mo-156106.lean:
+# 29 Nov 21:25, merged 30 Nov 08:58), so it is never used. No API here reads base: the slots share it, and its
+# FETCH_HEAD can be another slot's fetch (two good PRs were closed that way on 30 Nov).
+# Prints "absent", or "at <ISO time>"; fails on any doubt (an error, an odd answer, no merged pull request).
+prerequisite_reached() {
+  local first n at
+  read -r n first < <(timeout 20 gh api "repos/$REPO/commits?sha=main&path=$PREREQ&per_page=100" \
+    --jq 'if type == "array" then "\(length) \(if length > 0 then last.sha else "-" end)" else empty end' 2>/dev/null) || return 1
+  [[ $n =~ ^[0-9]+$ ]] || return 1
+  if (( n == 0 )); then echo absent; return 0; fi
+  [[ $first =~ ^[0-9a-f]{40}$ ]] || return 1
+  # Every pull request built on that commit is listed (proofs of its steps too): only the one titled with the
+  # prerequisite's id is the one that brought it.
+  at=$(timeout 20 gh api "repos/$REPO/commits/$first/pulls?per_page=100" 2>/dev/null |
+    jq -r --arg id "$(basename "$PREREQ" .lean)" '[.[] | select(.merged_at != null and .base.ref == "main" and
+      ((.title // "") | gsub("^\\s+|\\s+$"; "")) == $id) | .merged_at] | min // empty' 2>/dev/null) || return 1
+  [[ $at =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$ ]] || return 1
+  echo "at $at"
+}
+filed_before_prerequisite() {  # $1 = rejected (a missing prerequisite counts) or accepted (it must have been merged)
+  local created r
   [[ $FPATH =~ ^proofs/ ]] || return 1
   PREREQ=$(prerequisite_of)
   created=$(jq -r '.created_at // empty' pr.json)
   [[ $created =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$ ]] || return 1
-  read -r n added < <(gh api "repos/$REPO/commits?sha=main&path=$PREREQ&per_page=100" \
-    --jq 'if type == "array" then "\(length) \(if length > 0 then last.commit.committer.date else "-" end)" else empty end' 2>/dev/null) || return 1
-  [[ $n =~ ^[0-9]+$ ]] || return 1
-  (( n == 0 )) && return 0
-  [[ $added =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$ && $created < $added ]]
+  r=$(prerequisite_reached) || return 1
+  # absent: a proof of a catalogue problem has no statements/ file at all; only a missing-prerequisite rejection means it
+  if [[ $r == absent ]]; then [[ $1 == rejected ]]; return; fi
+  [[ $created < ${r#at } ]]
 }
 if jq -e --arg l "$PREFILED_LABEL" '(.labels // []) | map(.name) | index($l) != null' pr.json >/dev/null 2>&1; then
   PREFILED=1; [[ $FPATH =~ ^proofs/ ]] && PREREQ=$(prerequisite_of)
 elif [[ $VERDICT == rejected ]] &&
      [[ $REASON == *"has no Lean statement yet: send statements/"* || $REASON == *"a step needs its reduction merged first: wait for reductions/"* ]] &&
-     filed_before_prerequisite; then
+     filed_before_prerequisite rejected; then
   PREFILED=1
 fi
 if [[ $PREFILED == 1 ]]; then
@@ -191,6 +208,10 @@ tick lintprep
   if [ "$VERDICT" != accepted ]; then :
   elif ! trusted_lint; then
     VERDICT=rejected; REASON="lint (trusted re-check): $(python3 -I -c 'import json,os;print("; ".join(json.load(open(os.environ.get("RELINT","/tmp/relint.json")))["errors"]))')"
+  elif [[ $MODE == new ]] && filed_before_prerequisite accepted; then
+    # Opened before its statement or reduction was merged, pushed again after (#143154): checked here, at its merge turn.
+    PREFILED=1; VERDICT=rejected
+    REASON="filed before its prerequisite \`$PREREQ\` statement/reduction was merged; open a new pull request once it is on main"
   else
     POL=$(python3 -I -c 'import json,os;print(json.load(open(os.environ.get("RELINT","/tmp/relint.json")))["polarity"])')
     KIND=$(python3 -I -c 'import json,os;d=json.load(open(os.environ.get("RELINT","/tmp/relint.json")));print(d["type"] if d["type"] in ("reduction","statement") else d["kind"])')
