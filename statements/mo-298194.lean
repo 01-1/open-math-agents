@@ -15,10 +15,7 @@ namespace OMA.S_mo_298194
 
 open MeasureTheory
 
-theorem main {L : Type*} [CompleteLattice L] [MeasurableSpace L]
-    (μ : Measure L) [IsProbabilityMeasure μ] (J : Set L) [Countable J]
-    (hSup : sSup J = ⊤) (hTop : μ ({⊤} : Set L) = 0)
-    (hm : ∀ a ∈ J, MeasurableSet (Set.Ici a)) :
+theorem main : ∀ {L : Type*} [CompleteLattice L] [MeasurableSpace L] (μ : Measure L) [IsProbabilityMeasure μ] (J : Set L) [Countable J] (hSup : sSup J = ⊤) (hTop : μ ({⊤} : Set L) = 0) (hm : ∀ a ∈ J, MeasurableSet (Set.Ici a)),
     ∃ a ∈ J, μ (Set.Ici a) < 1 := by
   sorry
 
