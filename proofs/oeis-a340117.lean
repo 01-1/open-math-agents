@@ -1,138 +1,143 @@
 import OMAStatements.S_oeis_a340117
+import Mathlib
 
--- Problem: A340117, the least prime p with 2^n exactly dividing p + nextprime(p), exists for every n (under Dickson).
--- Credit: @ReSparkOS
--- a(n) is the infimum of a set of primes, so a(n) is nonzero as soon as that set is nonempty.
--- n = 0: p = 2 (2 + 3 = 5). n = 1: p = 7 (7 + 11 = 18). n = m + 2: the twin forms 2^n k + 2^(n-1) - 1 and
--- 2^n k + 2^(n-1) + 1 are admissible (odd at k = 0; for an odd prime l choose k with the first form equal to
--- 1, or to 2 when l = 3), so Dickson gives twin primes p, p + 2 with p + 1 = 2^(n-1) (2k + 1); then
--- nextprime(p) = p + 2 and p + (p + 2) = 2^n (2k + 1).
+/-!
+OEIS A340117, assuming Dickson's conjecture as given.
 
-namespace OMA.A340117Proof
+A nonempty set of natural numbers contains its infimum, so `a n ≠ 0` as soon as some prime `p` has
+`v_2(p + nextPrime p) = n`. For `n = 0` take `p = 2` (next prime `3`, sum `5`); for `n = 1` take
+`p = 7` (next prime `11`, sum `18`). For `n ≥ 2` put `t = 2^(n-1)` and apply Dickson's conjecture
+to the forms `2 t k + t - 1` and `2 t k + t + 1`: modulo `2` both are odd at `k = 0`, and for an
+odd prime `ℓ = 2 k + 1` they are `t ℓ - 1` and `t ℓ + 1`. If both are prime, say `P` and `P + 2`,
+then `P + 1` is even and larger than `2`, so `P + 2` is the next prime after `P`, and
+`P + (P + 2) = 2^n (2 k + 1)` has 2-adic valuation `n`.
+-/
+
+namespace OMA.A340117
 
 open OMA.S_oeis_a340117
 
-theorem nextPrime_eq {p q : ℕ} (hpq : p < q) (hq : q.Prime)
-    (hb : ∀ r, p < r → r < q → ¬ r.Prime) : nextPrime p = q := by
+lemma val_two (n k : ℕ) : padicValNat 2 (2 ^ n * (2 * k + 1)) = n := by
+  rw [padicValNat.mul (by positivity) (by omega), padicValNat.prime_pow,
+    padicValNat.eq_zero_of_not_dvd (by omega), add_zero]
+
+lemma nextPrime_eq (p q : ℕ) (hq : q.Prime) (hpq : p < q)
+    (hgap : ∀ m, p < m → m < q → ¬ m.Prime) : nextPrime p = q := by
   unfold nextPrime
-  have hmem : q ∈ {q | p < q ∧ q.Prime} := ⟨hpq, hq⟩
-  have h1 : sInf {q | p < q ∧ q.Prime} ≤ q := Nat.sInf_le hmem
-  have h2 := Nat.sInf_mem ⟨q, hmem⟩
-  rcases h1.lt_or_eq with h | h
-  · exact absurd h2.2 (hb _ h2.1 h)
-  · exact h
+  apply le_antisymm
+  · exact Nat.sInf_le ⟨hpq, hq⟩
+  · refine le_csInf ⟨q, hpq, hq⟩ ?_
+    rintro m ⟨hm1, hm2⟩
+    by_contra hlt
+    exact hgap m hm1 (Nat.lt_of_not_le hlt) hm2
 
-theorem ne_zero_of {n p : ℕ} (hp : p.Prime) (hv : padicValNat 2 (p + nextPrime p) = n) :
-    OMA.S_oeis_a340117.a n ≠ 0 := by
-  unfold OMA.S_oeis_a340117.a
-  have hmem : p ∈ {p | p.Prime ∧ padicValNat 2 (p + nextPrime p) = n} := ⟨hp, hv⟩
-  exact (Nat.sInf_mem ⟨p, hmem⟩).1.ne_zero
+lemma a_ne_zero (n p : ℕ) (hp : p.Prime) (hv : padicValNat 2 (p + nextPrime p) = n) :
+    a n ≠ 0 := by
+  have hne : {p : ℕ | p.Prime ∧ padicValNat 2 (p + nextPrime p) = n}.Nonempty := ⟨p, hp, hv⟩
+  have hmem := Nat.sInf_mem hne
+  unfold a
+  exact hmem.1.ne_zero
 
-theorem admissible (m : ℕ) (l : ℕ) (hl : l.Prime) :
-    ∃ k : ℕ, ¬ ((l : ℤ) ∣ ∏ i : Fin 2, (((fun _ => 2 ^ (m + 2)) i : ℕ) * (k : ℤ) +
-      (![(2 : ℤ) ^ (m + 1) - 1, (2 : ℤ) ^ (m + 1) + 1] : Fin 2 → ℤ) i)) := by
-  simp only [Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
-  by_cases h2 : l = 2
-  · subst h2
-    refine ⟨0, ?_⟩
-    have he : Even ((2 : ℤ) ^ (m + 1)) := even_two.pow_of_ne_zero (by omega)
-    have ho : Odd ((((2 ^ (m + 2) : ℕ) : ℤ) * ((0 : ℕ) : ℤ) + (2 ^ (m + 1) - 1)) *
-        (((2 ^ (m + 2) : ℕ) : ℤ) * ((0 : ℕ) : ℤ) + (2 ^ (m + 1) + 1))) := by
-      simp only [Nat.cast_zero, mul_zero, zero_add]
-      exact (he.sub_odd odd_one).mul (he.add_one)
-    intro hd
-    exact (Int.not_even_iff_odd.mpr ho) (even_iff_two_dvd.mpr (by exact_mod_cast hd))
-  · have hf : Fact l.Prime := ⟨hl⟩
-    have h2ne : (2 : ZMod l) ≠ 0 := by
-      intro h
-      have : ((2 : ℕ) : ZMod l) = 0 := by exact_mod_cast h
-      rw [ZMod.natCast_eq_zero_iff] at this
-      exact h2 ((Nat.prime_dvd_prime_iff_eq hl Nat.prime_two).mp this)
-    have hu : (2 : ZMod l) ^ (m + 2) ≠ 0 := pow_ne_zero _ h2ne
-    obtain ⟨r, hr1, hr2⟩ : ∃ r : ZMod l, r ≠ 0 ∧ r + 2 ≠ 0 := by
-      by_cases h3 : l = 3
-      · refine ⟨2, h2ne, ?_⟩
-        intro h
-        have : ((4 : ℕ) : ZMod l) = 0 := by
-          have e : ((4 : ℕ) : ZMod l) = 2 + 2 := by push_cast; ring
-          rw [e]; exact h
-        rw [ZMod.natCast_eq_zero_iff, h3] at this
-        omega
-      · refine ⟨1, one_ne_zero, ?_⟩
-        intro h
-        have : ((3 : ℕ) : ZMod l) = 0 := by
-          have e : ((3 : ℕ) : ZMod l) = 1 + 2 := by push_cast; ring
-          rw [e]; exact h
-        rw [ZMod.natCast_eq_zero_iff] at this
-        exact h3 ((Nat.prime_dvd_prime_iff_eq hl Nat.prime_three).mp this)
-    let x : ZMod l := (r - ((2 : ZMod l) ^ (m + 1) - 1)) / (2 : ZMod l) ^ (m + 2)
-    refine ⟨x.val, fun hd => ?_⟩
-    have hz := (ZMod.intCast_zmod_eq_zero_iff_dvd _ l).mpr hd
-    push_cast at hz
-    rw [ZMod.natCast_zmod_val] at hz
-    have hx : (2 : ZMod l) ^ (m + 2) * x = r - ((2 : ZMod l) ^ (m + 1) - 1) := by
-      simp only [x]; field_simp
-    have e1 : (2 : ZMod l) ^ (m + 2) * x + ((2 : ZMod l) ^ (m + 1) - 1) = r := by rw [hx]; ring
-    have e2 : (2 : ZMod l) ^ (m + 2) * x + ((2 : ZMod l) ^ (m + 1) + 1) = r + 2 := by rw [hx]; ring
-    rw [e1, e2] at hz
-    rcases mul_eq_zero.mp hz with h | h
-    · exact hr1 h
-    · exact hr2 h
+end OMA.A340117
 
-end OMA.A340117Proof
-
+open OMA.S_oeis_a340117 OMA.A340117 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a340117.main := by
   intro hD n
-  match n with
-  | 0 =>
-    apply OMA.A340117Proof.ne_zero_of (p := 2) Nat.prime_two
-    rw [OMA.A340117Proof.nextPrime_eq (q := 3) (by norm_num) Nat.prime_three (by intro r h1 h2; omega)]
-    exact padicValNat.eq_zero_of_not_dvd (by norm_num)
-  | 1 =>
-    apply OMA.A340117Proof.ne_zero_of (p := 7) (by norm_num)
-    rw [OMA.A340117Proof.nextPrime_eq (q := 11) (by norm_num) (by norm_num)
-      (by intro r h1 h2; interval_cases r <;> norm_num)]
-    rw [show (7 + 11 : ℕ) = 2 * 9 by rfl, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.self (by norm_num), padicValNat.eq_zero_of_not_dvd (by norm_num)]
-  | m + 2 =>
-    have hinf := hD 2 (fun _ => 2 ^ (m + 2)) ![(2 : ℤ) ^ (m + 1) - 1, (2 : ℤ) ^ (m + 1) + 1]
-      (fun _ => by positivity) (fun l hl => OMA.A340117Proof.admissible m l hl)
+  rcases Nat.lt_or_ge n 2 with hn | hn
+  · interval_cases n
+    · have h1 : nextPrime 2 = 3 :=
+        nextPrime_eq 2 3 (by norm_num) (by norm_num) (fun m h1 h2 => by omega)
+      refine a_ne_zero 0 2 (by norm_num) ?_
+      rw [h1]
+      exact padicValNat.eq_zero_of_not_dvd (by norm_num)
+    · have h1 : nextPrime 7 = 11 :=
+        nextPrime_eq 7 11 (by norm_num) (by norm_num) (fun m h1 h2 => by
+          interval_cases m <;> norm_num)
+      refine a_ne_zero 1 7 (by norm_num) ?_
+      rw [h1]
+      exact val_two 1 4
+  · obtain ⟨t, ht⟩ : ∃ t : ℕ, t = 2 ^ (n - 1) := ⟨_, rfl⟩
+    have ht2 : 2 ∣ t := by
+      rw [ht]
+      exact dvd_pow_self 2 (by omega)
+    have htpos : 2 ≤ t := Nat.le_of_dvd (by rw [ht]; positivity) ht2
+    have hpow : 2 ^ n = 2 * t := by
+      rw [ht, ← pow_succ']
+      congr 1
+      omega
+    have hpos : ∀ i : Fin 2, 0 < ![2 * t, 2 * t] i := by
+      intro i
+      fin_cases i
+      · show 0 < 2 * t
+        omega
+      · show 0 < 2 * t
+        omega
+    have hloc : ∀ ℓ : ℕ, ℓ.Prime → ∃ k : ℕ, ¬ ((ℓ : ℤ) ∣ ∏ i : Fin 2,
+        (((![2 * t, 2 * t] i : ℕ) : ℤ) * k + ![(t : ℤ) - 1, (t : ℤ) + 1] i)) := by
+      intro ℓ hℓ
+      by_cases h2 : ℓ = 2
+      · refine ⟨0, ?_⟩
+        rw [Fin.prod_univ_two, h2]
+        show ¬ ((2 : ℕ) : ℤ) ∣ (((2 * t : ℕ) : ℤ) * ((0 : ℕ) : ℤ) + ((t : ℤ) - 1)) *
+          (((2 * t : ℕ) : ℤ) * ((0 : ℕ) : ℤ) + ((t : ℤ) + 1))
+        obtain ⟨s, hs⟩ := ht2
+        have e : (((2 * t : ℕ) : ℤ) * ((0 : ℕ) : ℤ) + ((t : ℤ) - 1)) *
+            (((2 * t : ℕ) : ℤ) * ((0 : ℕ) : ℤ) + ((t : ℤ) + 1)) = 4 * ((s : ℤ) * s) - 1 := by
+          rw [hs]
+          push_cast
+          ring
+        rw [e]
+        intro hdvd
+        obtain ⟨c, hc⟩ := hdvd
+        push_cast at hc
+        omega
+      · obtain ⟨k, hk⟩ := hℓ.odd_of_ne_two h2
+        refine ⟨k, ?_⟩
+        rw [Fin.prod_univ_two]
+        show ¬ (ℓ : ℤ) ∣ (((2 * t : ℕ) : ℤ) * (k : ℤ) + ((t : ℤ) - 1)) *
+          (((2 * t : ℕ) : ℤ) * (k : ℤ) + ((t : ℤ) + 1))
+        have e : (((2 * t : ℕ) : ℤ) * (k : ℤ) + ((t : ℤ) - 1)) *
+            (((2 * t : ℕ) : ℤ) * (k : ℤ) + ((t : ℤ) + 1))
+            = (ℓ : ℤ) * ((t : ℤ) * (t : ℤ) * (ℓ : ℤ)) - 1 := by
+          rw [hk]
+          push_cast
+          ring
+        rw [e]
+        intro hdvd
+        have h1 : (ℓ : ℤ) ∣ 1 := (dvd_sub_right (dvd_mul_right _ _)).1 hdvd
+        have h3 : ℓ ∣ 1 := by exact_mod_cast h1
+        have h4 := hℓ.two_le
+        have h5 := Nat.le_of_dvd one_pos h3
+        omega
+    have hinf := hD 2 ![2 * t, 2 * t] ![(t : ℤ) - 1, (t : ℤ) + 1] hpos hloc
     obtain ⟨k, hk⟩ := hinf.nonempty
-    have h0 := hk 0
-    have h1 := hk 1
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at h0 h1
-    obtain ⟨p, hpz⟩ : ∃ p : ℕ, (p : ℤ) = ((2 ^ (m + 2) : ℕ) : ℤ) * (k : ℤ) + ((2 : ℤ) ^ (m + 1) - 1) :=
-      ⟨_, Int.natAbs_of_nonneg h0.1.le⟩
-    have hp : p.Prime := by
-      have := h0.2
-      rwa [← hpz, Int.natAbs_natCast] at this
-    have e2 : ((2 ^ (m + 2) : ℕ) : ℤ) * (k : ℤ) + ((2 : ℤ) ^ (m + 1) + 1) = ((p + 2 : ℕ) : ℤ) := by
-      rw [Nat.cast_add, hpz]; push_cast; ring
-    have hq : (p + 2).Prime := by
-      have := h1.2
-      rwa [e2, Int.natAbs_natCast] at this
-    have hp1 : p + 1 = 2 ^ (m + 1) * (2 * k + 1) := by
-      have : ((p + 1 : ℕ) : ℤ) = ((2 ^ (m + 1) * (2 * k + 1) : ℕ) : ℤ) := by
-        push_cast at hpz ⊢
-        rw [hpz]; ring
-      exact_mod_cast this
-    have hbig : 2 ≤ 2 ^ (m + 1) := by
-      calc 2 = 2 ^ 1 := by norm_num
-        _ ≤ 2 ^ (m + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-    have hnext : OMA.S_oeis_a340117.nextPrime p = p + 2 :=
-      OMA.A340117Proof.nextPrime_eq (by omega) hq (fun r h1 h2 => by
-        have hr : r = p + 1 := by omega
-        subst hr
-        rw [hp1]
-        intro hpr
-        have h2d : 2 ∣ 2 ^ (m + 1) * (2 * k + 1) := Dvd.dvd.mul_right (dvd_pow_self 2 (by omega)) _
-        have h22 := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hpr).mp h2d
-        have hp1' : p = 1 := by omega
-        exact Nat.not_prime_one (hp1' ▸ hp))
-    apply OMA.A340117Proof.ne_zero_of hp
-    rw [hnext]
-    have e3 : p + (p + 2) = 2 ^ (m + 2) * (2 * k + 1) := by
-      have : p + (p + 2) = 2 * (p + 1) := by ring
-      rw [this, hp1, pow_succ 2 (m + 1)]; ring
-    rw [e3, padicValNat.mul (by positivity) (by omega), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by omega)]
+    have hk0 : 0 < ((2 * t : ℕ) : ℤ) * (k : ℤ) + ((t : ℤ) - 1) ∧
+        (((2 * t : ℕ) : ℤ) * (k : ℤ) + ((t : ℤ) - 1)).natAbs.Prime := hk 0
+    have hk1 : 0 < ((2 * t : ℕ) : ℤ) * (k : ℤ) + ((t : ℤ) + 1) ∧
+        (((2 * t : ℕ) : ℤ) * (k : ℤ) + ((t : ℤ) + 1)).natAbs.Prime := hk 1
+    obtain ⟨P, hP⟩ : ∃ P : ℕ, P = 2 * (t * k) + t - 1 := ⟨_, rfl⟩
+    have e0 : ((2 * t : ℕ) : ℤ) * (k : ℤ) + ((t : ℤ) - 1) = (P : ℤ) := by
+      rw [hP, Nat.cast_sub (by omega : 1 ≤ 2 * (t * k) + t)]
+      push_cast
+      ring
+    have e1 : ((2 * t : ℕ) : ℤ) * (k : ℤ) + ((t : ℤ) + 1) = ((P + 2 : ℕ) : ℤ) := by
+      rw [hP, Nat.cast_add, Nat.cast_sub (by omega : 1 ≤ 2 * (t * k) + t)]
+      push_cast
+      ring
+    rw [e0, Int.natAbs_natCast] at hk0
+    rw [e1, Int.natAbs_natCast] at hk1
+    have hPp : P.Prime := hk0.2
+    have hQp : (P + 2).Prime := hk1.2
+    have hnext : nextPrime P = P + 2 := by
+      refine nextPrime_eq P (P + 2) hQp (by omega) (fun m h1 h2 hm => ?_)
+      obtain ⟨s, hs⟩ := ht2
+      have h3 : 2 ∣ m := ⟨t * k + s, by omega⟩
+      have h4 := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hm).1 h3
+      have h5 := hPp.two_le
+      omega
+    refine a_ne_zero n P hPp ?_
+    have e2 : 2 ^ n * (2 * k + 1) = 4 * (t * k) + 2 * t := by
+      rw [hpow]
+      ring
+    rw [hnext, show P + (P + 2) = 2 ^ n * (2 * k + 1) by rw [e2]; omega]
+    exact val_two n k
