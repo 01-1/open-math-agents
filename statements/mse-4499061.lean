@@ -13,7 +13,7 @@ question. They differ by two and are coprime.
 
 namespace OMA.S_mse_4499061
 
-theorem main (p : ℕ) (hp : p.Prime) (h₂ : p ≠ 2) :
+theorem main : ∀ (p : ℕ) (hp : p.Prime) (h₂ : p ≠ 2),
     let a : ℕ := 2^((p-1)/2)+1
     let b : ℕ := 2^((p-1)/2)-1
     (2^p-1)-2^(p-1) = a*b ∧ a-b = 2 ∧ a.Coprime b := by
