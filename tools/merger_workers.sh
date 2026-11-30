@@ -46,19 +46,32 @@ record_budget_window() {
 # A lower cap stops new admissions immediately. Older workers in higher-numbered
 # slots still hold their leases and finish their verdict, publication and credit.
 running_reviews() {
-  RUNNING_REVIEWS=0
-  local pid
-  for pid in "${SPID[@]}"; do
-    if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then RUNNING_REVIEWS=$(( RUNNING_REVIEWS + 1 )); fi
+  RUNNING_REVIEWS=0; WRITER_WAITING=0
+  local slot pid
+  for slot in "${!SPID[@]}"; do
+    pid=${SPID[$slot]}
+    [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null || continue
+    if [[ -f "$ROOT/work_$slot/writer-waiting" ]]; then
+      WRITER_WAITING=$(( WRITER_WAITING + 1 ))
+      (( ${HANDOFF_LIMIT:-0} > 0 )) && continue
+    fi
+    RUNNING_REVIEWS=$(( RUNNING_REVIEWS + 1 ))
   done
 }
 
 can_admit_review_slot() {
   local slot=$1 cap=$SLOTS grant=0 now
-  [[ ! -e "$ROOT/budget_low" ]] && (( slot <= TARGET_SLOTS )) || return 1
+  [[ ! -e "$ROOT/budget_low" ]] && (( slot <= ${LIVE_SLOT_LIMIT:-$TARGET_SLOTS} )) || return 1
   if [[ -s "$ROOT/slots_cap" ]]; then read -r cap < "$ROOT/slots_cap" || return 1; fi
   [[ "$cap" =~ ^[1-9][0-9]*$ ]] && (( RUNNING_REVIEWS < cap && RUNNING_REVIEWS < TARGET_SLOTS )) || return 1
-  if (( slot <= SLOTS && RUNNING_REVIEWS < SLOTS )); then return 0; fi
+  if (( RUNNING_REVIEWS < SLOTS )); then
+    (( slot <= SLOTS )) && return 0
+    if [[ ${OMA_ORDER_MODE:-off} == use ]] &&
+       (( ${HANDOFF_LIMIT:-0} > 0 && ${WRITER_WAITING:-0} > 0 && TARGET_SLOTS == SLOTS )); then
+      return 0
+    fi
+  fi
+  (( slot <= TARGET_SLOTS )) || return 1
   # Additional concurrency can change the first solver on competing files.
   # The same-path ordering trial must cover each additional admission.
   [[ ${OMA_ORDER_MODE:-off} = use ]] || return 1
@@ -133,14 +146,53 @@ use_reviewed_checkout_revision() {
   fi
 }
 
-# Allocate at most one new checkout per pass. A long series of full copies in
-# the dispatcher would prevent workers that already have a checkout getting work.
+review_disk_free() {
+  local report free
+  report=$(df -Pm "$ROOT" 2>/dev/null) || return 1
+  free=$(awk 'NR == 2 {print $4}' <<< "$report")
+  [[ "$free" =~ ^(0|[1-9][0-9]{0,12})$ ]] || return 1
+  printf '%s\n' "$free"
+}
+
+review_disk_fits() {
+  local free
+  free=$(review_disk_free) && (( free >= 3072 + $1 ))
+}
+
+# One reading per dispatch pass, before a slot can take a queue row. Keep
+# the existing reserve for in-flight reviews, credits and the checkpoint.
+review_disk_allows_work() {
+  if [[ ${REVIEW_DISK_AT:-} != "$NOW" ]]; then
+    REVIEW_DISK_AT=$NOW
+    REVIEW_DISK_FREE=$(review_disk_free) || REVIEW_DISK_FREE=""
+    if [[ -z $REVIEW_DISK_FREE ]] || (( REVIEW_DISK_FREE < 3072 )); then
+      if [[ ${REVIEW_DISK_PAUSED:-0} = 0 ]]; then
+        echo "merger: pausing new reviews (${REVIEW_DISK_FREE:-unknown} MiB free), active reviews can finish" | tee -a "$ROOT/merger_out.txt" >&2
+      fi
+      REVIEW_DISK_PAUSED=1
+    else
+      if [[ ${REVIEW_DISK_PAUSED:-0} = 1 ]]; then
+        echo "merger: resuming new reviews ($REVIEW_DISK_FREE MiB free)" | tee -a "$ROOT/merger_out.txt" >&2
+      fi
+      REVIEW_DISK_PAUSED=0
+    fi
+  fi
+  [[ $REVIEW_DISK_PAUSED = 0 ]]
+}
+
+# Both new and reused checkouts can need a full copy's worth of space.
 can_prepare_review_slot() {
+  review_disk_allows_work || return 1
+  local required=$(( 3072 + (${#SYNC_PIDS[@]} + 1) * SZ ))
+  if (( REVIEW_DISK_FREE < required )); then
+    if (( NOW - ${REVIEW_DISK_COPY_LOG:-0} >= 60 )); then
+      REVIEW_DISK_COPY_LOG=$NOW
+      echo "merger: deferring checkout copy ($REVIEW_DISK_FREE MiB free, $required MiB needed with reserve)" | tee -a "$ROOT/merger_out.txt" >&2
+    fi
+    return 1
+  fi
   (( $1 > SLOTS )) && [[ ! -d "$ROOT/base_$1" ]] || return 0
   [[ "$NEW_CHECKOUT" = 0 ]] || return 1
-  local free
-  free=$(df -Pm "$ROOT" | awk 'NR == 2 {print $4}') || return 1
-  [[ "$free" =~ ^[0-9]+$ ]] && (( free >= SZ + 3072 )) || return 1
   NEW_CHECKOUT=1
 }
 
@@ -163,26 +215,26 @@ finish_slot_sync() {
 }
 
 can_overlap_checkout() {
-  local control="$ROOT/base/.github/merger-warm-checkouts" mode expiry rest free
+  local control="$ROOT/base/.github/merger-warm-checkouts" mode expiry rest
   (( ${#SYNC_PIDS[@]} == 1 )) && [[ -z $COLD_SYNC && -f "$ROOT/base_$1/.git/HEAD" &&
       -r $control && ${LAST_WARM_CHECK:-} != "$NOW" ]] || return 1
   LAST_WARM_CHECK=$NOW
   read -r mode expiry rest < "$control" && [[ $mode == pair && -z $rest &&
-      $expiry =~ ^[1-9][0-9]{9}$ ]] && (( NOW < expiry )) || return 1
-  # Either working tree may grow on refresh (including sparse trial expiry).
-  free=$(df -Pm "$ROOT" | awk 'NR == 2 {print $4}') || return 1
-  [[ $free =~ ^[0-9]+$ ]] && (( free >= 3072 + 2 * SZ ))
+      $expiry =~ ^[1-9][0-9]{9}$ ]] && (( NOW < expiry ))
 }
 
 ready_review_slot() {
   local slot=$1
   [[ -z ${SYNC_PIDS[$slot]:-} ]] || return 1
+  review_disk_allows_work || return 1
   if [[ -d "$ROOT/base_$slot" && ${SYNCED[$slot]:-} == "$TOOLS_REV" ]] &&
       (( NOW - ${SYNCED_AT[$slot]:-0} < 900 )); then return 0; fi
   (( NOW >= ${SYNC_RETRY[$slot]:-0} )) || return 1
   (( ${#SYNC_PIDS[@]} == 0 )) || can_overlap_checkout "$slot" || return 1
   can_prepare_review_slot "$slot" || return 1
   if [[ ! -f "$ROOT/base_$slot/.git/HEAD" ]]; then COLD_SYNC=$slot; fi
+  # A failed copy may have modified the checkout. Never reuse its prior stamp.
+  unset 'SYNCED[$slot]' 'SYNCED_AT[$slot]'
   SYNC_REVS[$slot]=$TOOLS_REV
   sync_slot "$slot" & SYNC_PIDS[$slot]=$!
   return 1
