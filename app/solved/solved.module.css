@@ -25,10 +25,6 @@
     line-height: 1.2;
   }
 
-  .page [id] {
-    scroll-margin-top: 76px;
-  }
-
   .desktopOnly {
     display: none;
   }
