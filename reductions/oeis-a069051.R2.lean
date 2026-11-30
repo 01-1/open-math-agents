@@ -1,26 +1,35 @@
 import OMAStatements.S_oeis_a069051
 
 /-!
-# A069051: the congruence half, proved; the squarefree half split by primality of n
+# A069051: everything but the unknown Wieferich primes
 
-The second conjunct of the statement is proved here in full. If `b ^ n ≡ b (mod (n-1)n)` for every
-integer `b`, then `(n-1)n` is squarefree (take `b = p`), and every prime `p ∣ (n-1)n` has
-`p - 1 ∣ n - 1` (take a generator of `(ZMod p)ˣ`). So `m = n - 1` is squarefree and `q - 1 ∣ m` for
-each prime `q ∣ m`; by strong induction on `q` every such prime is 2, 3, 7 or 43, hence `m ∣ 1806`.
-Of the divisors of 1806 only 1, 2, 6, 42 survive (1806 fails because `13 ∣ 1807` and `12 ∤ 1806`),
-so `n ∈ {2, 3, 7, 43}`. The converse is Fermat's little theorem for the primes of `(n-1)n`.
+**Second conjunct, proved in full.** If `b ^ n ≡ b (mod (n-1)n)` for every integer `b`, then
+`(n-1)n` is squarefree (take `b = p`) and every prime `p ∣ (n-1)n` has `p - 1 ∣ n - 1` (a generator
+of `(ZMod p)ˣ`). So `m = n - 1` is squarefree with `q - 1 ∣ m` for each prime `q ∣ m`; by strong
+induction every such prime is 2, 3, 7 or 43, so `m ∣ 1806`, and of the divisors of 1806 only
+1, 2, 6, 42 survive (`13 ∣ 1807`, `12 ∤ 1806`). The converse is Fermat's little theorem.
 
-The first conjunct, that `(2^n - 2)/(n - 1)` is squarefree whenever `n - 1 ∣ 2^n - 2`, is left as
-two steps: H1 for prime `n` (the terms of A069051) and H2 for composite `n` (55, 295, 343, …).
+**First conjunct, reduced to Wieferich primes above 3511.** Let `m = n - 1 ∣ 2(2^m - 1)` and
+suppose `p² ∣ (2^n - 2)/m`. Then `p` is odd (`2^m - 1` is odd) and `p^(2 + v_p(m)) ∣ 2^m - 1`.
+With `g = gcd(m, p - 1)` we have `2^g ≡ 1 (mod p)`, and lifting the exponent along `m = g·k`
+(`p ∤ g`) gives `v_p(2^g - 1) ≥ 2`: so `p` is a Wieferich prime and `p ∣ 2^(n-1) - 1`.
+Below 3512 the only Wieferich primes are 1093 and 3511 (checked by `decide +kernel`). For 1093
+every such `g` is a multiple of 4, and for 3511 of 5 (then `5 ∣ 2^m - 1` forces `4 ∣ m`); both
+contradict `4 ∤ m`, which holds because `m ∣ 2·odd`. What is left is exactly the statement that
+no Wieferich prime above 3511 divides `2^(n-1) - 1` for such an `n` (H1: `n` prime, H2: `n`
+composite). Conversely a Wieferich prime of that kind would make the quotient non-squarefree, so
+H1 ∧ H2 is equivalent to the first conjunct.
 -/
 
 namespace OMA.R_oeis_a069051_R2
 
 def H1 : Prop :=
-  ∀ p : ℕ, p.Prime → p - 1 ∣ 2 ^ p - 2 → Squarefree ((2 ^ p - 2) / (p - 1))
+  ∀ p n : ℕ, 3511 < p → p.Prime → p ^ 2 ∣ 2 ^ (p - 1) - 1 →
+    n.Prime → n - 1 ∣ 2 ^ n - 2 → ¬ p ∣ 2 ^ (n - 1) - 1
 
 def H2 : Prop :=
-  ∀ n : ℕ, 1 < n → ¬ n.Prime → n - 1 ∣ 2 ^ n - 2 → Squarefree ((2 ^ n - 2) / (n - 1))
+  ∀ p n : ℕ, 3511 < p → p.Prime → p ^ 2 ∣ 2 ^ (p - 1) - 1 →
+    1 < n → ¬ n.Prime → n - 1 ∣ 2 ^ n - 2 → ¬ p ∣ 2 ^ (n - 1) - 1
 
 /-- Fermat: if `p - 1 ∣ n - 1` then `p ∣ b ^ n - b`. -/
 lemma fermat_dvd {p n : ℕ} (hp : p.Prime) (hd : p - 1 ∣ n - 1) (hn : 1 ≤ n) (b : ℤ) :
@@ -221,11 +230,141 @@ lemma congruence_part (n : ℕ) (hn : 1 < n) :
       norm_num at this
       exact this
 
+set_option maxRecDepth 100000 in
+/-- The only Wieferich primes below 3512 are 1093 and 3511. -/
+lemma wieferich_small : ∀ p < 3512, 2 ≤ p → p ^ 2 ∣ 2 ^ (p - 1) - 1 → p = 1093 ∨ p = 3511 := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+/-- Mod `1093²`, every `g ∣ 1092` with `2^g ≡ 1` is a multiple of 4 (the order of 2 is 364). -/
+lemma order_1093 : ∀ g < 1093, g ∣ 1092 → 1093 ^ 2 ∣ 2 ^ g - 1 → 4 ∣ g := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+/-- Mod `3511²`, every `g ∣ 3510` with `2^g ≡ 1` is a multiple of 5 (the order of 2 is 1755). -/
+lemma order_3511 : ∀ g < 3511, g ∣ 3510 → 3511 ^ 2 ∣ 2 ^ g - 1 → 5 ∣ g := by
+  decide +kernel
+
+lemma two_pow_sub_one_odd {m : ℕ} (hm : 0 < m) : ¬ 2 ∣ 2 ^ m - 1 := by
+  have h2 : 2 ∣ 2 ^ m := dvd_pow_self 2 hm.ne'
+  have h1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
+  omega
+
+lemma zmod_two_pow_eq_one {p g : ℕ} [Fact p.Prime] :
+    (2 : ZMod p) ^ g = 1 ↔ p ∣ 2 ^ g - 1 := by
+  rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub Nat.one_le_two_pow, sub_eq_zero]
+  push_cast
+  rfl
+
+/-- Lifting the exponent: an odd prime whose square divides `2(2^m - 1)/m` is Wieferich-like. -/
+lemma key {m p : ℕ} (hm : 0 < m) (hp : p.Prime) (hpq : p ^ 2 * m ∣ 2 * (2 ^ m - 1)) :
+    p ∣ 2 ^ m - 1 ∧ ∃ g, g ∣ m ∧ g ∣ p - 1 ∧ p ^ 2 ∣ 2 ^ g - 1 := by
+  have := Fact.mk hp
+  have hodd := two_pow_sub_one_odd hm
+  have hp2 : p ≠ 2 := by
+    rintro rfl
+    have h4 : 4 ∣ 2 * (2 ^ m - 1) := (dvd_mul_right (2 ^ 2) m).trans hpq
+    omega
+  have hp1 : Odd p := hp.odd_of_ne_two hp2
+  have hcop : Nat.Coprime p 2 := (Nat.coprime_primes hp Nat.prime_two).mpr hp2
+  have hA0 : 2 ^ m - 1 ≠ 0 := fun h => hodd (h ▸ dvd_zero 2)
+  set v := padicValNat p m with hv
+  have hpv : p ^ (2 + v) ∣ 2 ^ m - 1 := by
+    have h1 : p ^ (2 + v) ∣ p ^ 2 * m := by
+      rw [pow_add]
+      exact mul_dvd_mul_left _ pow_padicValNat_dvd
+    exact (Nat.Coprime.pow_left _ hcop).dvd_of_dvd_mul_left (h1.trans hpq)
+  have hvA : 2 + v ≤ padicValNat p (2 ^ m - 1) := (padicValNat_dvd_iff_le hA0).mp hpv
+  have hpA : p ∣ 2 ^ m - 1 := (dvd_pow_self p (by omega)).trans hpv
+  refine ⟨hpA, ?_⟩
+  have h2ne : (2 : ZMod p) ≠ 0 := by
+    intro h
+    have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
+    rw [ZMod.natCast_eq_zero_iff] at h'
+    have := Nat.le_of_dvd (by norm_num) h'
+    have := hp.two_le
+    omega
+  have h2m : (2 : ZMod p) ^ m = 1 := zmod_two_pow_eq_one.mpr hpA
+  have h2p : (2 : ZMod p) ^ (p - 1) = 1 := ZMod.pow_card_sub_one_eq_one h2ne
+  set g := Nat.gcd m (p - 1) with hg
+  have hgpos : 0 < g := Nat.gcd_pos_of_pos_left _ hm
+  have h2g : (2 : ZMod p) ^ g = 1 := pow_gcd_eq_one.mpr ⟨h2m, h2p⟩
+  have hpg : p ∣ 2 ^ g - 1 := zmod_two_pow_eq_one.mp h2g
+  obtain ⟨k, hk⟩ : g ∣ m := Nat.gcd_dvd_left m (p - 1)
+  have hk0 : k ≠ 0 := by
+    rintro rfl
+    omega
+  have hnotdvd : ¬ p ∣ 2 ^ g := fun h => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp
+    (hp.dvd_of_dvd_pow h))
+  have hlt : 1 < 2 ^ g := Nat.one_lt_two_pow hgpos.ne'
+  have hlte := padicValNat.pow_sub_pow (x := 2 ^ g) (y := 1) hp1 hlt hpg hnotdvd hk0
+  rw [one_pow, ← pow_mul, ← hk] at hlte
+  have hpg_not : ¬ p ∣ g := by
+    intro h
+    have h1 := Nat.le_of_dvd hgpos h
+    have h2 := Nat.le_of_dvd (by have := hp.two_le; omega) (Nat.gcd_dvd_right m (p - 1))
+    omega
+  have hvm : v = padicValNat p k := by
+    rw [hv, hk, padicValNat.mul hgpos.ne' hk0, padicValNat.eq_zero_of_not_dvd hpg_not, zero_add]
+  have hge : 2 ≤ padicValNat p (2 ^ g - 1) := by omega
+  refine ⟨g, Nat.gcd_dvd_left m (p - 1), Nat.gcd_dvd_right m (p - 1), ?_⟩
+  exact (padicValNat_dvd_iff_le (by omega)).mpr hge
+
+/-- `2^m mod 5` has period 4, so `5 ∣ 2^m - 1` forces `4 ∣ m`. -/
+lemma four_dvd_of_five {m : ℕ} (h : 5 ∣ 2 ^ m - 1) : 4 ∣ m := by
+  have h1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
+  have hmod : 2 ^ m % 5 = 2 ^ (m % 4) % 5 := by
+    conv_lhs => rw [← Nat.div_add_mod m 4, pow_add, pow_mul]
+    rw [Nat.mul_mod, Nat.pow_mod]
+    norm_num
+  have hr : m % 4 < 4 := Nat.mod_lt _ (by norm_num)
+  interval_cases hm4 : m % 4 <;> simp at hmod <;> omega
+
+/-- The first conjunct, from the Wieferich hypothesis. -/
+lemma squarefree_part
+    (H : ∀ p n : ℕ, 3511 < p → p.Prime → p ^ 2 ∣ 2 ^ (p - 1) - 1 →
+      1 < n → n - 1 ∣ 2 ^ n - 2 → ¬ p ∣ 2 ^ (n - 1) - 1)
+    (n : ℕ) (hn : 1 < n) (hd : n - 1 ∣ 2 ^ n - 2) : Squarefree ((2 ^ n - 2) / (n - 1)) := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  have hm1 : m + 1 - 1 = m := by omega
+  have hm : 0 < m := by omega
+  have h2n : 2 ^ (m + 1) - 2 = 2 * (2 ^ m - 1) := by
+    rw [pow_succ]
+    omega
+  rw [hm1, h2n] at hd ⊢
+  have hodd := two_pow_sub_one_odd hm
+  have hnot4 : ¬ 4 ∣ m := fun h4 => by
+    have := h4.trans hd
+    omega
+  rw [Nat.squarefree_iff_prime_squarefree]
+  intro p hp hpp
+  have hpq : p ^ 2 * m ∣ 2 * (2 ^ m - 1) := by
+    rw [sq, ← Nat.div_mul_cancel hd]
+    exact mul_dvd_mul_right hpp m
+  obtain ⟨hpA, g, hgm, hgp, hpg⟩ := key hm hp hpq
+  have hW : p ^ 2 ∣ 2 ^ (p - 1) - 1 := by
+    obtain ⟨j, hj⟩ := hgp
+    have := Nat.sub_dvd_pow_sub_pow (2 ^ g) 1 j
+    rw [one_pow, ← pow_mul, ← hj] at this
+    exact hpg.trans this
+  by_cases hbig : 3511 < p
+  · exact H p (m + 1) hbig hp hW hn (by rw [hm1, h2n]; exact hd) (by rw [hm1]; exact hpA)
+  · have hgpos : 0 < g := Nat.pos_of_dvd_of_pos hgm hm
+    rcases wieferich_small p (by omega) hp.two_le hW with rfl | rfl
+    · have hg4 := order_1093 g (by have := Nat.le_of_dvd (by norm_num) hgp; omega)
+        (by simpa using hgp) hpg
+      exact hnot4 (hg4.trans hgm)
+    · have hg5 := order_3511 g (by have := Nat.le_of_dvd (by norm_num) hgp; omega)
+        (by simpa using hgp) hpg
+      have h5 : 5 ∣ 2 * (2 ^ m - 1) := (hg5.trans hgm).trans hd
+      have h5' : 5 ∣ 2 ^ m - 1 := (Nat.Coprime.dvd_of_dvd_mul_left (by norm_num) h5)
+      exact hnot4 (four_dvd_of_five h5')
+
 theorem main : H1 → H2 → type_of% @OMA.S_oeis_a069051.main := by
   intro h1 h2
-  refine ⟨fun n hn hd => ?_, congruence_part⟩
-  by_cases hp : n.Prime
-  · exact h1 n hp hd
-  · exact h2 n hn hp hd
+  refine ⟨squarefree_part fun p n hbig hp hW hn hd => ?_, congruence_part⟩
+  by_cases hnp : n.Prime
+  · exact h1 p n hbig hp hW hnp hd
+  · exact h2 p n hbig hp hW hn hnp hd
 
 end OMA.R_oeis_a069051_R2
