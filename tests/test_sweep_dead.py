@@ -30,6 +30,7 @@ class FakeGitHub:
     def __init__(self):
         self.prs, self.files, self.blobs, self.writes, self.errors, self.calls = {}, {}, {}, [], {}, []
         self.on_close = None
+        self.compare_status = "identical"
 
     def add(self, n, path, content, status="added", title=None, nfiles=1, **kw):
         sha = f"sha{n}"
@@ -63,6 +64,8 @@ class FakeGitHub:
             return 0, json.dumps(self.files[int(q[4])]), ""
         if q[3] == "pulls":
             return 0, json.dumps(self.prs[int(q[4])]), ""
+        if q[3] == "compare":
+            return 0, json.dumps({"status": self.compare_status}), ""
         if q[3] == "contents":
             fpath, ref = "/".join(q[4:]), path.split("ref=")[1]
             if ref == "main":
@@ -77,8 +80,13 @@ SOL = "theorem OMA.solution : True := by\n" + "  trivial\n" * 40
 DIS = "theorem OMA.disproof : ¬ False := by\n" + "  intro h\n  exact h\n" * 20
 MAIN = {"tools/merger_hold.txt": "# held\n9007  # proof of a flagged statement\n",
         "proofs/A.lean": LONG, "proofs/B.lean": LONG, "statements/S.lean": "theorem S : True := sorry\n",
-        "proofs/E.lean": SOL}
-LATE = {"proofs/E.lean"}   # added by a later commit, from pull request #50
+        "proofs/E.lean": SOL, "proofs/F.lean": SHORT, "proofs/G.lean": SOL, "statements/G.lean": "theorem G2 : True\n",
+        "proofs/H.lean": SOL, "content/open_review.json": json.dumps({"flagged": {"H": {"reason": "vacuous"}}})}
+# main's history, oldest first: (pull request, {path: text}); seed (#0) holds everything not listed later
+HISTORY = [(50, {"proofs/E.lean": SOL}),
+           (60, {"proofs/F.lean": SOL}), (70, {"proofs/F.lean": SHORT}),          # #70: a shorter replacement
+           (90, {"proofs/G.lean": SOL}), (95, {"statements/G.lean": "theorem G2 : True\n"})]   # G's statement fixed
+LATE = {p for _, files in HISTORY for p in files}
 
 
 class SweepTest(unittest.TestCase):
@@ -88,13 +96,21 @@ class SweepTest(unittest.TestCase):
         base = cls.base = cls.tmp.name
         git = lambda *a: subprocess.run(["git", "-C", base, *a], check=True, capture_output=True)
         git("init", "-q")
-        for late, msg in ((False, "seed (#0)"), (True, "proof: E (#50)")):
-            for p, text in MAIN.items():
-                if (p in LATE) == late:
-                    (Path(base) / p).parent.mkdir(parents=True, exist_ok=True)
-                    (Path(base) / p).write_text(text)
+
+        def commit(files, msg, day):
+            for p, text in files.items():
+                (Path(base) / p).parent.mkdir(parents=True, exist_ok=True)
+                (Path(base) / p).write_text(text)
             git("add", "-A")
-            git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", msg)
+            date = f"2026-01-{day:02d}T00:00:00Z"
+            subprocess.run(["git", "-C", base, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", msg],
+                           check=True, capture_output=True,
+                           env={**os.environ, "GIT_COMMITTER_DATE": date, "GIT_AUTHOR_DATE": date})
+        seed = {p: t for p, t in MAIN.items() if p not in LATE}
+        seed["statements/G.lean"] = "theorem G : True\n"
+        commit(seed, "seed (#0)", 1)
+        for day, (num, files) in enumerate(HISTORY, start=2):
+            commit(files, f"proof (#{num})", day)
 
     @classmethod
     def tearDownClass(cls):
@@ -331,6 +347,51 @@ class SweepTest(unittest.TestCase):
         self.assertFalse(sd.failed({"closed": 3, "stopped at limit": 1}))
         self.assertTrue(sd.failed({"stopped: listing failed": 1}))
         self.assertTrue(sd.failed({"stopped: hold list unreadable": 1}))
+
+    def test_merged_shorter_replacement_not_closed(self):
+        # #70 replaced proofs/F.lean on main (a modification); GitHub still lists #70 as open with status added
+        self.gh.add(70, "proofs/F.lean", SHORT)
+        self.sweep("--apply")
+        self.assertEqual(self.closes(), [])
+        self.assertIn("a commit of this pull request is on main", self.report)
+
+    def test_text_identical_to_main_kept(self):
+        self.gh.add(80, "proofs/F.lean", SHORT)
+        self.sweep("--apply")
+        self.assertEqual(self.closes(), [])
+        self.assertIn("identical to the file on main", self.report)
+
+    def test_statement_changed_after_the_proof_landed_kept(self):
+        self.gh.add(100, "proofs/G.lean", "-- for the fixed statement\n" + SOL)
+        self.sweep("--apply")
+        self.assertEqual(self.closes(), [])
+        self.assertIn("statements/G.lean changed after the proof on main landed", self.report)
+
+    def test_flagged_statement_kept(self):
+        self.gh.add(100, "proofs/H.lean", "-- mine\n" + SOL)
+        self.sweep("--apply")
+        self.assertEqual(self.closes(), [])
+        self.assertIn("statement flagged", self.report)
+
+    def test_ref_beside_main_stops_apply(self):
+        self.gh.add(1, "proofs/A.lean", SAME)
+        self.gh.compare_status = "diverged"
+        self.assertEqual(self.sweep("--apply"), {"stopped: --ref not on main": 1})
+        self.assertEqual(self.gh.writes, [])
+
+    def test_local_only_hold_respected(self):
+        self.gh.add(9007, "proofs/A.lean", SAME)
+        with mock.patch.dict(MAIN, {"tools/merger_hold.txt": "# live list without 9007\n"}):
+            self.sweep("--apply")
+        self.assertEqual(self.closes(), [])
+
+    def test_report_fields_escaped(self):
+        self.assertEqual(sd.tsv("a\tb\nc\x1b"), "a\\x09b\\x0ac\\x1b")
+
+    def test_statement_duplicate_closed_in_apply(self):
+        self.gh.add(5, "statements/S.lean", "theorem S : True := sorry\n")
+        self.sweep("--apply")
+        self.assertEqual(self.gh.prs[5]["state"], "closed")
 
     def test_disproof_of_proved_target_kept(self):
         self.gh.add(60, "proofs/E.lean", DIS)

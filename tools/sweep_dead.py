@@ -5,13 +5,17 @@ Each pull request still open is re-checked for mergeability by GitHub on every p
 lost the race (another submission of the same target was merged first) slow every merge until the merger reaches them
 in its queue. This sweeper closes them ahead of the queue, by the same rules as tools/backlog_pass.sh and
 tools/verdict_one.sh:
-  - exactly one changed file, proofs/<id>.lean (added or modified), statements/<id>.lean or reductions/<id>.lean
-    (added), and that path is on main;
+  - exactly one changed file, proofs/<id>.lean, statements/<id>.lean or reductions/<id>.lean, added (not modified),
+    and that path is on main; --ref must be main or an ancestor of it (checked against live main);
+  - no commit of main that touched the file is this pull request's own (a merge GitHub has not registered yet,
+    including a shorter replacement that modified the file), and its text is not the text on main;
   - the pull request is newer than (not the same as) the one that added the file (its "(#N)" on main): an older one lost no race, so it
     was skipped or held by the merger and is left for a person;
   - a proof is added, not modified (a modified proof may repair one broken by a corrected statement), has the same
     polarity as the file on main (OMA.solution or OMA.disproof: a disproof of a proved target may mean the statement
-    is wrong), and tools/prooflen.py says `not_shorter` against the proof on main, read from the local checkout and
+    is wrong), its statement is not flagged (content/open_review.json, content/community_review.json) and neither its
+    statement nor its parent reduction changed on main after the proof there landed (a proof of the corrected
+    statement from a stale fork shows as added), and tools/prooflen.py (from --ref) says `not_shorter` against the proof on main, read from the local checkout and
     again from live main: a proof that qualifies as a shorter replacement stays open for the merger;
   - a statement or reduction is closed when its path is on main (the merger rejects a second one; a modified one is
     rejected, not closed, and is left alone here);
@@ -31,6 +35,8 @@ check-proof run, whose pull_request trigger includes reopened). --apply closes (
 state=closed, then the comment once the close is confirmed), at most --limit per run, WRITE_GAP seconds between
 writes (GitHub's secondary limit on content-creating requests is about 80 per minute and 500 per hour, shared with
 everything else using the token). --no-comment closes without the comment (one write per pull request instead of two).
+
+--thorough reads the file list of every open pull request (one call each): mind the API budget.
 
 Not checked: comments and reviews on the pull request (reading them costs an API call per candidate); a person who
 wants one kept can reopen it, and the report lists every closed pull request with its head.
@@ -66,7 +72,7 @@ PATH_RE = re.compile(r"(proofs|reductions|statements)/[A-Za-z0-9_.'\-]+\.lean")
 ID_RE = re.compile(r"[A-Za-z0-9_.'\-]+")
 HOLD_LABELS = {"needs-human-review"}
 COMMENT = ("Closing: `{path}` is already on main (another {what} of the same target was merged first). "
-           "Thank you; take the next problem.")
+           "Thank you; take the next problem. A shorter proof can still replace it: open a new pull request with it.")
 
 
 class Doubt(Exception):
@@ -127,7 +133,7 @@ def gh(path, method="GET", fields=None, raw=False, expect=None, retry=True):
 
 def main_files(base, ref):
     out = subprocess.run(["git", "-C", base, "ls-tree", "-r", "--name-only", ref, "--", "proofs", "statements",
-                          "reductions"], capture_output=True, text=True, check=True).stdout
+                          "reductions"], capture_output=True, text=True, encoding="utf-8", errors="replace", check=True).stdout
     return set(out.split("\n")) - {""}
 
 
@@ -144,8 +150,8 @@ def prooflen(old_text, new_text):
             f.write(old_text)
         with open(new, "w", encoding="utf-8") as f:
             f.write(new_text)
-        r = subprocess.run([sys.executable, "-I", os.path.join(TOOLS, "prooflen.py"), old, new],
-                           capture_output=True, text=True)
+        r = subprocess.run([sys.executable, "-I", PROOFLEN["path"], old, new],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         raise Doubt("prooflen failed")
     return r.stdout.strip()
@@ -161,9 +167,55 @@ def landed_by(base, ref, path):
     # --first-parent: main's own commits (a merge, a squash or a group commit), not the contributor's branch commits
     r = subprocess.run(["git", "-C", base, "log", "-1", "--first-parent", "--diff-filter=A", "--format=%s", ref, "--",
                         path],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     m = LANDED_RE.search(r.stdout.strip()) if r.returncode == 0 else None
     return int(m.group(1)) if m else None
+
+
+FLAGGED = set()
+PROOFLEN = {"path": os.path.join(TOOLS, "prooflen.py")}
+
+
+def git_out(base, *args):
+    r = subprocess.run(["git", "-C", base, *args], capture_output=True, text=True, encoding="utf-8",
+                       errors="replace")
+    return r.stdout if r.returncode == 0 else None
+
+
+def touched_by_self(base, ref, path, n):
+    """Any first-parent commit of main that touched path is pull request n's own ("... (#n)")."""
+    out = git_out(base, "log", "--first-parent", "--format=%s", ref, "--", path) or ""
+    return any(LANDED_RE.search(line.strip()) and int(LANDED_RE.search(line.strip()).group(1)) == n
+               for line in out.splitlines())
+
+
+def changed_after(base, ref, path, parent):
+    """True when parent (a statement or reduction) changed on main after the commit that added path; None if unknown."""
+    added = (git_out(base, "log", "-1", "--first-parent", "--diff-filter=A", "--format=%ct", ref, "--", path) or "")
+    last = (git_out(base, "log", "-1", "--first-parent", "--format=%ct", ref, "--", parent) or "")
+    if not added.strip() or not last.strip():
+        return None
+    return int(last) > int(added)
+
+
+def parents_of(pid, files_on_main):
+    out = [f"statements/{pid}.lean"] if f"statements/{pid}.lean" in files_on_main else []
+    m = re.fullmatch(r"(.+\.R\d+)\.H\d+", pid)
+    if m and f"reductions/{m.group(1)}.lean" in files_on_main:
+        out.append(f"reductions/{m.group(1)}.lean")
+    return out
+
+
+def flagged_ids(base, ref):
+    ids = set()
+    for src in ("content/open_review.json", "content/community_review.json"):
+        try:
+            f = json.loads(git_out(base, "show", f"{ref}:{src}") or "{}").get("flagged") or {}
+        except ValueError:
+            continue
+        if isinstance(f, dict):
+            ids |= set(f)
+    return ids
 
 
 HELD = set()
@@ -171,7 +223,7 @@ HELD = set()
 
 def held_prs(base, ref):
     """Numbers in tools/merger_hold.txt on main (one per line, # comments): the merger leaves them alone."""
-    r = subprocess.run(["git", "-C", base, "show", f"{ref}:tools/merger_hold.txt"], capture_output=True, text=True)
+    r = subprocess.run(["git", "-C", base, "show", f"{ref}:tools/merger_hold.txt"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     return parse_hold(r.stdout) if r.returncode == 0 else set()
 
 
@@ -196,7 +248,7 @@ _shallow = {}
 def is_shallow(base):
     """A shallow clone treats its boundary commit as a root, so it seems to add every file: landed_by would be wrong."""
     if base not in _shallow:
-        r = subprocess.run(["git", "-C", base, "rev-parse", "--is-shallow-repository"], capture_output=True, text=True)
+        r = subprocess.run(["git", "-C", base, "rev-parse", "--is-shallow-repository"], capture_output=True, text=True, encoding="utf-8", errors="replace")
         _shallow[base] = r.returncode != 0 or r.stdout.strip() != "false"
     return _shallow[base]
 
@@ -249,23 +301,34 @@ def judge(pr, files_on_main, base, ref, thorough):
         return "keep", path, "landed by this pull request itself (not yet marked merged)"
     if n < landed:
         return "keep", path, f"filed before #{landed}, which added the file: left for a person"
+    if touched_by_self(base, ref, path, n):
+        return "keep", path, "a commit of this pull request is on main (not yet marked merged)"
     if path.startswith("proofs/"):
         if status != "added":
             return "keep", path, f"status {status}, left for the merger"
+        pid = path[len("proofs/"):-len(".lean")]
+        if pid in FLAGGED:
+            return "keep", path, "statement flagged: left for the merger"
+        for parent in parents_of(pid, files_on_main):
+            after = changed_after(base, ref, path, parent)
+            if after is None or after:
+                return "keep", path, f"{parent} changed after the proof on main landed (or unknown): left for a person"
         submitted = contents(path, sha)
-        local = subprocess.run(["git", "-C", base, "show", f"{ref}:{path}"], capture_output=True, text=True)
-        if local.returncode != 0 or not local.stdout.strip() or not submitted.strip():
+        local = git_out(base, "show", f"{ref}:{path}")
+        if not local or not local.strip() or not submitted.strip():
             return "keep", path, "empty or unreadable file"
-        mine, theirs = polarity(submitted), polarity(local.stdout)
+        mine, theirs = polarity(submitted), polarity(local)
         if mine is None or theirs is None or mine != theirs:
             return "keep", path, "proof and disproof (or unknown polarity): the statement may need a look"
-        res = prooflen(local.stdout, submitted)
+        res = prooflen(local, submitted)
         if not res.startswith("not_shorter "):
             return "keep", path, f"shorter replacement ({res})"
         # main moves: the decision is taken against the proof on main now, as the merger takes it
         live = contents(path, "main")
         if not live.strip():
             return "keep", path, "empty file on main"
+        if live == submitted:
+            return "keep", path, "identical to the file on main (its own merge, not yet registered?)"
         if polarity(live) != mine:
             return "keep", path, "proof and disproof on live main (or unknown polarity): the statement may need a look"
         res = prooflen(live, submitted)
@@ -325,13 +388,14 @@ def close(n, sha, path, comment):
         return False, "close not confirmed"
     if (res.get("head") or {}).get("sha") != sha:
         # pushed to in between: reopened, its new head gets its own check
+        new = (res.get("head") or {}).get("sha")
         try:
             write(f"repos/{REPO}/pulls/{n}", "PATCH", {"state": "open"}, retry=True)
         except RateLimited:
             STOP["why"] = "rate limited"
-            return True, "closed but head changed meanwhile; reopening refused (rate limit)"
+            return True, f"closed but head changed to {new} meanwhile; reopening refused (rate limit): reopen it"
         except Doubt:
-            return True, "closed but head changed meanwhile; reopening failed"
+            return True, f"closed but head changed to {new} meanwhile; reopening failed: reopen it"
         return False, "head changed while closing; reopened"
     if comment:
         what = "proof" if path.startswith("proofs/") else "submission"
@@ -352,7 +416,11 @@ def list_open(max_pages, newest_first):
         direction = "desc" if newest_first else "asc"
         prs = gh(f"repos/{REPO}/pulls?state=open&base=main&per_page=100&sort=created&direction={direction}&page={page}",
                  expect=list)
-        yield from prs
+        for p in prs:
+            yield {"number": p.get("number"), "title": p.get("title"), "draft": p.get("draft"),
+                   "labels": [{"name": lb.get("name")} for lb in p.get("labels") or []],
+                   "base": {"ref": (p.get("base") or {}).get("ref")}, "head": {"sha": (p.get("head") or {}).get("sha")},
+                   "author_association": p.get("author_association")}
         if len(prs) < 100:
             return
         page += 1
@@ -373,6 +441,25 @@ def main(argv=None):
     if a.apply and is_shallow(a.base):
         ap.error("--base is a shallow clone: git fetch --unshallow first (the pull request that added a file is "
                  "read from main's history)")
+    refsha = (git_out(a.base, "rev-parse", "--verify", a.ref + "^{commit}") or "").strip()
+    try:  # files, holds and "(#N)" come from --ref: it must be main or behind it, never a branch beside it
+        cmp = gh(f"repos/{REPO}/compare/{refsha}...main", expect=dict)
+        ok_ref = cmp.get("status") in ("ahead", "identical")
+    except (Doubt, RateLimited) as e:
+        ok_ref = False
+        print(f"cannot compare --ref with main: {e.args[0]}", file=sys.stderr)
+    if not ok_ref:
+        print(f"--ref {a.ref} ({refsha or 'unknown'}) is not main or an ancestor of it", file=sys.stderr)
+        if a.apply:
+            return {"stopped: --ref not on main": 1}
+    FLAGGED.clear()
+    FLAGGED.update(flagged_ids(a.base, a.ref))
+    src = git_out(a.base, "show", f"{a.ref}:tools/prooflen.py")
+    if src:  # the rule as main has it, not as this copy of the tools
+        d = tempfile.mkdtemp(prefix="sweep_prooflen_")
+        PROOFLEN["path"] = os.path.join(d, "prooflen.py")
+        with open(PROOFLEN["path"], "w", encoding="utf-8") as f:
+            f.write(src)
     on_main = main_files(a.base, a.ref)
     HELD.clear()
     HELD.update(held_prs(a.base, a.ref))
@@ -431,7 +518,8 @@ def main(argv=None):
             decision, path, reason = "keep", "", f"doubt: unexpected answer ({e!r})"
         counts[decision] = counts.get(decision, 0) + 1
         if decision != "none":
-            print(f"{n}\t{(pr.get('head') or {}).get('sha', '')}\t{path}\t{decision}: {reason}", flush=True)
+            print(f"{n}\t{tsv((pr.get('head') or {}).get('sha', ''))}\t{tsv(path)}\t{decision}: {tsv(reason)}",
+                  flush=True)
         if STOP.get("why"):
             counts["stopped: " + STOP["why"]] = 1
             break
@@ -439,6 +527,11 @@ def main(argv=None):
     for k in sorted(counts):
         print(f"{k}\t{counts[k]}", file=sys.stderr)
     return counts
+
+
+def tsv(x):
+    """A field of the report: control characters (tab, newline, escape) from a pull request's file name escaped."""
+    return re.sub(r"[\x00-\x1f\x7f]", lambda m: "\\x%02x" % ord(m.group()), str(x))
 
 
 def failed(counts):
