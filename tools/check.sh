@@ -80,7 +80,11 @@ if [ -n "$SKIP" ]; then
 else
   { cat "$ROOT/$FILE" 2>/dev/null || cat "$FILE"; printf '\n%s\n#print axioms %s\n' "$GUARD" "$THM"; } > "$SUB"
 fi
-LOG="$(timeout 1800 lake env lean "$SUB" 2>&1)"; RC=$?
+# `lake build` compiles with the package's leanOptions (formal-conjectures: autoImplicit = false), `lake env lean` does
+# not. Reductions and statements are later built as libraries for the files that import them: one that compiled here
+# only thanks to an auto-bound variable was accepted, then failed to build and blocked every step below it (#126030).
+OPTS=(); case "$TYPE" in reduction|statement) OPTS=(-DautoImplicit=false -DrelaxedAutoImplicit=false) ;; esac
+LOG="$(timeout 1800 lake env lean "${OPTS[@]}" "$SUB" 2>&1)"; RC=$?
 rm -f "$SUB"
 [ $RC -eq 124 ] && { emit rejected "timeout: over 30 minutes" "$LOG"; exit 1; }
 [ $RC -ne 0 ] && { emit rejected "does not compile" "$LOG"; exit 1; }

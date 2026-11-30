@@ -19,9 +19,11 @@ LONG_WARNINGS = "Fixture.lean:1:1: warning: λ from fake Lean\n" * 5120
 
 FAKE_LAKE = """#!/usr/bin/env bash
 if [[ $1 == build ]]; then exit 0; fi
-[[ $1 == env && $2 == lean && -s $3 ]] || exit 97
+src="${@: -1}"
+[[ $1 == env && $2 == lean && -s $src ]] || exit 97
+printf '%s\n' "${*:3:$#-3}" > "$OMA_TEST_COMPILED.flags"
 if [[ -n "$OMA_TEST_AUDIT_LINE" ]]; then
-  grep -Fxq "$OMA_TEST_AUDIT_LINE" "$3" || exit 98
+  grep -Fxq "$OMA_TEST_AUDIT_LINE" "$src" || exit 98
 fi
 : > "$OMA_TEST_COMPILED"
 cat "$OMA_TEST_LOG"
@@ -148,6 +150,7 @@ class CheckTest(unittest.TestCase):
             self.assertEqual(data["log"], log.rstrip("\n")[-6000:])
             if not stdout:
                 self.assertEqual(result.stdout, "")
+            data["_flags"] = (work / "compiled.flags").read_text(encoding="utf-8").strip()
             return data
 
     def test_long_clean_log(self):
@@ -200,7 +203,12 @@ class CheckTest(unittest.TestCase):
         self.check(NO_AXIOMS, 0, "accepted", ACCEPTED, stdout=True)
 
     def test_statement(self):
-        self.check("warning: declaration uses sorry\n", 0, "accepted", STATEMENT_ACCEPTED, submission=self.statement)
+        data = self.check("warning: declaration uses sorry\n", 0, "accepted", STATEMENT_ACCEPTED, submission=self.statement)
+        # built later as a library with formal-conjectures' leanOptions: compiled here with the same (#126030)
+        self.assertEqual(data["_flags"], "-DautoImplicit=false -DrelaxedAutoImplicit=false")
+
+    def test_proof_keeps_default_options(self):
+        self.assertEqual(self.check(NO_AXIOMS, 0, "accepted", ACCEPTED)["_flags"], "")
 
     def test_compiler_exit(self):
         for code, reason in ((1, "does not compile"), (124, "timeout: over 30 minutes")):
