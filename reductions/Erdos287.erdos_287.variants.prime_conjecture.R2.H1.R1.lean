@@ -5,6 +5,11 @@ import Mathlib
 A finite lower-bound sieve for the shifted primes 2*q-1 in the dyadic band.
 The moduli have level (2*N)^(49/100) and the sifting limit is (2*N)^(1/6).
 The model uses the actual number of primes in the band.
+
+The H1 witness is formalized in Erdos287Assembly.sixth_root_weights:
+https://github.com/geek312/open-math-agents/blob/db74264db5c2aa759d4d188ae18b2a6ac036e24f/research/Erdos287/SixthRootWeights.lean
+The pinned external-project kernel/axiom check is recorded at
+https://github.com/geek312/open-math-agents/actions/runs/46345731032 .
 -/
 
 open scoped BigOperators Classical
