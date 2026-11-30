@@ -86,14 +86,16 @@ private theorem forbidden_classes {a j h : ℕ} {U : Finset ℕ}
     have hbad := (primes 11 h11).2
     norm_num at hbad
   · intro hm
-    have h29581 : 29581 ∈ U := seed 29581 (by decide) (by decide) (by decide)
-      ((by decide : 29581 ∣ 1 + 2 ^ 174).trans (lift (e0 := 174) hm))
+    have h29581 : 29581 ∈ U := seed 29581 (by norm_num) (by decide) (by decide)
+      ((by exact ⟨809480505257750360428963601609938169569750812485, by norm_num⟩ : 29581 ∣ 1 + 2 ^ 174).trans (lift (e0 := 174) hm))
     have h2113 : 2113 ∈ U := child 2113 (by decide) (by decide) (by decide) 29581 h29581 (by decide)
     have he := uniq 7 (by decide) (by decide) (by decide) 29581 h29581 2113 h2113 (by decide) (by decide)
     norm_num at he
   · intro hm
-    have h4549 : 4549 ∈ U := seed 4549 (by decide) (by decide) (by decide)
-      ((by decide : 4549 ∣ 1 + 2 ^ 758).trans (lift (e0 := 758) hm))
+    have h4549 : 4549 ∈ U := seed 4549 (by norm_num) (by decide) (by decide)
+      ((by exact ⟨333288843594726548578022704265039052894713728531660592287421522507103843368386442747306758874857128187189090901058928045263120166373021197877514133223214652946658729945122276519879301604662091948707605550695480108714837493005, by
+        rw [show (758 : ℕ) = 6 * 126 + 2 by decide, pow_add, pow_mul]
+        norm_num⟩ : 4549 ∣ 1 + 2 ^ 758).trans (lift (e0 := 758) hm))
     have h13 : 13 ∈ U := child 13 (by decide) (by decide) (by decide) 4549 h4549 (by decide)
     have he := uniq 7 (by decide) (by decide) (by decide) 4549 h4549 13 h13 (by decide) (by decide)
     norm_num at he
