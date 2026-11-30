@@ -13,8 +13,7 @@ the rational numbers is Galois with commutative Galois group.
 
 namespace OMA.S_wp_hilbert_s_12th_problem
 
-theorem main (L : Type) [Field L] [Algebra ℚ L] (n : ℕ) [NeZero n]
-    [IsCyclotomicExtension {n} ℚ L] : IsAbelianGalois ℚ L := by
+theorem main : ∀ (L : Type) [Field L] [Algebra ℚ L] (n : ℕ) [NeZero n] [IsCyclotomicExtension {n} ℚ L], IsAbelianGalois ℚ L := by
   sorry
 
 end OMA.S_wp_hilbert_s_12th_problem
