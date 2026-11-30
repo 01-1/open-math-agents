@@ -19,7 +19,7 @@ def fits (a : ℝ) (p : Fin 12 → ℝ × ℝ) : Prop :=
         0 ≤ (p i).2 ∧ (p i).2 + 1 ≤ a) ∧
   (∀ i j, i ≠ j → 1 ≤ |(p i).1 - (p j).1| ∨ 1 ≤ |(p i).2 - (p j).2|)
 
-theorem main (a : ℝ) : (∃ p, fits a p) ↔ 4 ≤ a := by
+theorem main : ∀ (a : ℝ), (∃ p, fits a p) ↔ 4 ≤ a := by
   sorry
 
 end OMA.S_wp_square_packing_in_a_square
