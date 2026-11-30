@@ -6,7 +6,7 @@ We formalize Shen's large-order theorem (Discrete Mathematics 211 (2000),
 167–181; doi:10.1016/S0012-365X(99)00323-4). A minimum-outdegree-r
 counterexample with r≥6 has at most r(2r−6) vertices after three additional ball-counting arguments. At the fourth budget the sole possible exceptional order is r(2r−6). This makes each fixed-degree
 question finite. The remaining steps distinguish degrees four, five,
-and at least six and retain the structural restrictions from the parent.
+six, and at least seven and retain the structural restrictions from the parent.
 
 The proof uses the weaker deficit invariant n + Σ (r − d⁺(v))₊ ≥ rK+1
 for graphs of positive minimum outdegree with no cycle of length ≤K,
@@ -3140,7 +3140,7 @@ def H2 : Prop :=
     ∃ k, k ≤ ⌈(Fintype.card V : ℚ) / r⌉₊ ∧ HasDirectedCycleOfLength G k
 
 def H3 : Prop :=
-  ∀ (V : Type) [Fintype V] [Nonempty V] (G : Digraph V) [DecidableRel G.Adj] (r : ℕ), 6 ≤ r → (Fintype.card V ≤ r*(2*r-7) ∨ Fintype.card V = r*(2*r-6)) →
+  ∀ (V : Type) [Fintype V] [Nonempty V] (G : Digraph V) [DecidableRel G.Adj] (r : ℕ), 7 ≤ r → (Fintype.card V ≤ r*(2*r-7) ∨ Fintype.card V = r*(2*r-6)) →
     (∀ x, ¬ G.Adj x x) → (∀ x, outdegree G x = r) →
     (∀ x y, Relation.ReflTransGen G.Adj x y) →
     3 * ((Fintype.card V : ℤ) + 1) * ((r : ℤ) + 1) ≤
@@ -3160,8 +3160,29 @@ def H3 : Prop :=
       ¬ (∀ x ∉ F, ∀ y ∉ F, D.Adj x y → G.Adj (e x) (e y))) →
     ∃ k, k ≤ ⌈(Fintype.card V : ℚ) / r⌉₊ ∧ HasDirectedCycleOfLength G k
 
-theorem main : H1 → H2 → H3 → OMA.R_opg_caccetta_haggkvist_conjecture_R1_H2_R1.H2 := by
-  intro four five higher V _ _ G _ r hr hl degrees strong density noTri cut excl
+def H4 : Prop :=
+  ∀ (V : Type) [Fintype V] [Nonempty V] (G : Digraph V) [DecidableRel G.Adj] (r : ℕ), r=6 → (Fintype.card V ≤ r*(2*r-7) ∨ Fintype.card V = r*(2*r-6)) →
+    (∀ x, ¬ G.Adj x x) → (∀ x, outdegree G x = r) →
+    (∀ x y, Relation.ReflTransGen G.Adj x y) →
+    3 * ((Fintype.card V : ℤ) + 1) * ((r : ℤ) + 1) ≤
+      ((Fintype.card V : ℤ) + 1)^2 + ((r : ℤ) + 1)^2 + 1 →
+
+    (¬ ∃ k ≤ 3, HasDirectedCycleOfLength G k) →
+    (∀ v : V, ∃ S E : Finset V, ⌈(Fintype.card V : ℚ) / r⌉₊ < S.card ∧
+      E.card + 1 = r ∧ v ∉ S ∧ v ∉ E ∧
+      (∀ y, y ∈ E ↔ y ∉ S ∧ ∃ x ∈ S, G.Adj x y) ∧
+      (∀ U : Finset V, U.Nonempty → U ⊂ S →
+        r ≤ (Finset.univ.filter (fun y => y ∉ U ∧ ∃ x ∈ U, G.Adj x y)).card) ∧
+      ∀ x y : S, Relation.ReflTransGen (fun a b : S => G.Adj a.1 b.1) x y) →
+    (∀ (W : Type) [Fintype W] (D : Digraph W) [DecidableRel D.Adj]
+      (v : W) (F : Finset W) (e : W ↪ V),
+      (∀ w, ¬ D.Adj w w) → (∀ w, ∃ σ : D.Adj ≃r D.Adj, σ v = w) →
+      r ≤ outdegree D v → F.card * ⌈(Fintype.card W : ℚ) / r⌉₊ < Fintype.card W →
+      ¬ (∀ x ∉ F, ∀ y ∉ F, D.Adj x y → G.Adj (e x) (e y))) →
+    ∃ k, k ≤ ⌈(Fintype.card V : ℚ) / r⌉₊ ∧ HasDirectedCycleOfLength G k
+
+theorem main : H1 → H2 → H3 → H4 → OMA.R_opg_caccetta_haggkvist_conjecture_R1_H2_R1.H2 := by
+  intro four five higher six V _ _ G _ r hr hl degrees strong density noTri cut excl
   by_cases large : r*(2*r-5)+1 ≤ Fintype.card V
   · exact extended_large_order G r (by omega) large hl (fun x => (degrees x).ge)
   by_cases r4 : r=4
@@ -3174,6 +3195,8 @@ theorem main : H1 → H2 → H3 → OMA.R_opg_caccetta_haggkvist_conjecture_R1_H
   · exact triple_large_order G r (by omega) triple hl (fun x => (degrees x).ge)
   by_cases middle : r*(2*r-7) < Fintype.card V ∧ Fintype.card V < r*(2*r-6)
   · exact fourth_order G r (by omega) middle.1 middle.2 hl (fun x => (degrees x).ge)
+  by_cases r6 : r=6
+  · exact six V G r r6 (by omega) hl degrees strong density noTri cut excl
   exact higher V G r (by omega) (by omega) hl degrees strong density noTri cut excl
 
 end OMA.R_opg_caccetta_haggkvist_conjecture_R1_H2_R1_H2_R1
