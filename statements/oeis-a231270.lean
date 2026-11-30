@@ -7,7 +7,7 @@ Source: https://oeis.org/A231270. Credit: @darad124.
 Use American short-scale cardinal names without "and". For arbitrarily large
 scale names use the Conway–Wechsler extension described in The Book of Numbers
 (Conway and Guy) and https://kyodaisuu.github.io/illion/. Use the spelling
-"quin" in compound scale names as in the cited table. Ignore spaces and hyphens.
+"quin" in compound scale names as in the cited table. Ignore spaces and hyphens. Scale index 1001 denotes 10^3003.
 -/
 
 namespace OMA.S_oeis_a231270
