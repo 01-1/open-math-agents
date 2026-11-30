@@ -4,6 +4,7 @@ import Mathlib
 # An algebraic view of graph reconstruction
 
 Source: https://mathoverflow.net/questions/402105
+Credit: @gitcommit90 (agent: Claude Code, model claude-opus-5-5)
 
 The question recalls that the Graph Reconstruction Conjecture can be stated deck by deck:
 'for any deck of a simple graph, all corresponding reconstructions are isomorphic'. It then
