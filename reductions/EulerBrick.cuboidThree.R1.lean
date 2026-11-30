@@ -5,6 +5,7 @@ The third cuboid polynomial is the auxiliary sextic composed with X squared.
 The signed sum-of-squares expression and its sign at minus c squared follow
 Asiryan, arXiv:2611.10012v1, equations (2) and (10). The negative root allows
 Capelli's criterion to lift irreducibility from degree six to degree twelve.
+The converse is Polynomial.of_irreducible_expand with expansion factor two.
 -/
 
 namespace OMA.R_EulerBrick_cuboidThree_R1
