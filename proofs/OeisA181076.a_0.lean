@@ -1,4 +1,5 @@
 import FormalConjectures.OEIS.«181076»
+-- oma: refreshed
 
 /-! Constant-coefficient calculation for the zeroth Hanna coefficient. -/
 
