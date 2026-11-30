@@ -194,8 +194,6 @@ private def row (d e : ℕ) : ℕ × ℕ :=
 
 private def exponent (packed r : ℕ) : ℕ := (packed >>> (6*r)) % 64
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
 private theorem verified : ∀ a b : Fin 10,
     0 < a.val → 0 < b.val → good a b = true →
     let p := (row a b).1
@@ -708,1872 +706,631 @@ end ProductEnumeration
 
 namespace ProductEnumeration
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
+private theorem allExtensions {k : ℕ} {w : List ℕ}
+    (checks : ∀ d : Fin 9, walk blocked terminal k ((d.val + 1) :: w) = true) :
+    ([1,2,3,4,5,6,7,8,9] : List ℕ).all (fun d => walk blocked terminal k (d::w)) = true := by
+  apply List.all_eq_true.mpr
+  intro d hd
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
+  have range : 0 < d ∧ d ≤ 9 := by
+    rcases hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  have index : d - 1 + 1 = d := by omega
+  simpa only [index] using checks ⟨d - 1, by omega⟩
+
 private theorem suffix1 : walk blocked terminal 7 [1] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix112 : walk blocked terminal 5 [1,1,2] = true := by
-  decide +kernel
+private theorem extensions12 (d : Fin 9) :
+    walk blocked terminal 5 ((d.val + 1) :: [1,2]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix212 : walk blocked terminal 5 [2,1,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix312 : walk blocked terminal 5 [3,1,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix412 : walk blocked terminal 5 [4,1,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix512 : walk blocked terminal 5 [5,1,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix612 : walk blocked terminal 5 [6,1,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix712 : walk blocked terminal 5 [7,1,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix812 : walk blocked terminal 5 [8,1,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix912 : walk blocked terminal 5 [9,1,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix12 : walk blocked terminal 6 [1,2] = true := by
   have hb : blocked [1,2] = false := by decide +kernel
   have ht : terminal [1,2] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix112, suffix212, suffix312, suffix412, suffix512, suffix612, suffix712, suffix812, suffix912, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions12
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix22 : walk blocked terminal 6 [2,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix132 : walk blocked terminal 5 [1,3,2] = true := by
-  decide +kernel
+private theorem extensions32 (d : Fin 9) :
+    walk blocked terminal 5 ((d.val + 1) :: [3,2]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix232 : walk blocked terminal 5 [2,3,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix332 : walk blocked terminal 5 [3,3,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix432 : walk blocked terminal 5 [4,3,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix532 : walk blocked terminal 5 [5,3,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix632 : walk blocked terminal 5 [6,3,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix732 : walk blocked terminal 5 [7,3,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix832 : walk blocked terminal 5 [8,3,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix932 : walk blocked terminal 5 [9,3,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix32 : walk blocked terminal 6 [3,2] = true := by
   have hb : blocked [3,2] = false := by decide +kernel
   have ht : terminal [3,2] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix132, suffix232, suffix332, suffix432, suffix532, suffix632, suffix732, suffix832, suffix932, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions32
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix42 : walk blocked terminal 6 [4,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix152 : walk blocked terminal 5 [1,5,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix252 : walk blocked terminal 5 [2,5,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix1352 : walk blocked terminal 4 [1,3,5,2] = true := by
-  decide +kernel
+private theorem extensions352 (d : Fin 9) :
+    walk blocked terminal 4 ((d.val + 1) :: [3,5,2]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix2352 : walk blocked terminal 4 [2,3,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix3352 : walk blocked terminal 4 [3,3,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix4352 : walk blocked terminal 4 [4,3,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix5352 : walk blocked terminal 4 [5,3,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix6352 : walk blocked terminal 4 [6,3,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix7352 : walk blocked terminal 4 [7,3,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix8352 : walk blocked terminal 4 [8,3,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix9352 : walk blocked terminal 4 [9,3,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix352 : walk blocked terminal 5 [3,5,2] = true := by
   have hb : blocked [3,5,2] = false := by decide +kernel
   have ht : terminal [3,5,2] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix1352, suffix2352, suffix3352, suffix4352, suffix5352, suffix6352, suffix7352, suffix8352, suffix9352, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions352
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix452 : walk blocked terminal 5 [4,5,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix552 : walk blocked terminal 5 [5,5,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix1652 : walk blocked terminal 4 [1,6,5,2] = true := by
-  decide +kernel
+private theorem extensions652 (d : Fin 9) :
+    walk blocked terminal 4 ((d.val + 1) :: [6,5,2]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix2652 : walk blocked terminal 4 [2,6,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix3652 : walk blocked terminal 4 [3,6,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix4652 : walk blocked terminal 4 [4,6,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix5652 : walk blocked terminal 4 [5,6,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix6652 : walk blocked terminal 4 [6,6,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix7652 : walk blocked terminal 4 [7,6,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix8652 : walk blocked terminal 4 [8,6,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix9652 : walk blocked terminal 4 [9,6,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix652 : walk blocked terminal 5 [6,5,2] = true := by
   have hb : blocked [6,5,2] = false := by decide +kernel
   have ht : terminal [6,5,2] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix1652, suffix2652, suffix3652, suffix4652, suffix5652, suffix6652, suffix7652, suffix8652, suffix9652, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions652
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix752 : walk blocked terminal 5 [7,5,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix852 : walk blocked terminal 5 [8,5,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix1952 : walk blocked terminal 4 [1,9,5,2] = true := by
-  decide +kernel
+private theorem extensions952 (d : Fin 9) :
+    walk blocked terminal 4 ((d.val + 1) :: [9,5,2]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix2952 : walk blocked terminal 4 [2,9,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix3952 : walk blocked terminal 4 [3,9,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix4952 : walk blocked terminal 4 [4,9,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix5952 : walk blocked terminal 4 [5,9,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix6952 : walk blocked terminal 4 [6,9,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix7952 : walk blocked terminal 4 [7,9,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix8952 : walk blocked terminal 4 [8,9,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix9952 : walk blocked terminal 4 [9,9,5,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix952 : walk blocked terminal 5 [9,5,2] = true := by
   have hb : blocked [9,5,2] = false := by decide +kernel
   have ht : terminal [9,5,2] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix1952, suffix2952, suffix3952, suffix4952, suffix5952, suffix6952, suffix7952, suffix8952, suffix9952, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions952
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix52 : walk blocked terminal 6 [5,2] = true := by
   have hb : blocked [5,2] = false := by decide +kernel
   have ht : terminal [5,2] = true := by decide +kernel
   rw [walk,hb]
   simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix152, suffix252, suffix352, suffix452, suffix552, suffix652, suffix752, suffix852, suffix952, Bool.and_self]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix162 : walk blocked terminal 5 [1,6,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix262 : walk blocked terminal 5 [2,6,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix362 : walk blocked terminal 5 [3,6,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix462 : walk blocked terminal 5 [4,6,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix1562 : walk blocked terminal 4 [1,5,6,2] = true := by
-  decide +kernel
+private theorem extensions562 (d : Fin 9) :
+    walk blocked terminal 4 ((d.val + 1) :: [5,6,2]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix2562 : walk blocked terminal 4 [2,5,6,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix3562 : walk blocked terminal 4 [3,5,6,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix4562 : walk blocked terminal 4 [4,5,6,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix5562 : walk blocked terminal 4 [5,5,6,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix6562 : walk blocked terminal 4 [6,5,6,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix7562 : walk blocked terminal 4 [7,5,6,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix8562 : walk blocked terminal 4 [8,5,6,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix9562 : walk blocked terminal 4 [9,5,6,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix562 : walk blocked terminal 5 [5,6,2] = true := by
   have hb : blocked [5,6,2] = false := by decide +kernel
   have ht : terminal [5,6,2] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix1562, suffix2562, suffix3562, suffix4562, suffix5562, suffix6562, suffix7562, suffix8562, suffix9562, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions562
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix662 : walk blocked terminal 5 [6,6,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix762 : walk blocked terminal 5 [7,6,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix862 : walk blocked terminal 5 [8,6,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix962 : walk blocked terminal 5 [9,6,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix62 : walk blocked terminal 6 [6,2] = true := by
   have hb : blocked [6,2] = false := by decide +kernel
   have ht : terminal [6,2] = true := by decide +kernel
   rw [walk,hb]
   simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix162, suffix262, suffix362, suffix462, suffix562, suffix662, suffix762, suffix862, suffix962, Bool.and_self]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix72 : walk blocked terminal 6 [7,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix182 : walk blocked terminal 5 [1,8,2] = true := by
-  decide +kernel
+private theorem extensions82 (d : Fin 9) :
+    walk blocked terminal 5 ((d.val + 1) :: [8,2]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix282 : walk blocked terminal 5 [2,8,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix382 : walk blocked terminal 5 [3,8,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix482 : walk blocked terminal 5 [4,8,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix582 : walk blocked terminal 5 [5,8,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix682 : walk blocked terminal 5 [6,8,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix782 : walk blocked terminal 5 [7,8,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix882 : walk blocked terminal 5 [8,8,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix982 : walk blocked terminal 5 [9,8,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix82 : walk blocked terminal 6 [8,2] = true := by
   have hb : blocked [8,2] = false := by decide +kernel
   have ht : terminal [8,2] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix182, suffix282, suffix382, suffix482, suffix582, suffix682, suffix782, suffix882, suffix982, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions82
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix192 : walk blocked terminal 5 [1,9,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix292 : walk blocked terminal 5 [2,9,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix392 : walk blocked terminal 5 [3,9,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix492 : walk blocked terminal 5 [4,9,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix592 : walk blocked terminal 5 [5,9,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix1692 : walk blocked terminal 4 [1,6,9,2] = true := by
-  decide +kernel
+private theorem extensions692 (d : Fin 9) :
+    walk blocked terminal 4 ((d.val + 1) :: [6,9,2]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix2692 : walk blocked terminal 4 [2,6,9,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix3692 : walk blocked terminal 4 [3,6,9,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix4692 : walk blocked terminal 4 [4,6,9,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix5692 : walk blocked terminal 4 [5,6,9,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix6692 : walk blocked terminal 4 [6,6,9,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix7692 : walk blocked terminal 4 [7,6,9,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix8692 : walk blocked terminal 4 [8,6,9,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix9692 : walk blocked terminal 4 [9,6,9,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix692 : walk blocked terminal 5 [6,9,2] = true := by
   have hb : blocked [6,9,2] = false := by decide +kernel
   have ht : terminal [6,9,2] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix1692, suffix2692, suffix3692, suffix4692, suffix5692, suffix6692, suffix7692, suffix8692, suffix9692, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions692
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix792 : walk blocked terminal 5 [7,9,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix892 : walk blocked terminal 5 [8,9,2] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix1992 : walk blocked terminal 4 [1,9,9,2] = true := by
-  decide +kernel
+private theorem extensions992 (d : Fin 9) :
+    walk blocked terminal 4 ((d.val + 1) :: [9,9,2]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix2992 : walk blocked terminal 4 [2,9,9,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix3992 : walk blocked terminal 4 [3,9,9,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix4992 : walk blocked terminal 4 [4,9,9,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix5992 : walk blocked terminal 4 [5,9,9,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix6992 : walk blocked terminal 4 [6,9,9,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix7992 : walk blocked terminal 4 [7,9,9,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix8992 : walk blocked terminal 4 [8,9,9,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix9992 : walk blocked terminal 4 [9,9,9,2] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix992 : walk blocked terminal 5 [9,9,2] = true := by
   have hb : blocked [9,9,2] = false := by decide +kernel
   have ht : terminal [9,9,2] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix1992, suffix2992, suffix3992, suffix4992, suffix5992, suffix6992, suffix7992, suffix8992, suffix9992, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions992
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix92 : walk blocked terminal 6 [9,2] = true := by
   have hb : blocked [9,2] = false := by decide +kernel
   have ht : terminal [9,2] = true := by decide +kernel
   rw [walk,hb]
   simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix192, suffix292, suffix392, suffix492, suffix592, suffix692, suffix792, suffix892, suffix992, Bool.and_self]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix2 : walk blocked terminal 7 [2] = true := by
   have hb : blocked [2] = false := by decide +kernel
   have ht : terminal [2] = true := by decide +kernel
   rw [walk,hb]
   simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix12, suffix22, suffix32, suffix42, suffix52, suffix62, suffix72, suffix82, suffix92, Bool.and_self]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix3 : walk blocked terminal 7 [3] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix4 : walk blocked terminal 7 [4] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix5 : walk blocked terminal 7 [5] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix116 : walk blocked terminal 5 [1,1,6] = true := by
-  decide +kernel
+private theorem extensions16 (d : Fin 9) :
+    walk blocked terminal 5 ((d.val + 1) :: [1,6]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix216 : walk blocked terminal 5 [2,1,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix316 : walk blocked terminal 5 [3,1,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix416 : walk blocked terminal 5 [4,1,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix516 : walk blocked terminal 5 [5,1,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix616 : walk blocked terminal 5 [6,1,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix716 : walk blocked terminal 5 [7,1,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix816 : walk blocked terminal 5 [8,1,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix916 : walk blocked terminal 5 [9,1,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix16 : walk blocked terminal 6 [1,6] = true := by
   have hb : blocked [1,6] = false := by decide +kernel
   have ht : terminal [1,6] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix116, suffix216, suffix316, suffix416, suffix516, suffix616, suffix716, suffix816, suffix916, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions16
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix126 : walk blocked terminal 5 [1,2,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix226 : walk blocked terminal 5 [2,2,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix326 : walk blocked terminal 5 [3,2,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix426 : walk blocked terminal 5 [4,2,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix1526 : walk blocked terminal 4 [1,5,2,6] = true := by
-  decide +kernel
+private theorem extensions526 (d : Fin 9) :
+    walk blocked terminal 4 ((d.val + 1) :: [5,2,6]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix2526 : walk blocked terminal 4 [2,5,2,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix3526 : walk blocked terminal 4 [3,5,2,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix4526 : walk blocked terminal 4 [4,5,2,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix5526 : walk blocked terminal 4 [5,5,2,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix6526 : walk blocked terminal 4 [6,5,2,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix7526 : walk blocked terminal 4 [7,5,2,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix8526 : walk blocked terminal 4 [8,5,2,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix9526 : walk blocked terminal 4 [9,5,2,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix526 : walk blocked terminal 5 [5,2,6] = true := by
   have hb : blocked [5,2,6] = false := by decide +kernel
   have ht : terminal [5,2,6] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix1526, suffix2526, suffix3526, suffix4526, suffix5526, suffix6526, suffix7526, suffix8526, suffix9526, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions526
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix626 : walk blocked terminal 5 [6,2,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix726 : walk blocked terminal 5 [7,2,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix826 : walk blocked terminal 5 [8,2,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix926 : walk blocked terminal 5 [9,2,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix26 : walk blocked terminal 6 [2,6] = true := by
   have hb : blocked [2,6] = false := by decide +kernel
   have ht : terminal [2,6] = true := by decide +kernel
   rw [walk,hb]
   simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix126, suffix226, suffix326, suffix426, suffix526, suffix626, suffix726, suffix826, suffix926, Bool.and_self]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix136 : walk blocked terminal 5 [1,3,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix236 : walk blocked terminal 5 [2,3,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix336 : walk blocked terminal 5 [3,3,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix436 : walk blocked terminal 5 [4,3,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix536 : walk blocked terminal 5 [5,3,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix1636 : walk blocked terminal 4 [1,6,3,6] = true := by
-  decide +kernel
+private theorem extensions636 (d : Fin 9) :
+    walk blocked terminal 4 ((d.val + 1) :: [6,3,6]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix2636 : walk blocked terminal 4 [2,6,3,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix3636 : walk blocked terminal 4 [3,6,3,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix4636 : walk blocked terminal 4 [4,6,3,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix5636 : walk blocked terminal 4 [5,6,3,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix6636 : walk blocked terminal 4 [6,6,3,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix7636 : walk blocked terminal 4 [7,6,3,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix8636 : walk blocked terminal 4 [8,6,3,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix9636 : walk blocked terminal 4 [9,6,3,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix636 : walk blocked terminal 5 [6,3,6] = true := by
   have hb : blocked [6,3,6] = false := by decide +kernel
   have ht : terminal [6,3,6] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix1636, suffix2636, suffix3636, suffix4636, suffix5636, suffix6636, suffix7636, suffix8636, suffix9636, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions636
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix736 : walk blocked terminal 5 [7,3,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix836 : walk blocked terminal 5 [8,3,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix936 : walk blocked terminal 5 [9,3,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix36 : walk blocked terminal 6 [3,6] = true := by
   have hb : blocked [3,6] = false := by decide +kernel
   have ht : terminal [3,6] = true := by decide +kernel
   rw [walk,hb]
   simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix136, suffix236, suffix336, suffix436, suffix536, suffix636, suffix736, suffix836, suffix936, Bool.and_self]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix46 : walk blocked terminal 6 [4,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix156 : walk blocked terminal 5 [1,5,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix256 : walk blocked terminal 5 [2,5,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix1356 : walk blocked terminal 4 [1,3,5,6] = true := by
-  decide +kernel
+private theorem extensions356 (d : Fin 9) :
+    walk blocked terminal 4 ((d.val + 1) :: [3,5,6]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix2356 : walk blocked terminal 4 [2,3,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix3356 : walk blocked terminal 4 [3,3,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix4356 : walk blocked terminal 4 [4,3,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix5356 : walk blocked terminal 4 [5,3,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix6356 : walk blocked terminal 4 [6,3,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix7356 : walk blocked terminal 4 [7,3,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix8356 : walk blocked terminal 4 [8,3,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix9356 : walk blocked terminal 4 [9,3,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix356 : walk blocked terminal 5 [3,5,6] = true := by
   have hb : blocked [3,5,6] = false := by decide +kernel
   have ht : terminal [3,5,6] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix1356, suffix2356, suffix3356, suffix4356, suffix5356, suffix6356, suffix7356, suffix8356, suffix9356, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions356
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix456 : walk blocked terminal 5 [4,5,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix1556 : walk blocked terminal 4 [1,5,5,6] = true := by
-  decide +kernel
+private theorem extensions556 (d : Fin 9) :
+    walk blocked terminal 4 ((d.val + 1) :: [5,5,6]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix2556 : walk blocked terminal 4 [2,5,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix3556 : walk blocked terminal 4 [3,5,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix4556 : walk blocked terminal 4 [4,5,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix5556 : walk blocked terminal 4 [5,5,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix6556 : walk blocked terminal 4 [6,5,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix7556 : walk blocked terminal 4 [7,5,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix8556 : walk blocked terminal 4 [8,5,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix9556 : walk blocked terminal 4 [9,5,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix556 : walk blocked terminal 5 [5,5,6] = true := by
   have hb : blocked [5,5,6] = false := by decide +kernel
   have ht : terminal [5,5,6] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix1556, suffix2556, suffix3556, suffix4556, suffix5556, suffix6556, suffix7556, suffix8556, suffix9556, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions556
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix1656 : walk blocked terminal 4 [1,6,5,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix2656 : walk blocked terminal 4 [2,6,5,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix3656 : walk blocked terminal 4 [3,6,5,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix4656 : walk blocked terminal 4 [4,6,5,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix5656 : walk blocked terminal 4 [5,6,5,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix16656 : walk blocked terminal 3 [1,6,6,5,6] = true := by
-  decide +kernel
+private theorem extensions6656 (d : Fin 9) :
+    walk blocked terminal 3 ((d.val + 1) :: [6,6,5,6]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix26656 : walk blocked terminal 3 [2,6,6,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix36656 : walk blocked terminal 3 [3,6,6,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix46656 : walk blocked terminal 3 [4,6,6,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix56656 : walk blocked terminal 3 [5,6,6,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix66656 : walk blocked terminal 3 [6,6,6,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix76656 : walk blocked terminal 3 [7,6,6,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix86656 : walk blocked terminal 3 [8,6,6,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix96656 : walk blocked terminal 3 [9,6,6,5,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix6656 : walk blocked terminal 4 [6,6,5,6] = true := by
   have hb : blocked [6,6,5,6] = false := by decide +kernel
   have ht : terminal [6,6,5,6] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix16656, suffix26656, suffix36656, suffix46656, suffix56656, suffix66656, suffix76656, suffix86656, suffix96656, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions6656
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix7656 : walk blocked terminal 4 [7,6,5,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix8656 : walk blocked terminal 4 [8,6,5,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix9656 : walk blocked terminal 4 [9,6,5,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix656 : walk blocked terminal 5 [6,5,6] = true := by
   have hb : blocked [6,5,6] = false := by decide +kernel
   have ht : terminal [6,5,6] = true := by decide +kernel
   rw [walk,hb]
   simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix1656, suffix2656, suffix3656, suffix4656, suffix5656, suffix6656, suffix7656, suffix8656, suffix9656, Bool.and_self]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix756 : walk blocked terminal 5 [7,5,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix856 : walk blocked terminal 5 [8,5,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix956 : walk blocked terminal 5 [9,5,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix56 : walk blocked terminal 6 [5,6] = true := by
   have hb : blocked [5,6] = false := by decide +kernel
   have ht : terminal [5,6] = true := by decide +kernel
   rw [walk,hb]
   simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix156, suffix256, suffix356, suffix456, suffix556, suffix656, suffix756, suffix856, suffix956, Bool.and_self]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix166 : walk blocked terminal 5 [1,6,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix1266 : walk blocked terminal 4 [1,2,6,6] = true := by
-  decide +kernel
+private theorem extensions266 (d : Fin 9) :
+    walk blocked terminal 4 ((d.val + 1) :: [2,6,6]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix2266 : walk blocked terminal 4 [2,2,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix3266 : walk blocked terminal 4 [3,2,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix4266 : walk blocked terminal 4 [4,2,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix5266 : walk blocked terminal 4 [5,2,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix6266 : walk blocked terminal 4 [6,2,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix7266 : walk blocked terminal 4 [7,2,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix8266 : walk blocked terminal 4 [8,2,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix9266 : walk blocked terminal 4 [9,2,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix266 : walk blocked terminal 5 [2,6,6] = true := by
   have hb : blocked [2,6,6] = false := by decide +kernel
   have ht : terminal [2,6,6] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix1266, suffix2266, suffix3266, suffix4266, suffix5266, suffix6266, suffix7266, suffix8266, suffix9266, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions266
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix366 : walk blocked terminal 5 [3,6,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix466 : walk blocked terminal 5 [4,6,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix1566 : walk blocked terminal 4 [1,5,6,6] = true := by
-  decide +kernel
+private theorem extensions566 (d : Fin 9) :
+    walk blocked terminal 4 ((d.val + 1) :: [5,6,6]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix2566 : walk blocked terminal 4 [2,5,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix3566 : walk blocked terminal 4 [3,5,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix4566 : walk blocked terminal 4 [4,5,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix5566 : walk blocked terminal 4 [5,5,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix6566 : walk blocked terminal 4 [6,5,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix7566 : walk blocked terminal 4 [7,5,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix8566 : walk blocked terminal 4 [8,5,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix9566 : walk blocked terminal 4 [9,5,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix566 : walk blocked terminal 5 [5,6,6] = true := by
   have hb : blocked [5,6,6] = false := by decide +kernel
   have ht : terminal [5,6,6] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix1566, suffix2566, suffix3566, suffix4566, suffix5566, suffix6566, suffix7566, suffix8566, suffix9566, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions566
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix1666 : walk blocked terminal 4 [1,6,6,6] = true := by
-  decide +kernel
+private theorem extensions666 (d : Fin 9) :
+    walk blocked terminal 4 ((d.val + 1) :: [6,6,6]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix2666 : walk blocked terminal 4 [2,6,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix3666 : walk blocked terminal 4 [3,6,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix4666 : walk blocked terminal 4 [4,6,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix5666 : walk blocked terminal 4 [5,6,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix6666 : walk blocked terminal 4 [6,6,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix7666 : walk blocked terminal 4 [7,6,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix8666 : walk blocked terminal 4 [8,6,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix9666 : walk blocked terminal 4 [9,6,6,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix666 : walk blocked terminal 5 [6,6,6] = true := by
   have hb : blocked [6,6,6] = false := by decide +kernel
   have ht : terminal [6,6,6] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix1666, suffix2666, suffix3666, suffix4666, suffix5666, suffix6666, suffix7666, suffix8666, suffix9666, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions666
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix766 : walk blocked terminal 5 [7,6,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix866 : walk blocked terminal 5 [8,6,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix966 : walk blocked terminal 5 [9,6,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix66 : walk blocked terminal 6 [6,6] = true := by
   have hb : blocked [6,6] = false := by decide +kernel
   have ht : terminal [6,6] = true := by decide +kernel
   rw [walk,hb]
   simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix166, suffix266, suffix366, suffix466, suffix566, suffix666, suffix766, suffix866, suffix966, Bool.and_self]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix176 : walk blocked terminal 5 [1,7,6] = true := by
-  decide +kernel
+private theorem extensions76 (d : Fin 9) :
+    walk blocked terminal 5 ((d.val + 1) :: [7,6]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix276 : walk blocked terminal 5 [2,7,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix376 : walk blocked terminal 5 [3,7,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix476 : walk blocked terminal 5 [4,7,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix576 : walk blocked terminal 5 [5,7,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix676 : walk blocked terminal 5 [6,7,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix776 : walk blocked terminal 5 [7,7,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix876 : walk blocked terminal 5 [8,7,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix976 : walk blocked terminal 5 [9,7,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix76 : walk blocked terminal 6 [7,6] = true := by
   have hb : blocked [7,6] = false := by decide +kernel
   have ht : terminal [7,6] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix176, suffix276, suffix376, suffix476, suffix576, suffix676, suffix776, suffix876, suffix976, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions76
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix186 : walk blocked terminal 5 [1,8,6] = true := by
-  decide +kernel
+private theorem extensions86 (d : Fin 9) :
+    walk blocked terminal 5 ((d.val + 1) :: [8,6]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix286 : walk blocked terminal 5 [2,8,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix386 : walk blocked terminal 5 [3,8,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix486 : walk blocked terminal 5 [4,8,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix586 : walk blocked terminal 5 [5,8,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix686 : walk blocked terminal 5 [6,8,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix786 : walk blocked terminal 5 [7,8,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix886 : walk blocked terminal 5 [8,8,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix986 : walk blocked terminal 5 [9,8,6] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix86 : walk blocked terminal 6 [8,6] = true := by
   have hb : blocked [8,6] = false := by decide +kernel
   have ht : terminal [8,6] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix186, suffix286, suffix386, suffix486, suffix586, suffix686, suffix786, suffix886, suffix986, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions86
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix96 : walk blocked terminal 6 [9,6] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix6 : walk blocked terminal 7 [6] = true := by
   have hb : blocked [6] = false := by decide +kernel
   have ht : terminal [6] = true := by decide +kernel
   rw [walk,hb]
   simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix16, suffix26, suffix36, suffix46, suffix56, suffix66, suffix76, suffix86, suffix96, Bool.and_self]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix7 : walk blocked terminal 7 [7] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix18 : walk blocked terminal 6 [1,8] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix128 : walk blocked terminal 5 [1,2,8] = true := by
-  decide +kernel
+private theorem extensions28 (d : Fin 9) :
+    walk blocked terminal 5 ((d.val + 1) :: [2,8]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix228 : walk blocked terminal 5 [2,2,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix328 : walk blocked terminal 5 [3,2,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix428 : walk blocked terminal 5 [4,2,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix528 : walk blocked terminal 5 [5,2,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix628 : walk blocked terminal 5 [6,2,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix728 : walk blocked terminal 5 [7,2,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix828 : walk blocked terminal 5 [8,2,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix928 : walk blocked terminal 5 [9,2,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix28 : walk blocked terminal 6 [2,8] = true := by
   have hb : blocked [2,8] = false := by decide +kernel
   have ht : terminal [2,8] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix128, suffix228, suffix328, suffix428, suffix528, suffix628, suffix728, suffix828, suffix928, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions28
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix38 : walk blocked terminal 6 [3,8] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix48 : walk blocked terminal 6 [4,8] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix158 : walk blocked terminal 5 [1,5,8] = true := by
-  decide +kernel
+private theorem extensions58 (d : Fin 9) :
+    walk blocked terminal 5 ((d.val + 1) :: [5,8]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix258 : walk blocked terminal 5 [2,5,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix358 : walk blocked terminal 5 [3,5,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix458 : walk blocked terminal 5 [4,5,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix558 : walk blocked terminal 5 [5,5,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix658 : walk blocked terminal 5 [6,5,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix758 : walk blocked terminal 5 [7,5,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix858 : walk blocked terminal 5 [8,5,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix958 : walk blocked terminal 5 [9,5,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix58 : walk blocked terminal 6 [5,8] = true := by
   have hb : blocked [5,8] = false := by decide +kernel
   have ht : terminal [5,8] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix158, suffix258, suffix358, suffix458, suffix558, suffix658, suffix758, suffix858, suffix958, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions58
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix168 : walk blocked terminal 5 [1,6,8] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix268 : walk blocked terminal 5 [2,6,8] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix368 : walk blocked terminal 5 [3,6,8] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix468 : walk blocked terminal 5 [4,6,8] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix568 : walk blocked terminal 5 [5,6,8] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix1668 : walk blocked terminal 4 [1,6,6,8] = true := by
-  decide +kernel
+private theorem extensions668 (d : Fin 9) :
+    walk blocked terminal 4 ((d.val + 1) :: [6,6,8]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix2668 : walk blocked terminal 4 [2,6,6,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix3668 : walk blocked terminal 4 [3,6,6,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix4668 : walk blocked terminal 4 [4,6,6,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix5668 : walk blocked terminal 4 [5,6,6,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix6668 : walk blocked terminal 4 [6,6,6,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix7668 : walk blocked terminal 4 [7,6,6,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix8668 : walk blocked terminal 4 [8,6,6,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix9668 : walk blocked terminal 4 [9,6,6,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix668 : walk blocked terminal 5 [6,6,8] = true := by
   have hb : blocked [6,6,8] = false := by decide +kernel
   have ht : terminal [6,6,8] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix1668, suffix2668, suffix3668, suffix4668, suffix5668, suffix6668, suffix7668, suffix8668, suffix9668, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions668
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix768 : walk blocked terminal 5 [7,6,8] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix868 : walk blocked terminal 5 [8,6,8] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix968 : walk blocked terminal 5 [9,6,8] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix68 : walk blocked terminal 6 [6,8] = true := by
   have hb : blocked [6,8] = false := by decide +kernel
   have ht : terminal [6,8] = true := by decide +kernel
   rw [walk,hb]
   simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix168, suffix268, suffix368, suffix468, suffix568, suffix668, suffix768, suffix868, suffix968, Bool.and_self]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix78 : walk blocked terminal 6 [7,8] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix88 : walk blocked terminal 6 [8,8] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix198 : walk blocked terminal 5 [1,9,8] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix298 : walk blocked terminal 5 [2,9,8] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix398 : walk blocked terminal 5 [3,9,8] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix498 : walk blocked terminal 5 [4,9,8] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix598 : walk blocked terminal 5 [5,9,8] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix1698 : walk blocked terminal 4 [1,6,9,8] = true := by
-  decide +kernel
+private theorem extensions698 (d : Fin 9) :
+    walk blocked terminal 4 ((d.val + 1) :: [6,9,8]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix2698 : walk blocked terminal 4 [2,6,9,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix3698 : walk blocked terminal 4 [3,6,9,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix4698 : walk blocked terminal 4 [4,6,9,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix5698 : walk blocked terminal 4 [5,6,9,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix6698 : walk blocked terminal 4 [6,6,9,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix7698 : walk blocked terminal 4 [7,6,9,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix8698 : walk blocked terminal 4 [8,6,9,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix9698 : walk blocked terminal 4 [9,6,9,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix698 : walk blocked terminal 5 [6,9,8] = true := by
   have hb : blocked [6,9,8] = false := by decide +kernel
   have ht : terminal [6,9,8] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix1698, suffix2698, suffix3698, suffix4698, suffix5698, suffix6698, suffix7698, suffix8698, suffix9698, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions698
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix798 : walk blocked terminal 5 [7,9,8] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix898 : walk blocked terminal 5 [8,9,8] = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix1998 : walk blocked terminal 4 [1,9,9,8] = true := by
-  decide +kernel
+private theorem extensions998 (d : Fin 9) :
+    walk blocked terminal 4 ((d.val + 1) :: [9,9,8]) = true := by
+  fin_cases d <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix2998 : walk blocked terminal 4 [2,9,9,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix3998 : walk blocked terminal 4 [3,9,9,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix4998 : walk blocked terminal 4 [4,9,9,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix5998 : walk blocked terminal 4 [5,9,9,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix6998 : walk blocked terminal 4 [6,9,9,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix7998 : walk blocked terminal 4 [7,9,9,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix8998 : walk blocked terminal 4 [8,9,9,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem suffix9998 : walk blocked terminal 4 [9,9,9,8] = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix998 : walk blocked terminal 5 [9,9,8] = true := by
   have hb : blocked [9,9,8] = false := by decide +kernel
   have ht : terminal [9,9,8] = true := by decide +kernel
   rw [walk,hb]
-  simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix1998, suffix2998, suffix3998, suffix4998, suffix5998, suffix6998, suffix7998, suffix8998, suffix9998, Bool.and_self]
+  simp only [Bool.false_eq_true, if_false, ht, Bool.true_and]
+  exact allExtensions extensions998
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix98 : walk blocked terminal 6 [9,8] = true := by
   have hb : blocked [9,8] = false := by decide +kernel
   have ht : terminal [9,8] = true := by decide +kernel
   rw [walk,hb]
   simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix198, suffix298, suffix398, suffix498, suffix598, suffix698, suffix798, suffix898, suffix998, Bool.and_self]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix8 : walk blocked terminal 7 [8] = true := by
   have hb : blocked [8] = false := by decide +kernel
   have ht : terminal [8] = true := by decide +kernel
   rw [walk,hb]
   simp only [Bool.false_eq_true, if_false, ht, List.all_cons, List.all_nil, suffix18, suffix28, suffix38, suffix48, suffix58, suffix68, suffix78, suffix88, suffix98, Bool.and_self]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem suffix9 : walk blocked terminal 7 [9] = true := by
   decide +kernel
 
@@ -2598,8 +1355,6 @@ end ProductEnumeration
 namespace ProductEnumeration
 open MagnanimousProduct
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem terms_pass :
     termList.all (fun n => decide (0 < n) &&
       (cutValues (Nat.digits 10 n).reverse).all (fun v => decide (v+1).Prime)) = true := by
