@@ -7,21 +7,34 @@ in its queue. This sweeper closes them ahead of the queue, by the same rules as 
 tools/verdict_one.sh:
   - exactly one changed file, proofs/<id>.lean (added or modified), statements/<id>.lean or reductions/<id>.lean
     (added), and that path is on main;
-  - a proof is closed only when tools/prooflen.py says `not_shorter` against the proof on main, read from the local
-    checkout and again from live main: a proof that qualifies as a shorter replacement stays open for the merger;
+  - the pull request is newer than the one that added the file (its "(#N)" on main): an older one lost no race, so it
+    was skipped or held by the merger and is left for a person;
+  - a proof is added, not modified (a modified proof may repair one broken by a corrected statement), has the same
+    polarity as the file on main (OMA.solution or OMA.disproof: a disproof of a proved target may mean the statement
+    is wrong), and tools/prooflen.py says `not_shorter` against the proof on main, read from the local checkout and
+    again from live main: a proof that qualifies as a shorter replacement stays open for the merger;
   - a statement or reduction is closed when its path is on main (the merger rejects a second one; a modified one is
     rejected, not closed, and is left alone here);
-  - drafts, "[infra] ..." titles and pull requests labelled needs-human-review (tools/backlog_pass.sh) are skipped;
+  - drafts, "[infra] ..." titles, pull requests labelled needs-human-review (tools/backlog_pass.sh) and pull requests
+    by owners, members or collaborators are skipped;
   - right before closing, the pull request is read again: still open, into main, same head commit as the one compared.
 Any doubt (an unreadable file, an unexpected answer, an error that retries do not clear) leaves the pull request open.
 
 Main's file list comes from a local checkout (--base, no API call); the title (a bare target id) preselects the pull
 requests whose file list is read (--thorough reads every one).
 
-Default is a dry run: a TSV report (pr, path, decision) on stdout and counts on stderr. --apply closes (PATCH
+Default is a dry run: a TSV report (pr, head, path, decision) on stdout and counts on stderr; the closed rows of an
+--apply report double as an undo list (reopen pull request pr if its head is still head). --apply closes (PATCH
 state=closed, then the comment once the close is confirmed), at most --limit per run, WRITE_GAP seconds between
 writes (GitHub's secondary limit on content-creating requests is about 80 per minute and 500 per hour, shared with
 everything else using the token). --no-comment closes without the comment (one write per pull request instead of two).
+
+Load on GitHub: every closed proof pull request starts a (skipped) run of verdict.yml (pull_request_target: closed),
+so prefer small --limit runs, --no-comment with a pinned notice, and quiet hours. Run it with a token of its own
+(GH_TOKEN) so the sweep does not spend the merger's API budget.
+
+Finding the pull request that added a file walks main's history (seconds per candidate on a large history). Build
+the changed-path index once in --base to make it fast: git commit-graph write --reachable --changed-paths
 
 Usage: REPO=owner/name python3 -I tools/sweep_dead.py --base <checkout of main> [--ref HEAD] [--apply] [--limit 200]
        [--no-comment] [--max-pages N] [--newest-first] [--thorough]
@@ -116,6 +129,24 @@ def prooflen(old_text, new_text):
     return r.stdout.strip()
 
 
+LANDED_RE = re.compile(r"\(#(\d+)\)\s*$")
+POLARITY_RE = re.compile(r"\btheorem\s+OMA\.(solution|disproof)\b")
+STAFF = {"OWNER", "MEMBER", "COLLABORATOR"}
+
+
+def landed_by(base, ref, path):
+    """Number of the pull request whose commit last added path on main ("... (#N)"), or None."""
+    r = subprocess.run(["git", "-C", base, "log", "-1", "--diff-filter=A", "--format=%s", ref, "--", path],
+                       capture_output=True, text=True)
+    m = LANDED_RE.search(r.stdout.strip()) if r.returncode == 0 else None
+    return int(m.group(1)) if m else None
+
+
+def polarity(text):
+    found = set(POLARITY_RE.findall(text))
+    return found.pop() if len(found) == 1 else None
+
+
 def contents(path, ref):
     return gh(f"repos/{REPO}/contents/{urllib.parse.quote(path)}?ref={ref}", raw=True)
 
@@ -131,6 +162,8 @@ def judge(pr, files_on_main, base, ref, thorough):
         return "skip", "", "infrastructure proposal"
     if (pr.get("base") or {}).get("ref") != "main":
         return "skip", "", "not into main"
+    if pr.get("author_association") in STAFF:
+        return "skip", "", "maintainer's pull request"
     tid = title_id(title)
     if not thorough and not (tid and any(f"{d}/{tid}.lean" in files_on_main
                                          for d in ("proofs", "statements", "reductions"))):
@@ -144,13 +177,20 @@ def judge(pr, files_on_main, base, ref, thorough):
     if path not in files_on_main:
         return "keep", path, "path not on main"
     sha = pr["head"]["sha"]
+    landed = landed_by(base, ref, path)
+    if landed is None:
+        return "keep", path, "no pull request number on the commit that added the file"
+    if n < landed:
+        return "keep", path, f"filed before #{landed}, which added the file: left for a person"
     if path.startswith("proofs/"):
-        if status not in ("added", "modified"):
-            return "keep", path, f"status {status}"
+        if status != "added":
+            return "keep", path, f"status {status}, left for the merger"
         submitted = contents(path, sha)
         local = subprocess.run(["git", "-C", base, "show", f"{ref}:{path}"], capture_output=True, text=True)
         if local.returncode != 0 or not local.stdout.strip() or not submitted.strip():
             return "keep", path, "empty or unreadable file"
+        if polarity(local.stdout) != polarity(submitted):
+            return "keep", path, "proof and disproof (or unknown polarity): the statement may need a look"
         res = prooflen(local.stdout, submitted)
         if not res.startswith("not_shorter "):
             return "keep", path, f"shorter replacement ({res})"
@@ -239,7 +279,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     on_main = main_files(a.base, a.ref)
     counts, closed = {}, 0
-    print("pr\tpath\tdecision")
+    print("pr\thead\tpath\tdecision")
     for pr in list_open(a.max_pages, a.newest_first):
         if a.apply and closed >= a.limit:
             counts["stopped at limit"] = 1
@@ -259,7 +299,7 @@ def main(argv=None):
             decision, path, reason = "keep", "", f"doubt: unexpected answer ({e!r})"
         counts[decision] = counts.get(decision, 0) + 1
         if decision != "none":
-            print(f"{n}\t{path}\t{decision}: {reason}", flush=True)
+            print(f"{n}\t{(pr.get('head') or {}).get('sha', '')}\t{path}\t{decision}: {reason}", flush=True)
     counts["listed"] = sum(v for k, v in counts.items() if k != "stopped at limit")
     for k in sorted(counts):
         print(f"{k}\t{counts[k]}", file=sys.stderr)

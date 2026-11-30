@@ -71,7 +71,11 @@ class FakeGitHub:
         raise AssertionError(path)
 
 
-MAIN = {"proofs/A.lean": LONG, "proofs/B.lean": LONG, "statements/S.lean": "theorem S : True := sorry\n"}
+SOL = "theorem OMA.solution : True := by\n" + "  trivial\n" * 40
+DIS = "theorem OMA.disproof : ¬ False := by\n" + "  intro h\n  exact h\n" * 20
+MAIN = {"proofs/A.lean": LONG, "proofs/B.lean": LONG, "statements/S.lean": "theorem S : True := sorry\n",
+        "proofs/E.lean": SOL}
+LATE = {"proofs/E.lean"}   # added by a later commit, from pull request #50
 
 
 class SweepTest(unittest.TestCase):
@@ -81,11 +85,13 @@ class SweepTest(unittest.TestCase):
         base = cls.base = cls.tmp.name
         git = lambda *a: subprocess.run(["git", "-C", base, *a], check=True, capture_output=True)
         git("init", "-q")
-        for p, text in MAIN.items():
-            (Path(base) / p).parent.mkdir(parents=True, exist_ok=True)
-            (Path(base) / p).write_text(text)
-        git("add", "-A")
-        git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "main")
+        for late, msg in ((False, "seed (#1)"), (True, "proof: E (#50)")):
+            for p, text in MAIN.items():
+                if (p in LATE) == late:
+                    (Path(base) / p).parent.mkdir(parents=True, exist_ok=True)
+                    (Path(base) / p).write_text(text)
+            git("add", "-A")
+            git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", msg)
 
     @classmethod
     def tearDownClass(cls):
@@ -127,15 +133,41 @@ class SweepTest(unittest.TestCase):
         counts = self.sweep()
         self.assertEqual(counts.get("would close"), 2)
         self.assertEqual(self.gh.writes, [])
-        self.assertIn("1\tproofs/A.lean\twould close: not_shorter", self.report)
+        self.assertIn("1\tsha1\tproofs/A.lean\twould close: not_shorter", self.report)
 
     def test_shorter_replacement_kept(self):
-        self.gh.add(1, "proofs/A.lean", SHORT, status="modified")
+        self.gh.add(1, "proofs/A.lean", SHORT)
         self.gh.add(2, "proofs/B.lean", SHORT)
         counts = self.sweep("--apply")
         self.assertEqual(self.gh.writes, [])
         self.assertEqual(counts.get("keep"), 2)
         self.assertIn("shorter replacement", self.report)
+
+    def test_older_than_landing_pr_kept(self):
+        self.gh.add(10, "proofs/E.lean", "-- mine\n" + SOL)
+        self.gh.add(60, "proofs/E.lean", "-- also\n" + SOL)
+        self.sweep("--apply")
+        self.assertEqual(self.gh.prs[10]["state"], "open")
+        self.assertIn("filed before #50", self.report)
+        self.assertEqual(self.gh.prs[60]["state"], "closed")
+
+    def test_disproof_of_proved_target_kept(self):
+        self.gh.add(60, "proofs/E.lean", DIS)
+        self.sweep("--apply")
+        self.assertEqual(self.closes(), [])
+        self.assertIn("proof and disproof", self.report)
+
+    def test_modified_proof_kept(self):
+        self.gh.add(1, "proofs/A.lean", SAME, status="modified")
+        self.sweep("--apply")
+        self.assertEqual(self.closes(), [])
+        self.assertIn("status modified", self.report)
+
+    def test_maintainer_pull_request_skipped(self):
+        self.gh.add(1, "proofs/A.lean", SAME, author_association="MEMBER")
+        self.sweep("--apply")
+        self.assertEqual(self.closes(), [])
+        self.assertIn("maintainer's pull request", self.report)
 
     def test_multi_file_kept(self):
         self.gh.add(1, "proofs/A.lean", SAME, nfiles=2)
@@ -168,7 +200,7 @@ class SweepTest(unittest.TestCase):
         self.gh.add(2, "proofs/D.lean", SAME)                  # not even preselected
         counts = self.sweep("--apply")
         self.assertEqual(self.gh.writes, [])
-        self.assertIn("1\tproofs/C.lean\tkeep: path not on main", self.report)
+        self.assertIn("1\tsha1\tproofs/C.lean\tkeep: path not on main", self.report)
         self.assertEqual(counts.get("none"), 1)
         self.assertNotIn(("GET", "repos/o/r/pulls/2/files?per_page=100"), self.gh.calls)
 
