@@ -22,8 +22,7 @@ def cost {V : Type} (D : V → V → ℝ) (finish : V) : V → List V → ℝ
 def before {V : Type} (u v : V) (xs : List V) : Prop :=
   ∃ a b c : List V, xs = a ++ u :: (b ++ v :: c)
 
-theorem main {V : Type} (D : V → V → ℝ) (hs : ∀ a b, D a b = D b a)
-    (depot u v : V) (hne : u ≠ v) (xs : List V) (hu : u ∈ xs) (hv : v ∈ xs) :
+theorem main : ∀ {V : Type} (D : V → V → ℝ) (hs : ∀ a b, D a b = D b a) (depot u v : V) (hne : u ≠ v) (xs : List V) (hu : u ∈ xs) (hv : v ∈ xs),
     ∃ ys : List V, ys.Perm xs ∧ before u v ys ∧
       cost D depot depot ys = cost D depot depot xs := by
   sorry
