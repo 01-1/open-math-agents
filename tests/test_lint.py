@@ -105,6 +105,8 @@ lint(RF, GOOD_RED.replace("def H2 : Prop :=\n  ∀ n : ℕ, n + 0 = n\n\n", "").
 lint(RF, GOOD_RED.replace("∀ k : ℕ, 3 ≤ k → 0 < k", f"type_of% @{P['decl']}"), False, "may not mention", "reduction: hypothesis restates the target")
 lint(RF, GOOD_RED.replace("∀ n : ℕ, n + 0 = n", "∀ k : ℕ, 3 ≤ k → 0 < k"), False, "identical", "reduction: duplicate hypotheses")
 lint(RF, GOOD_RED.replace("lemma helper", "def Cheat : Prop := True\nlemma helper"), False, "only the H definitions", "reduction: extra definition")
+lint(RF, GOOD_RED.replace("def H1 : Prop :=", f"private abbrev Tgt : Prop := {P['decl']}\n\ndef H1 : Prop :=").replace("∀ k : ℕ, 3 ≤ k → 0 < k", "Tgt"),
+     False, "local alias", "reduction: hypothesis reaches the target through a local alias")
 lint(RF, GOOD_RED.replace("H1 → H2 → type_of%", "H2 → H1 → type_of%"), False, "theorem main", "reduction: wrong order in main")
 
 # a step of that reduction needs the reduction merged first

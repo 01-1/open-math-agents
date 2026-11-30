@@ -28,7 +28,7 @@ from pathlib import Path
 path, catalog_path = sys.argv[1], sys.argv[2]
 rel = os.path.relpath(path).replace(os.sep, "/")
 errors = []
-out = {"file": rel}
+out: dict[str, object] = {"file": rel}
 
 cat = json.load(open(catalog_path, encoding="utf-8"))
 PROBLEMS = {p["id"]: p for p in cat["problems"]}
@@ -291,6 +291,9 @@ if errors:
     out.update(ok=False, errors=errors)
     print(json.dumps(out, ensure_ascii=False))
     sys.exit(1)
+# Past the early exit every branch that leaves `target` unset has already reported an error
+# (unknown id, statement missing, reduction whose target is unknown), so it is set below.
+assert target is not None
 
 raw = open(path, "rb").read()
 # Proofs are capped at 512 KiB. A problem listed in tools/large_proofs.txt ("<id> <max KiB>", for a proof whose
@@ -601,6 +604,22 @@ else:  # reduction
     extra = [name for kind, name in others if not (kind == "def" and re.fullmatch(r"H[1-9]", name))]
     if extra:
         errors.append(f"only the H definitions may be declared (lemmas are fine): {', '.join(extra[:5])}")
+    # A hypothesis can still be the target reached through a local Prop alias:
+    #     private abbrev Tgt : Prop := <target>        def H1 : Prop := C -> Tgt
+    # Proving H1 is proving the target, so the reduction moves nothing -- and the "H or not H"
+    # shape (H1 := C -> Tgt, H2 := not C -> Tgt) is exactly what join.txt calls a split worth
+    # nothing. Found in reductions/Erdos982.erdos_982.R1.H1.R1.H2.R1.H2.R1.H1.R1.lean (merged
+    # 2026-11); the same shape let open pull request #24229 pass while restating its target.
+    tgt_refs = [target["statement"]] + ([target["decl"]] if target.get("decl") else [])
+    for am in re.finditer(r"^\s*(?:private\s+|protected\s+)?(?:abbrev|def)\s+(\S+)\s*:\s*Prop\s*:=\s*([\w.]+)\s*$",
+                          code, re.M):
+        alias, body = am.group(1), am.group(2)
+        if body not in tgt_refs:
+            continue
+        for i, txt in hs.items():
+            if re.search(r"(?<![\w.])" + re.escape(alias) + r"(?![\w])", txt):
+                errors.append(f"H{i} reaches the target through the local alias {alias}: a reduction "
+                              "must split the target into lemmas that are each easier than it")
     chain = r"\s*→\s*".join(f"H{i}" for i in range(1, k + 1))
     tgt = re.escape(target["statement"])
     if k and len(re.findall(r"\btheorem\s+main\s*:\s*" + chain + r"\s*→\s*" + tgt + r"\s*:=", code)) != 1:
