@@ -24,10 +24,7 @@ def combine (A B : Bool → Bits → Bits → Bool)
     (answer : Bool) (x : Bits) (u v : Bits) (a b : Bool) : Bool :=
   ((a != b) == answer) && A a x u && B b x v
 
-theorem main (L M : Bits → Prop) (P Q : Polynomial ℕ)
-    (A B : Bool → Bits → Bits → Bool)
-    (a₁ : verifies L P (A true)) (a₀ : verifies (fun x => ¬ L x) P (A false))
-    (b₁ : verifies M Q (B true)) (b₀ : verifies (fun x => ¬ M x) Q (B false)) :
+theorem main : ∀ (L M : Bits → Prop) (P Q : Polynomial ℕ) (A B : Bool → Bits → Bits → Bool) (a₁ : verifies L P (A true)) (a₀ : verifies (fun x => ¬ L x) P (A false)) (b₁ : verifies M Q (B true)) (b₀ : verifies (fun x => ¬ M x) Q (B false)),
     ∀ (x : Bits) (answer : Bool),
       (if answer then (L x ∧ ¬ M x) ∨ (M x ∧ ¬ L x) else
         ¬ ((L x ∧ ¬ M x) ∨ (M x ∧ ¬ L x))) ↔
