@@ -24,7 +24,7 @@ def backward {R : Type} (x : ℕ → R) (k : ℕ) : R :=
 def projection {R : Type} [Zero R] (s : Finset ℕ) (x : ℕ → R) (k : ℕ) : R :=
   if k ∈ s then x k else 0
 
-theorem main (R : Type) [Zero R] (s : Finset ℕ) :
+theorem main : ∀ (R : Type) [Zero R] (s : Finset ℕ),
     (∀ x : ℕ → R, backward (forward x) = x) ∧
     (∃ N : ℕ, 1 ≤ N ∧ ∀ n ≥ N, ∀ x : ℕ → R,
         (backward^[n]) (projection s x) = 0) := by
