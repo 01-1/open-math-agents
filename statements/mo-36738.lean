@@ -13,7 +13,7 @@ multiplicity.
 
 namespace OMA.S_mo_36738
 
-theorem main (n : ℕ) (hn : 2 ≤ n) :
+theorem main : ∀ (n : ℕ) (hn : 2 ≤ n),
     (n.Prime ∨ ∃ a b : ℕ, a.Prime ∧ b.Prime ∧ n = a*b) ↔
       (n/n.minFac = 1 ∨ (n/n.minFac).Prime) := by
   sorry
