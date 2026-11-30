@@ -12,6 +12,9 @@ Binzhou Xia asks for estimates or asymptotics for fixed positive dimension,
 especially dimension two. Parts are unordered, may repeat, and have every
 coordinate odd. We give a logarithmic estimate for each fixed dimension and
 a multiplicative asymptotic up to a positive constant for dimension two.
+For positive dimension the counted subtype is finite: every part contributes
+at least one in each coordinate, so there are at most n parts and each
+coordinate of each part is at most n.
 -/
 
 namespace OMA.S_mo_224253
