@@ -56,12 +56,23 @@ done
 # three rejections in four, which the shards then checked again: 15-minute slices after the first census.
 FROM=$(( $(date -u -d "${CURSOR:-2026-11-25T00:00:00Z}" +%s) - 21600 )); NOW=$(date -u +%s)
 SLICE=900; [ -n "$CURSOR" ] || SLICE=21600
+# Each slice is retried (a 502 on one of ~30 slices failed the whole census at 09:27 on 30 Nov, and with it the run).
+# A rejection list that still cannot be read stops the census, as before; a missing slice of accepted heads only
+# means those heads may be checked again, so the census goes on.
 list_check_runs() {  # $1 conclusion, $2 from (unix time): runs created since, as title, head, creation time
-  local A B
+  local A B TRY OK
   for (( A = $2; A < NOW; A += SLICE )); do
-    B=$(( A + SLICE ))
-    gh api --paginate "repos/$REPO/actions/workflows/check-proof.yml/runs?status=$1&per_page=100&created=$(date -u -d "@$A" +%FT%TZ)..$(date -u -d "@$B" +%FT%TZ)" \
-      --jq '.workflow_runs[] | [.display_title, .head_sha, .created_at] | @tsv' >> "$T/runs.tsv" || { echo "cannot list check-proof runs" >&2; exit 1; }
+    B=$(( A + SLICE )); OK=0
+    for TRY in 1 2 3 4; do
+      if gh api --paginate "repos/$REPO/actions/workflows/check-proof.yml/runs?status=$1&per_page=100&created=$(date -u -d "@$A" +%FT%TZ)..$(date -u -d "@$B" +%FT%TZ)" \
+          --jq '.workflow_runs[] | [.display_title, .head_sha, .created_at] | @tsv' > "$T/slice.tsv"; then OK=1; break; fi
+      (( TRY < 4 )) && sleep $(( ${CENSUS_RETRY_PAUSE:-10} * TRY ))
+    done
+    if (( ! OK )); then
+      [[ $1 == success ]] && { echo "census: accepted runs from $(date -u -d "@$A" +%FT%TZ) unreadable, skipped" >&2; continue; }
+      echo "cannot list check-proof runs" >&2; exit 1
+    fi
+    cat "$T/slice.tsv" >> "$T/runs.tsv"
   done
 }
 list_check_runs failure "$FROM"

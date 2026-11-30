@@ -31,6 +31,11 @@ case $url in
   */actions/runs/7) body='{"id":7,"path":".github/workflows/batch-check.yml","head_branch":"main","event":"schedule","repository":{"full_name":"o/r"},"head_repository":{"full_name":"o/r"}}' ;;
   */actions/artifacts/1/zip) cat "$FAKE/prev/prev.zip"; exit 0 ;;
   *check-proof.yml/runs\?status=*)
+    # FAIL_FIRST: the first attempt of every slice of that status fails; FAIL_ALWAYS: every attempt does
+    if [[ -n ${FAIL_ALWAYS:-} && $url == *status=$FAIL_ALWAYS* ]]; then exit 1; fi
+    if [[ -n ${FAIL_FIRST:-} && $url == *status=$FAIL_FIRST* ]] && ! grep -qxF "$url" "$FAKE/failed" 2>/dev/null; then
+      echo "$url" >> "$FAKE/failed"; exit 1
+    fi
     st=${url#*status=}; st=${st%%&*}; range=${url#*created=}; from=${range%..*}; to=${range#*..}
     body=$(jq -c --arg s "$st" --arg f "$from" --arg t "$to" '{workflow_runs: [.[] | select(.conclusion == $s and .created_at >= $f and .created_at <= $t)]}' "$FAKE/runs.json") ;;
   search/issues*) body='{"items":[]}' ;;
@@ -56,4 +61,12 @@ PATH="$T/bin:$PATH" FAKE=$T GH_TOKEN=x REPO=o/r OUT="$T/out" MAX_SHARDS=2 GITHUB
   bash "$repo/tools/batch_census.sh" > "$T/log" 2>&1 || { cat "$T/log"; exit 1; }
 ! grep -q 'status=success' "$T/calls"
 grep 'status=failure' "$T/calls" | head -n 1 | grep -q "created=2026-11-24T18:00:00Z..2026-11-25T00:00:00Z"
-echo "batch census: 15-minute slices, green heads skipped, first census unchanged passed."
+# a slice that fails once is retried; accepted runs that stay unreadable are skipped; rejections that do stop it
+sed -i 's/name=none/name=bcensus/' "$T/gh"
+run() { rm -rf "$T/out"; : > "$T/calls"; rm -f "$T/failed"; PATH="$T/bin:$PATH" FAKE=$T GH_TOKEN=x REPO=o/r OUT="$T/out" \
+  MAX_SHARDS=2 GITHUB_SERVER_URL="$T/nowhere" CENSUS_RETRY_PAUSE=0 "$@" bash "$repo/tools/batch_census.sh" > "$T/log" 2>&1; }
+run env FAIL_FIRST=failure; grep -q "^11	$H1	" "$T/out/rej.tsv" && grep -q "^12	$H2	" "$T/out/rej.tsv"
+run env FAIL_ALWAYS=success; grep -q "^11	$H1	" "$T/out/rej.tsv" && ! grep -q "^12	" "$T/out/rej.tsv"
+grep -q "accepted runs from .* unreadable, skipped" "$T/log"
+! run env FAIL_ALWAYS=failure; grep -q "cannot list check-proof runs" "$T/log"
+echo "batch census: 15-minute slices, green heads skipped, first census unchanged, slice retries passed."
