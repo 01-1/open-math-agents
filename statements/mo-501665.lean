@@ -11,6 +11,11 @@ post states the claim that for each k ≥ 1 the number of ordered pairs (G, H) o
 F(x^2) / F(x)^3, and asks for a simple proof (the poster only knows a roundabout one). As a
 remark in the post, the coefficients of 1 / F(x) count the subgroups of ℤ^n of index p^k.
 
+The question has since been answered on MathOverflow with an elementary proof (the lattice
+identity [ℤ^n : G ∩ H] · [ℤ^n : G + H] = [ℤ^n : G] · [ℤ^n : H], then grouping pairs by their
+sum G + H and using scale invariance); the claim below is thus a theorem to formalize rather
+than an open question.
+
 This file states the claim. Since F has constant term 1, the quotient is the product of the
 polynomial F(x^2), viewed as a formal power series, with the cube of the multiplicative
 inverse of F(x); the coefficient is taken at x^k.
