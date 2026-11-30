@@ -191,6 +191,20 @@
     "tox5tox5"
    ],
    "issue": 103215
+  },
+  "arxiv-2610.03229": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/104011"
+   ],
+   "reason": "Community review (issue 104011): The source paper itself settles the formalized claims: P. Hegarty, D. Ognissanti, E. Wedin, *Non-freezing of the proximity digraph and non-pseudostable convergence in heterogeneous Hegselmann–Krause models: Counterexamples to conjectures and results of Mirtabatabaei and Bullo*, arXiv:2610.03229 (v1 2 Oct 2026, v2 21 Oct 2026): \"Here we give counterexamples to two of these auxiliary conjectures\". The accepted proof (#58075, opened 2026-11-29T05:14Z) is titled \"Counterexamples of Hegarty, Ognissanti and Wedin to Mirtabatabaei–Bullo (arXiv:2610.03229)\" and says: \"Ported from github.com/JD-Jones-ASES/hk-heterogeneous-lean at commit c2d4c0b790 (modules `HK/Defs.lean`, `HK/Basic.lean`, `HK/SBC7.lean`, … `HK/Refute.lean`), flattened into one file\". That repository was created 2026-10-09 and commit c2d4c0b790 is from 2026-10-12 (GitHub API). (The main Mirtabatabaei–Bullo convergence conjecture, which the paper says remains open, is not what is proved.) So the outcome should be **known** (published before the PR, now formalized in Lean), not an open problem settled here.",
+   "reporter": "ThomasRbr",
+   "confirmed_by": [
+    "RoaringRagnar",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 104011
   }
  },
  "checked": {}
