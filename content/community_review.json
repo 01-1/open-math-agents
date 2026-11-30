@@ -61,6 +61,21 @@
     "jswiergo"
    ],
    "issue": 100654
+  },
+  "erdos-256": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.erdosproblems.com/256",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100718"
+   ],
+   "reason": "Community review (issue 100718): **The specific question was answered negatively in 1996, and the source says so.** https://www.erdosproblems.com/256 : after the question \"is it true that there exists some constant c 0 such that log f(n) ≫ n^c?\", the page states: \"The answer to the specific question asked is no - Belov and Konyagin [BeKo96] proved that log f(n) ≪ (log n)^4.\" (Earlier upper bounds on the same page: Atkinson 1961, Odlyzko 1982.) **The statement and the disproof.** `statements/erdos-256.lean`, `main`: `∃ c 0, ∃ C 0, ∀ᶠ n in atTop, C * n ^ c ≤ Real.log (f n)`, i.e. the affirmative answer. Its own docstring warns: \"STATUS WARNING. `main` is the affirmative answer to the specific question, stated as posed. The source page itself records that the answer to this specific question is NO: Belov and Konyagin [BeKo96] proved log f(n) ≪ (log n)^4 … So `main` is expected to be FALSE, and the mathematically correct resolution is a proof of `¬ main` (a formalisation of the Belov-Konyagin bound, or of any bound log f(n) = o(n^c) for all c 0).\" The accepted disproof (#67566) proves `¬ main`, i.e. an upper bound of that kind. So the disproof formalizes a known negative answer (Belov–Konyagin 1996: only a bound log f…",
+   "reporter": "ThomasRbr",
+   "confirmed_by": [
+    "ivanstambuk",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 100718
   }
  },
  "checked": {}
