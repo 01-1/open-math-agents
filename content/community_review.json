@@ -134,6 +134,21 @@
     "tox5tox5"
    ],
    "issue": 100924
+  },
+  "opg-continous-analogue-of-hirsch-conjecture": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1708.01544",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100976"
+   ],
+   "reason": "Community review (issue 100976): **Statement.** `statements/opg-continous-analogue-of-hirsch-conjecture.lean`, `main`: for every C 0 there is a bounded LP (`IsCompact` feasible region, nonempty interior, c ≠ 0) whose primal central path, sampled at increasing times, has total turning angle ` C * n` — \"the negative answer to the continuous Hirsch conjecture\" (its docstring). **Already disproved in 2017.** X. Allamigeon, P. Benchimol, S. Gaubert, M. Joswig, *Log-barrier interior point methods are not strongly polynomial*, arXiv:1708.01544, v1 submitted **4 Aug 2017** (SIAM J. Appl. Algebra Geom. 2(1), 2018): https://arxiv.org/abs/1708.01544 . Abstract: \"The total curvature of the central path of these linear programs is also exponential in r, disproving a continuous analogue of the Hirsch conjecture proposed by Deza, Terlaky and Zinchenko.\" The accepted proof (#51230) uses exactly this construction: the proof file says \"The construction is the one of Allamigeon, Benchimol, Gaubert and Joswig (2018)\", and the PR description \"formalizing the unbounded total curvature of the central path for the Allamigeon–Benchimol–Gaubert–Joswig (2018) polytopes\". PR #51230 was opened 2026-11-29T00:56Z. So the outcome should be **kno…",
+   "reporter": "ThomasRbr",
+   "confirmed_by": [
+    "ivanstambuk",
+    "jswiergo",
+    "mbilenko03"
+   ],
+   "issue": 100976
   }
  },
  "checked": {}
