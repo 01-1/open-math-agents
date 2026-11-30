@@ -229,7 +229,7 @@ theorem decade_iff (a : ℕ → ℕ) (i D : ℕ) :
     · exact Or.inl ⟨hi,by omega⟩
     · exact Or.inr ⟨u,v,hu,hua,hv,hvb,hq⟩
 
-private theorem coordinates {b p x v D d : ℕ} (hp : p ≤ b) (hv : 0<v) (hd : d<10) :
+private theorem coordinates {b p x v D d : ℕ} (hp : p ≤ b) (hv : 0< v) (hd : d<10) :
     b = 10*D+d+(x*10^v+p) ↔
       (b-p)/10 = D+x*10^(v-1) ∧ (b-p)%10 = d := by
   have hpow : x*10^v = 10*(x*10^(v-1)) := by
@@ -239,7 +239,7 @@ private theorem coordinates {b p x v D d : ℕ} (hp : p ≤ b) (hv : 0<v) (hd : 
   omega
 
 private theorem witness_iff {a : ℕ → ℕ} (h : Follows a) {i D d : ℕ}
-    (hi : 0<i) (hd : d<10) :
+    (hi : 0< i) (hd : d<10) :
     Witness a i D d ↔ (a (i+1) < a (i+2) ∧ a (i+2) = 10*D+d) ∨
       (10*D+d ≤ a (i+1) ∧ CommaStep (a i) (a (i+1)) (a (i+1)-(10*D+d))) := by
   have ha : 0 < a i := (show i-1+1=i by omega) ▸ positive h (i-1)
@@ -269,7 +269,7 @@ theorem stabilization {a : ℕ → ℕ} (h : Follows a) (D : ℕ) :
   intro i d hi hd hw
   have hT : ∀ j ≥ T, 10*D+9 < a j := fun j hj => hN j (le_trans (le_max_left ..) hj)
   have hz := hT (i+2) hi
-  have hii : 0<i := by dsimp [T] at hi; omega
+  have hii : 0< i := by dsimp [T] at hi; omega
   rcases (witness_iff h hii hd).mp hw with ⟨_,he⟩ | ⟨hb,hc⟩
   · omega
   · by_contra hm
@@ -277,7 +277,7 @@ theorem stabilization {a : ℕ → ℕ} (h : Follows a) (D : ℕ) :
     have hu : a (i+1)-(a (i+1)-(10*D+d)) ∉ Seen a (i+2) := by
       rw [hdiff]
       rintro ⟨j,_,hj⟩
-      by_cases hjs : j<T
+      by_cases hjs : j< T
       · exact hm ⟨j,hjs,hj⟩
       · have hj' := hT j (by omega)
         omega
@@ -287,7 +287,7 @@ theorem stabilization {a : ℕ → ℕ} (h : Follows a) (D : ℕ) :
 
 /-- Every actual arrival after the two initial conditions is a valid witness.
 Thus the decimal opportunity conditions impose no extra distribution hypothesis. -/
-theorem arrival {a : ℕ → ℕ} (h : Follows a) {i D d : ℕ} (hi : 0<i)
+theorem arrival {a : ℕ → ℕ} (h : Follows a) {i D d : ℕ} (hi : 0< i)
     (hd : d<10) (he : a (i+2)=10*D+d) : Witness a i D d := by
   classical
   apply (witness_iff h hi hd).mpr
@@ -315,7 +315,7 @@ theorem arrival {a : ℕ → ℕ} (h : Follows a) {i D d : ℕ} (hi : 0<i)
     change b < _
     omega
 
-private theorem standard_cut {a b : ℕ} (ha : 0<a) (hb : 0<b) :
+private theorem standard_cut {a b : ℕ} (ha : 0< a) (hb : 0< b) :
     CommaStep a b (10*(a%10)+(decimal b).headD 0) := by
   have hna : (Nat.digits 10 a) ≠ [] := Nat.digits_ne_nil_iff_ne_zero.mpr ha.ne'
   have hnb : (Nat.digits 10 b) ≠ [] := Nat.digits_ne_nil_iff_ne_zero.mpr hb.ne'
@@ -330,8 +330,8 @@ private theorem standard_cut {a b : ℕ} (ha : 0<a) (hb : 0<b) :
 
 /-- Large forward moves extend a three-term arithmetic progression of observed
 values: the reflection of the new term about its predecessor was already seen. -/
-theorem reflected_ascent {a : ℕ → ℕ} (h : Follows a) {i : ℕ} (hi : 0<i)
-    (hb : 99≤a (i+1)) (up : a (i+1)<a (i+2)) :
+theorem reflected_ascent {a : ℕ → ℕ} (h : Follows a) {i : ℕ} (hi : 0< i)
+    (hb : 99≤a (i+1)) (up : a (i+1)< a (i+2)) :
     2*a (i+1)-a (i+2) ∈ Seen a (i+2) := by
   classical
   let b := a (i+1)
@@ -353,7 +353,7 @@ theorem reflected_ascent {a : ℕ → ℕ} (h : Follows a) {i : ℕ} (hi : 0<i)
 
 /-- The first upcrossing of a positive threshold is a single bounded jump.
 At large heights its reflection about the lower endpoint is an earlier term. -/
-theorem first_crossing {a : ℕ → ℕ} (h : Follows a) (m : ℕ) (hm : 0<m) :
+theorem first_crossing {a : ℕ → ℕ} (h : Follows a) (m : ℕ) (hm : 0< m) :
     ∃ j : ℕ, a j < m ∧ m ≤ a (j+1) ∧ a (j+1) ≤ a j+99 ∧
       (99 ≤ a j → 2*a j-a (j+1) ∈ Seen a (j+1)) := by
   classical
@@ -361,13 +361,13 @@ theorem first_crossing {a : ℕ → ℕ} (h : Follows a) (m : ℕ) (hm : 0<m) :
   have hex : ∃ i, m≤a i := ⟨k,hk⟩
   let x := Nat.find hex
   have hx : m≤a x := Nat.find_spec hex
-  have hxpos : 0<x := by
+  have hxpos : 0< x := by
     by_contra! hh
     rw [show x=0 by omega,h.1] at hx
     omega
   let j := x-1
   have hj : j+1=x := by dsimp [j]; omega
-  have hlow : a j<m := by
+  have hlow : a j< m := by
     by_contra! hb
     have hmin : x≤j := Nat.find_min' hex hb
     omega
@@ -396,9 +396,9 @@ namespace OMA.R_oeis_a367646_R1
 right-prefix remainder may produce any of its ten digits. -/
 def H1 : Prop := ∀ a : ℕ → ℕ, (a 0=0 ∧ a 1=1 ∧ ∀ i : ℕ, a (i+2) =
     nextTerm (a i) (a (i+1)) {v | ∃ j < i+2, a j = v}) → ∀ D N : ℕ, 3 ≤ N → 0 < D →
-  (∃ j : ℕ, j+1<N ∧ a j<10*D ∧ 10*D+10 ≤ a (j+1) ∧ a (j+1) ≤ a j+99 ∧
-    (99 ≤ a j → ∃ t<j+1, a t = 2*a j-a (j+1))) →
-  (∀ d < 10, (¬ ∃ t<N, a t=10*D+d)) →
+  (∃ j : ℕ, j+1< N ∧ a j<10*D ∧ 10*D+10 ≤ a (j+1) ∧ a (j+1) ≤ a j+99 ∧
+    (99 ≤ a j → ∃ t< j+1, a t = 2*a j-a (j+1))) →
+  (∀ d < 10, (¬ ∃ t< N, a t=10*D+d)) →
     ∃ i : ℕ, N ≤ i+2 ∧ ((a (i+1) < a (i+2) ∧ a (i+2)/10 = D) ∨
       ∃ u v : ℕ, 0 < u ∧ u ≤ (decimal (a i)).length ∧
         0 < v ∧ v ≤ (decimal (a (i+1))).length ∧
@@ -410,8 +410,8 @@ def H1 : Prop := ∀ a : ℕ → ℕ, (a 0=0 ∧ a 1=1 ∧ ∀ i : ℕ, a (i+2) 
 units digit suffices, including a raw comma cut the greedy rule might reject. -/
 def H2 : Prop := ∀ a : ℕ → ℕ, (a 0=0 ∧ a 1=1 ∧ ∀ i : ℕ, a (i+2) =
     nextTerm (a i) (a (i+1)) {v | ∃ j < i+2, a j = v}) → ∀ D N : ℕ, 3 ≤ N →
-  (∃ d < 10, (∃ t<N, a t=10*D+d)) → (∃ d < 10, (¬ ∃ t<N, a t=10*D+d)) →
-    ∃ i d : ℕ, N ≤ i+2 ∧ d<10 ∧ (¬ ∃ t<N, a t=10*D+d) ∧
+  (∃ d < 10, (∃ t< N, a t=10*D+d)) → (∃ d < 10, (¬ ∃ t< N, a t=10*D+d)) →
+    ∃ i d : ℕ, N ≤ i+2 ∧ d<10 ∧ (¬ ∃ t< N, a t=10*D+d) ∧
     ((a (i+1) < a (i+2) ∧ a (i+2) = 10*D+d) ∨
       ∃ u v : ℕ, 0 < u ∧ u ≤ (decimal (a i)).length ∧
         0 < v ∧ v ≤ (decimal (a (i+1))).length ∧
@@ -430,7 +430,7 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a367646.main := by
   obtain ⟨j,hleft,hright,hjump,hreflect⟩ := first_crossing ha (max 1 (10*D)) (by omega)
   let N := max T (j+2)
   have ht : T≤N := le_max_left ..
-  have hjN : j+1<N := by dsimp [N]; omega
+  have hjN : j+1< N := by dsimp [N]; omega
   have incl {x : ℕ} : x ∈ Seen a T → x ∈ Seen a N := by
     rintro ⟨j,hj,he⟩
     exact ⟨j,by omega,he⟩
@@ -440,7 +440,7 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a367646.main := by
   · obtain ⟨i,r,hi,hr,miss,hw⟩ := complete a ha D N (by omega) touched ⟨d,hd,absent⟩
     exact miss (incl (stable i r (by omega) hr hw))
   · have empty : ∀ r < 10, 10*D+r ∉ Seen a N := fun r hr hin => touched ⟨r,hr,hin⟩
-    have Dpos : 0<D := by
+    have Dpos : 0< D := by
       by_contra! he
       have zz := empty 0 (by decide)
       have eq : 10*D+0=0 := by omega
