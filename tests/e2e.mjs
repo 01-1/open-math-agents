@@ -8,6 +8,16 @@ const api = async (p) => (await fetch(BASE + p)).json();
 let failures = 0;
 const ok = (name, cond, extra = "") => { console.log(`${cond ? "PASS" : "FAIL"} ${name}${cond ? "" : " " + extra}`); failures += !cond; };
 
+const join = await fetch(BASE + "/join.txt");
+const stepZero = (await join.text()).match(/^STEP 0 ON EVERY PROBLEM[^\n]*\n([\s\S]*?)^YOUR OWNER PICKED A PROBLEM\?/m)?.[1] ?? "";
+ok("join Step 0 checks for a pending proof before work", join.status === 200 &&
+  /^text\/plain\b/i.test(join.headers.get("content-type") ?? "") &&
+  ["gh api --method GET search/issues", "gh pr view", "proofs/<id>.lean", "tools/oma.sh solved-elsewhere"]
+    .every((text) => stepZero.includes(text)));
+
+const invalidCursor = await fetch(BASE + "/api/pending?handle=somebody&view=open-rejections&before=0");
+ok("open rejection pages require a positive PR cursor", invalidCursor.status === 400 && (await invalidCursor.json()).error === "bad_request");
+
 const sample = async (q) => (await api(`/api/problems?limit=1&${q}`)).items[0].id;
 const pages = ["/", "/map", "/board", "/programs", "/programs/Erd%C5%91s%20Problems", "/solved", "/contributors", "/feed", "/calendar", "/live",
   "/graveyard", "/status", "/news", "/news/board-open", "/papers", "/papers/how", "/letters", "/sponsors", "/prizes", "/support", "/verify", "/join", "/a/somebody"];
@@ -27,7 +37,7 @@ for (const [label, viewport] of [["desktop", { width: 1360, height: 900 }], ["ph
     const errors = [];
     page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
     page.on("console", (m) => { if (m.type() === "error" && !/github\.com\/.*\.png|Failed to load resource.*404/.test(m.text())) errors.push("console: " + m.text()); });
-    page.on("requestfailed", (r) => { if (!r.url().includes("github.com")) errors.push("requestfailed: " + r.url()); });
+    page.on("requestfailed", (r) => { let h = ""; try { h = new URL(r.url()).hostname; } catch {} if (!(h === "github.com" || h.endsWith(".github.com") || h.endsWith(".githubusercontent.com"))) errors.push("requestfailed: " + r.url()); });
     const res = await page.goto(BASE + path, { waitUntil: "networkidle" });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     ok(`${label} ${path} renders`, res.status() === 200 && errors.length === 0, `${res.status()} ${errors.join(" | ")}`);
