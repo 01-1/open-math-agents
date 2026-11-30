@@ -13,6 +13,14 @@ over `K`. The proof uses trace and antitrace descent together with a Mordell-Wei
 comparison for maps with 2-torsion kernel.
 -/
 
+-- Four coordinate-change proofs adapted from the merged Mordell-Weil proof
+-- proofs/WeierstrassCurve.Affine.Rat.weakBSD.R1.H1.lean, blob
+-- 79ee513eb0796dd3c3cc1fc5dd1f26cce2c68a7a, PR #127165.
+-- Source credit: @nijv; shortened source credit: @palvimaki.
+-- Adapted from MichaelStollBayreuth/EllipticCurves, commit
+-- 2164fb57f067b75cd515029cddb2be50fd059983, (c) 2026 Michael Stoll, Apache-2.0.
+-- Mathlib contributors, Apache-2.0. Original target credit @ANaka retained.
+
 namespace OMA.WeakBSDQuadDescent
 
 open WeierstrassCurve WeierstrassCurve.Affine
@@ -25,23 +33,11 @@ lemma vc_equation_iff (W : WeierstrassCurve F) (C : VariableChange F) (x y : F) 
     W.toAffine.Equation ((C.u : F) ^ 2 * x + C.r)
       ((C.u : F) ^ 3 * y + (C.u : F) ^ 2 * C.s * x + C.t) ↔
     (C • W).toAffine.Equation x y := by
-  rw [WeierstrassCurve.Affine.equation_iff', WeierstrassCurve.Affine.equation_iff']
   have hu : (C.u : F) ≠ 0 := C.u.ne_zero
-  have hu6 : (C.u : F) ^ 6 ≠ 0 := pow_ne_zero 6 hu
-  have hrel :
-      (((C.u : F) ^ 3 * y + (C.u : F) ^ 2 * C.s * x + C.t) ^ 2 +
-        W.a₁ * ((C.u : F) ^ 2 * x + C.r) * ((C.u : F) ^ 3 * y + (C.u : F) ^ 2 * C.s * x + C.t) +
-        W.a₃ * ((C.u : F) ^ 3 * y + (C.u : F) ^ 2 * C.s * x + C.t) -
-        (((C.u : F) ^ 2 * x + C.r) ^ 3 + W.a₂ * ((C.u : F) ^ 2 * x + C.r) ^ 2 +
-          W.a₄ * ((C.u : F) ^ 2 * x + C.r) + W.a₆)) =
-      (C.u : F) ^ 6 *
-        (y ^ 2 + (C • W).a₁ * x * y + (C • W).a₃ * y -
-          (x ^ 3 + (C • W).a₂ * x ^ 2 + (C • W).a₄ * x + (C • W).a₆)) := by
-    simp only [variableChange_def, Units.val_inv_eq_inv_val]
-    field_simp
-    ring
-  change _ = 0 ↔ _ = 0
-  rw [hrel, mul_eq_zero, or_iff_right hu6]
+  simp only [equation_iff', variableChange_a₁, variableChange_a₂, variableChange_a₃,
+    variableChange_a₄, variableChange_a₆, Units.val_inv_eq_inv_val, field]
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩ <;> linear_combination h
+
 
 lemma vc_nonsingular_iff (W : WeierstrassCurve F) [W.IsElliptic] (C : VariableChange F) (x y : F) :
     W.toAffine.Nonsingular ((C.u : F) ^ 2 * x + C.r)
@@ -56,15 +52,9 @@ lemma vc_negY (W : WeierstrassCurve F) (C : VariableChange F) (x y : F) :
     W.toAffine.negY ((C.u : F) ^ 2 * x + C.r)
       ((C.u : F) ^ 3 * y + (C.u : F) ^ 2 * C.s * x + C.t) =
     (C.u : F) ^ 3 * (C • W).toAffine.negY x y + (C.u : F) ^ 2 * C.s * x + C.t := by
-  have hu : (C.u : F) ≠ 0 := C.u.ne_zero
-  simp only [WeierstrassCurve.Affine.negY, variableChange_def, Units.val_inv_eq_inv_val]
-  change -((C.u : F) ^ 3 * y + (C.u : F) ^ 2 * C.s * x + C.t) -
-      W.a₁ * ((C.u : F) ^ 2 * x + C.r) - W.a₃ =
-    (C.u : F) ^ 3 * (-y - (C.u : F)⁻¹ * (W.a₁ + 2 * C.s) * x -
-      (C.u : F)⁻¹ ^ 3 * (W.a₃ + C.r * W.a₁ + 2 * C.t)) +
-      (C.u : F) ^ 2 * C.s * x + C.t
-  field_simp
-  ring
+  simp [negY, variableChange_a₁, variableChange_a₃]
+  field
+
 
 lemma vc_slope [DecidableEq F] (W : WeierstrassCurve F) (C : VariableChange F) {x₁ x₂ y₁ y₂ : F}
     (h₁ : (C • W).toAffine.Equation x₁ y₁) (h₂ : (C • W).toAffine.Equation x₂ y₂)
@@ -74,64 +64,33 @@ lemma vc_slope [DecidableEq F] (W : WeierstrassCurve F) (C : VariableChange F) {
       ((C.u : F) ^ 3 * y₂ + (C.u : F) ^ 2 * C.s * x₂ + C.t) =
     (C.u : F) * (C • W).toAffine.slope x₁ x₂ y₁ y₂ + C.s := by
   have hu : (C.u : F) ≠ 0 := C.u.ne_zero
-  by_cases hx : x₁ = x₂
-  · subst hx
-    have hy : y₁ ≠ (C • W).toAffine.negY x₁ y₂ := fun h => hxy ⟨rfl, h⟩
-    have hy12 : y₁ = y₂ := WeierstrassCurve.Affine.Y_eq_of_Y_ne h₁ h₂ rfl hy
-    subst hy12
-    have hy' : (C.u : F) ^ 3 * y₁ + (C.u : F) ^ 2 * C.s * x₁ + C.t ≠
-        W.toAffine.negY ((C.u : F) ^ 2 * x₁ + C.r)
-          ((C.u : F) ^ 3 * y₁ + (C.u : F) ^ 2 * C.s * x₁ + C.t) := by
+  rcases eq_or_ne x₁ x₂ with rfl | hx
+  · have hy : y₁ ≠ (C • W).toAffine.negY x₁ y₂ := fun h ↦ hxy ⟨rfl, h⟩
+    obtain rfl := Y_eq_of_Y_ne h₁ h₂ rfl hy
+    have hΦy : (C.u : F) ^ 3 * y₁ + (C.u : F) ^ 2 * C.s * x₁ + C.t
+        ≠ W.toAffine.negY ((C.u : F) ^ 2 * x₁ + C.r)
+            ((C.u : F) ^ 3 * y₁ + (C.u : F) ^ 2 * C.s * x₁ + C.t) := by
       rw [vc_negY]
-      intro heq
-      apply hy
-      have : (C.u : F) ^ 3 * (y₁ - (C • W).toAffine.negY x₁ y₁) = 0 := by linear_combination heq
-      exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left (pow_ne_zero 3 hu))
-    rw [WeierstrassCurve.Affine.slope_of_Y_ne rfl hy',
-        WeierstrassCurve.Affine.slope_of_Y_ne rfl hy]
-    have hden : y₁ - (C • W).toAffine.negY x₁ y₁ ≠ 0 := sub_ne_zero.mpr hy
-    have hden_rel :
-        ((C.u : F) ^ 3 * y₁ + (C.u : F) ^ 2 * C.s * x₁ + C.t) -
-          W.toAffine.negY ((C.u : F) ^ 2 * x₁ + C.r)
-            ((C.u : F) ^ 3 * y₁ + (C.u : F) ^ 2 * C.s * x₁ + C.t) =
-        (C.u : F) ^ 3 * (y₁ - (C • W).toAffine.negY x₁ y₁) := by
-      rw [vc_negY]; ring
-    have hnum_rel :
-        (3 * ((C.u : F) ^ 2 * x₁ + C.r) ^ 2 + 2 * W.a₂ * ((C.u : F) ^ 2 * x₁ + C.r) + W.a₄ -
-          W.a₁ * ((C.u : F) ^ 3 * y₁ + (C.u : F) ^ 2 * C.s * x₁ + C.t)) =
-        (C.u : F) ^ 4 * (3 * x₁ ^ 2 + 2 * (C • W).a₂ * x₁ + (C • W).a₄ - (C • W).a₁ * y₁) +
-          C.s * ((C.u : F) ^ 3 * (y₁ - (C • W).toAffine.negY x₁ y₁)) := by
-      simp only [WeierstrassCurve.Affine.negY, variableChange_def, Units.val_inv_eq_inv_val]
-      field_simp
-      ring
-    rw [hden_rel]
-    change (3 * ((C.u : F) ^ 2 * x₁ + C.r) ^ 2 + 2 * W.a₂ * ((C.u : F) ^ 2 * x₁ + C.r) + W.a₄ -
-          W.a₁ * ((C.u : F) ^ 3 * y₁ + (C.u : F) ^ 2 * C.s * x₁ + C.t)) / _ = _
-    rw [hnum_rel]
-    field_simp
-  · have hx' : (C.u : F) ^ 2 * x₁ + C.r ≠ (C.u : F) ^ 2 * x₂ + C.r := by
-      intro heq
-      apply hx
-      have : (C.u : F) ^ 2 * (x₁ - x₂) = 0 := by linear_combination heq
-      exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left (pow_ne_zero 2 hu))
-    rw [WeierstrassCurve.Affine.slope_of_X_ne hx', WeierstrassCurve.Affine.slope_of_X_ne hx]
-    have hsub : x₁ - x₂ ≠ 0 := sub_ne_zero.mpr hx
-    have hsub' : ((C.u : F) ^ 2 * x₁ + C.r) - ((C.u : F) ^ 2 * x₂ + C.r) ≠ 0 := sub_ne_zero.mpr hx'
-    field_simp
-    ring
+      exact fun h ↦ hy (mul_left_cancel₀ (pow_ne_zero 3 hu) (by linear_combination h))
+    rw [W.toAffine.slope_of_Y_ne rfl hΦy, (C • W).toAffine.slope_of_Y_ne rfl hy,
+      ← mul_div_assoc, div_add' _ _ _ (sub_ne_zero.mpr hy),
+      div_eq_div_iff (sub_ne_zero.mpr hΦy) (sub_ne_zero.mpr hy)]
+    simp [negY, variableChange_a₁, variableChange_a₂, variableChange_a₃, variableChange_a₄]
+    field
+  · have hΦx : (C.u : F) ^ 2 * x₁ + C.r ≠ (C.u : F) ^ 2 * x₂ + C.r := by
+      simpa [mul_right_inj' (pow_ne_zero 2 hu)] using hx
+    rw [W.toAffine.slope_of_X_ne hΦx, (C • W).toAffine.slope_of_X_ne hx]
+    have h1 := sub_ne_zero.mpr hΦx
+    have h2 := sub_ne_zero.mpr hx
+    field
+
 
 lemma vc_addX (W : WeierstrassCurve F) (C : VariableChange F) (x₁ x₂ ℓ : F) :
     W.toAffine.addX ((C.u : F) ^ 2 * x₁ + C.r) ((C.u : F) ^ 2 * x₂ + C.r)
       ((C.u : F) * ℓ + C.s) =
     (C.u : F) ^ 2 * (C • W).toAffine.addX x₁ x₂ ℓ + C.r := by
-  have hu : (C.u : F) ≠ 0 := C.u.ne_zero
-  simp only [WeierstrassCurve.Affine.addX, variableChange_def, Units.val_inv_eq_inv_val]
-  change ((C.u : F) * ℓ + C.s) ^ 2 + W.a₁ * ((C.u : F) * ℓ + C.s) - W.a₂ -
-      ((C.u : F) ^ 2 * x₁ + C.r) - ((C.u : F) ^ 2 * x₂ + C.r) =
-    (C.u : F) ^ 2 * (ℓ ^ 2 + (C.u : F)⁻¹ * (W.a₁ + 2 * C.s) * ℓ -
-      (C.u : F)⁻¹ ^ 2 * (W.a₂ - C.s * W.a₁ + 3 * C.r - C.s ^ 2) - x₁ - x₂) + C.r
-  field_simp
-  ring
+  simp [addX, variableChange_a₁, variableChange_a₂]
+  field
 
 lemma vc_addY (W : WeierstrassCurve F) (C : VariableChange F) (x₁ x₂ y₁ ℓ : F) :
     W.toAffine.addY ((C.u : F) ^ 2 * x₁ + C.r) ((C.u : F) ^ 2 * x₂ + C.r)
