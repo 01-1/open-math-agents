@@ -49,6 +49,8 @@ jobs:
       - name: Incremental D1 catalogue import (diff, replay after a stop, same search results as a full import)
         id: d1sync
         run: node --no-warnings --test tests/d1sync.test.mjs
+      - name: Cloudflare deployment state and retry
+        run: bash tests/test_cloudflare_deploy_state.sh
       - name: Physics section (proposal format, vote, data model)
         id: physics
         run: python3 -I tests/test_physics_check.py && python3 -I tests/test_physics_vote.py && python3 -I tests/test_physics_evidence.py && python3 -I tests/test_physics_review_vote.py && python3 -I tests/test_physics_parity.py && bash tests/test_physics_run.sh && node --experimental-strip-types --no-warnings --test tests/physics.test.mjs
