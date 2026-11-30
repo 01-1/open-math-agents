@@ -5,22 +5,26 @@
 #                   bv-<MAX_SHARDS - 1>, whatever the shard count was) and the previous census
 #   reviewed.tsv    exact PR and head pairs already disposed of by the trusted merger in this snapshot
 #   green-queue.tsv  checkpoint time, then PR/head pairs with individual green checks waiting for the merger
-#   rej.tsv         heads check-proof.yml already answered (runs concluded "failure", and since 30 Nov "success" too:
+#   rej.tsv         heads check-proof.yml already answered (runs concluded "failure" or "success":
 #                   the merger gives those itself): the previous census plus the runs created
 #                   since its cursor minus 6 hours (a run can finish hours after it was created); the first census
 #                   reads them all, in 6-hour slices (GitHub lists at most 1,000 runs per query)
-#                   Only rejections whose verdict can still reach the pull request count (see REJ_FROM below).
+#                   Newly seen runs count only if their verdict can still reach the pull request (see REJ_FROM).
 #   verdicts.jsonl  the batch verdicts of the last 3 hours, which the shards publish again (so a merger that was away
 #                   finds them even though this run's artifacts replace the previous run's)
-#   cursor          the newest creation time seen
+#   cursor          the last covered scan boundary
+#   rejection-gaps.tsv  unreadable intervals (status, start, end). When present, the positive history is stored
+#                   in rej-partial.tsv so workers that require a complete rej.tsv cannot use it.
 # Only artifacts of runs of this workflow on main started by a schedule, a dispatch or a push are read: an artifact of
 # the same name uploaded by a pull request's run is ignored. A check-proof run counts by its title and head together:
 # a run can only say something about the head it ran on. Nothing here can make a head be accepted: at worst a forged
 # entry makes the batch checker skip a head, which check-proof (or a new push) still answers.
-# API: ~2 calls per shard artifact, 1 per trusted run, 1-2 per 6 hours of check-proof runs. Needs GH_TOKEN, REPO, OUT.
+# API: ~2 calls per shard artifact, 1 per trusted run, then paginated check-proof windows. Needs GH_TOKEN, REPO, OUT.
 set -uo pipefail
 OUT="${OUT:?}"; MAX_SHARDS="${MAX_SHARDS:-16}"; mkdir -p "$OUT" "$OUT/tmp"
 T="$OUT/tmp"; : > "$T/done.tsv"; : > "$T/rej.tsv"; : > "$T/verdicts.jsonl"
+: > "$T/runs.tsv"; : > "$T/rejection-gaps.tsv"
+rm -f "$OUT/cursor" "$OUT/rej.tsv" "$OUT/rej-partial.tsv" "$OUT/rejection-gaps.tsv"
 declare -A TRUSTED=()
 trusted() {  # $1 run id: a run of batch-check.yml on main, not from a pull request
   if [ -z "${TRUSTED[$1]:-}" ]; then
@@ -39,10 +43,34 @@ newest() {  # $1 artifact name, $2 directory: unpack its newest trusted copy the
   done <<< "$A"
   return 1
 }
-CURSOR=""
+CURSOR=0
+declare -A PREVIOUS_GAP=()
+iso() { date -u -d "@$1" +%FT%TZ; }
+read_rejection_checkpoint() {
+  local stamp epoch history="$T/prev/rej.tsv" status from to extra
+  stamp=$(cat "$T/prev/cursor" 2>/dev/null) && [[ "$stamp" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] &&
+    epoch=$(date -u -d "$stamp" +%s 2>/dev/null) && (( epoch > 0 && epoch <= $(date -u +%s) )) || return 1
+  if [[ -f "$T/prev/rejection-gaps.tsv" ]]; then
+    [[ -s "$T/prev/rejection-gaps.tsv" ]] || return 1
+    history="$T/prev/rej-partial.tsv"
+    while IFS=$'\t' read -r status from to extra; do
+      [[ ( "$status" == failure || "$status" == success ) && "$from" =~ ^[1-9][0-9]{0,9}$ &&
+         "$to" =~ ^[1-9][0-9]{0,9}$ && -z "$extra" ]] &&
+        (( from < to && to <= $(date -u +%s) )) && [[ -z "${PREVIOUS_GAP[$status]:-}" ]] || return 1
+      PREVIOUS_GAP[$status]=$from
+    done < "$T/prev/rejection-gaps.tsv"
+  fi
+  cat "$history" > "$T/rej.tsv" || return 1
+  CURSOR=$epoch
+}
 if newest bcensus "$T/prev"; then
-  cat "$T/prev/done.tsv" >> "$T/done.tsv" 2>/dev/null; cat "$T/prev/rej.tsv" >> "$T/rej.tsv" 2>/dev/null
-  cat "$T/prev/verdicts.jsonl" >> "$T/verdicts.jsonl" 2>/dev/null; CURSOR=$(cat "$T/prev/cursor" 2>/dev/null)
+  cat "$T/prev/done.tsv" >> "$T/done.tsv" 2>/dev/null
+  cat "$T/prev/verdicts.jsonl" >> "$T/verdicts.jsonl" 2>/dev/null
+  if ! read_rejection_checkpoint; then
+    echo "census: unusable rejection checkpoint; scanning from the start" >&2
+    PREVIOUS_GAP=()
+    : > "$T/rej.tsv"
+  fi
 fi
 : > "$OUT/routes.tsv"
 for K in $(seq 0 $(( MAX_SHARDS - 1 ))); do
@@ -54,53 +82,64 @@ done
 # check-proof rejections, from the cursor minus 6 hours (the first time: from the start, in 6-hour slices). GitHub
 # lists at most 1,000 runs per query and check-proof rejects ~700 heads an hour (30 Nov), so a 6-hour slice dropped
 # three rejections in four, which the shards then checked again: 15-minute slices after the first census.
-FROM=$(( $(date -u -d "${CURSOR:-2026-11-25T00:00:00Z}" +%s) - 21600 )); NOW=$(date -u +%s)
-SLICE=900; [ -n "$CURSOR" ] || SLICE=21600
-# Each slice is retried (a 502 on one of ~30 slices failed the whole census at 09:27 on 30 Nov, and with it the run).
-# A slice that still fails is split (15 minutes, then 5, then 1) and its parts are read one by one: under load GitHub
-# answers a 15-minute window of the busy hours with a 502 or a cut-off body after ~10 s every time, while a 5-minute
-# window of the same hour comes back in 2 s (30 Nov, 15:29-18:00: every census failed on one such window, uploaded no
-# cursor, and so asked for the same windows again on every run). A part that cannot be read even then is skipped with
-# a warning: a missing rejection only means that head may be checked again, while a failed census stops every shard.
-# The cursor is the newest run actually read, so a skipped window stays inside the next census's 6-hour look-back and
-# is asked for again there; once the cursor is 6 hours past it, it is dropped for good (the census never stalls on it).
-# Splitting stops after CENSUS_SPLIT_BUDGET seconds of listing (the census job has 20 minutes): later failures skip.
+NOW=$(date -u +%s)
+FROM=$(( CURSOR - 21600 )); SLICE=900
+if (( CURSOR == 0 )); then FROM=$(date -u -d '2026-11-24T18:00:00Z' +%s); SLICE=21600; fi
+# Commit a slice only after all pages arrive. Retry failed requests and split
+# unreadable or capped intervals before giving up on their remaining range.
 LIST_T0=$(date -u +%s)
-read_slice() {  # $1 conclusion, $2 from, $3 to (unix times): appends the runs to runs.tsv; fails when unreadable
+LIST_DEADLINE=$(( LIST_T0 + 900 ))  # leave time to save the checkpoint before the 20-minute job limit
+COVERED_THROUGH=$NOW
+read_slice() {
   local TRY
   for TRY in 1 2 3; do
-    if gh api --paginate "repos/$REPO/actions/workflows/check-proof.yml/runs?status=$1&per_page=100&created=$(date -u -d "@$2" +%FT%TZ)..$(date -u -d "@$3" +%FT%TZ)" \
+    (( $(date -u +%s) < LIST_DEADLINE )) || return 1
+    if timeout 30 gh api --paginate "repos/$REPO/actions/workflows/check-proof.yml/runs?status=$1&per_page=100&created=$(iso "$2")..$(iso "$3")" \
         --jq '.workflow_runs[] | [.display_title, .head_sha, .created_at] | @tsv' > "$T/slice.tsv"; then
-      cat "$T/slice.tsv" >> "$T/runs.tsv"; return 0
+      (( $(wc -l < "$T/slice.tsv") < 1000 )) || return 1
+      cat "$T/slice.tsv" >> "$T/runs.tsv"
+      return $?
     fi
     (( TRY < 3 )) && sleep $(( ${CENSUS_RETRY_PAUSE:-10} * TRY ))
   done
   return 1
 }
-read_range() {  # $1 conclusion, $2 from, $3 to: read_slice, splitting a window that fails into smaller ones
+read_range() {
   local A SIZE=$(( $3 - $2 )) PART
   read_slice "$1" "$2" "$3" && return 0
   if (( SIZE > 900 )); then PART=900; elif (( SIZE > 300 )); then PART=300; elif (( SIZE > 60 )); then PART=60; else PART=0; fi
   if (( PART == 0 || $(date -u +%s) - LIST_T0 > ${CENSUS_SPLIT_BUDGET:-600} )); then
-    SKIPPED=$(( SKIPPED + 1 ))
-    if [[ $1 == success ]]; then echo "census: accepted runs from $(date -u -d "@$2" +%FT%TZ) unreadable, skipped" >&2
-    else echo "census: warning: rejected runs from $(date -u -d "@$2" +%FT%TZ) to $(date -u -d "@$3" +%FT%TZ) unreadable, skipped (asked for again by the next census)" >&2; fi
-    return 0
+    GAP_AT=$2
+    return 1
   fi
-  echo "census: runs ($1) from $(date -u -d "@$2" +%FT%TZ) failed, read in ${PART}-second parts" >&2
-  for (( A = $2; A < $3; A += PART )); do read_range "$1" "$A" $(( A + PART < $3 ? A + PART : $3 )); done
+  echo "census: runs ($1) from $(iso "$2") failed, read in ${PART}-second parts" >&2
+  for (( A = $2; A < $3; A += PART )); do
+    read_range "$1" "$A" $(( A + PART < $3 ? A + PART : $3 )) || return 1
+  done
 }
-list_check_runs() {  # $1 conclusion, $2 from (unix time): runs created since, as title, head, creation time
-  local A
-  for (( A = $2; A < NOW; A += SLICE )); do read_range "$1" "$A" $(( A + SLICE )); done
+list_check_runs() {
+  local A GAP_AT previous=${PREVIOUS_GAP[$1]:-$2}
+  # Keep the normal overlap for late completions, even when an older gap needs replay.
+  for (( A = previous < $2 ? previous : $2; A < NOW; A += SLICE )); do
+    if ! read_range "$1" "$A" $(( A + SLICE < NOW ? A + SLICE : NOW )); then
+      printf '%s\t%s\t%s\n' "$1" "$GAP_AT" "$NOW" >> "$T/rejection-gaps.tsv"
+      (( GAP_AT >= COVERED_THROUGH )) || COVERED_THROUGH=$GAP_AT
+      echo "census: $1 history incomplete from $(iso "$GAP_AT") to $(iso "$NOW"); will replay" >&2
+      return 1
+    fi
+  done
 }
-SKIPPED=0
-list_check_runs failure "$FROM"
+if ! list_check_runs failure "$FROM" && (( CURSOR == 0 )); then
+  echo "census: cannot bootstrap without complete rejection history" >&2
+  exit 1
+fi
 # Heads check-proof accepted are not checked again either: their green run goes to the merger like any other
 # (tools/verdict_one.sh), and the shards' capacity goes to heads with no verdict at all (a run that never started,
 # was left at action_required, or failed on our side). A green run is a few minutes old when it finishes, so one
 # hour back from the cursor suffices; they join rej.tsv, the census's list of heads check-proof already answered.
-[ -z "$CURSOR" ] || list_check_runs success $(( FROM + 18000 ))
+if (( CURSOR > 0 )); then list_check_runs success $(( CURSOR - 3600 )) || true; fi
+REJECTION_FILE=rej.tsv
+if [[ -s "$T/rejection-gaps.tsv" ]]; then REJECTION_FILE=rej-partial.tsv; fi
 # The repository moved to lefttosolve2 on 28 Nov 2026 at 08:22 UTC and the artifacts of earlier check-proof runs did
 # not come along: the merger cannot read those verdicts, so a rejection from before the move never reached its pull
 # request (956 open PRs from 02:00-03:30 alone had no comment). Rejections from runs created before REJ_FROM are not
@@ -160,7 +199,7 @@ else
 fi
 : > "$OUT/green-queue.tsv"
 export REJ_FROM
-CHECKPOINT_TIME="${CHECKPOINT_SAVED:-0}" python3 -I - "$T" "$OUT" <<'PY'
+CHECKPOINT_TIME="${CHECKPOINT_SAVED:-0}" python3 -I - "$T" "$OUT" "$REJECTION_FILE" <<'PY' || exit 1
 import json, os, re, sys, time
 t, out = sys.argv[1], sys.argv[2]
 done = {}
@@ -199,20 +238,20 @@ with open(os.path.join(out, "recheck.tsv"), "w") as recovery:
                 recovery.write(f"{pr}\t{head}\t{when}\n")
 rej_from = os.environ.get("REJ_FROM", "")
 commented = set(open(os.path.join(t, "commented.txt")).read().split()) if os.path.exists(os.path.join(t, "commented.txt")) else set()
-rej, cursor = {}, ""
+rej = {}
 for line in open(os.path.join(t, "rej.tsv")):
     p = line.split()
-    # entries of censuses before REJ_FROM have no creation time: kept only when the PR already has a comment
-    if len(p) >= 3 and p[2] >= rej_from or len(p) >= 2 and p[0] in commented:
+    # Prior census rows are positive evidence and do not depend on today's comment search.
+    if len(p) >= 2 and p[0].isdigit() and re.fullmatch(r"[0-9a-f]{40}", p[1]):
         rej[(p[0], p[1])] = p[2] if len(p) >= 3 else ""
 if os.path.exists(os.path.join(t, "runs.tsv")):
     for line in open(os.path.join(t, "runs.tsv")):
         p = line.rstrip("\n").split("\t")
         m = re.fullmatch(r"check-proof #(\d+)", p[0]) if len(p) >= 3 else None
         if m and re.fullmatch(r"[0-9a-f]{40}", p[1]):
-            cursor = max(cursor, p[2])
             if p[2] >= rej_from or m.group(1) in commented:
-                rej[(m.group(1), p[1])] = p[2]
+                key = (m.group(1), p[1])
+                rej[key] = max(rej.get(key, ""), p[2])
 seen, lines, now = set(), [], time.time()
 for line in open(os.path.join(t, "verdicts.jsonl"), encoding="utf-8"):
     try:
@@ -224,11 +263,15 @@ for line in open(os.path.join(t, "verdicts.jsonl"), encoding="utf-8"):
         seen.add(k); lines.append(json.dumps(d, ensure_ascii=False) + "\n")
 with open(os.path.join(out, "done.tsv"), "w") as f:
     f.writelines("%s\t%s\t%s\n" % (a, b, c) for (a, b), c in done.items())
-with open(os.path.join(out, "rej.tsv"), "w") as f:
+with open(os.path.join(out, sys.argv[3]), "w") as f:
     f.writelines("%s\t%s\t%s\n" % (a, b, c) for (a, b), c in sorted(rej.items()))
 open(os.path.join(out, "verdicts.jsonl"), "w", encoding="utf-8").writelines(lines)
-prev = open(os.path.join(t, "prev", "cursor")).read().strip() if os.path.exists(os.path.join(t, "prev", "cursor")) else ""
-open(os.path.join(out, "cursor"), "w").write(max(cursor, prev) or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
 print("census: %d heads answered by the batch checker, %d rejected by check-proof, %d recent verdicts" % (len(done), len(rej), len(lines)))
 PY
+# A gap in the overlap does not erase previous progress, but it must survive
+# independently of that watermark until the missing interval can be read.
+iso "$(( CURSOR > COVERED_THROUGH ? CURSOR : COVERED_THROUGH ))" > "$OUT/cursor" || exit 1
+if [[ "$REJECTION_FILE" == rej-partial.tsv ]]; then
+  mv "$T/rejection-gaps.tsv" "$OUT/rejection-gaps.tsv" || exit 1
+fi
 rm -rf "$T"
