@@ -20,7 +20,7 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R3_H2_R1_H2_R1_H2_R6.H1 := by
     have hpdvd_fac : p ∣ (k + 1).factorial := hp.dvd_factorial.mpr hpk
     have hv1 : 1 ≤ padicValNat p (k + 1).factorial := one_le_padicValNat_of_dvd hfac_ne0 hpdvd_fac
     have hv_sq : padicValNat p ((k + 1).factorial ^ 2) = 2 * padicValNat p (k + 1).factorial := by
-      rw [sq, padicValNat.mul hfac_ne0 hfac_ne0]
+      rw [sq, padicValNat.mul hfac_ne0 hfac_ne0]; omega
     have hpow_fac : p ^ (padicValNat p (k + 1).factorial + 1) ∣ (k + 1).factorial ^ 2 := by
       rw [padicValNat_dvd_iff_le (pow_ne_zero 2 hfac_ne0), hv_sq]
       omega
