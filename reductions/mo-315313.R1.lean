@@ -9,7 +9,7 @@ two distinct constructions, in a real and an imaginary quadratic field.
 For class 19, construct an integer representation p = x² − 6z² with
 x > 17z > 0, x + z divisible by 6, and x² − 20xz + 39z² ≥ 0.
 For class 5, use both the reduced Pell solution and a sum of two squares.
-Class 5 must also miss an oriented half-plane on its Gaussian norm circle. Class 19 must miss a congruence sector on the norm form m² + 3n². Two rational Pell parameters give further sectors in the classes 5 and 19. Every class-5 prime has a representation by 2m² + 3n² and a counterexample must satisfy 28|mn| ≤ 13m² + 9n². In class 19, every representation by m² + 3n² must satisfy |n| ≤ 3|m|, and the real norm must avoid two additional slopes modulo 328. No upper bound on the prime is assumed.
+Class 5 must also miss an oriented half-plane on its Gaussian norm circle. Class 19 must miss a congruence sector on the norm form m² + 3n². Two rational Pell parameters give further sectors in the classes 5 and 19. Every class-5 prime has a representation by 2m² + 3n² and a counterexample must satisfy 28|mn| ≤ 13m² + 9n². In class 19, every representation by m² + 3n² must satisfy |n| ≤ 3|m|, and the real norm must avoid two additional slopes modulo 328. Gauss reduction gives two alternatives involving determinants 5 and 10 in each class. When -7 is a square modulo p, the coordinates of p=m²+7n² must simultaneously evade two additional open sectors. No upper bound on the prime is assumed.
 -/
 
 namespace TripleCollisions
@@ -4041,12 +4041,511 @@ theorem sector {p : ℕ} (hp : p.Prime) (large : 11 < p) (cl : p%24=5) {m n : �
 
 end SixFormProjection
 
+namespace ReducedForms
+
+/-- One of two complementary quadratic fields splits at every residual prime. -/
+theorem complementary {p : ℕ} (hp : p.Prime) (large : 11<p)
+    (cl : p%24=5 ∨ p%24=19) (d : ℤ) :
+    IsSquare ((-d:ℤ):ZMod p) ∨ IsSquare ((-(2*d):ℤ):ZMod p) := by
+  have : Fact p.Prime := ⟨hp⟩
+  by_cases sq : IsSquare ((-d:ℤ):ZMod p)
+  · exact Or.inl sq
+  right
+  have two : ¬IsSquare ((2:ℤ):ZMod p) := by
+    push_cast
+    rw [ZMod.exists_sq_eq_two_iff (by omega : p≠2)]; omega
+  have eq : legendreSym p (-(2*d))=1 := by
+    rw [show -(2*d)=2*(-d) by ring,legendreSym.mul,
+      (legendreSym.eq_neg_one_iff p (a:=2)).2 two,(legendreSym.eq_neg_one_iff p (a:=-d)).2 sq]
+    decide
+  by_contra missing
+  have h := (legendreSym.eq_neg_one_iff p (a:=-(2*d))).2 missing
+  omega
+
+private theorem reduce_aux {D P : ℤ} (pos : 0<D) (k : ℕ) :
+    ∀ a b c m n : ℤ, a.toNat=k → 0<a → a*c-b^2=D →
+      P=a*m^2+2*b*m*n+c*n^2 →
+    ∃ A B C M N : ℤ, 0<A ∧ 2*|B|≤A ∧ A≤C ∧ A*C-B^2=D ∧
+      P=A*M^2+2*B*M*N+C*N^2 := by
+  induction k using Nat.strong_induction_on with
+  | h k ih =>
+    intro a b c m n size ap det val
+    let q := (b+a/2)/a
+    let r := b-a*q
+    let t := c-2*b*q+a*q^2
+    have modq := Int.mul_ediv_add_emod (b+a/2) a
+    change a*q+(b+a/2)%a=b+a/2 at modq
+    have lo := Int.emod_nonneg (b+a/2) ap.ne'
+    have hi := Int.emod_lt_of_pos (b+a/2) ap
+    have width : 2*|r|≤a := by
+      rcases abs_choice r with h|h <;> rw [h] <;> dsimp only [r] <;> omega
+    have det' : a*t-r^2=D := by dsimp only [t,r]; linear_combination det
+    have val' : P=a*(m+q*n)^2+2*r*(m+q*n)*n+t*n^2 := by
+      dsimp only [r,t]; linear_combination val
+    by_cases sorted : a≤t
+    · exact ⟨a,r,t,m+q*n,n,ap,width,sorted,det',val'⟩
+    have tp : 0<t := by
+      by_contra! h
+      nlinarith only [det',pos,sq_nonneg r,mul_nonpos_of_nonneg_of_nonpos ap.le h]
+    have smaller : t.toNat<k := by omega
+    apply ih t.toNat smaller t r a n (m+q*n) rfl tp
+    · linear_combination det'
+    · linear_combination val'
+
+/-- Gauss reduction in the special case of a represented prime. -/
+theorem of_square {p : ℕ} (hp : p.Prime) {D : ℤ} (pos : 0<D)
+    (split : IsSquare ((-D:ℤ):ZMod p)) :
+    ∃ a b c m n : ℤ, 0<a ∧ 2*|b|≤a ∧ a≤c ∧ 3*a^2≤4*D ∧
+      a*c-b^2=D ∧ (p:ℤ)=a*m^2+2*b*m*n+c*n^2 := by
+  obtain ⟨r,hr⟩ := split
+  have : Fact p.Prime := ⟨hp⟩
+  let x : ℤ := r.val
+  have root : ((x^2+D:ℤ):ZMod p)=0 := by
+    dsimp only [x]; push_cast
+    rw [ZMod.natCast_zmod_val]
+    push_cast at hr
+    linear_combination -hr
+  obtain ⟨t,ht⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp root
+  obtain ⟨a,b,c,m,n,ap,wide,order,det,rep⟩ :=
+    reduce_aux (P:=(p:ℤ)) pos p (p:ℤ) x t 1 0 (by simp) (by exact_mod_cast hp.pos)
+      (by linarith only [ht]) (by ring)
+  have w2 : (2*|b|)^2≤a^2 := by
+    nlinarith only [mul_nonneg (sub_nonneg.mpr wide)
+      (show 0≤a+2*|b| by have e:=abs_nonneg b; omega)]
+  rw [mul_pow,sq_abs] at w2
+  exact ⟨a,b,c,m,n,ap,wide,order,by nlinarith only [w2,det,mul_le_mul_of_nonneg_left order ap.le],det,rep⟩
+
+
+private theorem five_forms {p : ℕ} (hp : p.Prime) (h : IsSquare ((-5:ℤ):ZMod p)) :
+    ∃ m n : ℤ, (p:ℤ)=m^2+5*n^2 ∨ (p:ℤ)=2*m^2+2*m*n+3*n^2 := by
+  obtain ⟨a,b,c,m,n,ap,w,_,bound,det,eq⟩ := of_square hp (D:=5) (by decide) h
+  have ah : a≤2 := by nlinarith only [bound,sq_nonneg (a-3)]
+  have bl := neg_abs_le b
+  have bh := le_abs_self b
+  rcases (show a=1 ∨ a=2 by omega) with e|e <;> rw [e] at w det eq
+  · have eb : b=0 := by omega
+    rw [eb] at det eq
+    have ec : c=5 := by linarith only [det]
+    exact ⟨m,n,Or.inl (by rw [ec] at eq; linear_combination eq)⟩
+  · rcases (show b= -1 ∨ b=0 ∨ b=1 by omega) with eb|eb|eb <;> rw [eb] at det eq
+    · have ec : c=3 := by linarith only [det]
+      exact ⟨-m,n,Or.inr (by rw [ec] at eq; linear_combination eq)⟩
+    · norm_num at det; omega
+    · have ec : c=3 := by linarith only [det]
+      exact ⟨m,n,Or.inr (by rw [ec] at eq; linear_combination eq)⟩
+
+private theorem ten_forms {p : ℕ} (hp : p.Prime) (h : IsSquare ((-10:ℤ):ZMod p)) :
+    ∃ m n : ℤ, (p:ℤ)=m^2+10*n^2 ∨ (p:ℤ)=2*m^2+5*n^2 := by
+  obtain ⟨a,b,c,m,n,ap,w,_,bound,det,eq⟩ := of_square hp (D:=10) (by decide) h
+  have ah : a≤3 := by nlinarith only [bound,sq_nonneg (a-4)]
+  have bl := neg_abs_le b
+  have bh := le_abs_self b
+  rcases (show a=1 ∨ a=2 ∨ a=3 by omega) with e|e|e <;> rw [e] at w det eq
+  · have eb : b=0 := by omega
+    rw [eb] at det eq
+    have ec : c=10 := by linarith only [det]
+    exact ⟨m,n,Or.inl (by rw [ec] at eq; linear_combination eq)⟩
+  · rcases (show b= -1 ∨ b=0 ∨ b=1 by omega) with eb|eb|eb <;> rw [eb] at det eq
+    · norm_num at det; omega
+    · have ec : c=5 := by linarith only [det]
+      exact ⟨m,n,Or.inr (by rw [ec] at eq; linear_combination eq)⟩
+    · norm_num at det; omega
+  · rcases (show b= -1 ∨ b=0 ∨ b=1 by omega) with eb|eb|eb <;> rw [eb] at det
+      <;> norm_num at det <;> omega
+
+theorem common_forms {p : ℕ} (hp : p.Prime) (large : 11<p) (cl : p%24=5 ∨ p%24=19) :
+    (p%24=5 ∧ ∃ m n : ℤ, (p:ℤ)=m^2+5*n^2 ∨ (p:ℤ)=2*m^2+5*n^2) ∨
+    (p%24=19 ∧ ∃ m n : ℤ, (p:ℤ)=2*m^2+2*m*n+3*n^2 ∨ (p:ℤ)=m^2+10*n^2) := by
+  have lifted (q : ℕ) {m n : ℤ} (a b c : ℤ) (eq : (p:ℤ)=a*m^2+b*m*n+c*n^2) :
+      ((p%q:ℕ):ZMod q)=(a:ZMod q)*m^2+b*m*n+c*n^2 := by
+    rw [ZMod.natCast_mod]; simpa using congrArg (fun i : ℤ => (i:ZMod q)) eq
+  rcases complementary hp large cl 5 with e|e
+  · obtain ⟨m,n,rep|rep⟩ := five_forms hp e
+    · left
+      refine ⟨?_,m,n,Or.inl rep⟩
+      rcases cl with h|h
+      · exact h
+      · have t := lifted 4 1 0 5 (m:=m) (n:=n) (by linarith only [rep])
+        rw [show p%4=3 by omega] at t
+        exact False.elim ((by decide : ∀ x y : ZMod 4, 3≠1*x^2+0*x*y+5*y^2) _ _ t)
+    · right
+      refine ⟨?_,m,n,Or.inl rep⟩
+      rcases cl with h|h
+      · have t := lifted 4 2 2 3 rep
+        rw [show p%4=1 by omega] at t
+        exact False.elim ((by decide : ∀ x y : ZMod 4, 1≠2*x^2+2*x*y+3*y^2) _ _ t)
+      · exact h
+  · have h10 : IsSquare ((-10:ℤ):ZMod p) := by norm_num at e ⊢; exact e
+    obtain ⟨m,n,rep|rep⟩ := ten_forms hp h10
+    · right
+      refine ⟨?_,m,n,Or.inr rep⟩
+      rcases cl with h|h
+      · have t := lifted 8 1 0 10 (m:=m) (n:=n) (by linarith only [rep])
+        rw [show p%8=5 by omega] at t
+        exact False.elim ((by decide : ∀ x y : ZMod 8, 5≠1*x^2+0*x*y+10*y^2) _ _ t)
+      · exact h
+    · left
+      refine ⟨?_,m,n,Or.inr rep⟩
+      rcases cl with h|h
+      · exact h
+      · have t := lifted 8 2 0 5 (m:=m) (n:=n) (by linarith only [rep])
+        rw [show p%8=3 by omega] at t
+        exact False.elim ((by decide : ∀ x y : ZMod 8, 3≠2*x^2+0*x*y+5*y^2) _ _ t)
+
+end ReducedForms
+
+namespace FiveNormSector
+open OMA.S_mo_315313
+
+theorem regular {p : ℕ} (hp : p.Prime) (large : 11<p) {m n k D : ℤ}
+    (rep : k*p=m^2+D*n^2) (np : 0 < n) (small : n<(p:ℤ)) (a b c : ℤ)
+    (div : (c-D*a)^2+D*b^2 ∣ 2^9*3^7*5^2*7^3) : a*m^2+b*m*n+c*n^2≠0 := by
+  intro bad
+  have : Fact p.Prime := ⟨hp⟩
+  have nz : (n:ZMod p)≠0 := by
+    rw [Ne,ZMod.intCast_zmod_eq_zero_iff_dvd]
+    exact fun h => (not_le_of_gt small) (Int.le_of_dvd np h)
+  have e₁ : (m:ZMod p)^2+(D:ZMod p)*(n:ZMod p)^2=0 := by
+    simpa using congrArg (fun i : ℤ => (i:ZMod p)) rep.symm
+  have e₂ : (a:ZMod p)*m^2+b*m*n+c*n^2=0 := by
+    simpa using congrArg (fun i : ℤ => (i:ZMod p)) bad
+  have eq : (b:ZMod p)*m+(c-(D:ZMod p)*(a:ZMod p))*n=0 := by
+    apply (mul_eq_zero.mp (show (n:ZMod p)*((b:ZMod p)*m+(c-(D:ZMod p)*(a:ZMod p))*n)=0 from
+      by linear_combination e₂-(a:ZMod p)*e₁)).resolve_left nz
+  have det : (p:ℤ) ∣ (c-D*a)^2+D*b^2 := by
+    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp
+    push_cast
+    apply (mul_eq_zero.mp (show (((c:ZMod p)-D*a)^2+D*(b:ZMod p)^2)*(n:ZMod p)^2=0 from
+      by linear_combination (((c:ZMod p)-D*a)*n-b*m)*eq+(b:ZMod p)^2*e₁)).resolve_right
+    exact pow_ne_zero _ nz
+  have tot : p ∣ 2^9*3^7*5^2*7^3 := by exact_mod_cast dvd_trans det div
+  have no (v e : ℕ) (lo : 0<v) (hi : v<p) : ¬p∣v^e :=
+    fun h => Nat.not_dvd_of_pos_of_lt lo hi (hp.dvd_of_dvd_pow h)
+  rcases hp.dvd_mul.mp tot with t|t
+  · rcases hp.dvd_mul.mp t with t|t
+    · rcases hp.dvd_mul.mp t with t|t
+      · exact no 2 9 (by decide) (by omega) t
+      · exact no 3 7 (by decide) (by omega) t
+    · exact no 5 2 (by decide) (by omega) t
+  · exact no 7 3 (by decide) (by omega) t
+
+theorem bounds {P a d x v : ℤ} (ad : a+2*d=P) (pp : 0 < P)
+    (a₁ : -P<a) (a₂ : a<P) (x₁ : -P<x) (x₂ : x<P) (v₁ : -P<v) (v₂ : v<P)
+    (s₁ : -P<x+v) (s₂ : x+v<P) :
+    |-(a+d)|<P ∧ |a|<P ∧ |d|<P ∧ |-(x+v)|<P ∧ |x|<P ∧ |v|<P := by
+  simp only [abs_lt]
+  exact ⟨⟨by omega,by omega⟩,⟨a₁,a₂⟩,⟨by omega,by omega⟩,⟨by omega,by omega⟩,⟨x₁,x₂⟩,⟨v₁,v₂⟩⟩
+
+set_option maxHeartbeats 900000 in
+theorem principal {p : ℕ} (hp : p.Prime) (large : 11<p) {m n : ℤ}
+    (rep : (p:ℤ)=m^2+5*n^2) (mp : 0 < m) (np : 0 < n)
+    (cut : 7*m^2 < 9*m*n+n^2) :
+    ∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t := by
+  let a := -15*m^2+18*m*n-3*n^2
+  let d := 8*m^2-9*m*n+4*n^2
+  let x := -m^2-3*m*n+4*n^2
+  let v := m^2-2*m*n-3*n^2
+  have aa : a= -15*m^2+18*m*n-3*n^2 := rfl
+  have dd : d=8*m^2-9*m*n+4*n^2 := rfl
+  have xx : x= -m^2-3*m*n+4*n^2 := rfl
+  have vv : v=m^2-2*m*n-3*n^2 := rfl
+  have ad : a+2*d=p := by linarith only [aa,dd,rep]
+  have pp : (0:ℤ)<p := by omega
+  have hi : m<2*n := by
+    by_contra! h
+    nlinarith only [cut,sq_nonneg (m-2*n),mul_nonneg np.le (sub_nonneg.mpr h),sq_pos_of_pos np]
+  have avoid := regular hp large (D:=5) (k:=1) (by simpa using rep : 1*(p:ℤ)=m^2+5*n^2) np
+    (by nlinarith only [rep,sq_nonneg m,sq_nonneg (n-1),np])
+  apply SignedAnchor.make hp a d x v ad
+  · apply bounds ad pp
+    · linarith only [rep,aa,cut]
+    · nlinarith only [rep,aa,sq_nonneg (4*m-2*n),sq_nonneg (m-n),sq_pos_of_pos np,sq_pos_of_pos mp]
+    · nlinarith only [rep,xx,mul_pos np (show 0<3*n-m by omega)]
+    · nlinarith only [rep,xx,mul_pos (show 0<2*m+n by omega) (show 0 < m+n by omega)]
+    · nlinarith only [rep,vv,sq_nonneg (m-n),sq_pos_of_pos mp,sq_pos_of_pos np]
+    · nlinarith only [rep,vv,mul_pos np (show 0 < m+4*n by omega)]
+    · nlinarith only [rep,xx,vv,mul_pos (show 0<2*n-m by omega) (show 0<3*n-m by omega)]
+    · nlinarith only [rep,xx,vv,mul_pos (show 0 < m+n by omega) (show 0 < m+4*n by omega)]
+  · refine ⟨?_,?_,?_,?_,?_,?_⟩
+    · intro h; exact avoid 7 (-9) (-1) (by decide) (by linarith only [h,aa,dd])
+    · intro h; exact avoid (-5) 6 (-1) (by decide) (by linarith only [h,aa])
+    · intro h; exact avoid 8 (-9) 4 (by decide) (by linarith only [h,dd])
+    · intro h; exact avoid 0 5 (-1) (by decide) (by linarith only [h,xx,vv])
+    · intro h; exact avoid (-1) (-3) 4 (by decide) (by linarith only [h,xx])
+    · intro h; exact avoid 1 (-2) (-3) (by decide) (by linarith only [h,vv])
+  · refine ⟨?_,?_,?_,?_,?_,?_⟩
+    · intro h; exact avoid 22 (-27) 2 (by decide) (by linarith only [h,aa,dd])
+    · intro h; linarith only [h,ad,pp]
+    · intro h; exact avoid (-23) 27 (-7) (by decide) (by linarith only [h,aa,dd])
+    · intro h; exact avoid 1 8 (-5) (by decide) (by linarith only [h,xx,vv])
+    · intro h; exact avoid (-1) 7 2 (by decide) (by linarith only [h,xx,vv])
+    · intro h; exact avoid (-2) (-1) 7 (by decide) (by linarith only [h,xx,vv])
+  · refine ⟨?_,?_,?_⟩
+    · intro h; exact avoid 1 (-2) 0 (by decide) (by linarith only [h,aa,dd,xx,vv])
+    · intro h; exact avoid 8 (-6) (-5) (by decide) (by linarith only [h,aa,dd,xx])
+    · intro h; exact avoid 6 (-7) 2 (by decide) (by linarith only [h,aa,dd,vv])
+  · dsimp only [a,x,v]; rw [rep]; ring
+
+set_option maxHeartbeats 900000 in
+theorem nonprincipal {p : ℕ} (hp : p.Prime) (large : 11<p) {m n : ℤ}
+    (rep : 2*(p:ℤ)=m^2+5*n^2) (mp : 0 < m) (np : 0 < n)
+    (cut : 5*m^2+43*n^2<36*m*n) :
+    ∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t := by
+  have e := congrArg (fun i : ℤ => (i:ZMod 2)) rep
+  push_cast at e
+  have same : ∀ u v w : ZMod 2, 2*w=u^2+5*v^2 → u-v=0 := by decide
+  obtain ⟨j,hj⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd (m-n) 2).mp (by push_cast; exact same _ _ _ e)
+  change m-n=2*j at hj
+  have mj : m=2*j+n := by omega
+  let a := -12*j^2+24*j*n-9*n^2
+  let d := 7*j^2-11*j*n+6*n^2
+  let x := 2*j^2+3*j*n-2*n^2
+  let v := -4*j*n-n^2
+  have aa : a= -3*m^2+18*m*n-24*n^2 := by dsimp only [a]; rw [mj]; ring
+  have dd : 4*d=7*m^2-36*m*n+53*n^2 := by dsimp only [d]; rw [mj]; ring
+  have xx : 2*x=m^2+m*n-6*n^2 := by dsimp only [x]; rw [mj]; ring
+  have vv : v=n^2-2*m*n := by dsimp only [v]; rw [mj]; ring
+  have pj : (p:ℤ)=2*j^2+2*j*n+3*n^2 := by rw [mj] at rep; linarith only [rep]
+  have ad : a+2*d=p := by linarith only [aa,dd,rep]
+  have pp : (0:ℤ)<p := by omega
+  have hi : m<7*n := by
+    by_contra! h
+    nlinarith only [cut,sq_nonneg (m-7*n),mul_nonneg np.le (sub_nonneg.mpr h),sq_pos_of_pos np]
+  have lo : n < m := by
+    by_contra! h
+    nlinarith only [cut,mul_nonneg np.le (sub_nonneg.mpr h),sq_nonneg m,sq_pos_of_pos np]
+  have avoid := regular hp large (D:=5) rep np (by nlinarith only [rep,sq_nonneg m,sq_nonneg (n-1),np])
+  apply SignedAnchor.make hp a d x v ad
+  · apply bounds ad pp
+    · linarith only [rep,aa,cut]
+    · nlinarith only [rep,aa,sq_nonneg (7*m-18*n),sq_pos_of_pos np]
+    · nlinarith only [rep,xx,mul_pos (show 0<2*m-n by omega) (show 0 < m+n by omega)]
+    · nlinarith only [rep,xx,mul_pos np (show 0<11*n-m by omega)]
+    · nlinarith only [rep,vv,sq_nonneg (m-2*n),sq_pos_of_pos np]
+    · nlinarith only [rep,vv,mul_pos (show 0 < m+n by omega) (show 0 < m+3*n by omega)]
+    · nlinarith only [rep,xx,vv,mul_pos (show 0<2*m-n by omega) (sub_pos.mpr lo)]
+    · nlinarith only [rep,xx,vv,mul_pos np (show 0 < m+3*n by omega)]
+  · refine ⟨?_,?_,?_,?_,?_,?_⟩
+    · intro h; exact avoid 5 (-36) 43 (by decide) (by linarith only [h,aa,dd])
+    · intro h; exact avoid (-1) 6 (-8) (by decide) (by linarith only [h,aa])
+    · intro h; exact avoid 7 (-36) 53 (by decide) (by linarith only [h,dd])
+    · intro h; exact avoid (-1) 3 4 (by decide) (by linarith only [h,xx,vv])
+    · intro h; exact avoid 1 1 (-6) (by decide) (by linarith only [h,xx])
+    · intro h; exact avoid 0 (-2) 1 (by decide) (by linarith only [h,vv])
+  · refine ⟨?_,?_,?_,?_,?_,?_⟩
+    · intro h; exact avoid 17 (-108) 139 (by decide) (by linarith only [h,aa,dd])
+    · intro h; linarith only [h,ad,pp]
+    · intro h; exact avoid (-19) 108 (-149) (by decide) (by linarith only [h,aa,dd])
+    · intro h; exact avoid (-1) 1 5 (by decide) (by linarith only [h,xx,vv])
+    · intro h; exact avoid (-1) 7 2 (by decide) (by linarith only [h,xx,vv])
+    · intro h; exact avoid 1 5 (-8) (by decide) (by linarith only [h,xx,vv])
+  · refine ⟨?_,?_,?_⟩
+    · intro h; exact avoid 1 (-6) 5 (by decide) (by linarith only [h,aa,dd,xx,vv])
+    · intro h; exact avoid 3 (-38) 55 (by decide) (by linarith only [h,aa,dd,xx])
+    · intro h; exact avoid 5 (-28) 39 (by decide) (by linarith only [h,aa,dd,vv])
+  · dsimp only [a,x,v]; rw [pj]; ring
+
+end FiveNormSector
+
+namespace SevenNormSector
+open OMA.S_mo_315313
+
+theorem represent {p : ℕ} (hp : p.Prime) (large : 11<p) (split : IsSquare ((-7:ℤ):ZMod p)) :
+    ∃ m n : ℤ, (p:ℤ)=m^2+7*n^2 := by
+  obtain ⟨a,b,c,m,n,ap,w,_,bound,det,eq⟩ := ReducedForms.of_square hp (D:=7) (by decide) split
+  have ah : a≤3 := by nlinarith only [bound,sq_nonneg (a-4)]
+  have bl := neg_abs_le b
+  have bh := le_abs_self b
+  have op := Nat.odd_iff.mp (hp.odd_of_ne_two (by omega))
+  rcases (show a=1 ∨ a=2 ∨ a=3 by omega) with h|h|h <;> rw [h] at w det eq
+  · have zero : b=0 := by omega
+    rw [zero] at det eq
+    have ec : c=7 := by linarith only [det]
+    exact ⟨m,n,by rw [ec] at eq; linear_combination eq⟩
+  · rcases (show b= -1 ∨ b=0 ∨ b=1 by omega) with eb|eb|eb <;> rw [eb] at det eq
+    · have ec : c=4 := by linarith only [det]
+      rw [ec] at eq
+      ring_nf at eq
+      omega
+    · norm_num at det; omega
+    · have ec : c=4 := by linarith only [det]
+      rw [ec] at eq
+      ring_nf at eq
+      omega
+  · rcases (show b= -1 ∨ b=0 ∨ b=1 by omega) with eb|eb|eb <;> rw [eb] at det <;> norm_num at det <;> omega
+
+set_option maxHeartbeats 900000 in
+theorem outer {p : ℕ} (hp : p.Prime) (large : 11<p) {m n : ℤ}
+    (rep : (p:ℤ)=m^2+7*n^2) (mp : 0 < m) (np : 0 < n) (cut : 2*m^2<3*m*n+n^2) :
+    ∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t := by
+  let a := -9*m^2+12*m*n-3*n^2
+  let d := 5*m^2-6*m*n+5*n^2
+  let x := -m^2-4*m*n+5*n^2
+  let v := m^2-2*m*n-3*n^2
+  have aa : a= -9*m^2+12*m*n-3*n^2 := rfl
+  have dd : d= 5*m^2-6*m*n+5*n^2 := rfl
+  have xx : x= -m^2-4*m*n+5*n^2 := rfl
+  have vv : v= m^2-2*m*n-3*n^2 := rfl
+  have pp : (0:ℤ)<p := by omega
+  have ad : a+2*d=p := by linarith only [aa,dd,rep]
+  have avoid := FiveNormSector.regular hp large (D:=7) (k:=1) (by simpa using rep : 1*(p:ℤ)=m^2+7*n^2) np
+    (by nlinarith only [rep,sq_nonneg m,sq_nonneg (n-1),np])
+  have hi : m<2*n := by
+    by_contra! h
+    nlinarith only [cut,sq_nonneg (m-2*n),mul_nonneg np.le (sub_nonneg.mpr h),sq_pos_of_pos np]
+  apply SignedAnchor.make hp a d x v ad
+  · apply FiveNormSector.bounds ad pp
+    · linarith only [rep,aa,cut]
+    · nlinarith only [rep,aa,sq_nonneg (m-n),sq_pos_of_pos mp,sq_pos_of_pos np]
+    · nlinarith only [rep,xx,mul_pos np (show 0<3*n-m by omega)]
+    · nlinarith only [rep,xx,sq_pos_of_pos (show 0 < m+n by omega)]
+    · nlinarith only [rep,vv,sq_nonneg (m-n),sq_pos_of_pos mp,sq_pos_of_pos np]
+    · nlinarith only [rep,vv,mul_pos np (show 0 < m+5*n by omega)]
+    · nlinarith only [rep,xx,vv,sq_pos_of_pos (show 0<3*n-m by omega)]
+    · nlinarith only [rep,xx,vv,mul_pos (show 0 < m+n by omega) (show 0 < m+5*n by omega)]
+  · refine ⟨?_,?_,?_,?_,?_,?_⟩
+    · intro h; exact avoid 2 (-3) (-1) (by decide) (by linarith only [h,aa,dd])
+    · intro h; exact avoid (-3) 4 (-1) (by decide) (by linarith only [h,aa])
+    · intro h; exact avoid 5 (-6) 5 (by decide) (by linarith only [h,dd])
+    · intro h; exact avoid 0 3 (-1) (by decide) (by linarith only [h,xx,vv])
+    · intro h; exact avoid (-1) (-4) 5 (by decide) (by linarith only [h,xx])
+    · intro h; exact avoid 1 (-2) (-3) (by decide) (by linarith only [h,vv])
+  · refine ⟨?_,?_,?_,?_,?_,?_⟩
+    · intro h; exact avoid 13 (-18) 1 (by decide) (by linarith only [h,aa,dd])
+    · intro h; linarith only [h,ad,pp]
+    · intro h; exact avoid (-7) 9 (-4) (by decide) (by linarith only [h,aa,dd])
+    · intro h; exact avoid 1 10 (-7) (by decide) (by linarith only [h,xx,vv])
+    · intro h; exact avoid (-1) 8 1 (by decide) (by linarith only [h,xx,vv])
+    · intro h; exact avoid (-1) (-1) 4 (by decide) (by linarith only [h,xx,vv])
+  · refine ⟨?_,?_,?_⟩
+    · intro h; exact avoid 1 (-3) 0 (by decide) (by linarith only [h,aa,dd,xx,vv])
+    · intro h; exact avoid 5 (-2) (-7) (by decide) (by linarith only [h,aa,dd,xx])
+    · intro h; exact avoid 3 (-4) 1 (by decide) (by linarith only [h,aa,dd,vv])
+  · dsimp only [a,x,v]; rw [rep]; ring
+
+set_option maxHeartbeats 900000 in
+theorem inner {p : ℕ} (hp : p.Prime) (large : 11<p) {m n : ℤ}
+    (rep : (p:ℤ)=m^2+7*n^2) (mp : 0 < m) (np : 0 < n) (cut : m^2+19*n^2<12*m*n) :
+    ∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t := by
+  let a := -3*m^2+24*m*n-45*n^2
+  let d := 2*m^2-12*m*n+26*n^2
+  let x := m^2-9*n^2
+  let v := 4*n^2-4*m*n
+  have aa : a= -3*m^2+24*m*n-45*n^2 := rfl
+  have dd : d= 2*m^2-12*m*n+26*n^2 := rfl
+  have xx : x= m^2-9*n^2 := rfl
+  have vv : v= 4*n^2-4*m*n := rfl
+  have pp : (0:ℤ)<p := by omega
+  have ad : a+2*d=p := by linarith only [aa,dd,rep]
+  have avoid := FiveNormSector.regular hp large (D:=7) (k:=1) (by simpa using rep : 1*(p:ℤ)=m^2+7*n^2) np
+    (by nlinarith only [rep,sq_nonneg m,sq_nonneg (n-1),np])
+  have lo : n < m := by
+    by_contra! h
+    nlinarith only [cut,sq_nonneg m,sq_pos_of_pos np,mul_nonneg np.le (sub_nonneg.mpr h)]
+  apply SignedAnchor.make hp a d x v ad
+  · apply FiveNormSector.bounds ad pp
+    · linarith only [rep,aa,cut]
+    · nlinarith only [rep,aa,sq_nonneg (m-3*n),sq_pos_of_pos np]
+    · nlinarith only [rep,xx,mul_pos (sub_pos.mpr lo) (show 0 < m+n by omega)]
+    · nlinarith only [rep,xx,sq_pos_of_pos np]
+    · nlinarith only [rep,vv,sq_nonneg (m-2*n),sq_pos_of_pos np]
+    · nlinarith only [rep,vv,mul_pos (show 0 < m+n by omega) (show 0 < m+3*n by omega)]
+    · nlinarith only [rep,xx,vv,sq_pos_of_pos (sub_pos.mpr lo)]
+    · nlinarith only [rep,xx,vv,mul_pos np (show 0 < m+3*n by omega)]
+  · refine ⟨?_,?_,?_,?_,?_,?_⟩
+    · intro h; exact avoid 1 (-12) 19 (by decide) (by linarith only [h,aa,dd])
+    · intro h; exact avoid (-1) 8 (-15) (by decide) (by linarith only [h,aa])
+    · intro h; exact avoid 1 (-6) 13 (by decide) (by linarith only [h,dd])
+    · intro h; exact avoid (-1) 4 5 (by decide) (by linarith only [h,xx,vv])
+    · intro h; exact avoid 1 0 (-9) (by decide) (by linarith only [h,xx])
+    · intro h; exact avoid 0 (-1) 1 (by decide) (by linarith only [h,vv])
+  · refine ⟨?_,?_,?_,?_,?_,?_⟩
+    · intro h; exact avoid 1 (-9) 16 (by decide) (by linarith only [h,aa,dd])
+    · intro h; linarith only [h,ad,pp]
+    · intro h; exact avoid (-5) 36 (-71) (by decide) (by linarith only [h,aa,dd])
+    · intro h; exact avoid (-1) 2 7 (by decide) (by linarith only [h,xx,vv])
+    · intro h; exact avoid (-1) 8 1 (by decide) (by linarith only [h,xx,vv])
+    · intro h; exact avoid 1 4 (-13) (by decide) (by linarith only [h,xx,vv])
+  · refine ⟨?_,?_,?_⟩
+    · intro h; exact avoid 1 (-8) 7 (by decide) (by linarith only [h,aa,dd,xx,vv])
+    · intro h; exact avoid 0 (-3) 7 (by decide) (by linarith only [h,aa,dd,xx])
+    · intro h; exact avoid 1 (-8) 15 (by decide) (by linarith only [h,aa,dd,vv])
+  · dsimp only [a,x,v]; rw [rep]; ring
+
+end SevenNormSector
+
+namespace ComplementaryFrontier
+open OMA.S_mo_315313
+
+private theorem positive_legs {p d : ℕ} (hp : p.Prime) (one : 1<d) (small : d<p)
+    {m n : ℤ} (rep : (p:ℤ)=m^2+d*n^2) : 0 < |m| ∧ 0 < |n| := by
+  constructor
+  · apply abs_pos.mpr
+    intro em
+    have dv : (d:ℤ)∣p := ⟨n^2,by simpa [em] using rep⟩
+    have h : d∣p := by exact_mod_cast dv
+    rcases (Nat.dvd_prime hp).mp h with h|h <;> omega
+  · apply abs_pos.mpr
+    intro en
+    have eq : (p:ℤ)=m*m := by simpa [en,pow_two] using rep
+    have sq : p=m.natAbs*m.natAbs := by simpa [Int.natAbs_mul] using congrArg Int.natAbs eq
+    exact (Nat.prime_iff.mp hp).not_isSquare ⟨_,sq⟩
+
+theorem five {p : ℕ} (hp : p.Prime) (large : 11<p) (cls : p%24=5)
+    (miss : ¬∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t) :
+    (∃ m n : ℤ, (p:ℤ)=m^2+5*n^2 ∧ 9 * |m| * |n|+n^2 ≤ 7*m^2) ∨
+      (∃ m n : ℤ, (p:ℤ)=2*m^2+5*n^2) := by
+  rcases ReducedForms.common_forms hp large (Or.inl cls) with ⟨_,m,n,rep|rep⟩|⟨bad,_⟩
+  · left
+    refine ⟨m,n,rep,le_of_not_gt ?_⟩
+    intro hit
+    obtain ⟨m0,n0⟩ := positive_legs (d:=5) hp (by decide) (by omega) (by simpa using rep)
+    apply miss (FiveNormSector.principal hp large (m:=|m|) (n:=|n|)
+      (by simpa only [sq_abs] using rep) m0 n0 (by simpa only [sq_abs] using hit))
+  · exact Or.inr ⟨m,n,rep⟩
+  · omega
+
+theorem nineteen {p : ℕ} (hp : p.Prime) (large : 11<p) (cls : p%24=19)
+    (miss : ¬∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t) :
+    (∃ m n : ℤ, 2*(p:ℤ)=m^2+5*n^2 ∧ 36 * |m| * |n| ≤ 5*m^2+43*n^2) ∨
+      (∃ m n : ℤ, (p:ℤ)=m^2+10*n^2) := by
+  rcases ReducedForms.common_forms hp large (Or.inr cls) with ⟨bad,_⟩|⟨_,j,n,rep|rep⟩
+  · omega
+  · let m := 2*j+n
+    have eq : 2*(p:ℤ)=m^2+5*n^2 := by dsimp only [m]; linear_combination 2*rep
+    left
+    refine ⟨m,n,eq,le_of_not_gt ?_⟩
+    intro hit
+    have m0 : m≠0 := by intro h; rw [h] at hit; simp at hit; nlinarith only [hit,sq_nonneg n]
+    have n0 : n≠0 := by intro h; rw [h] at hit; simp at hit; nlinarith only [hit,sq_nonneg m]
+    exact miss (FiveNormSector.nonprincipal hp large (m:=|m|) (n:=|n|)
+      (by simpa only [sq_abs] using eq) (abs_pos.mpr m0) (abs_pos.mpr n0)
+      (by simpa only [sq_abs] using hit))
+  · exact Or.inr ⟨j,n,rep⟩
+
+theorem seven {p : ℕ} (hp : p.Prime) (large : 11<p)
+    (miss : ¬∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t)
+    (split : IsSquare ((-7:ℤ):ZMod p)) :
+    ∃ m n : ℤ, 0 < m ∧ 0 < n ∧ (p:ℤ)=m^2+7*n^2 ∧
+      3*m*n+n^2≤2*m^2 ∧ 12*m*n ≤ m^2+19*n^2 := by
+  obtain ⟨m,n,rep⟩ := SevenNormSector.represent hp large split
+  obtain ⟨m0,n0⟩ := positive_legs (d:=7) hp (by decide) (by omega) (by simpa using rep)
+  have eq : (p:ℤ) = |m| ^ 2 + 7 * |n| ^ 2 := by simpa only [sq_abs] using rep
+  exact ⟨|m|,|n|,m0,n0,eq,le_of_not_gt (fun h => miss (SevenNormSector.outer hp large eq m0 n0 h)),
+    le_of_not_gt (fun h => miss (SevenNormSector.inner hp large eq m0 n0 h))⟩
+
+end ComplementaryFrontier
+
 namespace OMA.R_mo_315313_R1
 open OMA.S_mo_315313
 
 /-- Class 5 has a representation by the nonprincipal form of discriminant −24.
 The same coordinates must lie outside the interval cut out by the new construction. -/
 def H1 : Prop := ∀ p : ℕ, p.Prime → 11 < p → p%24=5 →
+  ((∃ m n : ℤ, (p:ℤ)=m^2+5*n^2 ∧ 9 * |m| * |n|+n^2 ≤ 7*m^2) ∨
+    (∃ m n : ℤ, (p:ℤ)=2*m^2+5*n^2)) →
+  (IsSquare ((-7:ℤ):ZMod p) → ∃ m n : ℤ, 0 < m ∧ 0 < n ∧ (p:ℤ)=m^2+7*n^2 ∧
+    3*m*n+n^2≤2*m^2 ∧ 12*m*n ≤ m^2+19*n^2) →
   (∃ B Y : ℤ, 0<Y ∧ Y<B ∧ B<p ∧ 3*B^2-2*Y^2=(p:ℤ)^2 ∧ B%3=(-(p:ℤ))%3) →
   (∃ m n : ℤ, (p:ℤ)=2*m^2+3*n^2 ∧ 28 * |m| * |n| ≤ 13*m^2+9*n^2) →
   (∃ m n : ℕ, p=m^2+n^2) →
@@ -4059,6 +4558,10 @@ def H1 : Prop := ∀ p : ℕ, p.Prime → 11 < p → p%24=5 →
 /-- Class 19 must miss the imaginary rotations for D=2 and D=3 in addition
 to a constraint on a representative of the real quadratic norm. -/
 def H2 : Prop := ∀ p : ℕ, p.Prime → 11 < p → p%24=19 →
+  ((∃ m n : ℤ, 2*(p:ℤ)=m^2+5*n^2 ∧ 36 * |m| * |n| ≤ 5*m^2+43*n^2) ∨
+    (∃ m n : ℤ, (p:ℤ)=m^2+10*n^2)) →
+  (IsSquare ((-7:ℤ):ZMod p) → ∃ m n : ℤ, 0 < m ∧ 0 < n ∧ (p:ℤ)=m^2+7*n^2 ∧
+    3*m*n+n^2≤2*m^2 ∧ 12*m*n ≤ m^2+19*n^2) →
   (∃ x z : ℤ, 0<z ∧ 17*z<x ∧ (x+z)%6=0 ∧
     (p:ℤ)=x^2-6*z^2 ∧ 20*x*z≤x^2+39*z^2 ∧ ¬(328∣x-143*z ∨ 328∣x-199*z)) →
   (∃ m n : ℤ, (p:ℤ)=m^2+2*n^2) →
@@ -4092,7 +4595,8 @@ theorem main : H1 → H2 → type_of% @OMA.S_mo_315313.main := by
       exact miss (SixFormProjection.sector hp large cls (m:=|m|) (n:=|n|)
         (by simpa only [sq_abs] using form) (abs_pos.mpr m0) (abs_pos.mpr n0)
         (by simpa only [sq_abs] using hit))
-    apply five p hp large cls real ⟨m,n,form,cut⟩ repr angular
+    apply five p hp large cls (ComplementaryFrontier.five hp large cls miss)
+      (ComplementaryFrontier.seven hp large miss) real ⟨m,n,form,cut⟩ repr angular
     · intro m n eq
       exact le_of_not_gt (fun h => miss (GaussianProjection.class_five hp large cls eq h))
     · intro o w eq ow oo wp lo
@@ -4100,7 +4604,8 @@ theorem main : H1 → H2 → type_of% @OMA.S_mo_315313.main := by
   · by_contra miss
     apply miss
     have strong := (RealSixProjection.class_nineteen hp large cls).resolve_left miss
-    apply nineteen p hp large cls strong repr (EisensteinNorm.represent hp large cls) angular
+    apply nineteen p hp large cls (ComplementaryFrontier.nineteen hp large cls miss)
+      (ComplementaryFrontier.seven hp large miss) strong repr (EisensteinNorm.represent hp large cls) angular
     · intro m n eq congr
       exact le_of_not_gt (fun h => miss (NineteenRotation.class_nineteen hp large cls eq congr h))
     · intro m n eq
