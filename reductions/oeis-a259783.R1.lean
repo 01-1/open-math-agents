@@ -796,3 +796,23 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a259783.main := by
     r N t eventual (m+1))
 
 end OMA.R_oeis_a259783_R1
+
+namespace BoundedDisplacementCertificates
+open Polynomial OMA.S_oeis_a259783
+
+/-- A reduced Padé fraction modulo five, together with its first 185780 actual
+coefficients and the upper recurrence, gives the exact eventual rational order. -/
+theorem minimal_of_mod_five_prefix (upper : HasRecurrence 92890 0) {d : ℕ} (size : d = 92890)
+    (S P Q : (ZMod 5)[X])
+    (observed : ∀ i : ℕ, i < d + d → S.coeff i = (sequence i : ZMod 5))
+    (degP : P.natDegree < d) (degQ : Q.natDegree = d)
+    (cop : IsCoprime P Q) (pade : X^(d+d) ∣ S * Q - P) :
+    type_of% @OMA.S_oeis_a259783.main := by
+  let : Fact (Nat.Prime 5) := ⟨by decide⟩
+  have hd : 0 < d := by omega
+  have obstruction := BandwidthPade.from_prefix (d := d) (p := 5) hd
+    sequence S P Q observed degP degQ cop pade
+  subst d
+  exact OMA.R_oeis_a259783_R1.main upper (fun r _ hr t => obstruction r hr t)
+
+end BoundedDisplacementCertificates
