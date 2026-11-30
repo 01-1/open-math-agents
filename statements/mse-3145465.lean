@@ -28,7 +28,7 @@ inductive Marked {n : ℕ} (D : List (Clause n)) : Clause n → Prop
   | merge {C} (i : Fin (n+3)) :
       Marked D ((i,true)::C) → Marked D ((i,false)::C) → Marked D C
 
-theorem main (n : ℕ) (D : List (Clause n)) :
+theorem main : ∀ (n : ℕ) (D : List (Clause n)),
     (∀ C, Marked D C → ∀ x, satisfiesClause C x → ∃ A ∈ D, satisfiesClause A x) ∧
     ((∀ C : Clause n, C.length = 3 → (C.map Prod.fst).Nodup → Marked D C) →
       ∀ x, ∃ A ∈ D, satisfiesClause A x) := by
