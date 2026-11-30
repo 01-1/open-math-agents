@@ -540,10 +540,7 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
   elif [ "$MODE" = batch ]; then
     # a batch checker verdict, read from a trusted batch-check run by tools/batch_verdicts.sh (attempt 3: never re-run)
     if [ ! -s "$ROOT/batch/$ID/verdict.json" ]; then
-      # On a fresh runner the saved row can arrive before its trusted artifact.
-      # Let the ordinary batch poll hydrate the artifact and submit the row again.
-      rm -f "$ROOT/done/$ID.$ATT"
-      if [[ -n ${ORDER_ROW:-} ]]; then ORDER_RETRY=1; fi
+      missing_batch_verdict "$ID" "$SHA" "$ATT" "$URL" "$TITLE"   # tools/merger_order.sh: retry, acknowledge or release
       return 0
     fi
     cp -r "$ROOT/batch/$ID" "$W/artifact" || return 1
