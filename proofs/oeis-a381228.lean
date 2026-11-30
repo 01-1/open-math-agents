@@ -1,5 +1,8 @@
 import OMAStatements.S_oeis_a381228
-import Mathlib
+
+/-! Daniel Zagaynov's A381228 proof, with an explicit quadratic bound on the
+first factorial row containing each positive integer. The proof selects a
+power of two immediately above a quadratic threshold. -/
 
 /-- Iterating the floor of the square root `j` times sends every `x` with
 `m ^ (2 ^ j) ≤ x < (m + 1) ^ (2 ^ j)` to `m`. -/
@@ -53,15 +56,27 @@ theorem OMA.key (m n : ℕ) (hm : 1 ≤ m) (hn : 2 * m ^ 2 ≤ n) :
       _ = m ^ 2 * (m + 1) ^ (2 * n) := by ring
   exact Nat.le_of_mul_le_mul_left h4 (by positivity)
 
+/-- A power of two can be chosen within a factor of two of any positive threshold. -/
+private theorem dyadic_upper (a : ℕ) (ha : 0 < a) :
+    ∃ j : ℕ, a ≤ 2^j ∧ 2^j ≤ 2*a := by
+  have hex : ∃ j : ℕ, a ≤ 2^j := ⟨a,Nat.lt_two_pow_self.le⟩
+  refine ⟨Nat.find hex,Nat.find_spec hex,?_⟩
+  cases he : Nat.find hex with
+  | zero => simp only [pow_zero]; omega
+  | succ k =>
+    have h := Nat.find_min hex (show k < Nat.find hex by omega)
+    rw [pow_succ]
+    omega
+
 /-- Some factorial lies in `[m ^ (2 ^ j), (m + 1) ^ (2 ^ j))` for a suitable `j`. -/
 theorem OMA.exists_fact (m : ℕ) (hm : 2 ≤ m) :
-    ∃ j k : ℕ, 1 ≤ k ∧ m ^ (2 ^ j) ≤ k.factorial ∧ k.factorial < (m + 1) ^ (2 ^ j) := by
-  obtain ⟨n, hn, hn2⟩ : ∃ n : ℕ, n = 2 ^ (2 * m ^ 2) ∧ 2 * m ^ 2 ≤ n :=
-    ⟨_, rfl, (Nat.lt_two_pow_self).le⟩
-  have hkey := OMA.key m n (by omega) hn2
-  have h2n : 2 ^ (2 * m ^ 2 + 1) = 2 * n := by rw [hn, pow_succ]; ring
+    ∃ j k : ℕ, 1 ≤ k ∧ k ≤ m + 8*m^2 ∧ m ^ (2 ^ j) ≤ k.factorial ∧ k.factorial < (m + 1) ^ (2 ^ j) := by
+  obtain ⟨r,hr,hupper⟩ := dyadic_upper (2*m^2) (by positivity)
+  let n := 2^r
+  have hkey := OMA.key m n (by omega) hr
+  have h2n : 2 ^ (r+1) = 2*n := by dsimp [n]; rw [pow_succ,Nat.mul_comm]
   have hn1 : 1 ≤ 2 * n := by
-    have : 0 < n := by rw [hn]; positivity
+    have : 0 < n := by dsimp [n]; positivity
     omega
   have hbig : m ^ (2 * n) ≤ (m + 2 * n).factorial := by
     calc m ^ (2 * n) ≤ (m + 1) ^ (2 * n) := Nat.pow_le_pow_left (by omega) _
@@ -76,12 +91,14 @@ theorem OMA.exists_fact (m : ℕ) (hm : 2 ≤ m) :
   have hmin : ∀ i : ℕ, i < Nat.find hex → ¬ m ^ (2 * n) ≤ i.factorial :=
     fun i hi => Nat.find_min hex hi
   generalize Nat.find hex = k at hk hkle hmin
-  refine ⟨2 * m ^ 2 + 1, k, ?_, ?_, ?_⟩
+  refine ⟨r+1, k, ?_, ?_, ?_, ?_⟩
   · rcases Nat.eq_zero_or_pos k with h0 | h0
     · subst h0
       simp at hk
       omega
     · exact h0
+  · change n ≤ 2*(2*m^2) at hupper
+    omega
   · rw [h2n]; exact hk
   · rw [h2n]
     rcases k with _ | k
@@ -93,11 +110,17 @@ theorem OMA.exists_fact (m : ℕ) (hm : 2 ≤ m) :
         _ ≤ (m + 2 * n) * m ^ (2 * n) := Nat.mul_le_mul_right _ hkle
         _ ≤ (m + 1) ^ (2 * n) := hkey
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a381228.main := by
-  intro m hm
+/-- The first row containing a positive integer m is at most m+8m². -/
+theorem OMA.bounded_row (m : ℕ) (hm : 0 < m) :
+    ∃ k : ℕ, 1 ≤ k ∧ k ≤ m+8*m^2 ∧ OMA.S_oeis_a381228.InRow k m := by
   rcases Nat.lt_or_ge m 2 with h | h
   · have hm1 : m = 1 := by omega
     subst hm1
-    exact ⟨1, le_refl 1, Nat.one_pos, by simpa using Relation.ReflTransGen.refl⟩
-  · obtain ⟨j, k, hk1, h1, h2⟩ := OMA.exists_fact m h
-    exact ⟨k, hk1, hm, OMA.reach m j _ h1 h2⟩
+    exact ⟨1, le_refl 1, by decide, Nat.one_pos, by simpa using Relation.ReflTransGen.refl⟩
+  · obtain ⟨j, k, hk1, hbound, h1, h2⟩ := OMA.exists_fact m h
+    exact ⟨k, hk1, hbound, hm, OMA.reach m j _ h1 h2⟩
+
+theorem OMA.solution : type_of% @OMA.S_oeis_a381228.main := by
+  intro m hm
+  obtain ⟨k,hk,_,hrow⟩ := OMA.bounded_row m hm
+  exact ⟨k,hk,hrow⟩
