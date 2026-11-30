@@ -121,6 +121,19 @@
     "jswiergo"
    ],
    "issue": 100373
+  },
+  "mse-4029655": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/100924"
+   ],
+   "reason": "Community review (issue 100924): The question (Math.SE 4029655) asks whether it suffices to prove the lonely runner conjecture for the runner of speed 0, by subtracting that runner's speed from all speeds. `statements/mse-4029655.lean` states this reduction as an equivalence of the two universal statements. Its own docstring records that the question \"is settled in the comments, in the affirmative\": Jean-Armand Moroni, \"Yes, you are right. This is a well-known property of this problem, as you can see in most papers that talk about it\", and leslie townes, pointing to the standard reformulation in which \"the runner to be lonely has zero speed\". The accepted proof (#41626) is the 4-line shift argument (`v · - v i`). The reduction is the standard normalisation found in the lonely-runner literature, and it was answered on the question page itself, so the outcome should be **known**, not an open problem solved. (The lonely runner conjecture itself stays open, as the statement says.)",
+   "reporter": "ThomasRbr",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ],
+   "issue": 100924
   }
  },
  "checked": {}
