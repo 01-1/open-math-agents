@@ -2522,6 +2522,225 @@ end Erdos64Expansion
 
 -- Reduction Erdos64.erdos_64.R5 of Erdős Problem 64
 -- Credit: @edjez
+namespace Erdos64MixedMarks
+open Finset SimpleGraph
+open scoped Classical
+universe u
+
+/-- A supplier with two neighbors costs one binary variable; an ordinary supplier costs zero
+from the full variable budget of twice the number of suppliers. -/
+theorem select_weighted_pairs {L R : Type u} [Fintype L] [Fintype R]
+    (N : R → Finset L) (D : Finset R) (a : L)
+    (two : ∀ r, 2 ≤ (N r).card) (ordinary : ∀ r ∉ D, 3 ≤ (N r).card)
+    (budget : 2 * Fintype.card L + D.card < 2 * Fintype.card R + 2) :
+    ∃ pairs : R → Finset L, (∃ r, (pairs r).Nonempty) ∧
+      (∀ r, pairs r ⊆ N r) ∧ (∀ r, (pairs r).Nonempty → (pairs r).card = 2) ∧
+      ∀ l ≠ a, let d := (univ.filter (fun r => l ∈ pairs r)).card; d = 0 ∨ 3 ≤ d := by
+  classical
+  let A := (Bool × L) ⊕ ↥D
+  let : DecidableEq A := Classical.decEq _
+  let tag (b : Bool) : L ↪ A := ⟨fun l => Sum.inl (b,l), fun _ _ e => (Prod.mk.inj (Sum.inl.inj e)).2⟩
+  let pad (q : Bool × R) : Finset A := if h : q.2 ∈ D then insert (Sum.inr ⟨q.2,h⟩) ((N q.2).map (tag q.1))
+    else (N q.2).map (tag q.1)
+  have disjoint (d : D) (q : Bool × R) : Sum.inr d ∉ (N q.2).map (tag q.1) := by simp [tag]
+  have cap (q : Bool × R) : 3 ≤ (pad q).card := by
+    by_cases h : q.2 ∈ D
+    · simp only [pad, dif_pos h, card_insert_of_notMem (disjoint _ _), card_map]
+      exact Nat.succ_le_succ (two _)
+    · simpa [pad,h] using ordinary _ h
+  have choices (q : Bool × R) : ∃ e : Fin 3 ↪ A, ∀ i, e i ∈ pad q := by
+    obtain ⟨U, inU, size⟩ := exists_subset_card_eq (cap q)
+    let e := (Fintype.equivFinOfCardEq ((Fintype.card_coe U).trans size)).symm
+    exact ⟨e.toEmbedding.trans (Function.Embedding.subtype _), fun i => inU (e i).prop⟩
+  choose triple allowed using choices
+  let T := ((univ : Finset A).erase (tag false a)).erase (tag true a)
+  have diff : tag true a ≠ tag false a := fun h => Bool.noConfusion (Prod.mk.inj (Sum.inl.inj h)).1
+  have enough : T.card < Fintype.card (Bool × R) := by
+    have h := Fintype.card_pos_iff.mpr (show Nonempty L from ⟨a⟩)
+    change (((univ : Finset A).erase (tag false a)).erase (tag true a)).card < _
+    rw [card_erase_of_mem (mem_erase.mpr ⟨diff,mem_univ _⟩), card_erase_of_mem (mem_univ _), card_univ]
+    change Fintype.card ((Bool × L) ⊕ ↥D) - 1 - 1 < _
+    rw [Fintype.card_sum, Fintype.card_prod, Fintype.card_prod, Fintype.card_coe, Fintype.card_bool]
+    omega
+  obtain ⟨P, used, sub, shape, degrees⟩ := Erdos64Polynomial.exists_even_pairs_on triple T enough
+  have inside {q : Bool × R} {y : A} (h : y ∈ P q) : y ∈ pad q := by
+    obtain ⟨i, _, e⟩ := mem_image.mp (sub q h)
+    exact e ▸ allowed q i
+  have only {q : Bool × R} (d : D) (h : Sum.inr d ∈ P q) : q.2 = d.val := by
+    have hx := inside h
+    by_cases hd : q.2 ∈ D
+    · rw [show pad q = insert (Sum.inr ⟨q.2,hd⟩) ((N _).map (tag _)) from dif_pos hd] at hx
+      exact (congrArg Subtype.val (Sum.inr.inj ((mem_insert.mp hx).resolve_right (disjoint _ _)))).symm
+    · rw [show pad q = (N _).map (tag _) from dif_neg hd] at hx
+      exact (disjoint _ _ hx).elim
+  have noDummy (q : Bool × R) (d : D) : Sum.inr d ∉ P q := by
+    intro h
+    have hz : Sum.inr d ∈ T := by simp [T,tag]
+    have flag := degrees (Sum.inr d) hz
+    dsimp only at flag
+    have upper : (univ.filter (fun q => Sum.inr d ∈ P q)).card ≤ (univ : Finset Bool).card := by
+      apply card_le_card_of_injOn Prod.fst (fun _ _ => mem_univ _)
+      intro p hp q hq eq
+      exact Prod.ext eq ((only _ (mem_filter.mp hp).2).trans (only _ (mem_filter.mp hq).2).symm)
+    have positive := card_pos.mpr (show (univ.filter (fun q => Sum.inr d ∈ P q)).Nonempty from
+      ⟨q, mem_filter.mpr ⟨mem_univ _,h⟩⟩)
+    simp only [card_univ, Fintype.card_bool] at upper
+    omega
+  have real {q : Bool × R} {y : A} (h : y ∈ P q) : y ∈ (N q.2).map (tag q.1) := by
+    have hx := inside h
+    by_cases hd : q.2 ∈ D
+    · rw [show pad q = insert (Sum.inr ⟨q.2,hd⟩) ((N _).map (tag _)) from dif_pos hd] at hx
+      exact (mem_insert.mp hx).resolve_left (fun e => noDummy q _ (e ▸ h))
+    · simpa [pad,hd] using hx
+  obtain ⟨⟨b, r₀⟩, used₀⟩ := used
+  let pairs (r : R) := (N r).filter (fun l => tag b l ∈ P (b,r))
+  have sz (r : R) : (pairs r).card = (P (b,r)).card := by
+    apply Finset.card_bij (fun l _ => tag b l)
+    · exact fun _ h => (mem_filter.mp h).2
+    · exact fun _ _ _ _ e => (tag b).injective e
+    · intro y hy
+      obtain ⟨l, hl, e⟩ := mem_map.mp (real hy)
+      exact ⟨l, mem_filter.mpr ⟨hl,e ▸ hy⟩,e⟩
+  refine ⟨pairs, ⟨r₀,card_pos.mp ((sz r₀).symm ▸ card_pos.mpr used₀)⟩,
+    (fun r => filter_subset _ _), ?_, ?_⟩
+  · intro r hr
+    rw [sz]
+    exact shape _ (card_pos.mp (sz r ▸ card_pos.mpr hr))
+  · intro l ne
+    have keep : tag b l ∈ T := mem_erase.mpr
+      ⟨fun h => ne (Prod.mk.inj (Sum.inl.inj h)).2,
+       mem_erase.mpr ⟨fun h => ne (Prod.mk.inj (Sum.inl.inj h)).2, mem_univ _⟩⟩
+    have count : (univ.filter (fun r => l ∈ pairs r)).card = (univ.filter (fun q => tag b l ∈ P q)).card := by
+      refine Finset.card_bij (fun r _ => (b,r)) ?_ (fun _ _ _ _ e => (Prod.mk.inj e).2) ?_
+      · exact fun r hr => mem_filter.mpr ⟨mem_univ _, (mem_filter.mp (mem_filter.mp hr).2).2⟩
+      · rintro ⟨b',r⟩ h
+        have hp := (mem_filter.mp h).2
+        obtain ⟨l',hl',eq⟩ := mem_map.mp (real hp)
+        have e' : (b',l') = (b,l) := Sum.inl.inj eq
+        obtain ⟨rfl,rfl⟩ := Prod.mk.inj e'
+        exact ⟨r,mem_filter.mpr ⟨mem_univ _,mem_filter.mpr ⟨hl',hp⟩⟩,rfl⟩
+    rw [count]
+    exact degrees _ keep
+
+
+end Erdos64MixedMarks
+
+namespace Erdos64WeightedCut
+open Finset SimpleGraph
+open scoped Classical
+universe u
+
+/-- Each ordinary supplier carries weight two and each marked supplier carries
+weight one. A total weight of at least twice the receiver count minus one
+suffices, regardless of the number of suppliers. -/
+theorem weighted_of_smaller {V L R : Type u} [Fintype V] [Fintype L] [Fintype R]
+    (G : SimpleGraph V) (front : L ↪ V) (back : R ↪ V)
+    (apart : ∀ l r, front l ≠ back r) (N : R → Finset L) (D : Finset R) (a : L)
+    (two : ∀ r, 2 ≤ (N r).card) (ordinary : ∀ r ∉ D, 3 ≤ (N r).card)
+    (edges : ∀ r l, l ∈ N r → G.Adj (front l) (back r))
+    (budget : 2 * Fintype.card L + D.card < 2 * Fintype.card R + 2)
+    (small : ∀ (W : Type u) [Fintype W] (H : SimpleGraph W) [DecidableRel H.Adj],
+      Fintype.card W < Fintype.card V → 3 ≤ H.minDegree →
+      ∃ k : ℕ, 2 ≤ k ∧ cycleGraph (2^k) ⊑ H) :
+    ∃ k : ℕ, 2 ≤ k ∧ cycleGraph (2^k) ⊑ G := by
+  classical
+  by_cases square : cycleGraph 4 ⊑ G
+  · exact ⟨2, le_rfl, square⟩
+  have balance : Fintype.card L ≤ Fintype.card R := by omega
+  have three : 3 ≤ Fintype.card L := by
+    by_contra! few
+    have leftPos := Fintype.card_pos_iff.mpr (show Nonempty L from ⟨a⟩)
+    obtain ⟨r₀⟩ : Nonempty R := Fintype.card_pos_iff.mp (by omega)
+    have leftTwo := (two r₀).trans (N r₀).card_le_univ
+    obtain ⟨x,y,xy⟩ := Fintype.exists_pair_of_one_lt_card (α := L) (by omega)
+    obtain ⟨p,q,pq⟩ := Fintype.exists_pair_of_one_lt_card (α := R) (by omega)
+    have allEdges (r : R) (l : L) : G.Adj (front l) (back r) := by
+      apply edges
+      have eq := (N r).eq_univ_of_card (by have := two r; have := (N r).card_le_univ; omega)
+      simp [eq]
+    exact square (Erdos64HighVertices.square_of_four (allEdges p x) (allEdges p y).symm
+      (allEdges q y) (allEdges q x).symm (front.injective.ne xy) (back.injective.ne pq))
+  obtain ⟨pairs, used, within, shape, degrees⟩ :=
+    Erdos64MixedMarks.select_weighted_pairs N D a two ordinary budget
+  obtain ⟨W, fw, H, _, minimum, less, lift⟩ := Erdos64BipartiteProjection.project_pairs
+    G front back apart balance three a pairs used (fun r l h => edges r l (within r h))
+    shape degrees square
+  obtain ⟨k,hk,cycle⟩ := small W H less (H.le_minDegree_of_forall_le_degree 3 minimum)
+  refine ⟨k+1, by omega, ?_⟩
+  rw [pow_succ, Nat.mul_comm]
+  exact lift (2^k) ((by decide : 3 ≤ 2^2).trans (Nat.pow_le_pow_right (by decide) hk)) cycle
+
+end Erdos64WeightedCut
+
+namespace Erdos64WeightedNeighbors
+open Finset SimpleGraph
+open scoped Classical
+universe u
+
+/-- Each outside vertex with two neighbors in S counts once and each with
+three or more counts twice. A minimum-order counterexample has total at most
+twice the size of S minus two. -/
+theorem cut {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (bad : ¬ ∃ k : ℕ, 2 ≤ k ∧ cycleGraph (2^k) ⊑ G)
+    (small : ∀ (W : Type u) [Fintype W] (Q : SimpleGraph W) [DecidableRel Q.Adj],
+      Fintype.card W < Fintype.card V → 3 ≤ Q.minDegree →
+      ∃ k : ℕ, 2 ≤ k ∧ cycleGraph (2^k) ⊑ Q) (S : Finset V) (nonempty : S.Nonempty) :
+    2 * (univ.filter (fun v => v ∉ S ∧ 3 ≤ (G.neighborFinset v ∩ S).card)).card +
+      (univ.filter (fun v => v ∉ S ∧ (G.neighborFinset v ∩ S).card = 2)).card + 2 ≤
+      2 * S.card := by
+  classical
+  let A := univ.filter (fun v => v ∉ S ∧ 3 ≤ (G.neighborFinset v ∩ S).card)
+  let D := univ.filter (fun v => v ∉ S ∧ (G.neighborFinset v ∩ S).card = 2)
+  let T := A ∪ D
+  let N (r : T) : Finset S := univ.filter (fun l => G.Adj r.val l.val)
+  let weak : Finset T := univ.filter (fun r => r.val ∈ D)
+  have high {v} (h : v ∈ A) : v ∉ S ∧ 3 ≤ (G.neighborFinset v ∩ S).card :=
+    (mem_filter.mp h).2
+  have low {v} (h : v ∈ D) : v ∉ S ∧ (G.neighborFinset v ∩ S).card = 2 :=
+    (mem_filter.mp h).2
+  have sep : Disjoint A D := Finset.disjoint_left.mpr (fun v ha hd => by
+    have := (high ha).2
+    have := (low hd).2
+    omega)
+  have sizeT : Fintype.card T = A.card + D.card :=
+    (Fintype.card_coe T).trans (card_union_of_disjoint sep)
+  have sizeW : weak.card = D.card := by
+    apply card_bij (fun r _ => r.val)
+    · exact fun _ hr => (mem_filter.mp hr).2
+    · exact fun _ _ _ _ eq => Subtype.ext eq
+    · intro v hv
+      exact ⟨⟨v,mem_union_right _ hv⟩,mem_filter.mpr ⟨mem_univ _,hv⟩,rfl⟩
+  have count (r : T) : (N r).card = (G.neighborFinset r.val ∩ S).card := by
+    apply card_bij (fun l _ => l.val)
+    · exact fun l hl => mem_inter.mpr ⟨(G.mem_neighborFinset ..).mpr ((mem_filter.mp hl).2),l.prop⟩
+    · exact fun _ _ _ _ eq => Subtype.ext eq
+    · intro v hv
+      obtain ⟨adj,inside⟩ := mem_inter.mp hv
+      exact ⟨⟨v,inside⟩,mem_filter.mpr ⟨mem_univ _,(G.mem_neighborFinset ..).mp adj⟩,rfl⟩
+  have disjoint (l : S) (r : T) : l.val ≠ r.val := by
+    intro eq
+    have outside : r.val ∉ S :=
+      (mem_union.mp r.prop).elim (fun h => (high h).1) (fun h => (low h).1)
+    exact outside (eq ▸ l.prop)
+  have two (r : T) : 2 ≤ (N r).card := by
+    rw [count]
+    exact (mem_union.mp r.prop).elim (fun h => (by decide : 2 ≤ 3).trans (high h).2)
+      (fun h => (low h).2.ge)
+  have ordinary (r : T) (outside : r ∉ weak) : 3 ≤ (N r).card := by
+    rw [count]
+    exact (high ((mem_union.mp r.prop).resolve_right (fun h => outside (mem_filter.mpr ⟨mem_univ _,h⟩)))).2
+  change 2*A.card+D.card+2 ≤ 2*S.card
+  by_contra! enough
+  obtain ⟨a,ha⟩ := nonempty
+  apply bad
+  exact Erdos64WeightedCut.weighted_of_smaller G (Function.Embedding.subtype _)
+    (Function.Embedding.subtype _) disjoint N weak ⟨a,ha⟩ two ordinary
+    (fun _ _ h => ((mem_filter.mp h).2).symm)
+    (by rw [Fintype.card_coe,sizeT,sizeW]; omega) small
+
+end Erdos64WeightedNeighbors
+
+
 namespace OMA.R_Erdos64_erdos_64_R5
 
 open SimpleGraph Finset
@@ -2537,9 +2756,9 @@ def H1 : Prop :=
 
 /-- In the mixed-degree case every proper nonempty induced subgraph has a
 vertex of degree below three. The cubic vertices cover every edge, give every
-vertex a cubic neighbor, and satisfy the Ducoffe–Dumitru lower bound. Each
-nonempty set has fewer outside vertices with three neighbors in it than it
-has vertices. -/
+vertex a cubic neighbor, and satisfy the Ducoffe–Dumitru lower bound. For each
+nonempty set S, counting an outside vertex once for two neighbors in S
+and twice for three or more gives at most 2|S| minus two. -/
 def H2 : Prop :=
   ∀ (n : ℕ) (G : SimpleGraph (Fin n)), 3 ≤ G.minDegree → (∃ v, 3 < G.degree v) →
     (∀ S : Set (Fin n), S.Nonempty → S ≠ Set.univ → (G.induce S).minDegree < 3) →
@@ -2547,7 +2766,9 @@ def H2 : Prop :=
     (∀ a, ∃ b, G.Adj a b ∧ G.degree b = 3) →
     2 * n + 3 ≤ 3 * (univ.filter (fun x => G.degree x = 3)).card →
     (∀ S : Finset (Fin n), S.Nonempty →
-      (univ.filter (fun v => v ∉ S ∧ 3 ≤ (G.neighborFinset v ∩ S).card)).card < S.card) →
+      2 * (univ.filter (fun v => v ∉ S ∧ 3 ≤ (G.neighborFinset v ∩ S).card)).card +
+        (univ.filter (fun v => v ∉ S ∧ (G.neighborFinset v ∩ S).card = 2)).card + 2 ≤
+        2 * S.card) →
     ∃ k : ℕ, 2 ≤ k ∧ cycleGraph (2^k) ⊑ G
 
 theorem main : H1 → H2 → type_of% @Erdos64.erdos_64 := by
@@ -2581,7 +2802,7 @@ theorem main : H1 → H2 → type_of% @Erdos64.erdos_64 := by
     · obtain ⟨v,hv⟩ := Classical.not_forall.mp regular
       have low := hmin.trans (H.minDegree_le_degree v)
       apply mixed n H hmin ⟨v,by omega⟩ induced edge neighbor count
-      apply Erdos64Cut.strict_cut H noCopy
+      apply Erdos64WeightedNeighbors.cut H noCopy
       intro W _ K _ size
       exact smaller W K (by simpa using size)
   exact noCopy found
