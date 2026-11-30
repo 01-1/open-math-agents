@@ -1,359 +1,236 @@
 import OMAReductions.R_GracefulLabeling_graceful_tree_conjecture_R3
 import Mathlib
 
--- READY step GracefulLabeling.graceful_tree_conjecture.R3.H1 | PR 94520 | by LD (claude-code, claude-opus-5-5)
+/-!
+# Rosa (1967): caterpillars are graceful
 
-namespace LDGrace
+Credit: @mht77
+
+A caterpillar is stated as a tree in which no vertex has three distinct neighbours that each
+have a further neighbour. Call a vertex x good when no two distinct neighbours of x have a
+further neighbour, and no neighbour r of x has two distinct neighbours other than x that
+have a neighbour other than r. By induction on the number of vertices, a good vertex of a
+caterpillar gets label 0 in some graceful labeling: if x has a leaf neighbour v, label the
+rest with x at 0 and put v at the top; otherwise x is a leaf at r, r is good once x is
+removed, and after putting x at the top the labeling is reflected. A vertex farthest from
+any fixed vertex is good, since in a tree each vertex has at most one neighbour closer to it.
+The leaf extension follows `extend_one_vertex` of reduction R1 by @ysanatomic.
+-/
 
 open SimpleGraph
 
-/-- x is a leaf hanging at y. -/
-def LeafAt {V : Type*} (T : SimpleGraph V) (x y : V) : Prop :=
-  T.Adj x y ∧ ∀ z, T.Adj x z → z = y
+namespace OMA.CaterpillarGraceful
 
-/-- y has at most one neighbour that has a further neighbour. -/
-def GoodEnd {V : Type*} (T : SimpleGraph V) (y : V) : Prop :=
-  ∀ a b a' b' : V, T.Adj y a → T.Adj y b → T.Adj a a' → T.Adj b b' → a' ≠ y → b' ≠ y → a = b
-
-/-- The caterpillar condition of H1. -/
-def Cat {V : Type*} (T : SimpleGraph V) : Prop :=
+def SpiderFree {V : Type} (T : SimpleGraph V) : Prop :=
   ∀ v a b c a' b' c' : V, T.Adj v a → T.Adj v b → T.Adj v c →
     T.Adj a a' → T.Adj b b' → T.Adj c c' → a' ≠ v → b' ≠ v → c' ≠ v →
     a = b ∨ a = c ∨ b = c
 
-/-- (E) Every finite tree with at least two vertices has a leaf x at y such that y has at most
-one neighbour with a further neighbour. -/
-theorem exists_end (n : ℕ) : ∀ {V : Type} [Fintype V] [DecidableEq V] (T : SimpleGraph V)
-    [DecidableRel T.Adj], T.IsTree → Fintype.card V = n → 2 ≤ n →
-    ∃ x y, LeafAt T x y ∧ GoodEnd T y := by
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-  intro V _ _ T _ hT hn h2
-  classical
-  have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
-  obtain ⟨l, hl⟩ := hT.exists_vert_degree_one_of_nontrivial
-  obtain ⟨w, hlw, hlu⟩ := degree_eq_one_iff_existsUnique_adj.mp hl
-  by_cases hA : ∀ p q, T.Adj w p → T.Adj w q → p ≠ l → q ≠ l → p = q
-  · refine ⟨l, w, ⟨hlw, fun z hz => hlu z hz⟩, ?_⟩
-    intro a b a' b' ha hb ha' hb' h1 h2
-    have hal : a ≠ l := by
-      intro h
-      rw [h] at ha'
-      exact h1 (hlu a' ha')
-    have hbl : b ≠ l := by
-      intro h
-      rw [h] at hb'
-      exact h2 (hlu b' hb')
-    exact hA a b ha hb hal hbl
-  · push Not at hA
-    obtain ⟨p, q, hwp, hwq, hpl, hql, hpq⟩ := hA
-    have hS : (T.induce ({l}ᶜ : Set V)).IsTree :=
-      ⟨hT.connected.induce_compl_singleton_of_degree_eq_one hl, hT.isAcyclic.induce _⟩
-    have hsub : Fintype.card ({l}ᶜ : Set V) = n - 1 := by
-      rw [Fintype.card_compl_set]; simp [hn]
-    have h3 : 3 ≤ n := by
-      have hc : ({l, p, q} : Finset V).card = 3 :=
-        Finset.card_eq_three.mpr ⟨l, p, q, hpl.symm, hql.symm, hpq, rfl⟩
-      have := Finset.card_le_univ ({l, p, q} : Finset V)
-      omega
-    obtain ⟨x', y', hleaf, hgood⟩ :=
-      ih (n - 1) (by omega) (T.induce ({l}ᶜ : Set V)) hS hsub (by omega)
-    let pS : ↥({l}ᶜ : Set V) := ⟨p, hpl⟩
-    let qS : ↥({l}ᶜ : Set V) := ⟨q, hql⟩
-    have hxw : x'.1 ≠ w := by
-      intro h
-      have e1 : pS = y' := hleaf.2 pS (by show T.Adj x'.1 p; rw [h]; exact hwp)
-      have e2 : qS = y' := hleaf.2 qS (by show T.Adj x'.1 q; rw [h]; exact hwq)
-      apply hpq
-      have := e1.trans e2.symm
-      exact congrArg Subtype.val this
-    have hleafT : LeafAt T x'.1 y'.1 := by
-      refine ⟨hleaf.1, fun z hz => ?_⟩
-      have hzl : z ≠ l := by
-        intro h
-        rw [h] at hz
-        exact hxw (hlu _ hz.symm)
-      exact congrArg Subtype.val (hleaf.2 ⟨z, hzl⟩ hz)
-    have key : ∀ a a' : V, T.Adj y'.1 a → T.Adj a a' → a' ≠ y'.1 → a ≠ l →
-        ∃ a'' : ↥({l}ᶜ : Set V), T.Adj a a''.1 ∧ a'' ≠ y' := by
-      intro a a' ha ha' h1 hal
-      by_cases hal' : a' = l
-      · have haw : a = w := by
-          rw [hal'] at ha'
-          exact hlu a ha'.symm
-        by_cases hpy : p = y'.1
-        · refine ⟨qS, ?_, ?_⟩
-          · show T.Adj a q
-            rw [haw]; exact hwq
-          · intro h
-            apply hpq
-            rw [hpy]
-            exact (congrArg Subtype.val h).symm
-        · refine ⟨pS, ?_, ?_⟩
-          · show T.Adj a p
-            rw [haw]; exact hwp
-          · intro h
-            exact hpy (congrArg Subtype.val h)
-      · exact ⟨⟨a', hal'⟩, ha', fun h => h1 (congrArg Subtype.val h)⟩
-    refine ⟨x'.1, y'.1, hleafT, ?_⟩
-    intro a b a' b' ha hb ha' hb' h1 h2
-    have hnl : ∀ c c' : V, T.Adj y'.1 c → T.Adj c c' → c' ≠ y'.1 → c ≠ l := by
-      intro c c' hc hc' h1 h
-      rw [h] at hc hc'
-      apply h1
-      have e1 : y'.1 = w := hlu _ hc.symm
-      rw [e1]
-      exact hlu _ hc'
-    have hal := hnl a a' ha ha' h1
-    have hbl := hnl b b' hb hb' h2
-    obtain ⟨a'', ha'', ha''y⟩ := key a a' ha ha' h1 hal
-    obtain ⟨b'', hb'', hb''y⟩ := key b b' hb hb' h2 hbl
-    have := hgood ⟨a, hal⟩ ⟨b, hbl⟩ a'' b'' ha hb ha'' hb'' ha''y hb''y
-    exact congrArg Subtype.val this
+def Good {V : Type} (T : SimpleGraph V) (x : V) : Prop :=
+  (∀ a b a' b' : V, T.Adj x a → T.Adj x b → T.Adj a a' → T.Adj b b' → a' ≠ x → b' ≠ x →
+    a = b) ∧
+  (∀ r a b a' b' : V, T.Adj x r → T.Adj r a → T.Adj r b → a ≠ x → b ≠ x →
+    T.Adj a a' → T.Adj b b' → a' ≠ r → b' ≠ r → a = b)
 
-/-- Extension by shifting: new leaf x gets 0, old labels move up by one. -/
-theorem ext_shift {V : Type*} [DecidableEq V] (T : SimpleGraph V) (x y : V) (hxy : T.Adj x y)
-    (n : ℕ) (g : ({x}ᶜ : Set V) → ℕ) (hg : Function.Injective g) (hb : ∀ v, g v ≤ n)
-    (hd : ∀ d ∈ Finset.Icc 1 n, ∃ a b, (T.induce ({x}ᶜ : Set V)).Adj a b ∧
-      Nat.dist (g a) (g b) = d)
-    (hy : g ⟨y, hxy.ne.symm⟩ = n) :
-    ∃ f : V → ℕ, Function.Injective f ∧ (∀ v, f v ≤ n + 1) ∧ f x = 0 ∧ f y = n + 1 ∧
-      ∀ d ∈ Finset.Icc 1 (n + 1), ∃ a b, T.Adj a b ∧ Nat.dist (f a) (f b) = d := by
-  let f : V → ℕ := fun v => if hv : v = x then 0 else g ⟨v, hv⟩ + 1
-  have hold : ∀ (v : V) (hv : v ≠ x), f v = g ⟨v, hv⟩ + 1 := by
-    intro v hne
-    simp [f, hne]
-  have hold2 : ∀ v : ({x}ᶜ : Set V), f v.1 = g v + 1 := fun v => hold v.1 v.2
-  have hx : f x = 0 := by simp [f]
-  have hfy : f y = n + 1 := by
-    rw [hold y hxy.ne.symm, hy]
-  refine ⟨f, ?_, ?_, hx, hfy, ?_⟩
-  · intro a b hab
-    by_cases ha : a = x
-    · by_cases hbb : b = x
-      · rw [ha, hbb]
-      · exfalso
-        have := hold b hbb
-        rw [ha, hx] at hab
-        omega
-    · by_cases hbb : b = x
-      · exfalso
-        have := hold a ha
-        rw [hbb, hx] at hab
-        omega
-      · rw [hold a ha, hold b hbb] at hab
-        exact congrArg Subtype.val (hg (show g ⟨a, ha⟩ = g ⟨b, hbb⟩ by omega))
-  · intro v
-    by_cases hv : v = x
-    · rw [hv, hx]
-      omega
-    · rw [hold v hv]
-      have := hb ⟨v, hv⟩
-      omega
-  · intro d hm
-    obtain ⟨hpos, hmax⟩ := Finset.mem_Icc.mp hm
-    by_cases hdn : d ≤ n
-    · obtain ⟨a, b, hab, heq⟩ := hd d (Finset.mem_Icc.mpr ⟨hpos, hdn⟩)
-      refine ⟨a.1, b.1, hab, ?_⟩
-      rw [hold2 a, hold2 b]
-      dsimp [Nat.dist] at heq ⊢
-      omega
-    · refine ⟨x, y, hxy, ?_⟩
-      rw [hx, hfy]
-      dsimp [Nat.dist]
-      omega
-
-/-- Extension by flipping: new leaf x gets 0, old label l becomes n + 1 - l. -/
-theorem ext_flip {V : Type*} [DecidableEq V] (T : SimpleGraph V) (x y : V) (hxy : T.Adj x y)
-    (n : ℕ) (g : ({x}ᶜ : Set V) → ℕ) (hg : Function.Injective g) (hb : ∀ v, g v ≤ n)
-    (hd : ∀ d ∈ Finset.Icc 1 n, ∃ a b, (T.induce ({x}ᶜ : Set V)).Adj a b ∧
-      Nat.dist (g a) (g b) = d)
-    (hy : g ⟨y, hxy.ne.symm⟩ = 0) :
-    ∃ f : V → ℕ, Function.Injective f ∧ (∀ v, f v ≤ n + 1) ∧ f x = 0 ∧ f y = n + 1 ∧
-      ∀ d ∈ Finset.Icc 1 (n + 1), ∃ a b, T.Adj a b ∧ Nat.dist (f a) (f b) = d := by
-  let f : V → ℕ := fun v => if hv : v = x then 0 else n + 1 - g ⟨v, hv⟩
-  have hold : ∀ (v : V) (hv : v ≠ x), f v = n + 1 - g ⟨v, hv⟩ := by
-    intro v hne
-    simp [f, hne]
-  have hold2 : ∀ v : ({x}ᶜ : Set V), f v.1 = n + 1 - g v := fun v => hold v.1 v.2
-  have hx : f x = 0 := by simp [f]
-  have hfy : f y = n + 1 := by
-    rw [hold y hxy.ne.symm, hy]
-    rfl
-  refine ⟨f, ?_, ?_, hx, hfy, ?_⟩
-  · intro a b hab
-    by_cases ha : a = x
-    · by_cases hbb : b = x
-      · rw [ha, hbb]
-      · exfalso
-        have := hold b hbb
-        have := hb ⟨b, hbb⟩
-        rw [ha, hx] at hab
-        omega
-    · by_cases hbb : b = x
-      · exfalso
-        have := hold a ha
-        have := hb ⟨a, ha⟩
-        rw [hbb, hx] at hab
-        omega
-      · have := hb ⟨a, ha⟩
-        have := hb ⟨b, hbb⟩
-        rw [hold a ha, hold b hbb] at hab
-        exact congrArg Subtype.val (hg (show g ⟨a, ha⟩ = g ⟨b, hbb⟩ by omega))
-  · intro v
-    by_cases hv : v = x
-    · rw [hv, hx]
-      omega
-    · rw [hold v hv]
-      have := hb ⟨v, hv⟩
-      omega
-  · intro d hm
-    obtain ⟨hpos, hmax⟩ := Finset.mem_Icc.mp hm
-    by_cases hdn : d ≤ n
-    · obtain ⟨a, b, hab, heq⟩ := hd d (Finset.mem_Icc.mpr ⟨hpos, hdn⟩)
-      refine ⟨a.1, b.1, hab, ?_⟩
-      have := hb a
-      have := hb b
-      rw [hold2 a, hold2 b]
-      dsimp [Nat.dist] at heq ⊢
-      omega
-    · refine ⟨x, y, hxy, ?_⟩
-      rw [hx, hfy]
-      dsimp [Nat.dist]
-      omega
-
-theorem cat_induce {V : Type*} (T : SimpleGraph V) (s : Set V) (h : Cat T) :
-    Cat (T.induce s) := by
-  unfold Cat at h ⊢
-  intro v a b c a' b' c' hva hvb hvc haa hbb hcc h1 h2 h3
-  rcases h v.1 a.1 b.1 c.1 a'.1 b'.1 c'.1 hva hvb hvc haa hbb hcc
-    (fun e => h1 (Subtype.ext e)) (fun e => h2 (Subtype.ext e))
-    (fun e => h3 (Subtype.ext e)) with e | e | e
+lemma spiderFree_induce {V : Type} {T : SimpleGraph V} (h : SpiderFree T) (s : Set V) :
+    SpiderFree (T.induce s) := by
+  intro v a b c a' b' c' h1 h2 h3 h4 h5 h6 h7 h8 h9
+  rcases h v a b c a' b' c' h1 h2 h3 h4 h5 h6 (fun e => h7 (Subtype.ext e))
+    (fun e => h8 (Subtype.ext e)) (fun e => h9 (Subtype.ext e)) with e | e | e
   · exact Or.inl (Subtype.ext e)
   · exact Or.inr (Or.inl (Subtype.ext e))
   · exact Or.inr (Or.inr (Subtype.ext e))
 
-/-- Case 1: y carries another leaf x2. -/
-theorem case1 {V : Type*} (T : SimpleGraph V) (x y x2 : V) (hx : LeafAt T x y)
-    (hx2 : LeafAt T x2 y) (hne : x2 ≠ x) (hg : GoodEnd T y) :
-    LeafAt (T.induce ({x}ᶜ : Set V)) ⟨x2, hne⟩ ⟨y, hx.1.ne.symm⟩ ∧
-      GoodEnd (T.induce ({x}ᶜ : Set V)) ⟨y, hx.1.ne.symm⟩ := by
-  refine ⟨⟨hx2.1, fun z hz => Subtype.ext (hx2.2 z.1 hz)⟩, ?_⟩
-  intro a b a' b' ha hb ha' hb' h1 h2
-  exact Subtype.ext (hg a.1 b.1 a'.1 b'.1 ha hb ha' hb'
-    (fun h => h1 (Subtype.ext h)) (fun h => h2 (Subtype.ext h)))
+lemma good_induce {V : Type} {T : SimpleGraph V} {x : V} (h : Good T x) (s : Set V)
+    (hx : x ∈ s) : Good (T.induce s) ⟨x, hx⟩ := by
+  constructor
+  · intro a b a' b' ha hb ha' hb' ha'x hb'x
+    exact Subtype.ext (h.1 a b a' b' ha hb ha' hb' (fun e => ha'x (Subtype.ext e))
+      (fun e => hb'x (Subtype.ext e)))
+  · intro r a b a' b' hr ha hb hax hbx ha' hb' ha'r hb'r
+    exact Subtype.ext (h.2 r a b a' b' hr ha hb (fun e => hax (Subtype.ext e))
+      (fun e => hbx (Subtype.ext e)) ha' hb' (fun e => ha'r (Subtype.ext e))
+      (fun e => hb'r (Subtype.ext e)))
 
-/-- Case 2: x is the only leaf at y; z is another neighbour of y. -/
-theorem case2 {V : Type*} (T : SimpleGraph V) (hc : Cat T) (x y z : V) (hx : LeafAt T x y)
-    (hg : GoodEnd T y) (hno : ∀ w, T.Adj y w → w ≠ x → ¬ LeafAt T w y) (hz : T.Adj y z)
-    (hzx : z ≠ x) :
-    LeafAt (T.induce ({x}ᶜ : Set V)) ⟨y, hx.1.ne.symm⟩ ⟨z, hzx⟩ ∧
-      GoodEnd (T.induce ({x}ᶜ : Set V)) ⟨z, hzx⟩ := by
-  have hxy : T.Adj x y := hx.1
-  have hyx : T.Adj y x := hxy.symm
-  have hnotleaf : ∀ u, T.Adj y u → u ≠ x → ∃ u', T.Adj u u' ∧ u' ≠ y := by
-    intro u hu hux
-    by_contra hcon
-    push Not at hcon
-    exact hno u hu hux ⟨hu.symm, hcon⟩
-  have hleaf : LeafAt (T.induce ({x}ᶜ : Set V)) ⟨y, hx.1.ne.symm⟩ ⟨z, hzx⟩ := by
-    refine ⟨hz, fun w hw => ?_⟩
-    apply Subtype.ext
-    have hwx : w.1 ≠ x := w.2
-    obtain ⟨w'', hw1, hw2⟩ := hnotleaf w.1 hw hwx
-    obtain ⟨z'', hz1, hz2⟩ := hnotleaf z hz hzx
-    exact hg w.1 z w'' z'' hw hz hw1 hz1 hw2 hz2
-  refine ⟨hleaf, ?_⟩
-  intro a b a' b' ha hb ha' hb' h1 h2
-  by_contra hab
-  have hay : a.1 ≠ y := by
-    intro h
-    have ea : a = ⟨y, hx.1.ne.symm⟩ := Subtype.ext h
-    rw [ea] at ha'
-    exact h1 (hleaf.2 a' ha')
-  have hby : b.1 ≠ y := by
-    intro h
-    have eb : b = ⟨y, hx.1.ne.symm⟩ := Subtype.ext h
-    rw [eb] at hb'
-    exact h2 (hleaf.2 b' hb')
-  have := hc z a.1 b.1 y a'.1 b'.1 x ha hb hz.symm ha' hb' hyx
-    (fun h => h1 (Subtype.ext h)) (fun h => h2 (Subtype.ext h)) (fun h => hzx h.symm)
-  rcases this with h | h | h
-  · exact hab (Subtype.ext h)
-  · exact hay h
-  · exact hby h
+/-- Put a removed leaf v at the new top label n + 1. -/
+lemma extend {V : Type} [DecidableEq V] {T : SimpleGraph V} (v r : V) (hr : T.Adj v r)
+    (n : ℕ) (g : ({v}ᶜ : Set V) → ℕ) (hg : Function.Injective g) (hb : ∀ x, g x ≤ n)
+    (hd : ∀ d ∈ Finset.Icc 1 n, ∃ x y, (T.induce {v}ᶜ).Adj x y ∧ Nat.dist (g x) (g y) = d)
+    (hr0 : g ⟨r, hr.ne.symm⟩ = 0) :
+    ∃ F : V → ℕ, Function.Injective F ∧ (∀ x, F x ≤ n + 1) ∧ F v = n + 1 ∧
+      (∀ x (hx : x ≠ v), F x = g ⟨x, hx⟩) ∧
+      ∀ d ∈ Finset.Icc 1 (n + 1), ∃ x y, T.Adj x y ∧ Nat.dist (F x) (F y) = d := by
+  let F (x : V) := if hx : x = v then n + 1 else g ⟨x, hx⟩
+  have hold (x : V) (hx : x ≠ v) : F x = g ⟨x, hx⟩ := by simp [F, hx]
+  have hleaf : F v = n + 1 := by simp [F]
+  refine ⟨F, ?_, ?_, hleaf, hold, ?_⟩
+  · intro x y hxy
+    by_cases hx : x = v
+    · subst hx
+      by_contra h
+      have hy : y ≠ x := Ne.symm h
+      have := hb ⟨y, hy⟩
+      rw [hleaf, hold y hy] at hxy
+      omega
+    · by_cases hy : y = v
+      · subst hy
+        have := hb ⟨x, hx⟩
+        rw [hold x hx, hleaf] at hxy
+        omega
+      · rw [hold x hx, hold y hy] at hxy
+        exact congrArg Subtype.val (hg hxy)
+  · intro x
+    by_cases hx : x = v
+    · subst hx
+      rw [hleaf]
+    · rw [hold x hx]
+      exact (hb _).trans (Nat.le_succ n)
+  · intro d hm
+    obtain ⟨hpos, hmax⟩ := Finset.mem_Icc.mp hm
+    by_cases hdn : d ≤ n
+    · obtain ⟨x, y, hxy, heq⟩ := hd d (Finset.mem_Icc.mpr ⟨hpos, hdn⟩)
+      exact ⟨x, y, hxy, by rwa [hold _ x.2, hold _ y.2]⟩
+    · refine ⟨v, r, hr, ?_⟩
+      rw [hleaf, hold r hr.ne.symm, hr0]
+      simp only [Nat.dist]
+      omega
 
-/-- (C) Graceful labeling with the end leaf at 0 and its neighbour at the top. -/
-theorem claimC (n : ℕ) : ∀ {V : Type} [Fintype V] [DecidableEq V] (T : SimpleGraph V)
-    [DecidableRel T.Adj], T.IsTree → T.edgeFinset.card = n + 1 → Cat T →
-    ∀ x y, LeafAt T x y → GoodEnd T y →
-    ∃ f : V → ℕ, Function.Injective f ∧ (∀ v, f v ≤ n + 1) ∧ f x = 0 ∧ f y = n + 1 ∧
-      ∀ d ∈ Finset.Icc 1 (n + 1), ∃ a b, T.Adj a b ∧ Nat.dist (f a) (f b) = d := by
+lemma reflect {V : Type} {T : SimpleGraph V} (N : ℕ) (F : V → ℕ) (hF : Function.Injective F)
+    (hb : ∀ x, F x ≤ N)
+    (hd : ∀ d ∈ Finset.Icc 1 N, ∃ x y, T.Adj x y ∧ Nat.dist (F x) (F y) = d) :
+    Function.Injective (fun x => N - F x) ∧ (∀ x, N - F x ≤ N) ∧
+      ∀ d ∈ Finset.Icc 1 N, ∃ x y, T.Adj x y ∧ Nat.dist (N - F x) (N - F y) = d := by
+  refine ⟨?_, fun _ => Nat.sub_le .., ?_⟩
+  · intro x y hxy
+    apply hF
+    have := hb x
+    have := hb y
+    dsimp at hxy
+    omega
+  · intro d hm
+    obtain ⟨x, y, hxy, heq⟩ := hd d hm
+    refine ⟨x, y, hxy, ?_⟩
+    have := hb x
+    have := hb y
+    simp only [Nat.dist] at heq ⊢
+    omega
+
+lemma core (n : ℕ) : ∀ {V : Type} [Fintype V] [DecidableEq V] (T : SimpleGraph V)
+    [DecidableRel T.Adj], T.IsTree → Fintype.card V = n + 1 → SpiderFree T →
+    ∀ x, Good T x →
+    ∃ f : V → ℕ, Function.Injective f ∧ (∀ v, f v ≤ n) ∧ f x = 0 ∧
+      ∀ d ∈ Finset.Icc 1 n, ∃ a b, T.Adj a b ∧ Nat.dist (f a) (f b) = d := by
   induction n with
   | zero =>
-    intro V _ _ T _ hT hcard hc x y hl hg
-    have hdeg : T.degree x = 1 := degree_eq_one_iff_existsUnique_adj.mpr ⟨y, hl.1, hl.2⟩
-    have hS : (T.induce ({x}ᶜ : Set V)).IsTree :=
-      ⟨hT.connected.induce_compl_singleton_of_degree_eq_one hdeg, hT.isAcyclic.induce _⟩
-    have hct := hT.card_edgeFinset
-    have hsub : Fintype.card ({x}ᶜ : Set V) = Fintype.card V - 1 := by
-      rw [Fintype.card_compl_set]
-      simp
-    have hsing : Subsingleton ({x}ᶜ : Set V) :=
-      Fintype.card_le_one_iff_subsingleton.mp (by omega)
-    exact ext_flip T x y hl.1 0 (fun _ => 0) (fun a b _ => Subsingleton.elim a b)
-      (fun _ => le_rfl) (by simp) rfl
-  | succ k ih =>
-    intro V _ _ T _ hT hcard hc x y hl hg
-    have hdeg : T.degree x = 1 := degree_eq_one_iff_existsUnique_adj.mpr ⟨y, hl.1, hl.2⟩
-    have hS : (T.induce ({x}ᶜ : Set V)).IsTree :=
-      ⟨hT.connected.induce_compl_singleton_of_degree_eq_one hdeg, hT.isAcyclic.induce _⟩
-    have hct := hT.card_edgeFinset
-    have hsub : Fintype.card ({x}ᶜ : Set V) = Fintype.card V - 1 := by
-      rw [Fintype.card_compl_set]
-      simp
-    have hSc : (T.induce ({x}ᶜ : Set V)).edgeFinset.card = k + 1 := by
-      have := hS.card_edgeFinset
+    intro V _ _ T _ _ hc _ x _
+    have : Subsingleton V := Fintype.card_le_one_iff_subsingleton.mp (by omega)
+    exact ⟨fun _ => 0, fun _ _ _ => Subsingleton.elim .., fun _ => le_rfl, rfl, by simp⟩
+  | succ n ih =>
+    intro V _ _ T _ hT hc hsf x hx
+    have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+    by_cases hleaf : ∃ v, T.Adj x v ∧ ∀ w, T.Adj v w → w = x
+    · obtain ⟨v, hxv, hv⟩ := hleaf
+      have hdeg : T.degree v = 1 := degree_eq_one_iff_existsUnique_adj.mpr ⟨x, hxv.symm, hv⟩
+      have hS : (T.induce {v}ᶜ).IsTree :=
+        ⟨hT.connected.induce_compl_singleton_of_degree_eq_one hdeg, hT.isAcyclic.induce _⟩
+      have hsub : Fintype.card ({v}ᶜ : Set V) = n + 1 := by
+        rw [Fintype.card_compl_set]
+        simp
+        omega
+      have hxv' : x ≠ v := hxv.ne
+      obtain ⟨g, hg, hgb, hg0, hgd⟩ :=
+        ih (T.induce {v}ᶜ) hS hsub (spiderFree_induce hsf _) ⟨x, hxv'⟩ (good_induce hx _ _)
+      obtain ⟨F, hF, hFb, -, hFg, hFd⟩ := extend v x hxv.symm n g hg hgb hgd hg0
+      exact ⟨F, hF, hFb, by rw [hFg x hxv', hg0], hFd⟩
+    · push Not at hleaf
+      obtain ⟨r, hxr⟩ := hT.connected.preconnected.exists_adj_of_nontrivial x
+      have huniq : ∀ b, T.Adj x b → b = r := by
+        intro b hxb
+        obtain ⟨r', hr', hr'x⟩ := hleaf r hxr
+        obtain ⟨b', hb', hb'x⟩ := hleaf b hxb
+        exact hx.1 b r b' r' hxb hxr hb' hr' hb'x hr'x
+      have hdeg : T.degree x = 1 := degree_eq_one_iff_existsUnique_adj.mpr ⟨r, hxr, huniq⟩
+      have hS : (T.induce {x}ᶜ).IsTree :=
+        ⟨hT.connected.induce_compl_singleton_of_degree_eq_one hdeg, hT.isAcyclic.induce _⟩
+      have hsub : Fintype.card ({x}ᶜ : Set V) = n + 1 := by
+        rw [Fintype.card_compl_set]
+        simp
+        omega
+      have hrx : r ≠ x := hxr.ne.symm
+      have hgood : Good (T.induce {x}ᶜ) ⟨r, hrx⟩ := by
+        constructor
+        · intro a b a' b' ha hb ha' hb' ha'r hb'r
+          exact Subtype.ext (hx.2 r a b a' b' hxr ha hb a.2 b.2 ha' hb'
+            (fun e => ha'r (Subtype.ext e)) (fun e => hb'r (Subtype.ext e)))
+        · intro s a b a' b' hs ha hb har hbr ha' hb' ha's hb's
+          have hsx : (s : V) ≠ x := s.2
+          rcases hsf s r a b x a' b' hs.symm ha hb hxr.symm ha' hb' (Ne.symm hsx)
+            (fun e => ha's (Subtype.ext e)) (fun e => hb's (Subtype.ext e)) with e | e | e
+          · exact absurd (Subtype.ext e.symm) har
+          · exact absurd (Subtype.ext e.symm) hbr
+          · exact Subtype.ext e
+      obtain ⟨g, hg, hgb, hg0, hgd⟩ :=
+        ih (T.induce {x}ᶜ) hS hsub (spiderFree_induce hsf _) ⟨r, hrx⟩ hgood
+      obtain ⟨F, hF, hFb, hFx, -, hFd⟩ := extend x r hxr n g hg hgb hgd hg0
+      obtain ⟨hG, hGb, hGd⟩ := reflect (T := T) (n + 1) F hF hFb hFd
+      exact ⟨fun y => n + 1 - F y, hG, hGb, by simp [hFx], hGd⟩
+
+lemma parent_mem {V : Type} {T : SimpleGraph V} (hT : T.IsTree) (u : V) {x a : V}
+    (q : T.Walk u x) (hq : q.IsPath) (ha : T.Adj x a) (hd : T.dist u a < T.dist u x) :
+    a ∈ q.support := by
+  classical
+  obtain ⟨p, hp, hpl⟩ := (hT.connected u a).exists_path_of_dist
+  by_cases hx : x ∈ p.support
+  · exfalso
+    have h1 := SimpleGraph.dist_le (p.takeUntil x hx)
+    have h2 := p.length_takeUntil_le_length hx
+    omega
+  · exact hT.isAcyclic.mem_support_of_ne_mem_support_of_adj_of_isPath hq hp ha hx
+
+lemma parent_unique {V : Type} {T : SimpleGraph V} (hT : T.IsTree) (u : V) {x a b : V}
+    (ha : T.Adj x a) (hb : T.Adj x b) (hda : T.dist u a < T.dist u x)
+    (hdb : T.dist u b < T.dist u x) : a = b := by
+  obtain ⟨q, hq, -⟩ := (hT.connected u x).exists_path_of_dist
+  rw [hT.isAcyclic.eq_penultimate_of_adj_end hq ha (parent_mem hT u q hq ha hda),
+    hT.isAcyclic.eq_penultimate_of_adj_end hq hb (parent_mem hT u q hq hb hdb)]
+
+lemma exists_good {V : Type} [Fintype V] {T : SimpleGraph V} (hT : T.IsTree) :
+    ∃ x, Good T x := by
+  classical
+  obtain ⟨u⟩ := hT.connected.nonempty
+  obtain ⟨x, -, hmax⟩ := Finset.exists_max_image Finset.univ (T.dist u) ⟨u, Finset.mem_univ _⟩
+  have hm : ∀ y, T.dist u y ≤ T.dist u x := fun y => hmax y (Finset.mem_univ _)
+  have hnb : ∀ {p y : V}, T.Adj p y → T.dist u p = T.dist u x → T.dist u y < T.dist u p := by
+    intro p y h hp
+    rcases hT.dist_eq_dist_add_one_of_adj u h with e | e
+    · omega
+    · have := hm y
       omega
-    have hSCat : Cat (T.induce ({x}ᶜ : Set V)) := cat_induce T _ hc
-    by_cases h : ∃ x2, x2 ≠ x ∧ LeafAt T x2 y
-    · obtain ⟨x2, hx2, hl2⟩ := h
-      obtain ⟨hL, hG⟩ := case1 T x y x2 hl hl2 hx2 hg
-      obtain ⟨g, hgi, hgb, _, hgy, hgd⟩ := ih (T.induce ({x}ᶜ : Set V)) hS hSc hSCat _ _ hL hG
-      exact ext_shift T x y hl.1 (k + 1) g hgi hgb hgd hgy
-    · have hno : ∀ w, T.Adj y w → w ≠ x → ¬ LeafAt T w y :=
-        fun w _ hwx hlw => h ⟨w, hwx, hlw⟩
-      obtain ⟨u, hu⟩ := Fintype.exists_ne_of_one_lt_card
-        (by omega : 1 < Fintype.card ({x}ᶜ : Set V)) (⟨y, hl.1.ne.symm⟩ : ({x}ᶜ : Set V))
-      obtain ⟨z, hz⟩ : ∃ z : ({x}ᶜ : Set V),
-          (T.induce ({x}ᶜ : Set V)).Adj ⟨y, hl.1.ne.symm⟩ z := by
-        obtain ⟨p⟩ := hS.connected.preconnected ⟨y, hl.1.ne.symm⟩ u
-        cases p with
-        | nil => exact (hu rfl).elim
-        | cons hh _ => exact ⟨_, hh⟩
-      obtain ⟨hL, hG⟩ := case2 T hc x y z.1 hl hg hno hz z.2
-      obtain ⟨g, hgi, hgb, hg0, _, hgd⟩ := ih (T.induce ({x}ᶜ : Set V)) hS hSc hSCat _ _ hL hG
-      exact ext_flip T x y hl.1 (k + 1) g hgi hgb hgd hg0
+  refine ⟨x, ?_, ?_⟩
+  · intro a b a' b' ha hb _ _ _ _
+    exact parent_unique hT u ha hb (hnb ha rfl) (hnb hb rfl)
+  · intro r a b a' b' hr ha hb _ _ ha' hb' ha'r hb'r
+    have hr1 : T.dist u r + 1 = T.dist u x := by
+      rcases hT.dist_eq_dist_add_one_of_adj u hr with e | e
+      · omega
+      · have := hm r
+        omega
+    have side : ∀ {c c' : V}, T.Adj r c → T.Adj c c' → c' ≠ r →
+        T.dist u c < T.dist u r := by
+      intro c c' hc hc' hne
+      rcases hT.dist_eq_dist_add_one_of_adj u hc with e | e
+      · omega
+      · exfalso
+        have hcx : T.dist u c = T.dist u x := by omega
+        exact hne (parent_unique hT u hc' hc.symm (hnb hc' hcx) (by omega))
+    exact parent_unique hT u ha hb (side ha ha' ha'r) (side hb hb' hb'r)
 
-theorem h1 : OMA.R_GracefulLabeling_graceful_tree_conjecture_R3.H1 := by
-  intro V _ _ T _ hT hc
-  dsimp only
+end OMA.CaterpillarGraceful
+
+theorem OMA.solution : OMA.R_GracefulLabeling_graceful_tree_conjecture_R3.H1 := by
+  intro V _ _ T _ hT hsf m
+  obtain ⟨x, hx⟩ := OMA.CaterpillarGraceful.exists_good hT
   have hcard := hT.card_edgeFinset
-  by_cases h2 : 2 ≤ Fintype.card V
-  · obtain ⟨x, y, hl, hg⟩ := exists_end (Fintype.card V) T hT rfl h2
-    obtain ⟨f, hf, hb, -, -, hd⟩ :=
-      claimC (T.edgeFinset.card - 1) T hT (by omega) hc x y hl hg
-    have hm : T.edgeFinset.card - 1 + 1 = T.edgeFinset.card := by omega
-    rw [hm] at hb hd
-    exact ⟨f, hf, hb, hd⟩
-  · have : Subsingleton V := Fintype.card_le_one_iff_subsingleton.mp (by omega)
-    have h0 : T.edgeFinset.card = 0 := by omega
-    refine ⟨fun _ => 0, fun _ _ _ => Subsingleton.elim _ _, fun _ => Nat.zero_le _, ?_⟩
-    intro d hd
-    rw [h0] at hd
-    simp at hd
-
-end LDGrace
-
-theorem OMA.solution : OMA.R_GracefulLabeling_graceful_tree_conjecture_R3.H1 :=
-  LDGrace.h1
+  obtain ⟨f, hf, hb, -, hd⟩ :=
+    OMA.CaterpillarGraceful.core m T hT (by simp only [m]; omega) hsf x hx
+  exact ⟨f, hf, hb, hd⟩
