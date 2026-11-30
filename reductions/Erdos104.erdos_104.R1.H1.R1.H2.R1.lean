@@ -97,7 +97,8 @@ theorem main : H1 → H2 → OMA.R_Erdos104_erdos_104_R1_H1_R1.H2 := by
   have hblock (a b : ℝ²) : (block a b).card ≤ 2 := by
     by_cases hab : a ≠ b
     · simpa only [block, if_pos hab] using pair_cap T a b hab hrad
-    · simp [block, hab]
+    · have heq : a = b := not_ne_iff.mp hab
+      simp [block, heq]
   let U (a : ℝ²) : Finset (Sphere ℝ²) :=
     if ((near a).card : ℝ) < α * n then (near a).biUnion (block a) else ∅
   have hcover : light ⊆ Q.biUnion U := by
@@ -154,7 +155,8 @@ theorem main : H1 → H2 → OMA.R_Erdos104_erdos_104_R1_H1_R1.H2 := by
       (Finset.mem_filter.mp hs).2⟩
   have hswap : (∑ s ∈ heavy, ((Q.filter (fun z => LocalPair s z)).card : ℝ)) =
       ∑ z ∈ Q, ((heavy.filter (fun s => LocalPair s z)).card : ℝ) := by
-    exact_mod_cast (count_swap heavy Q (fun s z => LocalPair s z))
+    have hnat := count_swap heavy Q (fun s z => LocalPair s z)
+    simpa only [Nat.cast_sum] using congrArg (fun x : ℕ => (x : ℝ)) hnat
   have hmass : α * n * (heavy.card : ℝ) ≤ n * ((α * (c / 12)) * n ^ 2) := by
     calc
       _ = ∑ _s ∈ heavy, α * n := by simp only [Finset.sum_const, nsmul_eq_mul]; ring
@@ -193,7 +195,8 @@ theorem main : H1 → H2 → OMA.R_Erdos104_erdos_104_R1_H1_R1.H2 := by
     (OMA.R_Erdos104_erdos_104_R1_H1_R1.Erdos104Loc.contacts_card Q s).trans (hg s hs).2.1
   have hinc : (∑ p ∈ Q, ((T.filter (fun s => p ∈ s)).card : ℝ)) =
       ∑ s ∈ T, ((Q.filter (fun p => p ∈ s)).card : ℝ) := by
-    exact_mod_cast (count_swap Q T (fun p s => p ∈ s))
+    have hnat := count_swap Q T (fun p s => p ∈ s)
+    simpa only [Nat.cast_sum] using congrArg (fun x : ℕ => (x : ℝ)) hnat
   have hlower : c * n ^ 2 ≤ 3 * (T.card : ℝ) := by
     calc
       _ = ∑ _p ∈ Q, c * n := by simp only [Finset.sum_const, nsmul_eq_mul] <;> change _ = n * (c * n) <;> ring
