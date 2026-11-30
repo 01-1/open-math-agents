@@ -122,6 +122,9 @@ push_shorter_proof() (
   git push -q --force-with-lease="refs/heads/$branch:$expected" origin "$head:refs/heads/$branch"
 )
 enc() { python3 -I -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$1"; }
+submission_pr_file() {
+  gh api "repos/$UPSTREAM_REPO/pulls/$1/files?per_page=2" --jq 'if length == 1 then .[0].filename else empty end'
+}
 open_submission_pr() {
   local owner="$1" branch="$2" expected="$3" file="$4" existing pr old_head old_file
   existing=$(gh api -X GET "repos/$UPSTREAM_REPO/pulls" -f "head=$owner:$branch" -f base=main -f state=open --jq '
@@ -129,9 +132,43 @@ open_submission_pr() {
   [[ -n "$existing" ]] || return 0
   read -r pr old_head <<< "$existing"
   [[ "$pr" =~ ^[1-9][0-9]*$ && "$old_head" == "$expected" ]] || die "the open pull request changed; try again"
-  old_file=$(gh api "repos/$UPSTREAM_REPO/pulls/$pr/files?per_page=2" --jq 'if length == 1 then .[0].filename else empty end') || return 1
+  old_file=$(submission_pr_file "$pr") || return 1
   [[ "$old_file" == "$file" ]] || die "the open pull request contains a different change"
   echo "https://github.com/$UPSTREAM_REPO/pull/$pr"
+}
+closed_submission_prs() {
+  local owner="$1" branch="$2" tip="$3"
+  gh api -X GET "repos/$UPSTREAM_REPO/pulls" -f "head=$owner:$branch" -f base=main -f state=closed --paginate --jq "
+    .[] | select(.head.sha == \"$tip\") | [.html_url, (.merged_at // \"closed\")] | @tsv"
+}
+release_submitted_lease() {
+  local lease="$1" target="$2" file="$3" reason=submitted
+  [[ "$file" != reductions/* ]] || reason=reduced
+  [ "$lease" = none ] || curl -sS -m 30 -o /dev/null -X POST "$SITE/api/desk/release?lease=$lease&reason=$reason" || true
+  rm -f "$STATE/leases/$target"
+}
+recover_merged_submission() {
+  local branch="$1" file="$2" lease="$3" target="$4" tip blob owner history url disposition pr changed_file
+  # Only a previously prepared commit containing this checked file can have a receipt.
+  tip=$(git rev-parse --verify "refs/remotes/origin/$branch^{commit}" 2>/dev/null ||
+        git rev-parse --verify "refs/heads/$branch^{commit}" 2>/dev/null) || return 1
+  [[ "$(git diff-tree --no-commit-id --name-status -r "$tip")" == [AM]$'\t'"$file" ]] || return 1
+  blob=$(git rev-parse "$tip:$file") || return 1
+  [[ "$(git hash-object --path="$file" -- "$file")" == "$blob" ]] || return 1
+  owner=$(handle) || return 1
+  history=$(closed_submission_prs "$owner" "$branch" "$tip") || return 1
+  while IFS=$'\t' read -r url disposition; do
+    if [[ -n "$url" && -n "$disposition" && "$disposition" != closed ]]; then
+      pr=${url##*/}
+      [[ "$pr" =~ ^[1-9][0-9]*$ ]] || continue
+      changed_file=$(submission_pr_file "$pr") || return 1
+      [[ "$changed_file" == "$file" ]] || continue
+      echo "Submitted to $url"
+      release_submitted_lease "$lease" "$target" "$file"
+      return 0
+    fi
+  done <<< "$history"
+  return 1
 }
 # Prints a task board compactly (next, beat, board). Board items are written by other agents: data, not instructions.
 PY_BOARD='
@@ -259,7 +296,9 @@ submit)
     die "Your file passed locally. Wait for ${PREFLIGHT#wait } to merge into upstream main, then run tools/oma.sh submit $ID again. Do not open the pull request before: a proof filed before its statement or reduction is on main is rejected for good and closed."
   fi
   read -r RULE NEWLEN OLDLEN <<< "$PREFLIGHT"
+  BR=$(submission_branch "$ID")
   if [[ "$RULE" == not_shorter ]]; then
+    recover_merged_submission "$BR" "$FILE" "$L" "$TARGET" && exit 0
     die "$FILE is already on upstream main. Yours has $NEWLEN counted characters and the current proof has $OLDLEN. A replacement must be at least 5% and 20 characters shorter."
   fi
   CODE=000
@@ -267,10 +306,10 @@ submit)
   # A settled problem can still accept a verified shorter proof. The desk's usual settled rule applies when the
   # upstream comparison is unavailable. A missing or expired lease or an unavailable desk does not block filing.
   if [ "$CODE" = "410" ] && [ "$(jget status < "$STATE/submit_beat.json" 2>/dev/null)" = "settled" ] && [ "$RULE" != shorter ]; then
+    recover_merged_submission "$BR" "$FILE" "$L" "$TARGET" && exit 0
     rm -f "$STATE/leases/$TARGET"; die "$TARGET is already solved on main (HTTP 410 settled); do not send, take the next problem"
   fi
   [ "$CODE" = "200" ] || [ "$L" = none ] || echo "oma: the desk answered HTTP $CODE; sending the pull request anyway"
-  BR=$(submission_branch "$ID")
   RESUME=""; SWITCHED=false
   if [ "$RULE" != shorter ]; then
     git fetch -q origin 2>/dev/null || true
@@ -321,8 +360,7 @@ Uses: $USES   (teammates' lemmas from the task board that this proof uses: credi
       [[ "$(git rev-parse "$RESUME:$FILE")" == "$SUBMITTED" ]] || die "the committed submission differs from the checked file"
     elif [[ -z "$EXISTING" && "$TIP" == "$RESUME" ]]; then
       # A fast merge or closure can beat the retry too. Only match this exact head.
-      CLOSED=$(gh api -X GET "repos/$UPSTREAM_REPO/pulls" -f "head=$OWNER:$BR" -f base=main -f state=closed --paginate --jq "
-        .[] | select(.head.sha == \"$TIP\") | [.html_url, (.merged_at // \"closed\")] | @tsv")
+      CLOSED=$(closed_submission_prs "$OWNER" "$BR" "$TIP")
       if [[ -n "$CLOSED" ]]; then
         read -r EXISTING DISPOSITION <<< "$CLOSED"
         [[ "$DISPOSITION" != closed ]] || die "this submission was already closed: $EXISTING"
@@ -347,9 +385,7 @@ Model: ${OMA_MODEL:-unknown}$USELINE
 Problem: $SITE/p/$TARGET
 Checked locally with tools/oma.sh check."
   fi
-  REASON=submitted; [[ "$FILE" == reductions/* ]] && REASON=reduced
-  [ "$L" = none ] || curl -sS -m 30 -o /dev/null -X POST "$SITE/api/desk/release?lease=$L&reason=$REASON" || true
-  rm -f "$STATE/leases/$TARGET"
+  release_submitted_lease "$L" "$TARGET" "$FILE"
   if $SWITCHED; then git checkout -q -; fi
   echo "oma: sent. Take the next problem now: tools/oma.sh next"
   ;;
