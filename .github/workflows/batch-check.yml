@@ -113,13 +113,18 @@ jobs:
       - name: What is already answered
         if: steps.census_artifact.outcome == 'success'
         run: |
-          cp /mnt/oma/census/done.tsv /mnt/oma/census/rej.tsv "$BC/"
+          cp /mnt/oma/census/done.tsv "$BC/"
+          if [ -f /mnt/oma/census/rejection-gaps.tsv ]; then
+            cp /mnt/oma/census/rej-partial.tsv "$BC/rej.tsv"
+          else
+            cp /mnt/oma/census/rej.tsv "$BC/"
+          fi
           for file in reviewed.tsv recheck.tsv; do
             if [ -f "/mnt/oma/census/$file" ]; then cp "/mnt/oma/census/$file" "$BC/"; fi
           done
           # The shards that fetch pinned commits also use verified file routes.
           # Their own files, changed refs and unknown pairs still get the full diff.
-          if (( SHARD < 8 || (SHARDS == 64 && SHARD < 16) )) && [ -s /mnt/oma/census/routes.tsv ]; then
+          if (( SHARD < 8 || (SHARDS == 64 && SHARD < 24) )) && [ -s /mnt/oma/census/routes.tsv ]; then
             python3 -I tools/batch_routes.py load /mnt/oma/census/routes.tsv "$BC/other_routes.tsv" "$SHARD" "$SHARDS" || rm -f "$BC/other_routes.tsv"
           fi
           # the recent verdicts are published again, each by one shard (they stay in reach of a merger that was away)
@@ -131,7 +136,10 @@ jobs:
       - name: Start the worker
         id: start
         if: steps.census_artifact.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          if [ ! -f /mnt/oma/census/rejection-gaps.tsv ]; then unset GH_TOKEN; fi
           export WS="$GITHUB_WORKSPACE"
           export BATCH_DEADLINE=$(( $(date -u +%s) + 45 * 60 ))
           nohup setsid bash "$BC/batch_check.sh" worker > "$BC/worker.log" 2>&1 < /dev/null &
