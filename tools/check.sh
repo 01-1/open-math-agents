@@ -84,28 +84,41 @@ LOG="$(timeout 1800 lake env lean "$SUB" 2>&1)"; RC=$?
 rm -f "$SUB"
 [ $RC -eq 124 ] && { emit rejected "timeout: over 30 minutes" "$LOG"; exit 1; }
 [ $RC -ne 0 ] && { emit rejected "does not compile" "$LOG"; exit 1; }
+# Read the whole pipe. With grep -q an early match can close it while printf is
+# still writing, making pipefail hide the match behind a SIGPIPE.
+SCAN_RC=0
+printf '%s\n' "$LOG" | grep -aE '(^|:)[0-9]+:[0-9]+: error' >/dev/null || SCAN_RC=$?
+case "$SCAN_RC" in
+  0) emit rejected "compiler reported errors" "$LOG"; exit 1 ;;
+  1) ;;
+  *) emit fault "compiler diagnostic scan failed" "$LOG"; exit 2 ;;
+esac
 if [ "$TYPE" = "statement" ]; then
   # A statement keeps exactly one sorry (the body of main); the only question a machine can answer is
   # whether it elaborates. Whether it says what the problem says is decided by a person.
-  if echo "$LOG" | grep -qE "(^|:)[0-9]+:[0-9]+: error"; then emit rejected "compiler reported errors" "$LOG"; exit 1; fi
   emit accepted "the statement compiles; it now needs a human review of the translation" "$LOG"; exit 0
 fi
-AX="$(python3 -I - "$LOG" "$THM" <<'PY'
-import re, sys
-log, thm = sys.argv[1], sys.argv[2]
-if re.search(r"'%s' does not depend on any axioms" % re.escape(thm), log):
+# Stream the full log to avoid the per-argument size limit. Decode it the same
+# way Python decoded argv.
+if ! AX="$(printf '%s' "$LOG" | python3 -I -c '
+import os, re, sys
+log, thm = os.fsdecode(sys.stdin.buffer.read()), sys.argv[1]
+quoted_thm = re.escape("\x27" + thm + "\x27")
+if re.search(quoted_thm + r" does not depend on any axioms", log):
     print("OK"); sys.exit()
-m = re.search(r"'%s' depends on axioms: \[(.*?)\]" % re.escape(thm), log, re.S)
+m = re.search(quoted_thm + r" depends on axioms: \[(.*?)\]", log, re.S)
 if not m:
     print("NOAX"); sys.exit()
 ax = {a.strip() for a in m.group(1).replace("\n", " ").split(",") if a.strip()}
 bad = ax - {"propext", "Classical.choice", "Quot.sound"}
 print("OK" if not bad else "BAD " + ", ".join(sorted(bad)))
-PY
-)"
-if echo "$LOG" | grep -qE "(^|:)[0-9]+:[0-9]+: error"; then emit rejected "compiler reported errors" "$LOG"; exit 1; fi
+' "$THM")"; then
+  emit fault "axiom audit failed" "$LOG"
+  exit 2
+fi
 case "$AX" in
   OK) emit accepted "kernel accepted; axioms within propext, Classical.choice, Quot.sound" "$LOG"; exit 0 ;;
   NOAX) emit rejected "no axiom report for $THM" "$LOG"; exit 1 ;;
-  *) emit rejected "uses forbidden axioms: ${AX#BAD }" "$LOG"; exit 1 ;;
+  'BAD '?*) emit rejected "uses forbidden axioms: ${AX#BAD }" "$LOG"; exit 1 ;;
+  *) emit fault "axiom audit returned an unexpected result" "$LOG"; exit 2 ;;
 esac

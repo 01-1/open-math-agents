@@ -6,7 +6,7 @@ Prints JSON {ok, type, problem, ..., errors}. Exit code 0 only if ok.
 
 Four kinds of file:
   proofs/<problem id>.lean      proves (or refutes) a catalogue problem: OMA.solution / OMA.disproof
-  proofs/<X>.R<n>.H<k>.lean     proves step H<k> of the merged reduction reductions/<X>.R<n>.lean
+  proofs/<X>.R<n>.H<k>.lean     proves or refutes step H<k> of the merged reduction reductions/<X>.R<n>.lean
   reductions/<X>.R<n>.lean      splits X (a problem or a step) into 2 to 4 hypotheses H1..Hk with H1 → … → Hk → X
   statements/<id>.lean          states, for the first time, a problem that had no Lean statement (data/extra.json);
                                 compiles with exactly one sorry (the body of main); merged only after human review
@@ -15,6 +15,7 @@ Why so strict: Lean can run arbitrary code while it compiles (#eval, macros, ela
 A submission must not be able to touch the CI runner or forge its own verdict, so everything that could
 execute code at compile time is refused outright. Keep the naming rules identical to lib/steps.ts.
 """
+from functools import lru_cache
 import gzip
 import hashlib
 import json
@@ -37,7 +38,7 @@ for _p in PROBLEMS.values():
     if _p["kind"] == "open" and re.match(r"(proved|disproved|solved)\b", _p.get("erdosState") or "") and not re.search(r"\.variants?\.", _p["id"]):
         _p["kind"] = "known"
 _extra_path = os.path.join(os.path.dirname(os.path.abspath(catalog_path)), "extra.json")
-EXTRA = {p["id"]: p for p in json.load(open(_extra_path, encoding="utf-8"))["problems"]} if os.path.exists(_extra_path) else {}
+EXTRA = {p["id"] for p in json.load(open(_extra_path, encoding="utf-8"))["problems"]} if os.path.exists(_extra_path) else set()
 # The long tail waits for statements too: OEIS / MathOverflow / Math.SE / curated (extra2.json) and the MathOverflow
 # dump (extra3.json.gz). Only their ids matter here.
 _data_dir = Path(os.path.abspath(catalog_path)).parent
@@ -45,15 +46,52 @@ _extra2 = _data_dir / "extra2.json"
 _extra3 = _data_dir / "extra3.json.gz"
 
 
-def long_tail_ids():
+
+# Vacuous statements (29 Nov 2026). Splits only at the top level, so a nested (P → Q) or (a = b) is left alone.
+def _top_split(s, sep):
+    out, depth, cur, i = [], 0, "", 0
+    while i < len(s):
+        c = s[i]
+        if c in "([{⟨": depth += 1
+        elif c in ")]}⟩": depth -= 1
+        if depth == 0 and s.startswith(sep, i):
+            out.append(cur); cur = ""; i += len(sep); continue
+        cur += c; i += 1
+    return out + [cur]
+def _unwrap(s):
+    s = s.strip()
+    while s.startswith("(") and s.endswith(")") and len(_top_split(s[1:-1], ")")) == 1 and s[1:-1].count("(") == s[1:-1].count(")"):
+        s = s[1:-1].strip()
+    return s
+def trivially_true(stmt):
+    core = " ".join(stmt.split())
+    while True:  # leading binders "∀ x y, " at the top level
+        m = re.match(r"∀[^,]*,\s*", core)
+        if not m or "(" in m.group(0) and m.group(0).count("(") != m.group(0).count(")"): break
+        core = core[m.end():]
+    parts = [_unwrap(p) for p in _top_split(core, "→")]
+    last = parts[-1]
+    if last in parts[:-1]: return True
+    eq = _top_split(last, "=")
+    return len(eq) == 2 and _unwrap(eq[0]) == _unwrap(eq[1])
+
+def secondary_ids():
     if _extra2.exists():
         with _extra2.open(encoding="utf-8") as source:
             for row in json.load(source)["rows"]:
                 yield row[0]
+
+
+def mathoverflow_ids():
     if _extra3.exists():
         with gzip.open(_extra3, "rt", encoding="utf-8") as source:
             for row in json.load(source)["rows"]:
                 yield f"mo-{row[0]}"
+
+
+def long_tail_ids():
+    yield from secondary_ids()
+    yield from mathoverflow_ids()
 
 
 def cached_long_tail_ids(cache):
@@ -94,18 +132,35 @@ def cached_long_tail_ids(cache):
     return ids
 
 
-if len(sys.argv) == 5 and sys.argv[3] == "--id-cache":
-    _ids = cached_long_tail_ids(Path(sys.argv[4]))
-else:
-    _ids = long_tail_ids()
-for _id in _ids:
-    EXTRA.setdefault(_id, {"id": _id})
+use_id_cache = len(sys.argv) == 5 and sys.argv[3] == "--id-cache"
+if use_id_cache:
+    EXTRA.update(cached_long_tail_ids(Path(sys.argv[4])))
+
+
+@lru_cache(maxsize=1)
+def secondary_index():
+    return set(secondary_ids())
+
+
+@lru_cache(maxsize=1)
+def mathoverflow_index():
+    return set(mathoverflow_ids())
+
+
+def is_extra(problem):
+    if problem in EXTRA or use_id_cache:
+        return problem in EXTRA
+    # Every ID constructed by mathoverflow_ids starts with mo-. Check the
+    # other catalogs first because a proposal or secondary row can use any ID.
+    return problem in secondary_index() or (problem.startswith("mo-") and problem in mathoverflow_index())
+
+
 # Community proposals accepted by the vote (content/proposals/<id>.json on main) wait for a statement too.
 _proposals = _data_dir.parent / "content" / "proposals"
 if _proposals.is_dir():
     for _f in _proposals.glob("*.json"):
         if re.fullmatch(r"[a-z0-9][a-z0-9-]{4,70}", _f.stem):
-            EXTRA.setdefault(_f.stem, {"id": _f.stem})
+            EXTRA.add(_f.stem)
 
 STEP_RE = re.compile(r"^(.+)\.R(\d{1,2})\.H([1-4])$")
 
@@ -168,7 +223,7 @@ def describe_target(tid):
     if tid in PROBLEMS:
         p = PROBLEMS[tid]
         return {"kind": p["kind"], "import": p["module"], "statement": f"type_of% @{p['decl']}", "decl": p["decl"]}
-    if tid in EXTRA:
+    if is_extra(tid):
         # provable only once its statement is merged
         statement_file = f"statements/{tid}.lean"
         if not os.path.exists(statement_file):
@@ -200,14 +255,14 @@ if ms:
     pid = ms.group(1)
     ftype = "statement"
     target = {"kind": "statement", "import": "Mathlib", "statement": "", "decl": None}
-    if pid not in EXTRA:
+    if not is_extra(pid):
         errors.append(f"{pid} is not a problem waiting for a statement")
 elif mp:
     pid = mp.group(1)
     target = describe_target(pid)
-    ftype = "proof" if (pid in PROBLEMS or pid in EXTRA) else "step"
+    ftype = "proof" if (pid in PROBLEMS or is_extra(pid)) else "step"
     if target is None:
-        if pid in EXTRA:
+        if is_extra(pid):
             out["missingPrerequisite"] = f"statements/{pid}.lean"
             errors.append(f"{pid} has no Lean statement yet: send statements/{pid}.lean first (it must be reviewed and merged)")
         elif step := STEP_RE.fullmatch(pid):
@@ -366,9 +421,15 @@ elif ftype == "proof":
     theorem = "OMA." + ("disproof" if disproof else "solution")
 elif ftype == "step":
     st = re.escape(target["statement"])
-    if len(re.findall(r"\btheorem\s+OMA\.solution\s*:\s*" + st + r"\s*:=", code)) != 1 or len(re.findall(r"\bOMA\.solution\b", code)) != 1:
-        errors.append(f"must contain exactly one `theorem OMA.solution : {target['statement']} := ...`")
-    theorem = "OMA.solution"
+    proof = re.findall(r"\btheorem\s+OMA\.solution\s*:\s*" + st + r"\s*:=", code)
+    disproof = re.findall(r"\btheorem\s+OMA\.disproof\s*:\s*¬\s*\(\s*" + st + r"\s*\)\s*:=", code)
+    if len(proof) + len(disproof) != 1 or len(re.findall(r"\bOMA\.(solution|disproof)\b", code)) != 1:
+        errors.append(f"must contain exactly one `theorem OMA.solution : {target['statement']} := ...` "
+                      f"or `theorem OMA.disproof : ¬ ({target['statement']}) := ...`, and no other mention of them")
+    if disproof and not Path(__file__).with_name("step-disproofs-enabled").is_file():
+        errors.append("step disproof submissions are not enabled yet; file a false-step review report")
+    polarity = "disproof" if disproof else "proof"
+    theorem = "OMA." + ("disproof" if disproof else "solution")
 elif ftype == "statement":
     ns = f"OMA.{ssan(pid)}"
     if not re.search(r"^namespace\s+" + re.escape(ns) + r"\s*$", code, re.M) or not re.search(r"^end\s+" + re.escape(ns) + r"\s*$", code, re.M):
@@ -378,6 +439,9 @@ elif ftype == "statement":
         errors.append("must contain exactly one `theorem main : <the statement> := by sorry`")
     elif re.fullmatch(r"\s*(sorry|True|False)\s*", mains[0][0]):
         errors.append("the statement of main is a placeholder: state the actual problem")
+    elif trivially_true(mains[0][0]):
+        # 29 Nov: statements "∀ n, a n = a n" and "∀ k, P → P" were merged and then "solved" (oeis-a340726, oeis-a387383)
+        errors.append("the statement of main is trivially true (P → P, x = x): state the actual problem")
     if len(re.findall(r"\bsorry\b", code)) != 1:
         errors.append("exactly one sorry is allowed: the body of main (definitions must be complete)")
     if re.search(r"\b(theorem|lemma)\s+(?!main\b)\S+", code):
