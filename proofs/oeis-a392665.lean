@@ -7,7 +7,7 @@ private def rowNonneg (n : ℕ) := ∀ k, 1 ≤ k → k ≤ n → 0 ≤ T n k
 private theorem borders (n : ℕ) (hn : 0 < n) : T n 1 = 1 ∧ T n n = 1 := by
   cases n <;> simp_all [T]
 
-private theorem interior (n k : ℕ) (a : 1 < k) (b : k < n+1) :
+private theorem A392665.rowRecurrence (n k : ℕ) (a : 1 < k) (b : k < n+1) :
     T (n+1) k = (-4*((n : ℤ)+1)+4*k+1)*T n (k-1) + (-4*(k : ℤ)+5)*T n k := by
   simp [T, a, b, a.ne', b.ne]
   omega
@@ -18,15 +18,15 @@ private theorem edges (n : ℕ) (hn : 2 ≤ n) :
     T (n+1) n = 5-4*(n : ℤ)-3*T n (n-1) := by
   obtain ⟨left, right⟩ := borders n (by omega)
   constructor
-  · rw [interior n 2 (by decide) (by omega), show (2 : ℕ)-1 = 1 by decide, left]
+  · rw [A392665.rowRecurrence n 2 (by decide) (by omega), show (2 : ℕ)-1 = 1 by decide, left]
     ring
-  · rw [interior n n (by omega) (by omega), right]
+  · rw [A392665.rowRecurrence n n (by omega) (by omega), right]
     ring
 
 -- Composing the edge map twice gives 9 times the old edge plus 8n - 14.
 private theorem two_rows (n : ℕ) (hn : 2 ≤ n) (h : rowNonneg n) : rowNonneg (n+2) := by
   have middleNonpos (k : ℕ) (a : 1 < k) (b : k < n+1) : T (n+1) k ≤ 0 := by
-    rw [interior _ _ a b]
+    rw [A392665.rowRecurrence _ _ a b]
     exact add_nonpos (mul_nonpos_of_nonpos_of_nonneg (by omega) (h _ (by omega) (by omega)))
       (mul_nonpos_of_nonpos_of_nonneg (by omega) (h _ (by omega) (by omega)))
   obtain ⟨l, r⟩ := edges n hn
@@ -43,7 +43,7 @@ private theorem two_rows (n : ℕ) (hn : 2 ≤ n) (h : rowNonneg n) : rowNonneg 
   · rw [h4, r', r]
     have := h (n-1) (by omega) (by omega)
     omega
-  · rw [interior (n+1) k (by omega) (by omega)]
+  · rw [A392665.rowRecurrence (n+1) k (by omega) (by omega)]
     exact add_nonneg (mul_nonneg_of_nonpos_of_nonpos (by omega) (middleNonpos _ (by omega) (by omega)))
       (mul_nonneg_of_nonpos_of_nonpos (by omega) (middleNonpos _ (by omega) (by omega)))
 
