@@ -18,8 +18,7 @@ namespace OMA.S_mse_2861089
 def monochromatic {V : Type} (colour : V → V → Bool) (c : Bool) (s : Finset V) : Prop :=
   ∀ x ∈ s, ∀ y ∈ s, x ≠ y → colour x y = c
 
-theorem main {V : Type} [DecidableEq V] (colour : V → V → Bool)
-    (hsym : ∀ x y, colour x y = colour y x) :
+theorem main : ∀ {V : Type} [DecidableEq V] (colour : V → V → Bool) (hsym : ∀ x y, colour x y = colour y x),
     (∀ a b : ℕ, ∀ s : Finset V, (a+b).choose a ≤ s.card →
       (∃ t ⊆ s, a+1 ≤ t.card ∧ monochromatic colour true t) ∨
       (∃ t ⊆ s, b+1 ≤ t.card ∧ monochromatic colour false t)) ∧
