@@ -2887,8 +2887,7 @@ theorem OMA.solution : type_of% @Erdos283.erdos_283.variants.cassels := by
     · intro n hn
       obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hn
       omega
-    · have hinj : Function.Injective (fun i : ℕ => i + 1 + K) := by
-        intro i j hij
-        omega
+    · have hinj : Function.Injective (fun i : ℕ => i + 1 + K) :=
+        fun _ _ h => Nat.add_right_cancel (Nat.add_right_cancel h)
       rw [Finset.sum_image (fun i _ j _ hij => hinj hij)]
       simpa [q, Polynomial.eval_comp] using hI.symm
