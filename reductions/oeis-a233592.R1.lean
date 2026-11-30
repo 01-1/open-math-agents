@@ -12,7 +12,10 @@ The length-three trace rigidity and its application to all integer radicands
 follow in namespace SykoraFour. The length-four distinguished exclusion is
 a specialization of the signed norm in
 https://github.com/Mapika/open-math-agents/commit/d8051af6d0baba731df7a5b9d4bc417ee81e393f .
-H1 begins at word length five and H2 at word length four. Both remain open.
+H1 begins at word length five and H2 at word length four. The new terminal
+discriminant argument proves the complete two-index conclusion whenever
+(q+4)/gcd(q,4) is squarefree. Both arithmetic hypotheses apply only to
+terminal digits outside that family. Both remaining implications are open.
 
 Primary source: http://ebyte.it/stan/2013_BlazysExpansions.pdf .
 -/
@@ -821,6 +824,259 @@ theorem regular_four_impossible (w:ℕ→ℤ) (pos:∀ i,0<w i) (mono:Monotone w
   omega
 end SykoraFour
 
+namespace SykoraTerminal
+open OMA.S_oeis_a233592
+
+private theorem discriminant {k:ℕ} (hk:1≤k) (hs:¬IsSquare k) (i:ℕ) :
+    ∃ A B C J:ℤ, 0<A ∧ 0<C ∧
+      (A:ℝ)*(r k i)^2=(B:ℝ)*r k i+C ∧ B^2+4*A*C=4*(k:ℤ)*J^2 :=by
+  induction i with
+  | zero=>
+    exact ⟨1,0,k,1,by decide,by exact_mod_cast hk,by simp [r,Real.sq_sqrt (show 0≤(k:ℝ) by positivity)],by ring⟩
+  | succ i ih=>
+    obtain ⟨A,B,C,J,ap,cp,eqn,disc⟩:=ih
+    let x:=r k i
+    let w:=b k i
+    change (A:ℝ)*x^2=(B:ℝ)*x+C at eqn
+    have wr:0<w:=Sykora.digit_pos hk hs _
+    have wp:0<(w:ℝ):=by exact_mod_cast wr
+    have ar:0<(A:ℝ):=by exact_mod_cast ap
+    have cr:0<(C:ℝ):=by exact_mod_cast cp
+    have xp:0<x:=lt_of_lt_of_le zero_lt_one (Sykora.orbit hk hs i).2
+    have lo:0<x-w:=sub_pos.mpr (lt_of_le_of_ne (Int.floor_le x) ((Sykora.orbit hk hs i).1.ne_int w).symm)
+    have xb:0<(A:ℝ)*x-B:=by
+      apply (mul_pos_iff_of_pos_left xp).mp
+      nlinarith
+    have aa:0<(B:ℝ)*w+C-A*w^2:=by
+      nlinarith [mul_pos lo (show 0<(A:ℝ)*x-B+A*w by positivity)]
+    refine ⟨B*w+C-A*w^2,w*(2*A*w-B),A*w^2,J*w,by exact_mod_cast aa,by positivity,?_,?_⟩
+    · change ((B*w+C-A*w^2:ℤ):ℝ)*((w:ℝ)/(x-w))^2=
+        ((w*(2*A*w-B):ℤ):ℝ)*((w:ℝ)/(x-w))+↑(A*w^2)
+      push_cast
+      field_simp [ne_of_gt lo]
+      linear_combination -eqn
+    · linear_combination w^2*disc
+
+theorem terminal_field {k n q:ℕ} (hk:1≤k) (hs:¬IsSquare k)
+    (digit:b k n=q) (per:∃ p > 0, ∀ j ≥ n,b k (j+p)=b k j) :
+    k < (q+1)^2 ∧ IsSquare (k*q*(q+4)) :=by
+  let x:=r k n
+  have hmon:=Sykora.digit_mono hk hs (Nat.zero_le n)
+  change b k 0 ≤ b k n at hmon
+  rw [digit] at hmon
+  have top:Real.sqrt (k:ℝ)<(q:ℝ)+1:=
+    lt_of_lt_of_le (Int.lt_floor_add_one _) (by
+      have h:(↑(b k 0):ℝ)≤(q:ℝ):=by exact_mod_cast hmon
+      change (↑(b k 0):ℝ)+1≤(q:ℝ)+1;linarith)
+  constructor
+  · have r0:=Real.sqrt_nonneg (k:ℝ)
+    have kk:=Real.sq_sqrt (show 0≤(k:ℝ) by positivity)
+    have eq:(k:ℝ)<((q:ℝ)+1)^2:=by nlinarith [sq_lt_sq' (by linarith : -((q:ℝ)+1)<Real.sqrt (k:ℝ)) top]
+    exact_mod_cast eq
+  obtain ⟨A,B,C,J,ap,_,ep,disc⟩:=discriminant hk hs n
+  change (A:ℝ)*x^2=(B:ℝ)*x+C at ep
+  have eqn:=Sykora.fixed_quad hk hs per
+  dsimp only at eqn
+  rw [digit] at eqn
+  push_cast at eqn
+  change 1*x^2+ -(q:ℝ)*x+ -(q:ℝ)=0 at eqn
+  have e:(↑(B-A*(q:ℤ)):ℝ)*x+↑(C-A*(q:ℤ))=0:=by
+    push_cast
+    linear_combination A*eqn-ep
+  have b0:B-A*(q:ℤ)=0:=by
+    by_contra ne
+    apply (Sykora.orbit hk hs n).1.ne_rat (-((C-A*(q:ℤ):ℤ):ℚ)/(B-A*(q:ℤ):ℤ))
+    push_cast
+    apply (eq_div_iff (by exact_mod_cast ne : (B:ℝ)-A*q≠0)).mpr
+    push_cast at e;linarith
+  have c0:C-A*(q:ℤ)=0:=by rw [b0] at e;simp only [Int.cast_zero,zero_mul,zero_add] at e;exact_mod_cast e
+  rw [sub_eq_zero.mp b0,sub_eq_zero.mp c0] at disc
+  apply Rat.isSquare_natCast_iff.mp
+  refine ⟨(2*(k:ℚ)*J)/A,?_⟩
+  have ar:(A:ℚ)≠0:=by exact_mod_cast ap.ne'
+  have dr: ((A:ℚ)*q)^2+4*A*(A*q)=4*(k:ℚ)*J^2:=by exact_mod_cast disc
+  push_cast
+  field_simp [ar]
+  linear_combination dr
+end SykoraTerminal
+
+
+namespace SykoraTerminal
+open OMA.S_oeis_a233592
+
+/-- An integer square kq/(q+4) is incompatible with any irregular ending,
+for either parity and without a bound on the preperiod. -/
+theorem square_ratio {k n q M:ℕ} (hk:1≤k) (hs:¬IsSquare k)
+    (digit:b k n=q) (per:∃ p > 0, ∀ j ≥ n,b k (j+p)=b k j)
+    (ratio:k*q=M^2*(q+4)) :
+    ∃ j:ℕ,q=2*j ∧ b k 0=M ∧ b k 1=j ∧ ∀ t≥2,b k t=q :=by
+  have qp:0<q:=by have v:=Sykora.digit_pos hk hs n;rw [digit] at v;exact_mod_cast v
+  have mp:0<M:=by
+    by_contra! e
+    have e':M=0:=by omega
+    rw [e'] at ratio
+    simp [Nat.ne_of_gt qp,show k≠0 by omega] at ratio
+  have upper: k<(q+1)^2:=(SykoraTerminal.terminal_field hk hs digit per).1
+  have Mq:M<q:=by
+    by_contra! ge
+    have z:q^2≤M^2:=Nat.pow_le_pow_left ge _
+    nlinarith [Nat.mul_le_mul_right (q+4) z,Nat.mul_lt_mul_of_pos_right upper qp]
+  have bound (i:ℕ):b k i≤q:=by
+    obtain ⟨p,hp,H⟩:=per
+    have stable (t:ℕ):b k (n+t*p)=q:=by
+      induction t with
+      | zero=>simpa using digit
+      | succ t ih=>rw [Nat.succ_mul,←Nat.add_assoc,H _ (by omega),ih]
+    exact (Sykora.digit_mono hk hs (by nlinarith : i≤n+i*p)).trans (le_of_eq (stable i))
+  let z:=r k 0
+  have zpos:0<z:=lt_of_lt_of_le zero_lt_one (Sykora.orbit hk hs 0).2
+  have zs:z^2=(k:ℝ):=Real.sq_sqrt (by positivity)
+  have qr:0<(q:ℝ):=by exact_mod_cast qp
+  have mr:0<(M:ℝ):=by exact_mod_cast mp
+  have rat:(k:ℝ)*q=(M:ℝ)^2*(q+4):=by exact_mod_cast ratio
+  have sq:(z^2-(M:ℝ)^2)*q=4*M^2:=by rw [zs];linear_combination rat
+  have low:(M:ℝ)<z:=by
+    by_contra! he
+    nlinarith [mul_nonpos_of_nonpos_of_nonneg
+      (show z^2-(M:ℝ)^2≤0 by nlinarith [sq_le_sq' (by linarith : -(M:ℝ)≤z) he]) qr.le]
+  have near:(q:ℝ)*(z-M)<2*M:=by
+    apply (mul_lt_mul_iff_right₀ (show 0<z+(M:ℝ) by linarith)).mp
+    nlinarith [mul_pos mr (sub_pos.mpr low)]
+  have small:2*M≤q:=by
+    by_contra! large
+    have gap: q*(M+1)^2<k*q := by nlinarith [Nat.mul_le_mul_left (2*M) large]
+    have above:M+1<z:=by
+      have gg:(M+1)^2<k:=(Nat.mul_lt_mul_right qp).mp (by simpa [Nat.mul_comm] using gap)
+      have gg':((M:ℝ)+1)^2<k:=by exact_mod_cast gg
+      nlinarith [sq_nonneg (z-((M:ℝ)+1))]
+    have less:z<(M:ℝ)+2:=by
+      by_contra! h
+      nlinarith [mul_nonneg qr.le (show 0≤z-M-2 by linarith),show (M:ℝ)<q by exact_mod_cast Mq]
+    have floor:b k 0=M+1:=by
+      apply Int.floor_eq_iff.mpr
+      push_cast
+      change (M:ℝ)+1≤z ∧ z<(M:ℝ)+1+1
+      exact ⟨above.le,by linarith⟩
+    have bx:=bound 1
+    have bx':r k 1 < (q:ℝ)+1:=lt_of_lt_of_le (Int.lt_floor_add_one _) (by
+      change (b k 1:ℝ)+1≤(q:ℝ)+1
+      have e:(b k 1:ℝ)≤q:=by exact_mod_cast bx
+      linarith)
+    change (↑(b k 0):ℝ)/(z-b k 0)<(q:ℝ)+1 at bx'
+    rw [floor] at bx'
+    push_cast at bx'
+    have bxx:=(div_lt_iff₀ (show 0<z-((M:ℝ)+1) by linarith)).mp bx'
+    nlinarith [show (M:ℝ)<q by exact_mod_cast Mq]
+  have z1:z<(M:ℝ)+1:=by
+    by_contra! hn
+    nlinarith [mul_nonneg qr.le (show 0≤z-M-1 by linarith),show 2*(M:ℝ)≤q by exact_mod_cast small]
+  have f0:b k 0=M:=by
+    apply Int.floor_eq_iff.mpr
+    exact ⟨by exact_mod_cast low.le,by exact_mod_cast z1⟩
+  let x:=r k 1
+  have fx:x=(M:ℝ)/(z-M):=by
+    change (↑(b k 0):ℝ)/(z-b k 0)=_
+    rw [f0];norm_cast
+  have xx:4*x^2=2*(q:ℝ)*x+q:=by
+    rw [fx]
+    field_simp [ne_of_gt (sub_pos.mpr low)]
+    linear_combination -sq
+  have px:0<x:=lt_of_lt_of_le zero_lt_one (Sykora.orbit hk hs 1).2
+  have odd_false:¬Odd q:=by
+    rintro ⟨w,hw⟩
+    have qw:(q:ℝ)=2*w+1:=by exact_mod_cast hw
+    have wp:0<w:=by omega
+    have wr:0<(w:ℝ):=by exact_mod_cast wp
+    have rel:(x-w)*(4*x+2)=4*x+1:=by rw [qw] at xx;linear_combination xx
+    have del:0<x-(w:ℝ):=by
+      apply (mul_pos_iff_of_pos_right (show 0<4*x+2 by linarith)).mp
+      rw [rel];linarith
+    have du:x<(w:ℝ)+1:=by
+      by_contra! hn
+      nlinarith [mul_nonneg (show 0≤x-w-1 by linarith) (show 0≤4*x+2 by linarith)]
+    have digit1:b k 1=w:=Int.floor_eq_iff.mpr ⟨by exact_mod_cast (show (w:ℝ)≤x by linarith),by exact_mod_cast du⟩
+    let y:=r k 2
+    have yy:y=(w:ℝ)+w/(4*x+1):=by
+      change (↑(b k 1):ℝ)/(x-b k 1)=_
+      rw [digit1];push_cast;field_simp [ne_of_gt del,ne_of_gt (show 0<4*x+1 by linarith)]
+      linear_combination -rel
+    have part:0<(w:ℝ)/(4*x+1):=by positivity
+    have su:(w:ℝ)/(4*x+1)<1:=(div_lt_one (by linarith)).mpr (by linarith)
+    have digit2:b k 2=w:=by
+      apply Int.floor_eq_iff.mpr
+      change _≤y ∧ y<_
+      rw [yy];push_cast;constructor <;> linarith
+    have third:r k 3=4*x+1:=by
+      change (↑(b k 2):ℝ)/(y-b k 2)=_
+      rw [digit2,yy];push_cast;field_simp;ring
+    have s3: q < b k 3 := by
+      apply Int.add_one_le_iff.mp
+      apply Int.le_floor.mpr
+      rw [third];push_cast
+      have one:(1:ℝ)≤w:=by exact_mod_cast wp
+      linarith
+    exact (not_lt_of_ge (bound 3)) s3
+  obtain ⟨j,jj⟩:=Nat.not_odd_iff_even.mp odd_false
+  have qj:q=2*j:=by omega
+  let d:=k-M^2
+  have g:M^2<k:=by
+    have h: (M^2:ℝ)<k:=by nlinarith [mul_pos (sub_pos.mpr low) (show 0<z+(M:ℝ) by linarith)]
+    exact_mod_cast h
+  have kk:k=M^2+d:=by dsimp [d];omega
+  have dpos:0<d:=by dsimp [d];omega
+  have cap:d≤2*M:=by
+    have e:(k:ℝ)<((M:ℝ)+1)^2:=by nlinarith [sq_lt_sq' (by linarith : -((M:ℝ)+1)<z) z1]
+    have e':k<(M+1)^2:=by exact_mod_cast e
+    nlinarith
+  have dj:d*j=2*M^2:=by
+    rw [qj,kk] at ratio
+    nlinarith
+  obtain ⟨h0,h1,tail⟩:=Sykora.explicit_two dpos cap dj
+  rw [←kk] at h0 h1 tail
+  exact ⟨j,qj,h0,h1,fun t ht=>qj ▸ tail t ht⟩
+end SykoraTerminal
+namespace SykoraTerminal
+open OMA.S_oeis_a233592
+
+/-- Squarefreeness is needed only after canceling the common divisor of
+the terminal digit q and q+4. -/
+theorem reduced_squarefree_terminal {k n q:ℕ} (hk:1≤k) (hs:¬IsSquare k)
+    (digit:b k n=q) (per:∃ p > 0, ∀ j ≥ n,b k (j+p)=b k j)
+    (hf:Squarefree ((q+4)/Nat.gcd q 4)) :
+    ∃ M j:ℕ,q=2*j ∧ b k 0=M ∧ b k 1=j ∧ ∀ t≥2,b k t=q :=by
+  let g:=Nat.gcd q 4
+  let e:=q/g
+  let d:=(q+4)/g
+  have dg:g∣q:=Nat.gcd_dvd_left q 4
+  have dg':g∣q+4:=dvd_add dg (Nat.gcd_dvd_right q 4)
+  have hq:g*e=q:=Nat.mul_div_cancel' dg
+  have hd:g*d=q+4:=Nat.mul_div_cancel' dg'
+  have gp:0<g:=Nat.gcd_pos_of_pos_right q (by decide)
+  have dp:0<d:=by
+    apply Nat.pos_of_ne_zero
+    intro hd0
+    rw [hd0,mul_zero] at hd
+    omega
+  obtain ⟨W,eqn⟩:=(SykoraTerminal.terminal_field hk hs digit per).2
+  have eq':g^2*(k*e*d)=W*W:=by rw [←eqn,←hd,←hq];ring
+  have sq:IsSquare (k*e*d):=by
+    apply Rat.isSquare_natCast_iff.mp
+    refine ⟨(W:ℚ)/g,?_⟩
+    push_cast
+    have nz:(g:ℚ)≠0:=by exact_mod_cast gp.ne'
+    field_simp [nz]
+    exact_mod_cast (by linear_combination eq' : k*e*d*g^2=W^2)
+  obtain ⟨s,ss⟩:=sq
+  have div:d∣s:=(hf.dvd_pow_iff_dvd (n:=2) (by decide)).mp ⟨k*e,by rw [pow_two,←ss];ring⟩
+  obtain ⟨M,hm⟩:=div
+  rw [hm] at ss
+  have m:k*e=M^2*d:=Nat.eq_of_mul_eq_mul_right dp (by linear_combination ss)
+  obtain ⟨j,jq,j0,j1,tail⟩:=square_ratio hk hs digit per (M:=M) (by
+    rw [←hd,←hq]
+    linear_combination g*m)
+  exact ⟨M,j,jq,j0,j1,tail⟩
+end SykoraTerminal
+
 namespace OMA.R_oeis_a233592_R1
 open Sykora OMA.S_oeis_a233592
 
@@ -840,7 +1096,7 @@ def H1 : Prop := ∀ (m d n : ℕ) (w A B C D : ℕ → ℤ), 0 < d → d ≤ 2*
   let q := (H*t)/(E+δ)
   δ ∣ G → E+δ ∣ H*t → w (n-1) ≤ t → t < q →
   ((m^2+d:ℕ):ℤ)*C n*(C n*t+2*D n) = A n*(A n*t+2*B n) →
-  d ∣ 2*m^2
+  ¬ Squarefree ((q.toNat+4)/Nat.gcd q.toNat 4) → d ∣ 2*m^2
 
 /-- For all other endings the possible positive W form a finite divisor list
 depending only on the prescribed word, before any final digit is chosen. -/
@@ -858,7 +1114,7 @@ def H2 : Prop := ∀ (m d n : ℕ) (w A B C D : ℕ → ℤ), 0 < d → d ≤ 2*
   let q := (H*t^2)/W
   δ*t ≠ G → W ∣ H*t^2 → w (n-1) ≤ t → t < q →
   ((m^2+d:ℕ):ℤ)*C n*(C n*t+2*D n) = A n*(A n*t+2*B n) →
-  d ∣ 2*m^2
+  ¬ Squarefree ((q.toNat+4)/Nat.gcd q.toNat 4) → d ∣ 2*m^2
 
 theorem main : H1 → H2 → type_of% @OMA.S_oeis_a233592.main := by
   classical
@@ -888,6 +1144,11 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a233592.main := by
     (fun i M => (M.1*w i+M.2.1, M.1*w i, M.2.2.1*w i+M.2.2.2, M.2.2.1*w i))) (b k) n
   let t := b k n
   let q := b k (n+1)
+  have qpos:0<q:=digit_pos hk hs _
+  have qq:(q.toNat:ℤ)=q:=Int.toNat_of_nonneg qpos.le
+  by_cases easy:Squarefree ((q.toNat+4)/Nat.gcd q.toNat 4)
+  · obtain ⟨_,_,_,_,_,tail⟩:=SykoraTerminal.reduced_squarefree_terminal hk hs (n:=n+1) (q:=q.toNat) qq.symm pn easy
+    exact ⟨1,by decide,fun j hj=>(tail _ (by omega)).trans (tail _ hj).symm⟩
   have mon := digit_mono hk hs
   have tq : t<q := by
     have le : t ≤ q := mon (Nat.le_succ n)
@@ -939,11 +1200,11 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a233592.main := by
     have R:=regular m d n (b k) A' B' C' D' dh du n5 word.1 word.2 init update
     change (|M.1*M.2.2.2-M.2.1*M.2.2.1|)∣(2*M.2.1*M.2.2.2) → (M.1*M.2.2.2+M.2.1*M.2.2.1)+(|M.1*M.2.2.2-M.2.1*M.2.2.1|)∣(2*M.1*M.2.2.1)*((2*M.2.1*M.2.2.2)/(|M.1*M.2.2.2-M.2.1*M.2.2.1|)) → b k (n-1) ≤ (2*M.2.1*M.2.2.2)/(|M.1*M.2.2.2-M.2.1*M.2.2.1|) →
       (2*M.2.1*M.2.2.2)/(|M.1*M.2.2.2-M.2.1*M.2.2.1|) < (2*M.1*M.2.2.1)*((2*M.2.1*M.2.2.2)/(|M.1*M.2.2.2-M.2.1*M.2.2.1|))/((M.1*M.2.2.2+M.2.1*M.2.2.1)+(|M.1*M.2.2.2-M.2.1*M.2.2.1|)) →
-      ((m^2+d:ℕ):ℤ)*M.2.2.1*(M.2.2.1*((2*M.2.1*M.2.2.2)/(|M.1*M.2.2.2-M.2.1*M.2.2.1|))+2*M.2.2.2) = M.1*(M.1*((2*M.2.1*M.2.2.2)/(|M.1*M.2.2.2-M.2.1*M.2.2.1|))+2*M.2.1) → d ∣ 2*m^2 at R
+      ((m^2+d:ℕ):ℤ)*M.2.2.1*(M.2.2.1*((2*M.2.1*M.2.2.2)/(|M.1*M.2.2.2-M.2.1*M.2.2.1|))+2*M.2.2.2) = M.1*(M.1*((2*M.2.1*M.2.2.2)/(|M.1*M.2.2.2-M.2.1*M.2.2.1|))+2*M.2.1) → _ at R
     dsimp only [M,t,q] at tval qval
-    dsimp only [M,t,q] at R
+    dsimp only [A',B',C',D',M,t,q] at R
     simp only [tval,qval] at R
-    exact R ⟨t,spec.symm⟩ ⟨q,by linarith only [eq,mul_comm q ((M.1*M.2.2.2+M.2.1*M.2.2.1)+(|M.1*M.2.2.2-M.2.1*M.2.2.1|))]⟩ last tq (by rw [kv];exact rad)
+    exact R ⟨t,spec.symm⟩ ⟨q,by linarith only [eq,mul_comm q ((M.1*M.2.2.2+M.2.1*M.2.2.1)+(|M.1*M.2.2.2-M.2.1*M.2.2.1|))]⟩ last tq (by rw [kv];exact rad) easy
   · let W:=(M.1*M.2.2.2+M.2.1*M.2.2.1)*t+(2*M.2.1*M.2.2.2)
     have wp : 0<W := add_pos (mul_pos epos tpos) gpos
     have tval : (W-(2*M.2.1*M.2.2.2))/(M.1*M.2.2.2+M.2.1*M.2.2.1)=t := by simp [W,Int.mul_ediv_cancel_left _ (ne_of_gt epos)]
@@ -951,9 +1212,9 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a233592.main := by
     have R:=other m d n (b k) A' B' C' D' dh du n4 word.1 word.2 init update W wp (divisor_sieve tel) (show (M.1*M.2.2.2+M.2.1*M.2.2.1) ∣ W-(2*M.2.1*M.2.2.2) from ⟨t,by dsimp [W];ring⟩)
     change (|M.1*M.2.2.2-M.2.1*M.2.2.1|)*((W-(2*M.2.1*M.2.2.2))/(M.1*M.2.2.2+M.2.1*M.2.2.1)) ≠ (2*M.2.1*M.2.2.2) → W ∣ (2*M.1*M.2.2.1)*((W-(2*M.2.1*M.2.2.2))/(M.1*M.2.2.2+M.2.1*M.2.2.1))^2 →
       b k (n-1) ≤ (W-(2*M.2.1*M.2.2.2))/(M.1*M.2.2.2+M.2.1*M.2.2.1) → (W-(2*M.2.1*M.2.2.2))/(M.1*M.2.2.2+M.2.1*M.2.2.1) < (2*M.1*M.2.2.1)*((W-(2*M.2.1*M.2.2.2))/(M.1*M.2.2.2+M.2.1*M.2.2.1))^2/W →
-      ((m^2+d:ℕ):ℤ)*M.2.2.1*(M.2.2.1*((W-(2*M.2.1*M.2.2.2))/(M.1*M.2.2.2+M.2.1*M.2.2.1))+2*M.2.2.2) = M.1*(M.1*((W-(2*M.2.1*M.2.2.2))/(M.1*M.2.2.2+M.2.1*M.2.2.1))+2*M.2.1) → d ∣ 2*m^2 at R
+      ((m^2+d:ℕ):ℤ)*M.2.2.1*(M.2.2.1*((W-(2*M.2.1*M.2.2.2))/(M.1*M.2.2.2+M.2.1*M.2.2.1))+2*M.2.2.2) = M.1*(M.1*((W-(2*M.2.1*M.2.2.2))/(M.1*M.2.2.2+M.2.1*M.2.2.1))+2*M.2.1) → _ at R
     dsimp only [W,M,t,q] at tval qval
-    dsimp only [W,M,t,q] at R
+    dsimp only [A',B',C',D',W,M,t,q] at R
     simp only [tval,qval] at R
-    exact R spec ⟨q,by rw [←tel];ring⟩ last tq (by rw [kv];exact rad)
+    exact R spec ⟨q,by rw [←tel];ring⟩ last tq (by rw [kv];exact rad) easy
 end OMA.R_oeis_a233592_R1
