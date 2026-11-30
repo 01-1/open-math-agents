@@ -11,7 +11,7 @@ Algebra & Number Theory 9 (2015) (`arXiv:1503.05121`), we reduce it to:
 
 1. (`H1`) **Theorem A.1 of MRT** (the Matomäki–Radziwiłł theorem for non-pretentious completely
    multiplicative functions, completely multiplicative case, integral form): the mean square of short
-   sums `(1/h) ∑_{x < n ≤ x+h} f(n)` over `x ∈ [X, 2X]` is `≪ exp(-M) M + (log log h / log h)² + (log X)^(-1/50)`
+   sums `(1/h) ∑_{x < n ≤ x+h} f(n)` over `x ∈ [X, 2X]`, for `10 ≤ h ≤ exp(√(log X))`, is `≪ exp(-M) M + (log log h / log h)² + (log X)^(-1/50)`
    when `∑_{p ≤ X} (1 - Re(f(p) p^(-it)))/p ≥ M` for all `|t| ≤ X`.
 2. (`H2`) **Minor arcs** (Section 3 of MRT): with `W = (log H)^(3/2)`, if `α` is within `W/(qH)` of a
    reduced fraction `a/q` with `W < q ≤ H/W`, the short exponential sums are `o(H)` on average over
@@ -518,8 +518,23 @@ lemma per_n_bound (g : ℕ → ℂ) (hmul : ∀ m n, g (m * n) = g m * g n) (hb 
   rw [hshift]
   exact residue_decomp g hmul hb ψ q hq hper hψ1 (n + k * L) (n + k * L + L)
 
+lemma exp_sqrt_log_mono (a b : ℝ) (ha : 1 ≤ a) (hab : a ≤ b) :
+    Real.exp (Real.sqrt (Real.log a)) ≤ Real.exp (Real.sqrt (Real.log b)) :=
+  Real.exp_le_exp.2 (Real.sqrt_le_sqrt (Real.log_le_log (by linarith) hab))
+
+lemma H_le_exp_sqrt_log (H Z : ℝ) (hH : 1 ≤ H) (hZ : Real.exp (Real.log H ^ 2) ≤ Z) :
+    H ≤ Real.exp (Real.sqrt (Real.log Z)) := by
+  have hl : 0 ≤ Real.log H := Real.log_nonneg hH
+  have hZ0 : 0 < Z := lt_of_lt_of_le (Real.exp_pos _) hZ
+  have h1 : Real.log H ^ 2 ≤ Real.log Z := by
+    rw [← Real.log_exp (Real.log H ^ 2)]; exact Real.log_le_log (Real.exp_pos _) hZ
+  have h2 : Real.log H ≤ Real.sqrt (Real.log Z) := by
+    rw [← Real.sqrt_sq hl]; exact Real.sqrt_le_sqrt h1
+  calc H = Real.exp (Real.log H) := (Real.exp_log (by linarith)).symm
+    _ ≤ _ := Real.exp_le_exp.2 h2
+
 lemma H1_block (C X₀ : ℝ)
-    (hH1 : ∀ X h : ℝ, X₀ ≤ X → 10 ≤ h → h ≤ X →
+    (hH1 : ∀ X h : ℝ, X₀ ≤ X → 10 ≤ h → h ≤ Real.exp (Real.sqrt (Real.log X)) →
       ∀ f : ℕ → ℂ, f 1 = 1 → (∀ m n : ℕ, f (m * n) = f m * f n) → (∀ n : ℕ, ‖f n‖ ≤ 1) →
       ∀ M : ℝ, 1 ≤ M →
       (∀ t : ℝ, |t| ≤ X → M ≤ ∑ p ∈ (Finset.Icc 1 ⌊X⌋₊).filter Nat.Prime,
@@ -528,17 +543,18 @@ lemma H1_block (C X₀ : ℝ)
         C * (Real.exp (-M) * M + Real.log (Real.log h) ^ 2 / Real.log h ^ 2 +
           1 / Real.log X ^ (1 / 50 : ℝ)))
     (f : ℕ → ℂ) (hf1 : f 1 = 1) (hfm : ∀ m n : ℕ, f (m * n) = f m * f n) (hfb : ∀ n : ℕ, ‖f n‖ ≤ 1)
-    (Z h : ℕ) (hX₀ : X₀ ≤ Z) (h10 : 10 ≤ h) (hhZ : h ≤ Z) (M : ℝ) (hM1 : 1 ≤ M)
+    (Z h : ℕ) (hX₀ : X₀ ≤ Z) (h10 : 10 ≤ h) (hZ10 : 10 ≤ Z)
+    (hhZ : (h : ℝ) ≤ Real.exp (Real.sqrt (Real.log Z))) (M : ℝ) (hM1 : 1 ≤ M)
     (hM : ∀ t : ℝ, |t| ≤ Z → M ≤ ∑ p ∈ (Finset.Icc 1 Z).filter Nat.Prime,
           (1 - (f p * Complex.exp (-Complex.I * t * Real.log (p : ℝ))).re) / (p : ℝ)) :
     ∑ u ∈ Ico Z (2 * Z), ‖∑ n ∈ Ioc u (u + h), f n‖ ^ 2 ≤
       (h : ℝ) ^ 2 * Z * (C * (Real.exp (-M) * M + Real.log (Real.log h) ^ 2 / Real.log h ^ 2 +
           1 / Real.log Z ^ (1 / 50 : ℝ))) := by
   have hZpos : (0 : ℝ) < Z := by
-    have : (10 : ℝ) ≤ Z := by exact_mod_cast h10.trans hhZ
+    have : (10 : ℝ) ≤ Z := by exact_mod_cast hZ10
     linarith
   have hhpos : (0 : ℝ) < h := by exact_mod_cast (by omega : 0 < h)
-  have key := hH1 Z h hX₀ (by exact_mod_cast h10) (by exact_mod_cast hhZ) f hf1 hfm hfb M hM1
+  have key := hH1 Z h hX₀ (by exact_mod_cast h10) hhZ f hf1 hfm hfb M hM1
     (by simpa [Nat.floor_natCast] using hM)
   rw [int_to_sum] at key
   have e : ∀ u, ‖(1 / ((h : ℝ) : ℂ)) * ∑ n ∈ Ioc u (u + h), f n‖ ^ 2 =
@@ -574,7 +590,7 @@ lemma card_chars_le (q₀ : ℕ) [NeZero q₀] :
   exact_mod_cast Nat.totient_le q₀
 
 lemma avg_kd (C X₀ : ℝ)
-    (hH1 : ∀ X h : ℝ, X₀ ≤ X → 10 ≤ h → h ≤ X →
+    (hH1 : ∀ X h : ℝ, X₀ ≤ X → 10 ≤ h → h ≤ Real.exp (Real.sqrt (Real.log X)) →
       ∀ f : ℕ → ℂ, f 1 = 1 → (∀ m n : ℕ, f (m * n) = f m * f n) → (∀ n : ℕ, ‖f n‖ ≤ 1) →
       ∀ M : ℝ, 1 ≤ M →
       (∀ t : ℝ, |t| ≤ X → M ≤ ∑ p ∈ (Finset.Icc 1 ⌊X⌋₊).filter Nat.Prime,
@@ -585,7 +601,8 @@ lemma avg_kd (C X₀ : ℝ)
     (g : ℕ → ℂ) (hg1 : g 1 = 1) (hmul : ∀ m n : ℕ, g (m * n) = g m * g n) (hb : ∀ n : ℕ, ‖g n‖ ≤ 1)
     (q₀ : ℕ) [NeZero q₀] (d L c Y Z : ℕ) (hd : 0 < d)
     (hmap : ∀ n ∈ Ico Y (2 * Y), (n + c) / d ∈ Ico Z (2 * (2 * Z)))
-    (hdZ : d * Z ≤ Y) (hX₀ : X₀ ≤ Z) (h10 : 10 ≤ L / d) (hhZ : L / d ≤ Z)
+    (hdZ : d * Z ≤ Y) (hX₀ : X₀ ≤ Z) (h10 : 10 ≤ L / d) (hZ10 : 10 ≤ Z)
+    (hhZ : ((L / d : ℕ) : ℝ) ≤ Real.exp (Real.sqrt (Real.log Z)))
     (M : ℝ) (hM1 : 1 ≤ M) (E : ℝ)
     (hM : ∀ χ : DirichletCharacter ℂ q₀, ∀ Z' : ℕ, (Z' = Z ∨ Z' = 2 * Z) → ∀ t : ℝ, |t| ≤ Z' →
       M ≤ ∑ p ∈ (Finset.Icc 1 Z').filter Nat.Prime,
@@ -617,14 +634,14 @@ lemma avg_kd (C X₀ : ℝ)
           · exact hb n
           · exact DirichletCharacter.norm_le_one χ _
       _ = 1 := one_mul _
-  have hZ10 : 10 ≤ Z := h10.trans hhZ
   -- H1 on [Z, 2Z) and [2Z, 4Z)
   have hblock : ∀ χ : DirichletCharacter ℂ q₀, ∀ Z' : ℕ, (Z' = Z ∨ Z' = 2 * Z) →
       ∑ u ∈ Ico Z' (2 * Z'), F χ u ≤ (h : ℝ) ^ 2 * Z' * E := by
     intro χ Z' hZ'
     have hZZ' : Z ≤ Z' := by rcases hZ' with rfl | rfl <;> omega
     have hZZ'r : (Z : ℝ) ≤ Z' := by exact_mod_cast hZZ'
-    have := H1_block C X₀ hH1 _ (hf1 χ) (hfm χ) (hfb χ) Z' h (hX₀.trans hZZ'r) h10 (hhZ.trans hZZ')
+    have := H1_block C X₀ hH1 _ (hf1 χ) (hfm χ) (hfb χ) Z' h (hX₀.trans hZZ'r) h10 (by omega)
+      (hhZ.trans (exp_sqrt_log_mono _ _ (by exact_mod_cast (show 1 ≤ Z by omega)) hZZ'r))
       M hM1 (fun t ht => by simpa [mul_assoc] using hM χ Z' hZ' t ht)
     refine this.trans ?_
     gcongr
@@ -1006,7 +1023,7 @@ lemma choose_M (η : ℝ) (hη : 0 < η) :
   linarith
 
 lemma major_arc' (C X₀ : ℝ) (hC : 0 < C)
-    (hH1 : ∀ X h : ℝ, X₀ ≤ X → 10 ≤ h → h ≤ X →
+    (hH1 : ∀ X h : ℝ, X₀ ≤ X → 10 ≤ h → h ≤ Real.exp (Real.sqrt (Real.log X)) →
       ∀ f : ℕ → ℂ, f 1 = 1 → (∀ m n : ℕ, f (m * n) = f m * f n) → (∀ n : ℕ, ‖f n‖ ≤ 1) →
       ∀ M : ℝ, 1 ≤ M →
       (∀ t : ℝ, |t| ≤ X → M ≤ ∑ p ∈ (Finset.Icc 1 ⌊X⌋₊).filter Nat.Prime,
@@ -1043,8 +1060,8 @@ lemma major_arc' (C X₀ : ℝ) (hC : 0 < C)
   have hη0 : 0 < η := by positivity
   obtain ⟨hM1, hMη⟩ := choose_M η hη0
   set M₀ := max 1 (2 * Real.log (2 / η)) with hM₀
-  set T := max (max X₀ (H : ℝ)) (Real.exp ((1 / η) ^ 50)) with hT
-  have hTH : (H : ℝ) ≤ T := le_trans (le_max_right _ _) (le_max_left _ _)
+  set T := max (max (max X₀ (H : ℝ)) (Real.exp ((1 / η) ^ 50))) (Real.exp (Real.log H ^ 2)) with hT
+  have hTH : (H : ℝ) ≤ T := le_trans (le_max_right _ _) (le_trans (le_max_left _ _) (le_max_left _ _))
   have hH0 : (0 : ℝ) ≤ H := Nat.cast_nonneg H
   refine ⟨M₀, ⌈W * (T + 1) + 2 * H + 4 * W + 1⌉₊, hM1, ?_⟩
   intro Y hY g hg1 hmul hb hchar α a q hq1 hqW hα
@@ -1077,16 +1094,22 @@ lemma major_arc' (C X₀ : ℝ) (hC : 0 < C)
       rw [le_div_iff₀ hW0]
       linarith [mul_comm (T + 1) W]
     have hZT : T ≤ Z := by linarith
-    have hX₀Z : X₀ ≤ Z := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hZT
+    have hX₀Z : X₀ ≤ Z := le_trans (le_trans (le_max_left _ _) (le_trans (le_max_left _ _) (le_max_left _ _))) hZT
     have hHZ : (H : ℝ) ≤ Z := le_trans hTH hZT
-    have hexpZ : Real.exp ((1 / η) ^ 50) ≤ Z := le_trans (le_max_right _ _) hZT
+    have hexpZ : Real.exp ((1 / η) ^ 50) ≤ Z := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hZT
+    have hexpH : Real.exp (Real.log H ^ 2) ≤ Z := le_trans (le_max_right _ _) hZT
     obtain ⟨h6a, h6b⟩ := A6 d hd1 hdW
     have h10 : 10 ≤ L / d := by
       have : (10 : ℝ) ≤ ((L / d : ℕ) : ℝ) := le_trans A2 h6a
       exact_mod_cast this
-    have hhZ : L / d ≤ Z := by
-      have : ((L / d : ℕ) : ℝ) ≤ Z := le_trans h6b hHZ
-      exact_mod_cast this
+    have h100 : (10 : ℝ) ≤ H := by
+      have h1 := Real.mul_self_sqrt (Nat.cast_nonneg H : (0 : ℝ) ≤ H)
+      have h2 : 10 * 1 ≤ Real.sqrt (H : ℝ) * Real.sqrt (H : ℝ) :=
+        mul_le_mul A2 (by linarith) (by norm_num) (by linarith)
+      linarith
+    have hZ10 : 10 ≤ Z := by exact_mod_cast h100.trans hHZ
+    have hhZ : ((L / d : ℕ) : ℝ) ≤ Real.exp (Real.sqrt (Real.log Z)) :=
+      le_trans h6b (H_le_exp_sqrt_log H Z (by linarith) hexpH)
     have hkL : k * L + L ≤ H := by
       have hk' : k + 1 ≤ K := Finset.mem_range.1 hk
       calc k * L + L = (k + 1) * L := by ring
@@ -1148,7 +1171,7 @@ lemma major_arc' (C X₀ : ℝ) (hC : 0 < C)
       have : Real.exp (-M₀) * M₀ + Real.log (Real.log ((L / d : ℕ) : ℝ)) ^ 2 /
           Real.log ((L / d : ℕ) : ℝ) ^ 2 + 1 / Real.log Z' ^ (1 / 50 : ℝ) ≤ 3 * η := by linarith
       exact mul_le_mul_of_nonneg_left this hC.le
-    have hav := avg_kd C X₀ hH1 g hg1 hmul hb (q / d) d L (k * L) Y Z hd1 hmap hdZ hX₀Z h10 hhZ
+    have hav := avg_kd C X₀ hH1 g hg1 hmul hb (q / d) d L (k * L) Y Z hd1 hmap hdZ hX₀Z h10 hZ10 hhZ
       M₀ hM1 E hM hEb
     refine hav.trans ?_
     have hs1 : Real.sqrt (6 * ((q / d : ℕ) : ℝ) * E) ≤ Real.sqrt (18 * W * C * η) := by
@@ -1260,7 +1283,7 @@ open Filter Complex
 
 /-- Matomäki–Radziwiłł–Tao, Theorem A.1. -/
 def H1 : Prop :=
-  ∃ C : ℝ, 0 < C ∧ ∃ X₀ : ℝ, ∀ X h : ℝ, X₀ ≤ X → 10 ≤ h → h ≤ X →
+  ∃ C : ℝ, 0 < C ∧ ∃ X₀ : ℝ, ∀ X h : ℝ, X₀ ≤ X → 10 ≤ h → h ≤ Real.exp (Real.sqrt (Real.log X)) →
     ∀ f : ℕ → ℂ, f 1 = 1 → (∀ m n : ℕ, f (m * n) = f m * f n) → (∀ n : ℕ, ‖f n‖ ≤ 1) →
     ∀ M : ℝ, 1 ≤ M →
     (∀ t : ℝ, |t| ≤ X → M ≤ ∑ p ∈ (Finset.Icc 1 ⌊X⌋₊).filter Nat.Prime,
