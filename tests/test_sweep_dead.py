@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""tools/sweep_dead.py against a stubbed GitHub (no network): closes only duplicates that are not shorter
+replacements, only in --apply mode, only at an unchanged head, within --limit; retries server errors."""
+import contextlib
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+os.environ.setdefault("REPO", "o/r")
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import sweep_dead as sd  # noqa: E402
+
+LONG = "theorem t : True := by\n" + "  trivial\n" * 40   # the proof on main
+SAME = "-- mine\ntheorem t : True := by\n" + "  trivial\n" * 40
+SHORT = "theorem t : True := trivial\n"
+
+
+class FakeGitHub:
+    """Open pull requests, their files and contents; records writes. errors: path -> list of stderr to fail with."""
+
+    def __init__(self):
+        self.prs, self.files, self.blobs, self.writes, self.errors, self.calls = {}, {}, {}, [], {}, []
+        self.on_close = None
+
+    def add(self, n, path, content, status="added", title=None, nfiles=1, **kw):
+        sha = f"sha{n}"
+        self.prs[n] = {"number": n, "title": title or Path(path).stem, "draft": False, "labels": [],
+                       "state": "open", "merged": False, "base": {"ref": "main"}, "head": {"sha": sha}, **kw}
+        self.files[n] = [{"filename": path, "status": status}] + [{"filename": f"x{i}", "status": "added"}
+                                                                   for i in range(nfiles - 1)]
+        self.blobs[(path, sha)] = content
+
+    def __call__(self, cmd, inp):
+        method, path = cmd[3], cmd[4]
+        self.calls.append((method, path))
+        for key, errs in self.errors.items():
+            if key in path and errs:
+                return 1, "", errs.pop(0)
+        q = path.split("?")[0].split("/")
+        if method in ("PATCH", "POST"):
+            self.writes.append((method, path, json.loads(inp)))
+            n = int(q[4])
+            if method == "PATCH":
+                if self.on_close:
+                    self.on_close(self.prs[n])
+                self.prs[n]["state"] = json.loads(inp)["state"]
+                return 0, json.dumps(self.prs[n]), ""
+            return 0, json.dumps({"id": 1}), ""
+        if path.startswith("repos/o/r/pulls?"):
+            page = int(path.rsplit("page=", 1)[1])
+            items = [p for _, p in sorted(self.prs.items()) if p["state"] == "open"]
+            return 0, json.dumps(items[(page - 1) * 100:page * 100]), ""
+        if q[3] == "pulls" and len(q) == 6:
+            return 0, json.dumps(self.files[int(q[4])]), ""
+        if q[3] == "pulls":
+            return 0, json.dumps(self.prs[int(q[4])]), ""
+        if q[3] == "contents":
+            fpath, ref = "/".join(q[4:]), path.split("ref=")[1]
+            if ref == "main":
+                text = MAIN.get(fpath)
+            else:
+                text = self.blobs.get((fpath, ref))
+            return (0, text, "") if text is not None else (1, "", "gh: Not Found (HTTP 404)")
+        raise AssertionError(path)
+
+
+MAIN = {"proofs/A.lean": LONG, "proofs/B.lean": LONG, "statements/S.lean": "theorem S : True := sorry\n"}
+
+
+class SweepTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        base = cls.base = cls.tmp.name
+        git = lambda *a: subprocess.run(["git", "-C", base, *a], check=True, capture_output=True)
+        git("init", "-q")
+        for p, text in MAIN.items():
+            (Path(base) / p).parent.mkdir(parents=True, exist_ok=True)
+            (Path(base) / p).write_text(text)
+        git("add", "-A")
+        git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "main")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def setUp(self):
+        self.gh = FakeGitHub()
+        for p in (mock.patch.object(sd, "_run", self.gh), mock.patch.object(sd.time, "sleep"),
+                  mock.patch.object(sd, "WRITE_GAP", 0), mock.patch.object(sd, "REPO", "o/r")):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def sweep(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            counts = sd.main(["--base", self.base, *args])
+        self.report = out.getvalue()
+        return counts
+
+    def closes(self):
+        return [w[1] for w in self.gh.writes if w[0] == "PATCH" and w[2] == {"state": "closed"}]
+
+    def test_dead_proof_closed_with_comment(self):
+        self.gh.add(1, "proofs/A.lean", SAME)
+        counts = self.sweep("--apply")
+        self.assertEqual(counts.get("closed"), 1)
+        self.assertEqual(self.gh.prs[1]["state"], "closed")
+        self.assertEqual([w[0] for w in self.gh.writes], ["PATCH", "POST"])   # comment only once closed
+        self.assertIn("`proofs/A.lean` is already on main", self.gh.writes[1][2]["body"])
+
+    def test_no_comment(self):
+        self.gh.add(1, "proofs/A.lean", SAME)
+        self.sweep("--apply", "--no-comment")
+        self.assertEqual([w[0] for w in self.gh.writes], ["PATCH"])
+
+    def test_dry_run_closes_nothing(self):
+        self.gh.add(1, "proofs/A.lean", SAME)
+        self.gh.add(2, "statements/S.lean", "x")
+        counts = self.sweep()
+        self.assertEqual(counts.get("would close"), 2)
+        self.assertEqual(self.gh.writes, [])
+        self.assertIn("1\tproofs/A.lean\twould close: not_shorter", self.report)
+
+    def test_shorter_replacement_kept(self):
+        self.gh.add(1, "proofs/A.lean", SHORT, status="modified")
+        self.gh.add(2, "proofs/B.lean", SHORT)
+        counts = self.sweep("--apply")
+        self.assertEqual(self.gh.writes, [])
+        self.assertEqual(counts.get("keep"), 2)
+        self.assertIn("shorter replacement", self.report)
+
+    def test_multi_file_kept(self):
+        self.gh.add(1, "proofs/A.lean", SAME, nfiles=2)
+        self.sweep("--apply")
+        self.assertEqual(self.gh.writes, [])
+
+    def test_head_changed_before_close_kept(self):
+        self.gh.add(1, "proofs/A.lean", SAME)
+        real = self.gh.__call__
+
+        def push_after_judging(cmd, inp):
+            if cmd[4] == "repos/o/r/pulls/1":   # the re-read right before closing
+                self.gh.prs[1]["head"]["sha"] = "pushed"
+            return real(cmd, inp)
+        with mock.patch.object(sd, "_run", push_after_judging):
+            self.sweep("--apply")
+        self.assertEqual(self.gh.writes, [])
+        self.assertIn("head changed", self.report)
+
+    def test_head_changed_while_closing_reopened(self):
+        self.gh.add(1, "proofs/A.lean", SAME)
+        self.gh.on_close = lambda pr: pr["head"].update(sha="pushed") if pr["head"]["sha"] == "sha1" else None
+        counts = self.sweep("--apply")
+        self.assertEqual(self.gh.prs[1]["state"], "open")
+        self.assertEqual(counts.get("closed"), None)
+        self.assertNotIn("POST", [w[0] for w in self.gh.writes])
+
+    def test_path_not_on_main_kept(self):
+        self.gh.add(1, "proofs/C.lean", SAME, title="A")      # title names a file on main; the file does not
+        self.gh.add(2, "proofs/D.lean", SAME)                  # not even preselected
+        counts = self.sweep("--apply")
+        self.assertEqual(self.gh.writes, [])
+        self.assertIn("1\tproofs/C.lean\tkeep: path not on main", self.report)
+        self.assertEqual(counts.get("none"), 1)
+        self.assertNotIn(("GET", "repos/o/r/pulls/2/files?per_page=100"), self.gh.calls)
+
+    def test_modified_statement_and_skips_kept(self):
+        self.gh.add(1, "statements/S.lean", "x", status="modified")
+        self.gh.add(2, "proofs/A.lean", SAME, draft=True)
+        self.gh.add(3, "proofs/A.lean", SAME, labels=[{"name": "needs-human-review"}])
+        self.gh.add(4, "proofs/A.lean", SAME, title="[infra] A")
+        self.sweep("--apply", "--thorough")
+        self.assertEqual(self.gh.writes, [])
+
+    def test_removed_from_live_main_kept(self):
+        self.gh.add(1, "statements/S.lean", "x")
+        with mock.patch.dict(MAIN, {"statements/S.lean": None}):
+            self.sweep("--apply")
+        self.assertEqual(self.gh.writes, [])
+        self.assertIn("doubt", self.report)
+
+    def test_limit(self):
+        for n in range(1, 6):
+            self.gh.add(n, "proofs/A.lean", SAME)
+        counts = self.sweep("--apply", "--limit", "2")
+        self.assertEqual(len(self.closes()), 2)
+        self.assertEqual(counts.get("closed"), 2)
+
+    def test_pages(self):
+        for n in range(1, 151):
+            self.gh.add(n, "proofs/A.lean", SAME)
+        self.assertEqual(self.sweep("--max-pages", "1").get("would close"), 100)
+        self.assertEqual(self.sweep().get("would close"), 150)
+
+    def test_502_then_success_retried(self):
+        self.gh.add(1, "proofs/A.lean", SAME)
+        self.gh.errors["pulls/1/files"] = ["HTTP 502: 502 Bad Gateway", "HTTP 503: Service Unavailable"]
+        self.gh.errors["contents/proofs/A.lean?ref=main"] = ["HTTP 502: 502 Bad Gateway"]
+        counts = self.sweep("--apply")
+        self.assertEqual(counts.get("closed"), 1)
+
+    def test_truncated_json_retried_then_doubt(self):
+        self.gh.add(1, "proofs/A.lean", SAME)
+        real = self.gh.__call__
+        broken = lambda cmd, inp: (0, '[{"filename": "proofs/A.le', "") if "/files" in cmd[4] else real(cmd, inp)
+        with mock.patch.object(sd, "_run", broken):
+            counts = self.sweep("--apply")
+        self.assertEqual(self.gh.writes, [])
+        self.assertEqual(counts.get("keep"), 1)
+
+    def test_lost_close_answer_rechecked(self):
+        self.gh.add(1, "proofs/A.lean", SAME)
+        real = self.gh.__call__
+
+        def lose(cmd, inp):
+            if cmd[3] == "PATCH":
+                real(cmd, inp)
+                return 1, "", "HTTP 404: gone"   # applied, answer lost
+            return real(cmd, inp)
+        with mock.patch.object(sd, "_run", lose):
+            counts = self.sweep("--apply")
+        self.assertEqual(counts.get("closed"), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
