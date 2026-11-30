@@ -254,6 +254,35 @@ class SweepTest(unittest.TestCase):
         self.assertEqual(self.gh.prs[2]["state"], "open")      # not reached
         self.assertEqual(counts.get("stopped: rate limited"), 1)
 
+    def test_hold_added_on_live_main_respected(self):
+        self.gh.add(9100, "proofs/A.lean", SAME)
+        with mock.patch.dict(MAIN, {"tools/merger_hold.txt": "9007\n9100  # held after --base was fetched\n"}):
+            self.sweep("--apply")
+        self.assertEqual(self.closes(), [])
+        self.assertIn("on hold", self.report)
+
+    def test_unreadable_live_hold_list_stops_apply(self):
+        self.gh.add(1, "proofs/A.lean", SAME)
+        self.gh.errors["contents/tools/merger_hold.txt"] = ["gh: Server Error (HTTP 502)"] * 10
+        counts = self.sweep("--apply")
+        self.assertEqual(counts, {"stopped: hold list unreadable": 1})
+        self.assertEqual(self.gh.writes, [])
+
+    def test_read_rate_limit_stops_the_run(self):
+        self.gh.add(1, "proofs/A.lean", SAME)
+        self.gh.add(2, "proofs/B.lean", SAME)
+        self.gh.errors["pulls/1/files"] = ["gh: API rate limit exceeded for installation (HTTP 403)"]
+        counts = self.sweep("--apply")
+        self.assertEqual(counts.get("stopped: rate limited"), 1)
+        self.assertNotIn(("GET", "repos/o/r/pulls/2/files?per_page=100"), self.gh.calls)
+        self.assertEqual(self.gh.writes, [])
+
+    def test_closing_does_not_skip_later_pages(self):
+        for n in range(1001, 1151):          # 150 dead pull requests over two pages
+            self.gh.add(n, "proofs/A.lean", SAME)
+        counts = self.sweep("--apply", "--limit", "1000", "--no-comment")
+        self.assertEqual(counts.get("closed"), 150)
+
     def test_disproof_of_proved_target_kept(self):
         self.gh.add(60, "proofs/E.lean", DIS)
         self.sweep("--apply")

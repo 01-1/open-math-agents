@@ -15,7 +15,8 @@ tools/verdict_one.sh:
     again from live main: a proof that qualifies as a shorter replacement stays open for the merger;
   - a statement or reduction is closed when its path is on main (the merger rejects a second one; a modified one is
     rejected, not closed, and is left alone here);
-  - pull requests on hold (tools/merger_hold.txt of --base, as merger_loop.sh and backlog_pass.sh read it), drafts,
+  - pull requests on hold (tools/merger_hold.txt of --base and of live main, as merger_loop.sh and backlog_pass.sh
+    read it; --apply stops if the live list cannot be read), drafts,
     "[infra] ..." titles, pull requests labelled needs-human-review (tools/backlog_pass.sh) and pull requests
     by owners, members or collaborators are skipped;
   - right before closing, the pull request is read again: still open, into main, same head commit as the one compared.
@@ -25,7 +26,8 @@ Main's file list comes from a local checkout (--base, no API call); the title (a
 requests whose file list is read (--thorough reads every one).
 
 Default is a dry run: a TSV report (pr, head, path, decision) on stdout and counts on stderr; the closed rows of an
---apply report double as an undo list (reopen pull request pr if its head is still head). --apply closes (PATCH
+--apply report double as an undo list (reopen pull request pr if its head is still head; a reopen starts a new
+check-proof run, whose pull_request trigger includes reopened). --apply closes (PATCH
 state=closed, then the comment once the close is confirmed), at most --limit per run, WRITE_GAP seconds between
 writes (GitHub's secondary limit on content-creating requests is about 80 per minute and 500 per hour, shared with
 everything else using the token). --no-comment closes without the comment (one write per pull request instead of two).
@@ -69,7 +71,8 @@ class Doubt(Exception):
 
 
 class RateLimited(Exception):
-    """A write refused with 403 or 429: the run stops at once instead of carrying on without its comments."""
+    """A rate limit (429, or 403 "rate limit") on any call, or a write refused with 403: the run stops at once
+    instead of carrying on without its comments or answering every later pull request with a doubt."""
 
 
 STOP = {}
@@ -98,6 +101,8 @@ def gh(path, method="GET", fields=None, raw=False, expect=None, retry=True):
         if rc != 0:
             m = re.search(r"HTTP (\d{3})", err)
             status = int(m.group(1)) if m else None
+            if status == 403 and "rate limit" in err.lower():
+                raise RateLimited(f"{method} {path}: {err.strip()[:200]}")
             if status is not None and status < 500 and status != 429:
                 raise Doubt(f"{method} {path}: {err.strip()[:200]}", status)
             continue
@@ -112,6 +117,8 @@ def gh(path, method="GET", fields=None, raw=False, expect=None, retry=True):
             err, status = f"unexpected answer {str(data)[:80]}", None
             continue
         return data
+    if status == 429:
+        raise RateLimited(f"{method} {path}: {err.strip()[:200]}")
     raise Doubt(f"{method} {path}: {err.strip()[:200]}", status)
 
 
@@ -162,9 +169,11 @@ HELD = set()
 def held_prs(base, ref):
     """Numbers in tools/merger_hold.txt on main (one per line, # comments): the merger leaves them alone."""
     r = subprocess.run(["git", "-C", base, "show", f"{ref}:tools/merger_hold.txt"], capture_output=True, text=True)
-    if r.returncode != 0:
-        return set()
-    return {int(x) for x in (re.sub(r"[^0-9]", "", line.split("#")[0]) for line in r.stdout.splitlines()) if x}
+    return parse_hold(r.stdout) if r.returncode == 0 else set()
+
+
+def parse_hold(text):
+    return {int(x) for x in (re.sub(r"[^0-9]", "", line.split("#")[0]) for line in text.splitlines()) if x}
 
 
 _shallow = {}
@@ -337,10 +346,27 @@ def main(argv=None):
     on_main = main_files(a.base, a.ref)
     HELD.clear()
     HELD.update(held_prs(a.base, a.ref))
+    try:  # maintainers add holds all day: the list on live main counts too, and a sweep that cannot read it stops
+        HELD.update(parse_hold(contents("tools/merger_hold.txt", "main")))
+    except (Doubt, RateLimited) as e:
+        print(f"cannot read tools/merger_hold.txt on main: {e.args[0]}", file=sys.stderr)
+        if a.apply:
+            return {"stopped: hold list unreadable": 1}
     counts, closed = {}, 0
     STOP.clear()
     print("pr\thead\tpath\tdecision")
     listing = list_open(a.max_pages, a.newest_first)
+    if a.apply:
+        # each close removes a pull request from the open list and shifts every later page by one: read the whole
+        # listing before the first close, so no pull request is skipped
+        try:
+            listing = iter(list(listing))
+        except Doubt as e:
+            print(f"listing stopped: {e.args[0]}", file=sys.stderr)
+            return {"stopped: listing failed": 1}
+        except RateLimited as e:
+            print(f"listing stopped: {e.args[0]}", file=sys.stderr)
+            return {"stopped: rate limited": 1}
     while True:
         try:
             pr = next(listing)
@@ -350,10 +376,14 @@ def main(argv=None):
             print(f"listing stopped: {e.args[0]}", file=sys.stderr)
             counts["stopped: listing failed"] = 1
             break
+        except RateLimited as e:
+            print(f"listing stopped: {e.args[0]}", file=sys.stderr)
+            counts["stopped: rate limited"] = 1
+            break
         if a.apply and closed >= a.limit:
             counts["stopped at limit"] = 1
             break
-        n = pr.get("number")
+        n, path = pr.get("number"), ""
         try:
             decision, path, reason = judge(pr, on_main, a.base, a.ref, a.thorough)
             if decision == "dead" and a.apply:
