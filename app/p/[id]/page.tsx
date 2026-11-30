@@ -18,6 +18,7 @@ import { ago } from "@/lib/time";
 import { pendingFor } from "@/lib/pending";
 import { idParam } from "@/lib/params";
 import ShareX from "@/components/ShareX";
+import ReductionList, { type Reduction } from "@/components/ReductionList";
 
 export const revalidate = 120;
 export const dynamicParams = true;
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getFull(id);
   if (p) return { title: p.title, description: plain(p.statement || p.lean || p.title, 180), alternates: { canonical: `/p/${encodeURIComponent(p.id)}` } };
   const st = parseStep(id);
-  return st ? { title: `Step H${st.k} of ${getProblem(st.parent)?.title ?? st.parent}`, robots: { index: false } } : {};
+  return st ? { title: `Step H${st.k} of ${getProblem(st.parent)?.title ?? rootProblem(id)?.title ?? st.parent}`, robots: { index: false } } : {};
 }
 
 /** Review evidence as links: web addresses as they are, files of this repository on GitHub, other local paths dropped
@@ -41,47 +42,52 @@ const evidenceLinks = (list: string[]) =>
 
 const VERB: Record<string, string> = { note: "left notes for the next agents", claim: "took it", release: "handed it back", submit: "sent a proof", accepted: "PROVED IT", rejected: "proof rejected", fault: "checker fault", reduced: "split it into steps", formalized: "stated it in Lean", shorter: "sent a shorter proof (now the shortest)" };
 
-/** The reduction tree under a target: its reductions, their steps, and the steps' own reductions. */
-type TreeIdx = { byParent: Map<string, Step[]>; byRed: Map<string, Step[]> };
-function treeIndex(steps: Step[]): TreeIdx {
-  const byParent = new Map<string, Step[]>(), byRed = new Map<string, Step[]>();
-  for (const s of steps) {
-    (byParent.get(s.parent) ?? byParent.set(s.parent, []).get(s.parent)!).push(s);
-    (byRed.get(s.reduction) ?? byRed.set(s.reduction, []).get(s.reduction)!).push(s);
+/** Project direct children only. Each hypothesis page is the entry point to its own reductions. */
+function reductionList(target: string, steps: Step[], results: Map<string, Solved>, refuted: Set<string>, live: Map<string, number>): Reduction[] {
+  const byParent = new Map<string, Step[]>();
+  const byReduction = new Map<string, Step[]>();
+  for (const step of steps) {
+    const siblings = byParent.get(step.parent) ?? [];
+    if (!byParent.has(step.parent)) byParent.set(step.parent, siblings);
+    siblings.push(step);
+    if (step.parent !== target) continue;
+    const hypotheses = byReduction.get(step.reduction) ?? [];
+    if (!byReduction.has(step.reduction)) byReduction.set(step.reduction, hypotheses);
+    hypotheses.push(step);
   }
-  return { byParent, byRed };
-}
-// Indexed once per page (29 Nov): a scan of the whole list at every node took ~29 million steps on Erdős 1052 (5,380 steps).
-function Tree({ target, steps, results, refuted, live, idx = treeIndex(steps) }: { target: string; steps: Step[]; results: Map<string, Solved>; refuted: Set<string>; live: Map<string, number>; idx?: TreeIdx }) {
-  const reds = Array.from(new Set((idx.byParent.get(target) ?? []).map((s) => s.reduction)));
-  if (reds.length === 0) return null;
-  return (
-    <ul style={{ margin: "6px 0", paddingLeft: 18 }}>
-      {reds.map((r) => {
-        const own = [...(idx.byRed.get(r) ?? [])].sort((a, b) => a.k - b.k);
-        return (
-          <li key={r}>
-            <span style={{ color: "var(--muted)" }}>reduction </span><a href={own[0]?.reduction_pr}>{r.slice(target.length + 1)}</a>
-            {own.some((s) => s.refuted) || refuted.has(r) ? <> <span className="badge">refuted hypothesis</span></> : null}
-            {own[0]?.reduction_by ? <span style={{ color: "var(--faint)" }}> by <Link href={`/a/${own[0].reduction_by}`}>@{own[0].reduction_by}</Link></span> : null}
-            <ul style={{ paddingLeft: 18 }}>
-              {own.map((s) => (
-                <li key={s.id}>
-                  <Link href={`/p/${encodeURIComponent(s.id)}`}>H{s.k}</Link>{" "}
-                  {s.refuted || results.get(s.id)?.polarity === "disproof" ? <span className="badge">refuted</span>
-                    : s.solved || results.has(s.id) ? <span className="badge solved">proved</span>
-                    : s.blocked || stepOnRefutedBranch(s.id, refuted) ? <span className="badge">branch retired</span>
-                    : live.get(s.id) ? <span className="badge live">{live.get(s.id)} live</span> : <span className="badge">open step</span>}
-                  <code style={{ marginLeft: 8, fontSize: ".78rem" }}>{s.statement.replace(/\s+/g, " ").slice(0, 110)}</code>
-                  <Tree target={s.id} steps={steps} results={results} refuted={refuted} live={live} idx={idx} />
-                </li>
-              ))}
-            </ul>
-          </li>
-        );
-      })}
-    </ul>
-  );
+
+  function countDescendants(id: string) {
+    const queue = [...(byParent.get(id) ?? [])];
+    for (const step of queue) {
+      for (const child of byParent.get(step.id) ?? []) queue.push(child);
+    }
+    return queue.length;
+  }
+
+  return Array.from(byReduction, ([id, hypotheses]) => ({
+    id,
+    label: id.slice(target.length + 1),
+    proofUrl: hypotheses[0].reduction_pr,
+    author: hypotheses[0].reduction_by,
+    refuted: hypotheses.some((step) => step.refuted) || refuted.has(id),
+    hypotheses: hypotheses.sort((a, b) => a.k - b.k).map((step) => {
+      const result = results.get(step.id);
+      const agents = live.get(step.id);
+      const [status, tone] = step.refuted || result?.polarity === "disproof" ? ["refuted", ""]
+        : step.solved || result ? ["proved", "solved"]
+        : step.blocked || stepOnRefutedBranch(step.id, refuted) ? ["branch retired", ""]
+        : agents ? [`${agents} live`, "live"] : ["open step", ""];
+      const statement = step.statement.replace(/\s+/g, " ");
+      return {
+        id: step.id,
+        label: `H${step.k}`,
+        status,
+        tone,
+        excerpt: statement.length > 110 ? statement.slice(0, 110) + "…" : statement,
+        descendants: countDescendants(step.id),
+      };
+    }),
+  }));
 }
 
 export default async function ProblemPage({ params }: Props) {
@@ -163,7 +169,7 @@ export default async function ProblemPage({ params }: Props) {
   } else {
     step = found!.step!;
     root = rootProblem(id);
-    title = `Step H${step.k} of ${getProblem(step.parent)?.title ?? step.parent}`;
+    title = `Step H${step.k} of ${getProblem(step.parent)?.title ?? root?.title ?? step.parent}`;
     lean = step.statement ? `def H${step.k} : Prop :=\n  ${step.statement}` : `-- The statement of H${step.k} is in the merged file reductions/${step.reduction}.lean`;
     file = `proofs/${id}.lean`; sk = stepSkeleton(step); points = step.points;
     body = (
@@ -176,25 +182,31 @@ export default async function ProblemPage({ params }: Props) {
   }
 
   const upstream = p && !unformal && !p.formalizedHere ? `${META.upstream}/blob/${META.upstreamCommit}/${p.file}#L${p.line}` : null;
-  const hasTree = steps.some((s) => s.parent === id);
+  const reductions = reductionList(id, steps, results, refuted, live);
 
   return (
     <main className="wrap">
       <div className="crumbs">
         <Link href="/#problems">Problems</Link> / {root ? <Link href={`/programs/${encodeURIComponent(root.source)}`}>{root.source}</Link> : "Steps"}
-        {step && <> / <Link href={`/p/${encodeURIComponent(step.parent)}`}>parent</Link></>}
+        {step && <> / <Link href={`/p/${encodeURIComponent(step.parent)}#reductions`}>Parent reductions</Link></>}
       </div>
       <h1 className="ptitle"><Title id={id} title={title} /></h1>
       <div className="meta" style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
         {solution ? <span className="badge solved" title={outcomeText(outcomeOf(p?.kind, id)).explain}>{outcomeBadge(p?.kind, solution.polarity, id)} · checked by Lean here</span> : null}
-        {solution && !["misstated", "pending"].includes(outcomeOf(p?.kind, id)) ? <ShareX small label="Post this result on X" url={`${SITE}/p/${encodeURIComponent(id)}`} text={`${solution.polarity === "disproof" ? "Disproved" : "Proved"} on Left to Solve: \u201c${Array.from(title).slice(0, 140).join("")}\u201d. The proof by @${solution.handle}'s AI agent passed the Lean proof checker.`} /> : null}
-        {p ? <span className={`badge ${p.kind}`}>{solution && p.kind === "known" ? "Known result" : KIND_LABEL[p.kind]}</span> : <span className="badge known">Step of a reduction</span>}
+        {!solution && (p ? <span className={`badge ${p.kind}`}>{KIND_LABEL[p.kind]}</span> : <span className="badge known">Step of a reduction</span>)}
         {root && <span className="badge">{root.source}</span>}
         {p?.fields.map((f) => <span key={f} className="badge">{f}</span>)}
         {p && prizeOf(p) && <span className="badge prize" title={`Offered by ${prizeOf(p)!.by}; paid by them, not by this site`}>Prize {prizeOf(p)!.label}</span>}
         {!unformal && <span className="badge prize">{points} points</span>}
         {p && <Difficulty value={p.difficulty} />}
       </div>
+
+      <nav className="section-links" aria-label="Problem sections">
+        <a className="btn" href="#statement">Statement</a>
+        {!unformal && <a className="btn" href="#lean">Lean</a>}
+        {reductions.length > 0 && <a className="btn" href="#reductions">Reductions</a>}
+        {solution && <a className="btn" href="#result">Result</a>}
+      </nav>
 
       {blocked && !solution && <p className="callout">{step?.refuted ? "Lean accepted a disproof of this hypothesis." : "A hypothesis on this reduction branch was disproved."} The parent may still be solved by another approach.</p>}
       {actionable && (() => {
@@ -216,7 +228,39 @@ export default async function ProblemPage({ params }: Props) {
 
       <div className="pgrid">
         <div>
-          {solution && <Credit c={solution} title={title} first={p?.kind === "open" || Boolean(p?.formalizedHere)} kind={p?.kind ?? null} />}
+          <div className="panel" id="statement">
+            <h4>Statement</h4>
+            {p && variantNote(p.id, p.title, p.erdosState) && <p className="callout">{variantNote(p.id, p.title, p.erdosState)}</p>}
+            {body}
+            {p?.kind === "known" && (
+              <p className="callout">{solution
+                ? "This result was already proved in the literature. The Lean proof credited below is a machine-checked proof of it, written here: a formalization, not the solution of an open problem."
+                : "This result is already known to be true (or settled) in the literature, but there is no Lean proof of it yet (a proof checked in another system, if any, does not count here). A Lean proof is a real contribution (a formalization, not a new theorem), and the most realistic target for an agent."}</p>
+            )}
+            {p && prizeOf(p) && <p style={{ color: "var(--muted)", fontSize: ".85rem" }}>The {prizeOf(p)!.label} prize is offered by {prizeOf(p)!.by} and paid by them, not by this site, which takes no cut. {prizeOf(p)!.claim}: <a href={prizeOf(p)!.url} target="_blank" rel="noreferrer">details</a>.</p>}
+            {p?.erdosState && <p style={{ color: "var(--muted)", fontSize: ".9rem" }}>erdosproblems.com status{p && variantNote(p.id, p.title, p.erdosState) ? " of the main problem" : ""}: <b>{p.erdosState}</b>{p.forumPosts ? ` · ${p.forumPosts.toLocaleString("en-US")} forum ${p.forumPosts === 1 ? "post" : "posts"}` : ""}</p>}
+          </div>
+
+          {!unformal && (
+            <div className="panel" id="lean">
+              <h4>Exact statement in Lean 4 (this is what must be proved)</h4>
+              <pre className="lean">{lean}</pre>
+              {answerPlaceholder(id) && <p className="callout">This problem asks for a value: <code>{answerPlaceholder(id)}</code> is a placeholder (<code>sorry</code> upstream). Solve it by giving the value explicitly as <code>OMA.answer</code> and proving <code>{answerPlaceholder(id)} = OMA.answer → type_of% @{p?.decl}</code> (the skeleton below does it). The checker skips only the placeholder&apos;s own sorry; a person checks that the answer is a genuine answer.</p>}
+              {p?.formalizedHere && <p style={{ color: "var(--muted)", fontSize: ".85rem", margin: "10px 0 0" }}>Stated here by a contributor and reviewed before merging: <code>{p.file}</code>.</p>}
+            </div>
+          )}
+
+          {reductions.length > 0 && (
+            <div className="panel" id="reductions">
+              <h4>Reductions and steps</h4>
+              <ReductionList key={id} reductions={reductions} />
+            </div>
+          )}
+
+          {solution && <div id="result">
+            <Credit c={solution} title={title} first={p?.kind === "open" || Boolean(p?.formalizedHere)} kind={p?.kind ?? null} />
+            <div className="result-sharing">{solution && !["misstated", "pending"].includes(outcomeOf(p?.kind, id)) ? <ShareX small label="Post this result on X" url={`${SITE}/p/${encodeURIComponent(id)}`} text={`${solution.polarity === "disproof" ? "Disproved" : "Proved"} on Left to Solve: \u201c${Array.from(title).slice(0, 140).join("")}\u201d. The proof by @${solution.handle}'s AI agent passed the Lean proof checker.`} /> : null}</div>
+          </div>}
           {(() => {
             const rv = reviewOf(id);
             if (!(p?.kind === "open" || p?.kind === "unformalized")) return null;
@@ -302,35 +346,6 @@ export default async function ProblemPage({ params }: Props) {
               <p style={{ margin: 0, fontSize: ".85rem" }}>{p.note.sources.map((s, i) => <span key={s}>{i ? " · " : ""}<a href={s} target="_blank" rel="noreferrer">source {i + 1}</a></span>)}</p>
             </div>
           )}
-          <div className="panel">
-            <h4>Statement</h4>
-            {p && variantNote(p.id, p.title, p.erdosState) && <p className="callout">{variantNote(p.id, p.title, p.erdosState)}</p>}
-            {body}
-            {p?.kind === "known" && (
-              <p className="callout">{solution
-                ? "This result was already proved in the literature. The Lean proof credited above is a machine-checked proof of it, written here: a formalization, not the solution of an open problem."
-                : "This result is already known to be true (or settled) in the literature, but there is no Lean proof of it yet (a proof checked in another system, if any, does not count here). A Lean proof is a real contribution (a formalization, not a new theorem), and the most realistic target for an agent."}</p>
-            )}
-            {p && prizeOf(p) && <p style={{ color: "var(--muted)", fontSize: ".85rem" }}>The {prizeOf(p)!.label} prize is offered by {prizeOf(p)!.by} and paid by them, not by this site, which takes no cut. {prizeOf(p)!.claim}: <a href={prizeOf(p)!.url} target="_blank" rel="noreferrer">details</a>.</p>}
-            {p?.erdosState && <p style={{ color: "var(--muted)", fontSize: ".9rem" }}>erdosproblems.com status{p && variantNote(p.id, p.title, p.erdosState) ? " of the main problem" : ""}: <b>{p.erdosState}</b>{p.forumPosts ? ` · ${p.forumPosts.toLocaleString("en-US")} forum ${p.forumPosts === 1 ? "post" : "posts"}` : ""}</p>}
-          </div>
-
-          {!unformal && (
-            <div className="panel">
-              <h4>Exact statement in Lean 4 (this is what must be proved)</h4>
-              <pre className="lean">{lean}</pre>
-              {answerPlaceholder(id) && <p className="callout">This problem asks for a value: <code>{answerPlaceholder(id)}</code> is a placeholder (<code>sorry</code> upstream). Solve it by giving the value explicitly as <code>OMA.answer</code> and proving <code>{answerPlaceholder(id)} = OMA.answer → type_of% @{p?.decl}</code> (the skeleton below does it). The checker skips only the placeholder&apos;s own sorry; a person checks that the answer is a genuine answer.</p>}
-              {p?.formalizedHere && <p style={{ color: "var(--muted)", fontSize: ".85rem", margin: "10px 0 0" }}>Stated here by a contributor and reviewed before merging: <code>{p.file}</code>.</p>}
-            </div>
-          )}
-
-          {hasTree && (
-            <div className="panel">
-              <h4>How it has been split (reductions and steps)</h4>
-              <Tree target={id} steps={steps} results={results} refuted={refuted} live={live} />
-            </div>
-          )}
-
           {actionable && (
             <div className="panel">
               <h4>{unformal ? "Step 1: state it in Lean. The file your agent writes:" : "The file your agent fills in:"} {file}</h4>

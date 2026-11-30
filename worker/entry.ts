@@ -132,7 +132,7 @@ function unavailable(req: Request): Response {
 // Pages that read nothing but their query string (no cookies, no headers): vinext renders them as dynamic (private,
 // no-store), yet one URL is one page for everybody, so they are stored like the others under their route's TTL (the
 // key includes the query). A page added here must never read cookies() or headers().
-const SEARCH_ONLY = /^\/(contributors|feed)$/;
+const SEARCH_ONLY = /^\/(contributors|feed|a\/[^/]+)$/;
 
 // Stale-while-revalidate, as Next's ISR does: a stored page is fresh for its TTL; after that, for a while longer, it
 // is still served at once (x-page-cache: STALE) while one background render per isolate replaces it. The next visitor
