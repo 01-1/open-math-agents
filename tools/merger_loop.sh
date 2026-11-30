@@ -21,7 +21,7 @@ MAX_TRIAL_SLOTS=56
 # Every GitHub call has a time limit: one call that never answers must not stall all verdicts.
 GH_BIN="$(type -P gh)"; export GH_BIN
 ROOT="$PWD"; mkdir -p "$ROOT/done" "$ROOT/remerge"
-WRITER_PID=""; WRITER_CREDIT_PID=""; LAST_WRITER_CREDIT=0
+WRITER_PID=""; WRITER_CREDIT_PID=""; WRITER_STOP_DEADLINE=""; LAST_WRITER_CREDIT=0
 # API calls use the GitHub App's installation token when the App is set up (secrets OMA_APP_ID and
 # OMA_APP_PRIVATE_KEY: its own budget, 15,000 calls an hour, apart from GITHUB_TOKEN's, which check-proof and the
 # batch checker share), else GITHUB_TOKEN. Git pushes always use the checkout's GITHUB_TOKEN (a push made with an App
@@ -170,15 +170,20 @@ restart_procs() {  # $@ root pids: "pid pgid" for each live root and each of its
       for (i = 1; i <= NR; i++) if (pid[i] in keep) print pid[i], group[i]
     }'
 }
-restart_kill() {  # $@ the pids of the slots' own shells: KILL them, TERM then KILL their trees and process groups
-  local own p g t alive grace=${MERGER_RESTART_KILL_GRACE:-15}
+restart_kill() {  # Optionally give the root processes TERM before KILL too.
+  local own p g t alive term_roots=0 grace=${MERGER_RESTART_KILL_GRACE:-15}
   local -A procs=() groups=()
+  if [[ ${1:-} == --term-roots ]]; then term_roots=1; shift; fi
   own=$(ps -o pgid= -p "$$" 2>/dev/null | tr -d ' ')
   while read -r p g; do
-    procs[$p]=1; [[ $g =~ ^[1-9][0-9]*$ && $g != 1 && $g != "$own" ]] && groups[$g]=1
+    procs[$p]=1; [[ -n $own && $g =~ ^[1-9][0-9]*$ && $g != 1 && $g != "$own" ]] && groups[$g]=1
   done < <(restart_procs "$@")
-  for p in "$@"; do unset "procs[$p]"; done
-  kill -KILL "$@" 2>/dev/null || :
+  if (( term_roots )); then
+    for p in "$@"; do procs[$p]=1; done
+  else
+    for p in "$@"; do unset "procs[$p]"; done
+    kill -KILL "$@" 2>/dev/null || :
+  fi
   (( ${#procs[@]} == 0 )) || kill -TERM "${!procs[@]}" 2>/dev/null || :
   for g in "${!groups[@]}"; do kill -TERM -- "-$g" 2>/dev/null || :; done
   for (( t = 0; t < grace * 5; t++ )); do
@@ -191,12 +196,26 @@ restart_kill() {  # $@ the pids of the slots' own shells: KILL them, TERM then K
   # what is left, with any child started since the TERM
   if (( ${#procs[@]} )); then
     while read -r p g; do
-      procs[$p]=1; [[ $g =~ ^[1-9][0-9]*$ && $g != 1 && $g != "$own" ]] && groups[$g]=1
+      procs[$p]=1; [[ -n $own && $g =~ ^[1-9][0-9]*$ && $g != 1 && $g != "$own" ]] && groups[$g]=1
     done < <(restart_procs "${!procs[@]}")
     kill -KILL "${!procs[@]}" 2>/dev/null || :
   fi
   for g in "${!groups[@]}"; do kill -KILL -- "-$g" 2>/dev/null || :; done
-  return 0
+  (( term_roots )) || return 0
+  # The successor must not overlap an old transport. Reparented children
+  # can still appear in a captured process group. Zombies cannot publish.
+  for (( t = 0; t < 10; t++ )); do
+    if ps -e -o pid=,pgid=,stat= | awk -v pids="${!procs[*]}" -v groups="${!groups[*]}" '
+      BEGIN {
+        n = split(pids, p, " "); for (i = 1; i <= n; i++) pid[p[i]] = 1
+        n = split(groups, g, " "); for (i = 1; i <= n; i++) group[g[i]] = 1
+      }
+      $3 !~ /^Z/ && ($1 in pid || $2 in group) { live = 1 }
+      END { exit live }
+    '; then return 0; fi
+    sleep 0.2
+  done
+  return 1
 }
 restart_drain() {
   local i n=0 r=0 c=0 now deadline pr row title pids=() t
@@ -837,13 +856,32 @@ start_durable_writer() {
   WRITER_PID=$!
 }
 request_durable_writer_stop() {
-  [[ -n $WRITER_PID ]] || return 0
+  [[ -n $WRITER_PID || -n $WRITER_CREDIT_PID ]] || return 0
+  WRITER_STOP_DEADLINE=$(( SECONDS + ${MERGER_WRITER_STOP_WAIT:-120} ))
   touch "$ROOT/writer-stop" || return 1
   rm -f "$ROOT/writer-publisher-ready"
 }
 wait_durable_writer() {
-  if [[ -n $WRITER_PID ]]; then wait "$WRITER_PID" || true; fi
-  if [[ -n $WRITER_CREDIT_PID ]]; then wait "$WRITER_CREDIT_PID" || true; fi
+  local pid deadline=${WRITER_STOP_DEADLINE:-$(( SECONDS + ${MERGER_WRITER_STOP_WAIT:-120} ))}
+  local -a running=()
+  while :; do
+    running=()
+    for pid in "$WRITER_PID" "$WRITER_CREDIT_PID"; do
+      [[ -n $pid ]] || continue
+      if kill -0 "$pid" 2>/dev/null; then running+=("$pid"); else wait "$pid" 2>/dev/null || :; fi
+    done
+    (( ${#running[@]} > 0 )) || return 0
+    (( SECONDS < deadline )) || break
+    sleep 1
+  done
+  # A killed writer can leave a staged attempt. Leave it and the pacing
+  # clock intact so the next writer reconciles the remote refs before pushing.
+  restart_log "restart: durable writer shutdown timed out; terminating publisher and credit processes"
+  if ! restart_kill --term-roots "${running[@]}"; then
+    restart_log "restart: durable writer processes still present after KILL; stopping without restart"
+    return 1
+  fi
+  for pid in "${running[@]}"; do wait "$pid" 2>/dev/null || :; done
 }
 LLID="$$-$(date +%s%N)"; echo "$LLID" > "$ROOT/ledger_loop.id"; bash "$ROOT/base/tools/ledger_post.sh" loop "$LLID" & LLOOP=$!
 SPOOL="$ROOT/spool"; mkdir -p "$SPOOL"; touch watch.txt pending.txt
@@ -1116,7 +1154,7 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
         continue
       fi
       restart_drain; stop_pollers
-      wait_durable_writer
+      wait_durable_writer || exit 1
       export MERGER_RESUME=1 MERGER_START=$START MERGER_END=$END MERGER_BPID="" MERGER_LAST_BACKLOG=$NOW MERGER_INITIAL_BACK=$INITIAL_BACK
       restart_log "restart: exec new version"
       exec bash "$SELF"
@@ -1229,7 +1267,8 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
   sleep 1
 done
 stop_pollers
-request_durable_writer_stop && wait_durable_writer
+request_durable_writer_stop || restart_log "merger: could not request durable writer stop"
+wait_durable_writer || exit 1
 wait_slots; printf '%s\n' "${QL[@]:$QI}" | awk 'NF' > queue.tsv; state_save
 echo stop > "$ROOT/ledger_loop.id"; kill "$LLOOP" 2>/dev/null; bash "$ROOT/base/tools/ledger_post.sh" once   # last lines
 wait
