@@ -14,9 +14,7 @@ stays the same and no covered position is lost.
 
 namespace OMA.S_mo_229999
 
-theorem main {S : Type*} [DecidableEq S]
-    (I R : Finset (Finset S)) (A B : Finset S)
-    (hR : R ⊆ I) (hA : A ∈ R) (hB : B ∈ I) (hB' : B ∉ R) (hAB : A ⊆ B) :
+theorem main : ∀ {S : Type*} [DecidableEq S] (I R : Finset (Finset S)) (A B : Finset S) (hR : R ⊆ I) (hA : A ∈ R) (hB : B ∈ I) (hB' : B ∉ R) (hAB : A ⊆ B),
     ∃ R' : Finset (Finset S), R' ⊆ I ∧ R'.card = R.card ∧
       A ∉ R' ∧ B ∈ R' ∧ R.biUnion id ⊆ R'.biUnion id := by
   sorry
