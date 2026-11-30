@@ -481,61 +481,78 @@ theorem classify {n u : ℕ} (hu : IsTerm u) (h1 : Nat.fib (n + 8) ≤ u) (h2 : 
 
 -- Section: The successor of a term inside `[F (n+8), F (n+9))`
 
-set_option maxHeartbeats 4000000 in
+theorem par_of_mod4 {a b : ℕ} (h : a % 4 = b % 4) : a % 2 = b % 2 := by omega
+
+theorem par_add4 {a b : ℕ} (h : a % 4 = b % 4) : (a + 4) % 2 = b % 2 := by omega
+
+theorem par_add4' {a b : ℕ} (h : a % 4 = b % 4) : (a + 4) % 2 = (b + 4) % 2 := by omega
+
+theorem par_mod4 (a : ℕ) : a % 4 % 2 = a % 2 := by omega
+
+theorem idx_Ap {n d : ℕ} (h1 : d % 4 = n % 4) (h2 : d ≤ n + 8) (h3 : d ≠ n + 8) : d ≤ n + 4 := by
+  omega
+
+theorem idx_Ap2 {n d : ℕ} (h1 : d % 4 = n % 4) (h4 : d ≤ n + 4) (h : ¬ d ≤ n) : d = n + 4 := by
+  omega
+
+theorem idx_Cp {n d : ℕ} (h1 : d % 4 = (n + 3) % 4) (h2 : d ≤ n + 3) (h : ¬ d + 4 ≤ n + 3) :
+    d = n + 3 := by
+  omega
+
+theorem key_Am {n d t : ℕ} (hd1 : d % 4 = (n + 2) % 4) (h4 : ¬ 4 ≤ d)
+    (hd3 : 5 * t + lucas d = lucas (n + 10)) :
+    ∃ d', d' % 4 = n % 4 ∧ d' ≤ n + 8 ∧ 5 * (t + 1) = lucas (n + 10) + lucas d' := by
+  have h0 := lucas_zero
+  have h1 := lucas_one
+  have h2 := lucas_two
+  have h3 := lucas_three
+  have hd : d = 0 ∨ d = 1 ∨ d = 2 ∨ d = 3 := by omega
+  rcases hd with rfl | rfl | rfl | rfl
+  · exact ⟨2, by omega, by omega, by omega⟩
+  · exact ⟨3, by omega, by omega, by omega⟩
+  · exact ⟨0, by omega, by omega, by omega⟩
+  · exact ⟨1, by omega, by omega, by omega⟩
+
 theorem succ_Am (n t : ℕ) (d : ℕ) (hd1 : d % 4 = (n + 2) % 4) (hd2 : d ≤ n + 6)
     (hd3 : 5 * t + lucas d = lucas (n + 10))
     (hlt : t < Nat.fib (n + 9)) :
     ∃ s, t < s ∧ IsTerm s ∧ IsTerm (s - t) ∧ s ≤ Nat.fib (n + 9) ∧
       ∀ u, Form n u → u ≤ t ∨ s ≤ u := by
   obtain ⟨L2, L3, L4, L5, L6, L7, L8, L9, L10⟩ := lucas_unf n
-  have F1 : lucas (n + 2) + lucas n = 5 * Nat.fib (n + 1) := lucas_L0 n
   have F9 : lucas (n + 10) + lucas (n + 8) = 5 * Nat.fib (n + 9) := lucas_L0 (n + 8)
   have hx := lucas_pos n
   have hy := lucas_pos (n + 1)
-  -- `5 t + L d = L (n+10)`
   by_cases h4 : 4 ≤ d
-  · obtain ⟨e, rfl⟩ : ∃ e, d = e + 4 := ⟨d - 4, by omega⟩
+  · obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_le' h4
     have A := lucas_add_four e
     have pe := lucas_pos e
-    have hfp : 0 < Nat.fib (e + 2) := Nat.fib_pos.mpr (by omega)
-    have hs : 5 * (t + Nat.fib (e + 2)) + lucas e = lucas (n + 10) := by omega
-    refine ⟨t + Nat.fib (e + 2), by omega, ?_, ?_, by omega, ?_⟩
-    · exact form_isTerm (n := n) (Or.inl ⟨e, by omega, by omega, hs⟩)
+    have hfp : 0 < Nat.fib (e + 2) := Nat.fib_pos.mpr (Nat.succ_pos _)
+    have hs : 5 * (t + Nat.fib (e + 2)) + lucas e = lucas (n + 10) := by linarith
+    refine ⟨t + Nat.fib (e + 2), Nat.lt_add_of_pos_right hfp, ?_, ?_, by linarith, ?_⟩
+    · exact form_isTerm (n := n) (Or.inl ⟨e, (Nat.add_mod_right e 4).symm.trans hd1,
+        le_trans (Nat.le_add_right e 4) hd2, hs⟩)
     · rw [Nat.add_sub_cancel_left]
-      exact Or.inl ⟨e + 2, 1, by omega, le_refl 1, by rw [Nat.fib_one, mul_one]⟩
+      exact Or.inl ⟨e + 2, 1, Nat.le_add_left 1 (e + 1), le_refl 1, by rw [Nat.fib_one, mul_one]⟩
     · intro u hu
       rcases form_bd hu with ⟨b1, d', e1, e2, e3⟩ | ⟨b1, b2, d', e1, e2, e3⟩ | b | b |
         ⟨b1, b2, d', e1, e2, e3⟩ | ⟨b1, b2, d', e1, e2, e3⟩
-      · rcases cmp_down (d := e + 4) (d' := d') (by omega) (by omega) with c | c
-        · left; omega
+      · rcases cmp_down (d := e + 4) (d' := d') (hd1.trans e1.symm) (Nat.le_add_left 4 e) with c | c
+        · left; linarith
         · rw [Nat.add_sub_cancel] at c
-          right; omega
-      · right; omega
-      · right; omega
-      · right; omega
-      · right; omega
-      · right; omega
-  · have key : ∃ d', d' % 4 = n % 4 ∧ d' ≤ n + 8 ∧
-        5 * (t + 1) = lucas (n + 10) + lucas d' := by
-      have h0 := lucas_zero
-      have h1 := lucas_one
-      have h2 := lucas_two
-      have h3 := lucas_three
-      have hd : d = 0 ∨ d = 1 ∨ d = 2 ∨ d = 3 := by omega
-      rcases hd with rfl | rfl | rfl | rfl
-      · exact ⟨2, by omega, by omega, by omega⟩
-      · exact ⟨3, by omega, by omega, by omega⟩
-      · exact ⟨0, by omega, by omega, by omega⟩
-      · exact ⟨1, by omega, by omega, by omega⟩
-    obtain ⟨d', k1, k2, k3⟩ := key
-    refine ⟨t + 1, by omega, ?_, ?_, by omega, ?_⟩
+          right; linarith
+      · right; linarith
+      · right; linarith
+      · right; linarith
+      · right; linarith
+      · right; linarith
+  · obtain ⟨d', k1, k2, k3⟩ := key_Am hd1 h4 hd3
+    refine ⟨t + 1, Nat.lt_succ_self t, ?_, ?_, hlt, ?_⟩
     · exact form_isTerm (n := n) (Or.inr (Or.inl ⟨d', k1, k2, k3⟩))
     · rw [Nat.add_sub_cancel_left]
       exact Or.inl ⟨1, 1, le_refl 1, le_refl 1, by decide⟩
     · intro u _
-      omega
+      exact (Nat.lt_or_ge t u).symm
 
-set_option maxHeartbeats 4000000 in
 theorem succ_Ap (n t : ℕ) (d : ℕ) (hd1 : d % 4 = n % 4) (hd2 : d ≤ n + 8)
     (hd3 : 5 * t = lucas (n + 10) + lucas d)
     (hlt : t < Nat.fib (n + 9)) :
@@ -546,69 +563,66 @@ theorem succ_Ap (n t : ℕ) (d : ℕ) (hd1 : d % 4 = n % 4) (hd2 : d ≤ n + 8)
   have F9 : lucas (n + 10) + lucas (n + 8) = 5 * Nat.fib (n + 9) := lucas_L0 (n + 8)
   have hx := lucas_pos n
   have hy := lucas_pos (n + 1)
-  -- `5 t = L (n+10) + L d`
   have pd := lucas_pos d
   have hd8 : d ≠ n + 8 := by
     rintro rfl
-    omega
-  have hd4 : d ≤ n + 4 := by omega
+    linarith
+  have hd4 : d ≤ n + 4 := idx_Ap hd1 hd2 hd8
   by_cases hdn : d ≤ n
   · have A := lucas_add_four d
-    have hfp : 0 < Nat.fib (d + 2) := Nat.fib_pos.mpr (by omega)
-    have m : lucas (d + 4) ≤ lucas (n + 4) := lucas_mono_parity (by omega) (by omega)
-    have hs : 5 * (t + Nat.fib (d + 2)) = lucas (n + 10) + lucas (d + 4) := by omega
-    refine ⟨t + Nat.fib (d + 2), by omega, ?_, ?_, by omega, ?_⟩
-    · exact form_isTerm (n := n) (Or.inr (Or.inl ⟨d + 4, by omega, by omega, hs⟩))
+    have hfp : 0 < Nat.fib (d + 2) := Nat.fib_pos.mpr (Nat.succ_pos _)
+    have m : lucas (d + 4) ≤ lucas (n + 4) :=
+      lucas_mono_parity (Nat.add_le_add_right hdn 4) (par_add4' hd1)
+    have hs : 5 * (t + Nat.fib (d + 2)) = lucas (n + 10) + lucas (d + 4) := by linarith
+    refine ⟨t + Nat.fib (d + 2), Nat.lt_add_of_pos_right hfp, ?_, ?_, by linarith, ?_⟩
+    · exact form_isTerm (n := n) (Or.inr (Or.inl ⟨d + 4, (Nat.add_mod_right d 4).trans hd1,
+        Nat.add_le_add_right hd4 4, hs⟩))
     · rw [Nat.add_sub_cancel_left]
-      exact Or.inl ⟨d + 2, 1, by omega, le_refl 1, by rw [Nat.fib_one, mul_one]⟩
+      exact Or.inl ⟨d + 2, 1, Nat.le_add_left 1 (d + 1), le_refl 1, by rw [Nat.fib_one, mul_one]⟩
     · intro u hu
       rcases form_bd hu with ⟨b1, d', e1, e2, e3⟩ | ⟨b1, b2, d', e1, e2, e3⟩ | b | b |
         ⟨b1, b2, d', e1, e2, e3⟩ | ⟨b1, b2, d', e1, e2, e3⟩
-      · left; omega
-      · rcases cmp_up (d := d) (d' := d') (by omega) with c | c
-        · left; omega
-        · right; omega
-      · right; omega
-      · right; omega
-      · right; omega
-      · right; omega
-  · have hd : d = n + 4 := by omega
+      · left; linarith
+      · rcases cmp_up (d := d) (d' := d') (hd1.trans e1.symm) with c | c
+        · left; linarith
+        · right; linarith
+      · right; linarith
+      · right; linarith
+      · right; linarith
+      · right; linarith
+  · have hd : d = n + 4 := idx_Ap2 hd1 hd4 hdn
     subst hd
-    have hfp : 0 < Nat.fib (n + 1) := Nat.fib_pos.mpr (by omega)
-    have hs : t + 2 * Nat.fib (n + 1) + lucas (n + 1) = lucas (n + 7) := by omega
-    refine ⟨t + 2 * Nat.fib (n + 1), by omega, ?_, ?_, by omega, ?_⟩
+    have hfp : 0 < Nat.fib (n + 1) := Nat.fib_pos.mpr (Nat.succ_pos n)
+    have hs : t + 2 * Nat.fib (n + 1) + lucas (n + 1) = lucas (n + 7) := by linarith
+    refine ⟨t + 2 * Nat.fib (n + 1), by linarith, ?_, ?_, by linarith, ?_⟩
     · exact form_isTerm (n := n)
         (Or.inr (Or.inr (Or.inr (Or.inl ⟨n + 1, rfl, le_refl _, hs⟩))))
     · rw [Nat.add_sub_cancel_left]
-      exact Or.inl ⟨3, n + 1, by norm_num, by omega, by
+      exact Or.inl ⟨3, n + 1, by norm_num, Nat.le_add_left 1 n, by
         have h3 : Nat.fib 3 = 2 := by decide
         rw [h3]⟩
     · intro u hu
       rcases form_bd hu with ⟨b1, d', e1, e2, e3⟩ | ⟨b1, b2, d', e1, e2, e3⟩ | b | b |
         ⟨b1, b2, d', e1, e2, e3⟩ | ⟨b1, b2, d', e1, e2, e3⟩
-      · left; omega
-      · left; omega
-      · right; omega
-      · right; omega
-      · right; omega
-      · right; omega
+      · left; linarith
+      · left; linarith
+      · right; linarith
+      · right; linarith
+      · right; linarith
+      · right; linarith
 
-set_option maxHeartbeats 4000000 in
-theorem succ_B (n t : ℕ) (hB : t = lucas (n + 7))
-    (hlt : t < Nat.fib (n + 9)) :
+theorem succ_B (n t : ℕ) (hB : t = lucas (n + 7)) :
     ∃ s, t < s ∧ IsTerm s ∧ IsTerm (s - t) ∧ s ≤ Nat.fib (n + 9) ∧
       ∀ u, Form n u → u ≤ t ∨ s ≤ u := by
   obtain ⟨L2, L3, L4, L5, L6, L7, L8, L9, L10⟩ := lucas_unf n
-  have F1 : lucas (n + 2) + lucas n = 5 * Nat.fib (n + 1) := lucas_L0 n
   have F9 : lucas (n + 10) + lucas (n + 8) = 5 * Nat.fib (n + 9) := lucas_L0 (n + 8)
   have hx := lucas_pos n
   have hy := lucas_pos (n + 1)
-  -- `t = L (n+7)`
   have hd0 : (n + 3) % 4 < 4 := Nat.mod_lt _ (by norm_num)
   have p0 := lucas_pos ((n + 3) % 4)
   have m : lucas ((n + 3) % 4) ≤ lucas (n + 3) :=
-    lucas_mono_parity (Nat.mod_le _ _) (by omega)
-  refine ⟨t + lucas ((n + 3) % 4), by omega, ?_, ?_, by omega, ?_⟩
+    lucas_mono_parity (Nat.mod_le _ _) (par_mod4 (n + 3))
+  refine ⟨t + lucas ((n + 3) % 4), Nat.lt_add_of_pos_right p0, ?_, ?_, by linarith, ?_⟩
   · exact form_isTerm (n := n) (Or.inr (Or.inr (Or.inr (Or.inr
       ⟨(n + 3) % 4, Nat.mod_mod _ _, Nat.mod_le _ _, by rw [hB]⟩))))
   · rw [Nat.add_sub_cancel_left]
@@ -616,72 +630,67 @@ theorem succ_B (n t : ℕ) (hB : t = lucas (n + 7))
   · intro u hu
     rcases form_bd hu with ⟨b1, d', e1, e2, e3⟩ | ⟨b1, b2, d', e1, e2, e3⟩ | b | b |
       ⟨b1, b2, d', e1, e2, e3⟩ | ⟨b1, b2, d', e1, e2, e3⟩
-    · left; omega
-    · left; omega
-    · right; omega
-    · left; omega
-    · left; omega
-    · have c := cmp_low (d := (n + 3) % 4) (d' := d') (by omega) hd0
-      right; omega
+    · left; linarith
+    · left; linarith
+    · right; linarith
+    · left; linarith
+    · left; linarith
+    · have c := cmp_low (d := (n + 3) % 4) (d' := d') ((Nat.mod_mod _ _).trans e1.symm) hd0
+      right; linarith
 
-set_option maxHeartbeats 4000000 in
 theorem succ_Cm (n t : ℕ) (d : ℕ) (hd1 : d % 4 = (n + 1) % 4) (hd2 : d ≤ n + 1)
-    (hd3 : t + lucas d = lucas (n + 7))
-    (hlt : t < Nat.fib (n + 9)) :
+    (hd3 : t + lucas d = lucas (n + 7)) :
     ∃ s, t < s ∧ IsTerm s ∧ IsTerm (s - t) ∧ s ≤ Nat.fib (n + 9) ∧
       ∀ u, Form n u → u ≤ t ∨ s ≤ u := by
   obtain ⟨L2, L3, L4, L5, L6, L7, L8, L9, L10⟩ := lucas_unf n
-  have F1 : lucas (n + 2) + lucas n = 5 * Nat.fib (n + 1) := lucas_L0 n
   have F9 : lucas (n + 10) + lucas (n + 8) = 5 * Nat.fib (n + 9) := lucas_L0 (n + 8)
   have hx := lucas_pos n
   have hy := lucas_pos (n + 1)
-  -- `t + L d = L (n+7)`
   have pd := lucas_pos d
-  have m : lucas d ≤ lucas (n + 1) := lucas_mono_parity hd2 (by omega)
+  have m : lucas d ≤ lucas (n + 1) := lucas_mono_parity hd2 (par_of_mod4 hd1)
   by_cases h4 : 4 ≤ d
-  · obtain ⟨e, rfl⟩ : ∃ e, d = e + 4 := ⟨d - 4, by omega⟩
+  · obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_le' h4
     have A := lucas_add_four e
     have pe := lucas_pos e
-    have hfp : 0 < Nat.fib (e + 2) := Nat.fib_pos.mpr (by omega)
-    have hs : t + 5 * Nat.fib (e + 2) + lucas e = lucas (n + 7) := by omega
-    refine ⟨t + 5 * Nat.fib (e + 2), by omega, ?_, ?_, by omega, ?_⟩
+    have hfp : 0 < Nat.fib (e + 2) := Nat.fib_pos.mpr (Nat.succ_pos _)
+    have hs : t + 5 * Nat.fib (e + 2) + lucas e = lucas (n + 7) := by linarith
+    refine ⟨t + 5 * Nat.fib (e + 2), by linarith, ?_, ?_, by linarith, ?_⟩
     · exact form_isTerm (n := n)
-        (Or.inr (Or.inr (Or.inr (Or.inl ⟨e, by omega, by omega, hs⟩))))
+        (Or.inr (Or.inr (Or.inr (Or.inl ⟨e, (Nat.add_mod_right e 4).symm.trans hd1,
+          le_trans (Nat.le_add_right e 4) hd2, hs⟩))))
     · rw [Nat.add_sub_cancel_left]
-      exact Or.inl ⟨5, e + 2, by norm_num, by omega, by
+      exact Or.inl ⟨5, e + 2, by norm_num, Nat.le_add_left 1 (e + 1), by
         have h5 : Nat.fib 5 = 5 := by decide
         rw [h5]⟩
     · intro u hu
       rcases form_bd hu with ⟨b1, d', e1, e2, e3⟩ | ⟨b1, b2, d', e1, e2, e3⟩ | b | b |
         ⟨b1, b2, d', e1, e2, e3⟩ | ⟨b1, b2, d', e1, e2, e3⟩
-      · left; omega
-      · left; omega
-      · right; omega
-      · right; omega
-      · rcases cmp_down (d := e + 4) (d' := d') (by omega) (by omega) with c | c
-        · left; omega
+      · left; linarith
+      · left; linarith
+      · right; linarith
+      · right; linarith
+      · rcases cmp_down (d := e + 4) (d' := d') (hd1.trans e1.symm) (Nat.le_add_left 4 e) with c | c
+        · left; linarith
         · rw [Nat.add_sub_cancel] at c
-          right; omega
-      · right; omega
-  · refine ⟨t + lucas d, by omega, ?_, ?_, by omega, ?_⟩
+          right; linarith
+      · right; linarith
+  · refine ⟨t + lucas d, Nat.lt_add_of_pos_right pd, ?_, ?_, by linarith, ?_⟩
     · exact form_isTerm (n := n) (Or.inr (Or.inr (Or.inl hd3)))
     · rw [Nat.add_sub_cancel_left]
       exact lucas_isTerm _
     · intro u hu
       rcases form_bd hu with ⟨b1, d', e1, e2, e3⟩ | ⟨b1, b2, d', e1, e2, e3⟩ | b | b |
         ⟨b1, b2, d', e1, e2, e3⟩ | ⟨b1, b2, d', e1, e2, e3⟩
-      · left; omega
-      · left; omega
-      · right; omega
-      · right; omega
-      · have c := cmp_low (d := d) (d' := d') (by omega) (by omega)
-        left; omega
-      · right; omega
+      · left; linarith
+      · left; linarith
+      · right; linarith
+      · right; linarith
+      · have c := cmp_low (d := d) (d' := d') (hd1.trans e1.symm) (Nat.lt_of_not_le h4)
+        left; linarith
+      · right; linarith
 
-set_option maxHeartbeats 4000000 in
 theorem succ_Cp (n t : ℕ) (d : ℕ) (hd1 : d % 4 = (n + 3) % 4) (hd2 : d ≤ n + 3)
-    (hd3 : t = lucas (n + 7) + lucas d)
-    (hlt : t < Nat.fib (n + 9)) :
+    (hd3 : t = lucas (n + 7) + lucas d) :
     ∃ s, t < s ∧ IsTerm s ∧ IsTerm (s - t) ∧ s ≤ Nat.fib (n + 9) ∧
       ∀ u, Form n u → u ≤ t ∨ s ≤ u := by
   obtain ⟨L2, L3, L4, L5, L6, L7, L8, L9, L10⟩ := lucas_unf n
@@ -689,49 +698,49 @@ theorem succ_Cp (n t : ℕ) (d : ℕ) (hd1 : d % 4 = (n + 3) % 4) (hd2 : d ≤ n
   have F9 : lucas (n + 10) + lucas (n + 8) = 5 * Nat.fib (n + 9) := lucas_L0 (n + 8)
   have hx := lucas_pos n
   have hy := lucas_pos (n + 1)
-  -- `t = L (n+7) + L d`
   have pd := lucas_pos d
-  have m : lucas d ≤ lucas (n + 3) := lucas_mono_parity hd2 (by omega)
+  have m : lucas d ≤ lucas (n + 3) := lucas_mono_parity hd2 (par_of_mod4 hd1)
   by_cases hdn : d + 4 ≤ n + 3
   · have A := lucas_add_four d
-    have hfp : 0 < Nat.fib (d + 2) := Nat.fib_pos.mpr (by omega)
-    have m4 : lucas (d + 4) ≤ lucas (n + 3) := lucas_mono_parity hdn (by omega)
-    have hs : t + 5 * Nat.fib (d + 2) = lucas (n + 7) + lucas (d + 4) := by omega
-    refine ⟨t + 5 * Nat.fib (d + 2), by omega, ?_, ?_, by omega, ?_⟩
+    have hfp : 0 < Nat.fib (d + 2) := Nat.fib_pos.mpr (Nat.succ_pos _)
+    have m4 : lucas (d + 4) ≤ lucas (n + 3) := lucas_mono_parity hdn (par_add4 hd1)
+    have hs : t + 5 * Nat.fib (d + 2) = lucas (n + 7) + lucas (d + 4) := by linarith
+    refine ⟨t + 5 * Nat.fib (d + 2), by linarith, ?_, ?_, by linarith, ?_⟩
     · exact form_isTerm (n := n)
-        (Or.inr (Or.inr (Or.inr (Or.inr ⟨d + 4, by omega, hdn, hs⟩))))
+        (Or.inr (Or.inr (Or.inr (Or.inr ⟨d + 4, (Nat.add_mod_right d 4).trans hd1, hdn, hs⟩))))
     · rw [Nat.add_sub_cancel_left]
-      exact Or.inl ⟨5, d + 2, by norm_num, by omega, by
+      exact Or.inl ⟨5, d + 2, by norm_num, Nat.le_add_left 1 (d + 1), by
         have h5 : Nat.fib 5 = 5 := by decide
         rw [h5]⟩
     · intro u hu
       rcases form_bd hu with ⟨b1, d', e1, e2, e3⟩ | ⟨b1, b2, d', e1, e2, e3⟩ | b | b |
         ⟨b1, b2, d', e1, e2, e3⟩ | ⟨b1, b2, d', e1, e2, e3⟩
-      · left; omega
-      · left; omega
-      · right; omega
-      · left; omega
-      · left; omega
-      · rcases cmp_up (d := d) (d' := d') (by omega) with c | c
-        · left; omega
-        · right; omega
-  · have hd : d = n + 3 := by omega
+      · left; linarith
+      · left; linarith
+      · right; linarith
+      · left; linarith
+      · left; linarith
+      · rcases cmp_up (d := d) (d' := d') (hd1.trans e1.symm) with c | c
+        · left; linarith
+        · right; linarith
+  · have hd : d = n + 3 := idx_Cp hd1 hd2 hdn
     subst hd
-    have hfp : 0 < Nat.fib (n + 1) := Nat.fib_pos.mpr (by omega)
-    have hs : t + Nat.fib (n + 1) = Nat.fib (n + 9) := by omega
-    refine ⟨t + Nat.fib (n + 1), by omega, ?_, ?_, by omega, ?_⟩
-    · exact Or.inl ⟨n + 9, 1, by omega, le_refl 1, by rw [hs, Nat.fib_one, mul_one]⟩
+    have hfp : 0 < Nat.fib (n + 1) := Nat.fib_pos.mpr (Nat.succ_pos n)
+    have hs : t + Nat.fib (n + 1) = Nat.fib (n + 9) := by linarith
+    refine ⟨t + Nat.fib (n + 1), Nat.lt_add_of_pos_right hfp, ?_, ?_, le_of_eq hs, ?_⟩
+    · exact Or.inl ⟨n + 9, 1, Nat.le_add_left 1 (n + 8), le_refl 1, by
+        rw [hs, Nat.fib_one, mul_one]⟩
     · rw [Nat.add_sub_cancel_left]
-      exact Or.inl ⟨n + 1, 1, by omega, le_refl 1, by rw [Nat.fib_one, mul_one]⟩
+      exact Or.inl ⟨n + 1, 1, Nat.le_add_left 1 n, le_refl 1, by rw [Nat.fib_one, mul_one]⟩
     · intro u hu
       rcases form_bd hu with ⟨b1, d', e1, e2, e3⟩ | ⟨b1, b2, d', e1, e2, e3⟩ | b | b |
         ⟨b1, b2, d', e1, e2, e3⟩ | ⟨b1, b2, d', e1, e2, e3⟩
-      · left; omega
-      · left; omega
-      · right; omega
-      · left; omega
-      · left; omega
-      · left; omega
+      · left; linarith
+      · left; linarith
+      · right; linarith
+      · left; linarith
+      · left; linarith
+      · left; linarith
 
 theorem succ_thm (n t : ℕ) (ht : Form n t) (hlt : t < Nat.fib (n + 9)) :
     ∃ s, t < s ∧ IsTerm s ∧ IsTerm (s - t) ∧ s ≤ Nat.fib (n + 9) ∧
@@ -740,9 +749,9 @@ theorem succ_thm (n t : ℕ) (ht : Form n t) (hlt : t < Nat.fib (n + 9)) :
     ⟨d, hd1, hd2, hd3⟩
   · exact succ_Am n t d hd1 hd2 hd3 hlt
   · exact succ_Ap n t d hd1 hd2 hd3 hlt
-  · exact succ_B n t hB hlt
-  · exact succ_Cm n t d hd1 hd2 hd3 hlt
-  · exact succ_Cp n t d hd1 hd2 hd3 hlt
+  · exact succ_B n t hB
+  · exact succ_Cm n t d hd1 hd2 hd3
+  · exact succ_Cp n t d hd1 hd2 hd3
 
 -- Section: The terms below `21`
 
