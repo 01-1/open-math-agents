@@ -13,6 +13,10 @@ import Mathlib.Tactic.FieldSimp
 /-!
 Credit: @JoakimMunkhammar.
 
+This contribution was prepared with AI assistance (Codex / GPT-6 Astra Pro).
+The parent reduction is by @LDJAI, accepted in open-math-agents PR #17140.
+The adapted greedy-packing argument is credited at its lemma below.
+
 This reduction splits the stable-prime target at square multiplicity. The
 singleton-multiplicity case is proved here; the sparse and dense repeated-prime
 cases remain hypotheses. This file does not prove the full parent hypothesis.
