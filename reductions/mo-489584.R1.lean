@@ -161,14 +161,15 @@ theorem triple_obstruction {S : Set ℕ} (hpos : ∀ c ∈ S, 0 < c) (hunique : 
 /-- When the initial coins through B=2^k are binary, a first departure x
 cannot satisfy x+3=B+2^p+2^q with p<q<k. This is a uniform obstruction from
 two equal-length three-coin representations. If the same sum occurs at
-x+5, it forces x+5 itself to be a coin. -/
-theorem first_deviation_offsets {S : Set ℕ} (hpos : ∀ c ∈ S, 0 < c)
+x+5 or x+6, it forces x+5 to be a coin. -/
+theorem first_deviation_three_offsets {S : Set ℕ} (hpos : ∀ c ∈ S, 0 < c)
     (hu : UniqueSSR S) (hgaps : ∀ D : ℕ, ∃ a ∈ S, ∀ c ∈ S, a<c → a+D<c)
     {k x p q : ℕ} (hk : 3 ≤ k)
     (hpref : ∀ r ≤ k, 2^r ∈ S)
     (hfirst : ∀ c ∈ S, c<x → ∃ r ≤ k, c=2^r)
     (hx : x ∈ S) (hBx : 2^k < x) (hpq : p<q) (hqk : q<k) :
-    (x+3 ≠ 2^k + 2^p + 2^q) ∧ (x+5 = 2^k + 2^p + 2^q → x+5 ∈ S) := by
+    (x+3 ≠ 2^k + 2^p + 2^q) ∧ (x+5 = 2^k + 2^p + 2^q → x+5 ∈ S) ∧
+    (x+6 = 2^k + 2^p + 2^q → x+5 ∈ S) := by
   have ht (i j : ℕ) (h : i<j) : 2^i < 2^j :=
     Nat.pow_lt_pow_right (by decide) h
   have hle (i j : ℕ) (h : i≤j) : 2^i ≤ 2^j :=
@@ -210,7 +211,7 @@ theorem first_deviation_offsets {S : Set ℕ} (hpos : ∀ c ∈ S, 0 < c)
     · exact no_power_difference hu hgaps (by decide) h₂ h₄ h₄ (by decide) (by omega) hx hz (by omega)
     · exact no_power_difference hu hgaps (by decide) h₁ h₂ h₄ (by decide) (by omega) hx hz (by omega)
     · exact no_power_difference hu hgaps (by decide) h₄ h₈ h₈ (by decide) (by omega) hx hz (by omega)
-  constructor
+  refine ⟨?_, ?_, ?_⟩
   · intro hsum
     obtain ⟨z,hz,hxz,hzx⟩ := triple_obstruction hpos hu (hpref k (by omega)) hx h₁ h₂
       (hpref p (by omega)) (hpref q (by omega)) hBx (hle p k (by omega)) (hle q k (by omega))
@@ -223,6 +224,31 @@ theorem first_deviation_offsets {S : Set ℕ} (hpos : ∀ c ∈ S, 0 < c)
     by_cases h : z≤x+4
     · exact (stop z hz hxz h).elim
     · exact (show z=x+5 by omega) ▸ hz
+
+  · intro hsum
+    have hsix : 2 + 4 ∉ S := between 2 6 (by decide) (by decide) (by omega)
+    obtain ⟨z, hz, hxz, hzx⟩ := triple_obstruction hpos hu (hpref k (by omega)) hx h₂ h₄
+      (hpref p (by omega)) (hpref q (by omega)) hBx (hle p k (by omega)) (hle q k (by omega))
+      (by omega) hsix hnot hsmall
+    have above : x + 4 < z := by
+      by_contra! h
+      exact stop z hz hxz h
+    have ne : z ≠ x + 6 := by
+      intro he
+      exact no_power_difference hu hgaps (by decide) h₂ h₄ h₈ (by decide)
+        (by omega) hx hz (by omega)
+    exact (show z = x + 5 by omega) ▸ hz
+
+theorem first_deviation_offsets {S : Set ℕ} (hpos : ∀ c ∈ S, 0 < c)
+    (hu : UniqueSSR S) (hgaps : ∀ D : ℕ, ∃ a ∈ S, ∀ c ∈ S, a<c → a+D<c)
+    {k x p q : ℕ} (hk : 3 ≤ k)
+    (hpref : ∀ r ≤ k, 2^r ∈ S)
+    (hfirst : ∀ c ∈ S, c<x → ∃ r ≤ k, c=2^r)
+    (hx : x ∈ S) (hBx : 2^k < x) (hpq : p<q) (hqk : q<k) :
+    (x+3 ≠ 2^k + 2^p + 2^q) ∧ (x+5 = 2^k + 2^p + 2^q → x+5 ∈ S) := by
+  obtain ⟨at_three, at_five, _⟩ := first_deviation_three_offsets hpos hu hgaps hk
+    hpref hfirst hx hBx hpq hqk
+  exact ⟨at_three, at_five⟩
 
 theorem first_deviation_two_bits {S : Set ℕ} (hpos : ∀ c ∈ S, 0 < c)
     (hu : UniqueSSR S) (hgaps : ∀ D : ℕ, ∃ a ∈ S, ∀ c ∈ S, a<c → a+D<c)
@@ -245,6 +271,50 @@ theorem no_isolated_bit_offset {S : Set ℕ} (hpos : ∀ c ∈ S, 0 < c)
   apply first_deviation_two_bits hpos hu hgaps (k:=k) (p:=2) (q:=r)
     (by omega) hpref hfirst hx hBx (by omega) hrk
   omega
+
+/-- Adjacent exponents in the five-offset condition force a coin whose
+difference from the last prefix power is itself forbidden. -/
+theorem no_adjacent_offset_five {S : Set ℕ} (hpos : ∀ c ∈ S, 0 < c)
+    (hu : UniqueSSR S) (hgaps : ∀ D : ℕ, ∃ a ∈ S, ∀ c ∈ S, a<c → a+D<c)
+    {k x i : ℕ} (hk : 3 ≤ k) (hi : i+2 ≤ k)
+    (hpref : ∀ r ≤ k, 2^r ∈ S)
+    (hfirst : ∀ c ∈ S, c<x → ∃ r ≤ k, c=2^r)
+    (hx : x ∈ S) (hBx : 2^k < x) : x+5 ≠ 2^k + 3*2^i := by
+  intro eq
+  have hc := (first_deviation_offsets hpos hu hgaps hk hpref hfirst hx hBx
+    (p:=i) (q:=i+1) (by omega) (by omega)).2 (by rw [pow_succ]; omega)
+  have hpow : 2*2^i ≤ 2^k := by
+    have h := (Nat.pow_le_pow_right (by decide : 0<(2:ℕ)) (show i+1 ≤ k by omega))
+    rwa [pow_succ,Nat.mul_comm] at h
+  apply no_power_difference hu hgaps (low:=2^i) (high:=2^(i+2))
+    (x:=2^k) (y:=x+5) (by positivity) (hpref _ (by omega)) _ (hpref _ hi)
+    (Nat.pow_lt_pow_right (by decide) (by omega)) hpow (hpref k le_rfl) hc
+  · rw [pow_succ,pow_succ]
+    omega
+  · simpa only [pow_succ,Nat.mul_comm] using hpref (i+1) (by omega)
+
+
+/-- A first departure cannot be five below the sum of the largest prefix power
+and a smaller nontrivial prefix power. At x+6 the three-coin collision forces
+x+5 to be a denomination; its distance from the largest power is forbidden. -/
+theorem no_power_offset_five {S : Set ℕ} (hpos : ∀ c ∈ S, 0 < c)
+    (hu : UniqueSSR S) (hgaps : ∀ D : ℕ, ∃ a ∈ S, ∀ c ∈ S, a < c → a+D < c)
+    {k x j : ℕ} (hk : 3 ≤ k) (hj : 0 < j) (hjk : j < k)
+    (hpref : ∀ r ≤ k, 2^r ∈ S)
+    (hfirst : ∀ c ∈ S, c < x → ∃ r ≤ k, c = 2^r)
+    (hx : x ∈ S) (hBx : 2^k < x) : x+5 ≠ 2^k + 2^j := by
+  intro he
+  have forced := (first_deviation_three_offsets hpos hu hgaps hk hpref hfirst hx hBx
+    (p := 0) (q := j) hj hjk).2.2 (by simp only [pow_zero]; omega)
+  have bound : 2*2^j ≤ 2^k := by
+    have h := Nat.pow_le_pow_right (by decide : 0 < (2:ℕ)) (show j+1 ≤ k by omega)
+    rwa [pow_succ, Nat.mul_comm] at h
+  apply no_power_difference hu hgaps (low := 2^j) (high := 2^(j+1))
+    (x := 2^k) (y := x+5) (by positivity) (hpref _ (by omega)) _ (hpref _ (by omega))
+    (Nat.pow_lt_pow_right (by decide) (by omega)) bound (hpref k le_rfl) forced
+  · rw [pow_succ]
+    omega
+  · simpa only [pow_succ, Nat.mul_comm] using hpref (j+1) (by omega)
 
 private lemma all_even_sum {m : Multiset ℕ} (h : ∀ c ∈ m, Even c) : Even m.sum := by
   induction m using Multiset.induction_on with
