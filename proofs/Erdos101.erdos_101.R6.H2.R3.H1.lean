@@ -31,49 +31,51 @@ private lemma count {A Q T : Finset ℝ²} {b : ℝ²} (hb : b ∈ A)
 
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R3.H1 := by
   intro η hη
-  let c := 9 * η ^ 2 / 2
-  have hc : 0 < c := by positivity
-  refine ⟨c,hc,⌈2 / η⌉₊,?_⟩
+  refine ⟨η^2, by positivity, ⌈2/η⌉₊, ?_⟩
   intro A Q hN _ hfour hdegree
   have size : 2 ≤ (A.card : ℝ) * η :=
     (div_le_iff₀ hη).mp ((Nat.le_ceil (2 / η)).trans (by exact_mod_cast hN))
-  have hn : (0 : ℝ) < A.card := by nlinarith
-  obtain ⟨a,ha⟩ := card_pos.mp (show 0 < A.card by exact_mod_cast hn)
+  have hA : 0 < A.card := by
+    by_contra! z
+    norm_num [Nat.le_zero.mp z] at size
+  obtain ⟨a,ha⟩ := card_pos.mp hA
   let M (b : ℝ²) := Q.filter (meets b)
   let S := partners A a (M a)
-  have large : 3 * η * A.card ≤ (S.card : ℝ) := by
+  have large : η*A.card ≤ (S.card : ℝ) := by
     change _ ≤ ((partners A a (M a)).card : ℝ)
     rw [count ha hfour (Subset.rfl : M a ⊆ M a)]
-    linarith only [hdegree a ha]
-  let R (b d : ℝ²) := d ≠ b ∧ ∃ q r, q ∈ Q ∧ r ∈ Q ∧ q ≠ r ∧
-    meets a q ∧ meets b q ∧ meets d r ∧ meets b r
-  have rows b (hb : b ∈ S) : 3 * η * A.card / 2 ≤ ((A.bipartiteAbove R b).card : ℝ) := by
+    linarith only [hdegree a ha, size]
+  let R (b d : ℝ²) := d ≠ b ∧ ∃ q ∈ M a, ∃ r ∈ M b, q ≠ r ∧ meets b q ∧ meets d r
+  have rows b (hb : b ∈ S) : η*A.card ≤ ((A.bipartiteAbove R b).card : ℝ) := by
     obtain ⟨_,hbA,q,hq,hbq⟩ := trace hb
     let T := (M b).erase q
     have sub : partners A b T ⊆ A.bipartiteAbove R b := by
       intro d hd
       have ⟨hdb,hdA,r,hr,hdr⟩ := trace hd
       obtain ⟨hne,hr⟩ := mem_erase.mp hr
-      obtain ⟨hrQ,hbr⟩ := mem_filter.mp hr
-      have ⟨hqQ,haq⟩ := mem_filter.mp hq
-      exact mem_filter.mpr ⟨hdA,hdb,q,r,hqQ,hrQ,hne.symm,haq,hbq,hdr,hbr⟩
+      exact mem_filter.mpr ⟨hdA,hdb,q,hq,r,hr,hne.symm,hbq,hdr⟩
     have num : ((M b).card : ℝ) = (T.card : ℝ) + 1 := by
       exact_mod_cast (card_erase_add_one (mem_filter.mpr ⟨(mem_filter.mp hq).1,hbq⟩)).symm
     have bound : ((partners A b T).card : ℝ) ≤ (A.bipartiteAbove R b).card := by exact_mod_cast card_le_card sub
     rw [count hbA hfour (erase_subset _ _ : T ⊆ M b)] at bound
     nlinarith only [bound,num,hdegree b hbA,size]
-  obtain ⟨d,hd,hB⟩ : ∃ d ∈ A, c * A.card ≤ ((S.bipartiteBelow R d).card : ℝ) := by
+  obtain ⟨d,hd,hB⟩ : ∃ d ∈ A, η^2*A.card ≤ ((S.bipartiteBelow R d).card : ℝ) := by
     by_contra! h
     have h := card_nsmul_lt_card_nsmul_of_le_of_lt R ⟨a,ha⟩ rows h
     simp only [nsmul_eq_mul] at h
-    dsimp [c] at h
-    nlinarith only [h,mul_le_mul_of_nonneg_right large (by positivity : 0 ≤ 3 * η * A.card / 2)]
+    nlinarith only [h,mul_le_mul_of_nonneg_right large (by positivity : 0 ≤ η*A.card)]
   let B := S.bipartiteBelow R d
   have Bspec b (hb : b ∈ B) := mem_filter.mp hb
-  obtain ⟨b,hb⟩ := card_pos.mp (show 0 < B.card by exact_mod_cast (mul_pos hc hn).trans_le hB)
+  obtain ⟨b,hb⟩ := card_pos.mp (show 0 < B.card by exact_mod_cast (mul_pos (sq_pos_of_pos hη) (Nat.cast_pos.mpr hA)).trans_le hB)
   have had : a ≠ d := by
     rintro rfl
-    obtain ⟨_,q,r,_,_,hne,hqa,hqb,hra,hrb⟩ := (Bspec b hb).2
-    exact hne (dual_two_lines_inter_unique (trace (Bspec b hb).1).1 hqb hqa hrb hra)
-  exact ⟨a,d,ha,hd,had,B,fun b hb => (trace (Bspec b hb).1).2.1,
-    fun h => (trace (Bspec a h).1).1 rfl,fun h => (Bspec d h).2.1 rfl,hB,fun b hb => (Bspec b hb).2.2⟩
+    obtain ⟨_,q,hq,r,hr,hne,hqb,hra⟩ := (Bspec b hb).2
+    exact hne (dual_two_lines_inter_unique (trace (Bspec b hb).1).1
+      hqb (mem_filter.mp hq).2 (mem_filter.mp hr).2 hra)
+  refine ⟨a,d,ha,hd,had,B,fun b hb => (trace (Bspec b hb).1).2.1,
+    fun h => (trace (Bspec a h).1).1 rfl,fun h => (Bspec d h).2.1 rfl,hB,?_⟩
+  intro b hb
+  obtain ⟨_,q,hq,r,hr,h⟩ := (Bspec b hb).2
+  use q,r
+  simp only [M, mem_filter] at hq hr
+  tauto
