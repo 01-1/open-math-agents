@@ -13,10 +13,7 @@ force the images of all four generators to vanish.
 
 namespace OMA.S_mo_513707
 
-theorem main {G : Type*} [AddCommGroup G] (a b c d : G)
-    (h₁ : -a+b = 0) (h₂ : -(3:ℤ) • b+c+d = 0)
-    (h₆ : (2:ℤ) • a-(3:ℤ) • b+(2:ℤ) • c = 0)
-    (h₇ : a-(2:ℤ) • b+c = 0) :
+theorem main : ∀ {G : Type*} [AddCommGroup G] (a b c d : G) (h₁ : -a+b = 0) (h₂ : -(3:ℤ) • b+c+d = 0) (h₆ : (2:ℤ) • a-(3:ℤ) • b+(2:ℤ) • c = 0) (h₇ : a-(2:ℤ) • b+c = 0),
     a = 0 ∧ b = 0 ∧ c = 0 ∧ d = 0 := by
   sorry
 
