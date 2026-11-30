@@ -1,18 +1,15 @@
 import OMAStatements.S_mo_315313
 
 /-!
-# Collisions in the split prime classes and a further norm criterion
+# Equal rational values from quadratic norm representations
 
-Original question by Sudharsan Rajendiran, MathOverflow 315313. For every prime
-p > 11 splitting in Q(√2) or Q(√3), construct two distinct admissible triples
-with equal values. A second sufficient condition is a bounded solution of
-3 B² − 2 Y² = p² with 3 dividing B. Only the classes 5 and 19 modulo 24
-without this certificate are needed in H1 and H2.
-
-For the √2 construction use 2 B² − Y² = p² and reduce to 0 ≤ Y < B < p.
-The congruences modulo 6 choose between three pairs of explicit triples.
-On the resulting conic, the bounds on their coordinates follow from positive
-quadratics on a rational interval. The only exceptional primes are 7 and 23.
+Original question by Sudharsan Rajendiran, MathOverflow 315313. Solve six
+prime classes modulo 24. For each remaining class a counterexample must evade
+two distinct constructions, in a real and an imaginary quadratic field.
+For class 19, construct an integer representation p = x² − 6z² with
+x > 17z > 0, x + z divisible by 6, and x² − 20xz + 39z² ≥ 0.
+For class 5, use both the reduced Pell solution and a sum of two squares.
+Class 5 must also miss an oriented half-plane on its Gaussian norm circle. Class 19 must miss a congruence sector on the norm form m² + 3n². No bound on the prime is assumed.
 -/
 
 namespace TripleCollisions
@@ -1527,40 +1524,1779 @@ theorem of_certificate {p : ℕ} (hp : p.Prime) (large : 11<p) {B Y : ℤ}
 
 end CollisionSix
 
+/-! A rectangle of residues gives a short nonzero multiple of p in the real quadratic norm. -/
+namespace Norm6
+
+private theorem anisotropic {x y : ℤ} (eq : x^2-6*y^2=0) : x=0 ∧ y=0 := by
+  by_cases zero : y=0
+  · subst y
+    simp at eq
+    exact ⟨eq,rfl⟩
+  · have val : x^2=6*y^2 := by omega
+    have rat : (x:ℚ)^2=6*(y:ℚ)^2 := by exact_mod_cast val
+    have yn : (y:ℚ)≠0 := by exact_mod_cast zero
+    have root : ((x:ℚ)/(y:ℚ))^2=6 := by
+      rw [div_pow]
+      exact (div_eq_iff (pow_ne_zero _ yn)).mpr rat
+    have no : ¬IsSquare (6:ℚ) := by norm_num
+    exact (no ⟨(x:ℚ)/(y:ℚ),by simpa [pow_two] using root.symm⟩).elim
+
+private theorem square_bound {x A : ℤ} (lo : -A≤x) (hi : x≤A) : x^2≤A^2 := by
+  nlinarith only [mul_nonneg (show 0≤A-x by omega) (show 0≤A+x by omega)]
+
+private theorem only_four {P D : ℤ} (pos : 0<P) (dv : P∣D)
+    (lo : -(3*P)<D) (hi : D<3*P) (nz : D≠0) :
+    D=P ∨ D= -P ∨ D=2*P ∨ D=2*(-P) := by
+  obtain ⟨k,rfl⟩ := dv
+  have kl : -2≤k := by
+    by_contra! bad
+    have le := mul_le_mul_of_nonneg_left (show k≤ -3 by omega) pos.le
+    linarith
+  have kh : k≤2 := by
+    by_contra! bad
+    have le := mul_le_mul_of_nonneg_left (show 3≤k by omega) pos.le
+    linarith
+  interval_cases k <;> simp_all <;> omega
+
+private theorem halve {x y k : ℤ} (h : x^2-6*y^2=2*k) :
+    ∃ a b : ℤ, a^2-6*b^2= -k := by
+  have m := congrArg (fun z : ℤ => (z : ZMod 2)) h
+  push_cast at m
+  have parity : ∀ u v t : ZMod 2, u^2-6*v^2=2*t → u=0 := by decide
+  have even := parity _ _ _ m
+  obtain ⟨a,ha⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp even
+  change x=2*a at ha
+  refine ⟨3*y-x,a-y,?_⟩
+  rw [ha] at h ⊢
+  nlinarith only [h]
+
+theorem represent {p : ℕ} (hp : p.Prime) (hlarge : 11 < p)
+    (h : ∃ r : ZMod p, r^2=6) :
+    ∃ x y : ℤ, x^2-6*y^2=(p:ℤ) ∨ x^2-6*y^2= -(p:ℤ) := by
+  classical
+  let : NeZero p := ⟨hp.ne_zero⟩
+  obtain ⟨r,hr⟩ := h
+  let A := Nat.sqrt (3*p-1)
+  let B := Nat.sqrt ((3*p-1)/6)
+  have ab : A^2<3*p := by
+    have e := Nat.sqrt_le' (3*p-1)
+    change A^2≤3*p-1 at e
+    omega
+  have bb : 6*B^2<3*p := by
+    have e := Nat.sqrt_le' ((3*p-1)/6)
+    change B^2≤(3*p-1)/6 at e
+    omega
+  have ah : 3*p≤(A+1)^2 := by
+    have e := Nat.lt_succ_sqrt' (3*p-1)
+    change 3*p-1<(A+1)^2 at e
+    omega
+  have bh : 3*p≤6*(B+1)^2 := by
+    have e := Nat.lt_succ_sqrt' ((3*p-1)/6)
+    change (3*p-1)/6<(B+1)^2 at e
+    omega
+  have card : p<(A+1)*(B+1) := by
+    by_contra! bad
+    have v := Nat.mul_le_mul ah bh
+    have w := Nat.pow_le_pow_left bad 2
+    nlinarith only [v,w,pow_pos hp.pos 2]
+  let f : Fin (A+1) × Fin (B+1) → ZMod p := fun z => (z.1.val:ZMod p)-r*z.2.val
+  obtain ⟨a,b,neq,hit⟩ := Fintype.exists_ne_map_eq_of_card_lt f (by simpa [ZMod.card] using card)
+  let x : ℤ := (a.1.val:ℤ)-b.1.val
+  let y : ℤ := (a.2.val:ℤ)-b.2.val
+  have congr : (x:ZMod p)=r*(y:ZMod p) := by
+    dsimp [f] at hit
+    dsimp [x,y]
+    push_cast
+    linear_combination hit
+  have zero : ((x^2-6*y^2:ℤ):ZMod p)=0 := by
+    push_cast
+    rw [congr,mul_pow,hr,sub_self]
+  have dv := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp zero
+  have nz : x^2-6*y^2≠0 := by
+    intro eq
+    obtain ⟨xz,yz⟩ := anisotropic eq
+    apply neq
+    dsimp [x,y] at xz yz
+    exact Prod.ext (Fin.ext (by omega)) (Fin.ext (by omega))
+  have a1 := a.1.isLt
+  have b1 := b.1.isLt
+  have a2 := a.2.isLt
+  have b2 := b.2.isLt
+  have xs := square_bound (x:=x) (A:=(A:ℤ)) (by dsimp [x]; omega) (by dsimp [x]; omega)
+  have ys := square_bound (x:=y) (A:=(B:ℤ)) (by dsimp [y]; omega) (by dsimp [y]; omega)
+  have l1 : (A:ℤ)^2<3*(p:ℤ) := by exact_mod_cast ab
+  have l2 : 6*(B:ℤ)^2<3*(p:ℤ) := by exact_mod_cast bb
+  rcases only_four (by exact_mod_cast hp.pos : 0<(p:ℤ)) dv
+      (by linarith only [sq_nonneg x,ys,l2]) (by linarith only [sq_nonneg y,xs,l1]) nz with h|h|h|h
+  · exact ⟨x,y,Or.inl h⟩
+  · exact ⟨x,y,Or.inr h⟩
+  · obtain ⟨u,v,hv⟩ := halve h
+    exact ⟨u,v,Or.inr hv⟩
+  · obtain ⟨u,v,hv⟩ := halve h
+    exact ⟨u,v,Or.inl (by simpa using hv)⟩
+
+end Norm6
+
+namespace Pell6
+
+private theorem descend (keep : ℤ → ℤ → Prop)
+    (sign : ∀ b y, keep b y → keep b |y|)
+    (step : ∀ b y, keep b y → keep (5*b-4*y) (5*y-6*b))
+    (p : ℕ) (hp : 0 < p) (B Y : ℤ) (hB : 0 < B)
+    (norm : 3*B^2-2*Y^2=(p:ℤ)^2) (prim : ¬ ((p:ℤ) ∣ B ∧ (p:ℤ) ∣ Y)) (inv : keep B Y) :
+    ∃ b y : ℤ, 0 < y ∧ y < b ∧ b < p ∧ 3*b^2-2*y^2=(p:ℤ)^2 ∧ keep b y := by
+  let a := |Y|
+  have ha : 0≤a := abs_nonneg _
+  have ha2 : a^2=Y^2 := sq_abs _
+  have hp' : 0<(p:ℤ) := by exact_mod_cast hp
+  by_cases hlt : B < p
+  · have nza : a≠0 := by
+      intro az
+      have val : (p:ℤ)^2=3*B^2 := by nlinarith only [norm,ha2,congrArg (fun t : ℤ => t^2) az]
+      have rat : (p:ℚ)^2=3*(B:ℚ)^2 := by exact_mod_cast val
+      have nz : (B:ℚ)≠0 := by exact_mod_cast hB.ne'
+      have rt : ((p:ℚ)/B)^2=3 := by
+        rw [div_pow]
+        exact (div_eq_iff (pow_ne_zero 2 nz)).2 rat
+      exact (show ¬IsSquare (3:ℚ) by norm_num) ⟨(p:ℚ)/B, by simpa [pow_two] using rt.symm⟩
+    refine ⟨B,a,by omega,?_,hlt,by simpa only [a,sq_abs] using norm,sign B Y inv⟩
+    by_contra! hn
+    have diff := mul_nonneg (sub_nonneg.mpr hn) (show 0≤a+B by linarith)
+    have gap := mul_pos (sub_pos.mpr hlt) (show 0<(p:ℤ)+B by positivity)
+    nlinarith only [diff,gap,ha2,norm]
+  by_cases he : B = p
+  · subst B
+    have hh : (Y-(p:ℤ))*(Y+p)=0 := by nlinarith only [norm]
+    rcases mul_eq_zero.mp hh with h | h
+    · have : Y=p := by linarith
+      exact (prim ⟨dvd_rfl,this ▸ dvd_rfl⟩).elim
+    · have : Y=-(p:ℤ) := by linarith
+      exact (prim ⟨dvd_rfl,this ▸ dvd_neg.mpr dvd_rfl⟩).elim
+  have hbig : (p:ℤ)<B := by omega
+  have hlo : B<a := by
+    by_contra! hn
+    have diff := mul_nonneg (sub_nonneg.mpr hn) (show 0≤B+a by linarith)
+    have gap := mul_pos (sub_pos.mpr hbig) (show 0<B+(p:ℤ) by positivity)
+    nlinarith only [diff,gap,ha2,norm]
+  have hhi : 4*a<5*B := by
+    by_contra! hn
+    have diff := mul_nonneg (sub_nonneg.mpr hn) (show 0≤4*a+5*B by linarith)
+    nlinarith only [diff,norm,ha2,sq_pos_of_pos hB,sq_nonneg (p:ℤ)]
+  have hnew : 0<5*B-4*a := by linarith
+  have hpnew : ¬ ((p:ℤ) ∣ 5*B-4*a ∧ (p:ℤ) ∣ 5*a-6*B) := by
+    rintro ⟨⟨u,hu⟩,⟨v,hv⟩⟩
+    have hb' : (p:ℤ) ∣ B := ⟨5*u+4*v,by linarith⟩
+    have ha' : (p:ℤ) ∣ a := ⟨6*u+5*v,by linarith⟩
+    exact prim ⟨hb', (dvd_abs _ _).mp ha'⟩
+  exact descend keep sign step p hp (5*B-4*a) (5*a-6*B) hnew (by nlinarith only [norm,ha2])
+    hpnew (step B a (sign B Y inv))
+termination_by B.toNat
+decreasing_by omega
+
+theorem small_pell_with {p : ℕ} (hp : p.Prime) (large : 11<p) (keep : ℤ → ℤ → Prop)
+    (sign : ∀ b y, keep b y → keep b |y|)
+    (step : ∀ b y, keep b y → keep (5*b-4*y) (5*y-6*b))
+    (start : ∀ x y : ℤ, (x^2-6*y^2=(p:ℤ) ∨ x^2-6*y^2= -(p:ℤ)) →
+      keep (x^2+6*y^2+4*x*y) (x^2+6*y^2+6*x*y))
+    (repr : ∃ x y : ℤ, x^2-6*y^2=(p:ℤ) ∨ x^2-6*y^2=-(p:ℤ)) :
+    ∃ b y : ℤ, 0 < y ∧ y < b ∧ b < p ∧ 3*b^2-2*y^2=(p:ℤ)^2 ∧ keep b y := by
+  obtain ⟨x,y,h⟩ := repr
+  let B := x^2+6*y^2+4*x*y
+  let Y := x^2+6*y^2+6*x*y
+  have hprime : Prime (p:ℤ) := Nat.prime_iff_prime_int.mp hp
+  have hp0 : (0:ℤ)<p := by exact_mod_cast hp.pos
+  have nsq : (x^2-6*y^2)^2=(p:ℤ)^2 := by
+    rcases h with h|h
+    · rw [h]
+    · simp only [h, neg_sq]
+  have norm : 3*B^2-2*Y^2=(p:ℤ)^2 := by dsimp [B,Y]; linear_combination nsq
+  have hB : 0<B := by
+    have hb : 0≤B := by dsimp [B]; nlinarith [sq_nonneg (x+2*y),sq_nonneg y]
+    by_contra! hn
+    have : B=0 := by omega
+    rw [this] at norm
+    nlinarith [sq_pos_of_pos hp0,sq_nonneg Y]
+  have notboth : ¬ ((p:ℤ) ∣ x ∧ (p:ℤ) ∣ y) := by
+    rintro ⟨⟨a,ha⟩,⟨b,hb⟩⟩
+    rw [ha,hb] at h
+    have bad : (p:ℤ) ∣ 1 := by
+      rcases h with h|h
+      · refine ⟨a^2-6*b^2,?_⟩
+        apply mul_left_cancel₀ hp0.ne'
+        nlinarith only [h]
+      · refine ⟨-(a^2-6*b^2),?_⟩
+        apply mul_left_cancel₀ hp0.ne'
+        nlinarith only [h]
+    exact hprime.not_dvd_one bad
+  have p2 : ¬ (p:ℤ) ∣ 2 := by exact_mod_cast (Nat.not_dvd_of_pos_of_lt (by decide : 0<2) (by omega : 2<p))
+  have p6 : ¬ (p:ℤ) ∣ 6 := by exact_mod_cast (Nat.not_dvd_of_pos_of_lt (by decide : 0<6) (by omega : 6<p))
+  have hd : (p:ℤ) ∣ x^2-6*y^2 := by rcases h with h|h <;> simp [h]
+  have prim : ¬ ((p:ℤ) ∣ B ∧ (p:ℤ) ∣ Y) := by
+    rintro ⟨hb,hy⟩
+    have eqdiff : Y-B=2*(x*y) := by dsimp [B,Y]; ring
+    have prod : (p:ℤ) ∣ 2*(x*y) := eqdiff ▸ dvd_sub hy hb
+    rcases hprime.dvd_or_dvd ((hprime.dvd_or_dvd prod).resolve_left p2) with hx|hy'
+    · have hxx : (p:ℤ) ∣ x^2 := dvd_pow hx (by decide)
+      have hyy : (p:ℤ) ∣ 6*y^2 := by simpa only [sub_sub_cancel] using dvd_sub hxx hd
+      exact notboth ⟨hx,hprime.dvd_of_dvd_pow ((hprime.dvd_or_dvd hyy).resolve_left p6)⟩
+    · have hyy : (p:ℤ) ∣ 6*y^2 := dvd_mul_of_dvd_right (dvd_pow hy' (by decide)) _
+      have hxx : (p:ℤ) ∣ x^2 := by simpa only [sub_add_cancel] using dvd_add hd hyy
+      exact notboth ⟨hprime.dvd_of_dvd_pow hxx,hy'⟩
+  exact descend keep sign step p hp.pos B Y hB norm prim (start x y h)
+
+theorem small_pell {p : ℕ} (hp : p.Prime) (large : 11<p)
+    (repr : ∃ x y : ℤ, x^2-6*y^2=(p:ℤ) ∨ x^2-6*y^2=-(p:ℤ)) :
+    ∃ b y : ℤ, 0 < y ∧ y < b ∧ b < p ∧ 3*b^2-2*y^2=(p:ℤ)^2 := by
+  obtain ⟨b,y,hy,hb,bp,norm,_⟩ := small_pell_with hp large (fun _ _ => True)
+    (by intros; trivial) (by intros; trivial) (by intros; trivial) repr
+  exact ⟨b,y,hy,hb,bp,norm⟩
+
+end Pell6
+
+namespace TripleCollisions
+
+theorem exists_sq_six {p : ℕ} (hp : p.Prime) (h : 11 < p)
+    (hr : p % 24 = 5 ∨ p % 24 = 19) : ∃ r : ZMod p, r ^ 2 = 6 := by
+  have : Fact p.Prime := ⟨hp⟩
+  have ns2 : ¬IsSquare (2 : ZMod p) := by
+    rw [ZMod.exists_sq_eq_two_iff (by omega : p ≠ 2)]
+    omega
+  have ns3 : ¬IsSquare ((3 : ℕ) : ZMod p) := by
+    rcases hr with h5 | h19
+    · rw [ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_one (p:=p) (q:=3) (by omega) (by decide)]
+      rw [← ZMod.natCast_mod p 3, show p % 3 = 2 by omega]
+      rintro ⟨r, hr⟩
+      fin_cases r <;> revert hr <;> decide
+    · rw [ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_three (p:=p) (q:=3) (by omega) (by decide) (by omega)]
+      rw [← ZMod.natCast_mod p 3, show p % 3 = 1 by omega]
+      exact fun non => non ⟨1, by decide⟩
+  have l2 : legendreSym p 2 = -1 := (legendreSym.eq_neg_one_iff' p (a:=2)).2 ns2
+  have l3 : legendreSym p 3 = -1 := (legendreSym.eq_neg_one_iff' p (a:=3)).2 ns3
+  have l6 : legendreSym p 6 = 1 := by
+    rw [show (6 : ℤ) = 2*3 by decide, legendreSym.mul, l2, l3]
+    decide
+  have sq : IsSquare ((6 : ℕ) : ZMod p) := by
+    by_contra non
+    have lower : legendreSym p 6 = -1 := (legendreSym.eq_neg_one_iff' p (a:=6)).2 non
+    rw [l6] at lower
+    exact (by decide : (1 : ℤ) ≠ -1) lower
+  obtain ⟨r,hr⟩ := sq
+  exact ⟨r, by simpa [pow_two] using hr.symm⟩
+
+end TripleCollisions
+
+namespace TripleCollisions
+
+set_option maxHeartbeats 2000000 in
+set_option maxRecDepth 12000 in
+private theorem six_residue_table : ∀ P B Y : ZMod 36, P.val%2=1 → P.val%3≠0 →
+    B.val%3=P.val%3 → 3*B^2-2*Y^2=P^2 →
+    B.val%2=1 ∧ (Y.val%18=P.val%18 ∨ (Y.val+P.val)%18=0) := by decide +kernel
+
+theorem six_rows {p : ℕ} (hp : p.Prime) (h : 11 < p) (B Y : ℤ)
+    (norm : 3*B^2-2*Y^2=(p:ℤ)^2) (res : B%3=(p:ℤ)%3) :
+    let row := fun Z : ℤ =>
+      18 ∣ -12*(p:ℤ)+15*B+15*Z ∧ 18 ∣ 5*(p:ℤ)-5*Z ∧ 18 ∣ 9*B+9*Z ∧ 18 ∣ 9*(p:ℤ)-18*B+9*Z
+    row Y ∨ row (-Y) := by
+  dsimp only
+  have h2 : ¬2∣p := fun d => (by omega : p≠2) ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp d).symm
+  have h3 : ¬3∣p := fun d => (by omega : p≠3) ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp d).symm
+  have n36 : 3*(B:ZMod 36)^2-2*(Y:ZMod 36)^2=(p:ZMod 36)^2 := by
+    simpa using congrArg (Int.castRingHom (ZMod 36)) norm
+  have bval := ZMod.val_intCast (n:=36) B
+  have yval := ZMod.val_intCast (n:=36) Y
+  have pv := ZMod.val_natCast (n:=36) p
+  obtain ⟨odd,sides⟩ := six_residue_table (p:ZMod 36) (B:ZMod 36) (Y:ZMod 36)
+    (by omega) (by omega) (by omega) n36
+  have b2 : B%2=1 := by omega
+  have sign : Y%18=(p:ℤ)%18 ∨ (-Y)%18=(p:ℤ)%18 := by rcases sides with plus|minus <;> omega
+  have p2 : (p:ℤ)%2=1 := by omega
+  clear h2 h3 hp h sides bval yval pv odd n36 norm
+  rcases sign with plus|minus
+  · left; exact ⟨by omega,by omega,by omega,by omega⟩
+  · right; exact ⟨by omega,by omega,by omega,by omega⟩
+
+end TripleCollisions
+
+namespace CollisionSixSections
+
+theorem parameters {P B Y : ℚ} (hY : 0 ≤ Y) (hB : Y<B) (hP : B<P)
+    (hn : 3*B^2-2*Y^2=P^2) : ∃ k t : ℚ, 0<k ∧ 0<t ∧ t<53/250 ∧
+    P=k*(1-6*t^2) ∧ B=k*(1-4*t+6*t^2) ∧ Y=k*(1-6*t+6*t^2) := by
+  let L := P+3*B-2*Y
+  let t := (B-Y)/L
+  have hL : 0<L := by dsimp [L]; linarith
+  have ht : 0<t := div_pos (sub_pos.mpr hB) hL
+  have he : t*L=B-Y := div_mul_cancel₀ _ hL.ne'
+  have half : t<1/2 := by apply (div_lt_iff₀ hL).2; dsimp [L]; linarith
+  have eqP : P=L/2*(1-6*t^2) := by
+    apply mul_right_cancel₀ hL.ne'
+    have h : (t*L)^2=(B-Y)^2 := congrArg (fun z : ℚ => z^2) he
+    dsimp [L] at h ⊢
+    nlinarith only [h,hn]
+  have eqB : B=L/2*(1-4*t+6*t^2) := by dsimp [L] at he eqP ⊢; nlinarith only [he,eqP]
+  have eqY : Y=L/2*(1-6*t+6*t^2) := by dsimp [L] at he eqB ⊢; nlinarith only [he,eqB]
+  refine ⟨L/2,t,by linarith,ht,?_,eqP,eqB,eqY⟩
+  have hy' : 0≤1-6*t+6*t^2 := nonneg_of_mul_nonneg_right (eqY ▸ hY) (by linarith : 0<L/2)
+  by_contra! bad
+  have le := mul_nonneg (sub_nonneg.mpr bad) (show 0≤6-6*(t+53/250) by linarith)
+  nlinarith only [hy',le]
+
+theorem exceptional {p : ℕ} (hp : p.Prime) (large : 11<p) (classes : p%24=5 ∨ p%24=19)
+    {B Y : ℤ} {k t : ℚ} (pe : (p:ℚ)=k*(1-6*t^2))
+    (be : (B:ℚ)=k*(1-4*t+6*t^2)) (ye : (Y:ℚ)=k*(1-6*t+6*t^2)) :
+    t≠1/6 ∧ t≠1/12 ∧ t≠5/24 := by
+  have nod (d : ℕ) (h : d=5 ∨ d=23 ∨ d=71) : ¬(d:ℤ)∣(p:ℤ) := by
+    intro dv
+    have dn : d∣p := by exact_mod_cast dv
+    rcases (Nat.dvd_prime hp).mp dn with e|e <;> rcases h with h|h|h <;> omega
+  refine ⟨?_,?_,?_⟩
+  · intro e
+    rw [e] at pe ye; norm_num at pe ye
+    have v : (p:ℚ)=5*Y := by linarith only [pe,ye]
+    exact nod 5 (by decide) ⟨Y,by exact_mod_cast v⟩
+  · intro e
+    rw [e] at pe be ye; norm_num at pe be ye
+    have v : (p:ℚ)=23*(4*Y-3*B) := by linarith only [pe,be,ye]
+    exact nod 23 (by decide) ⟨4*Y-3*B,by exact_mod_cast v⟩
+  · intro e
+    rw [e] at pe ye; norm_num at pe ye
+    have v : (p:ℚ)=71*Y := by linarith only [pe,ye]
+    exact nod 71 (by decide) ⟨Y,by exact_mod_cast v⟩
+
+end CollisionSixSections
+
+namespace CollisionSixSections
+open OMA.S_mo_315313
+
+private theorem positive_bernstein {a b c t r : ℚ} (hr : 0<r) (ht : 0<t) (hlt : t<r)
+    (h0 : 0≤a) (h1 : 0≤2*a+b*r) (h2 : 0≤a+b*r+c*r^2)
+    (npos : 0<a ∨ 0<2*a+b*r ∨ 0<a+b*r+c*r^2) : 0<a+b*t+c*t^2 := by
+  have l : 0<r-t := by linarith
+  have A := mul_nonneg h0 (sq_nonneg (r-t))
+  have B := mul_nonneg h1 (mul_pos ht l).le
+  have C := mul_nonneg h2 (sq_nonneg t)
+  have id : r^2*(a+b*t+c*t^2) = a*(r-t)^2 + (2*a+b*r)*(t*(r-t)) + (a+b*r+c*r^2)*t^2 := by ring
+  have pos : 0<r^2*(a+b*t+c*t^2) := by
+    rw [id]
+    rcases npos with h|h|h
+    · linarith [mul_pos h (sq_pos_of_pos l)]
+    · linarith [mul_pos h (mul_pos ht l)]
+    · linarith [mul_pos h (sq_pos_of_pos ht)]
+  exact pos_of_mul_pos_right pos (sq_nonneg r)
+
+private theorem no_quadratic {a b c t : ℚ} (h : ¬IsSquare (b^2-4*a*c)) : a+b*t+c*t^2≠0 := by
+  intro e
+  apply h
+  refine ⟨b+2*c*t,?_⟩
+  linear_combination (-4*c)*e
+
+private theorem bounded_scale {k P w : ℚ} (hk : 0<k) (lo : 0<18*P+w) (hi : 0<18*P-w) :
+    |k*w/18|<k*P := by
+  apply abs_lt.mpr
+  constructor <;> nlinarith only [mul_pos hk lo,mul_pos hk hi]
+
+private theorem distinct_scale {k x y d : ℚ} (hk : 0<k) (hd : d≠0) (e : d=x-y) :
+    k*x/18≠k*y/18 := by
+  intro h
+  apply hd
+  rw [e,sub_eq_zero]
+  exact mul_left_cancel₀ hk.ne' (by linarith only [h])
+
+private theorem bound_1 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(0 + (72)*t + (-108)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem bound_2 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(0 + (90)*t + (-216)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem bound_3 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(0 + (120)*t + (-300)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem bound_4 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(0 + (126)*t + (-324)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem bound_5 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(0 + (144)*t + (-324)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem bound_6 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(0 + (150)*t + (-360)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem bound_7 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(6 + (30)*t + (-36)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem bound_8 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(8 + (30)*t + (-108)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem bound_9 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(16 + (0)*t + (-36)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem bound_10 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(18 + (-30)*t + (-48)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem bound_11 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(18 + (-18)*t + (-108)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem bound_12 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(18 + (-18)*t + (0)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem bound_13 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(18 + (18)*t + (-216)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem bound_14 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(18 + (18)*t + (-108)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem bound_15 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(18 + (30)*t + (-168)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem bound_16 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(20 + (0)*t + (-180)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem bound_17 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(28 + (-30)*t + (-108)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem bound_18 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(30 + (-30)*t + (-180)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem bound_19 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(36 + (-150)*t + (144)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem bound_20 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(36 + (-144)*t + (108)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem bound_21 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(36 + (-126)*t + (108)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem bound_22 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(36 + (-120)*t + (84)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem bound_23 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(36 + (-90)*t + (0)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem bound_24 (t : ℚ) (ht : 0<t) (hi : t<53/250) : 0<(36 + (-72)*t + (-108)*t^2) := by
+  apply positive_bernstein (r:=53/250) (by norm_num) ht hi <;> norm_num
+
+private theorem nonzero_1 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (-36 + (162)*t + (-108)*t^2)≠0 := by
+  apply no_quadratic
+  norm_num
+
+private theorem nonzero_2 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (-36 + (210)*t + (-300)*t^2)≠0 := by
+  intro h
+  have e : ((-600)*t+(210)-(30))*((-600)*t+(210)+(30))=0 := by
+    linear_combination (-1200)*h
+  rcases mul_eq_zero.mp e with e|e <;> first | linarith | exact q6 (by linarith) | exact q12 (by linarith) | exact q24 (by linarith)
+
+private theorem nonzero_3 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (-36 + (270)*t + (-444)*t^2)≠0 := by
+  apply no_quadratic
+  norm_num
+
+private theorem nonzero_4 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (-22 + (60)*t + (72)*t^2)≠0 := by
+  apply no_quadratic
+  norm_num
+
+private theorem nonzero_5 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (-18 + (54)*t + (108)*t^2)≠0 := by
+  apply no_quadratic
+  norm_num
+
+private theorem nonzero_6 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (-18 + (72)*t + (0)*t^2)≠0 := by
+  intro h
+  first | linarith | exact q6 (by linarith) | exact q12 (by linarith) | exact q24 (by linarith)
+
+private theorem nonzero_7 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (-18 + (90)*t + (-132)*t^2)≠0 := by
+  apply no_quadratic
+  norm_num
+
+private theorem nonzero_8 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (-18 + (102)*t + (-84)*t^2)≠0 := by
+  intro h
+  have e : ((-168)*t+(102)-(66))*((-168)*t+(102)+(66))=0 := by
+    linear_combination (-336)*h
+  rcases mul_eq_zero.mp e with e|e <;> first | linarith | exact q6 (by linarith) | exact q12 (by linarith) | exact q24 (by linarith)
+
+private theorem nonzero_9 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (-18 + (120)*t + (-192)*t^2)≠0 := by
+  intro h
+  have e : ((-384)*t+(120)-(24))*((-384)*t+(120)+(24))=0 := by
+    linear_combination (-768)*h
+  rcases mul_eq_zero.mp e with e|e <;> first | linarith | exact q6 (by linarith) | exact q12 (by linarith) | exact q24 (by linarith)
+
+private theorem nonzero_10 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (-18 + (126)*t + (-216)*t^2)≠0 := by
+  intro h
+  have e : ((-432)*t+(126)-(18))*((-432)*t+(126)+(18))=0 := by
+    linear_combination (-864)*h
+  rcases mul_eq_zero.mp e with e|e <;> first | linarith | exact q6 (by linarith) | exact q12 (by linarith) | exact q24 (by linarith)
+
+private theorem nonzero_11 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (-16 + (144)*t + (-288)*t^2)≠0 := by
+  intro h
+  have e : ((-576)*t+(144)-(48))*((-576)*t+(144)+(48))=0 := by
+    linear_combination (-1152)*h
+  rcases mul_eq_zero.mp e with e|e <;> first | linarith | exact q6 (by linarith) | exact q12 (by linarith) | exact q24 (by linarith)
+
+private theorem nonzero_12 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (-12 + (30)*t + (72)*t^2)≠0 := by
+  intro h
+  have e : ((144)*t+(30)-(66))*((144)*t+(30)+(66))=0 := by
+    linear_combination (288)*h
+  rcases mul_eq_zero.mp e with e|e <;> first | linarith | exact q6 (by linarith) | exact q12 (by linarith) | exact q24 (by linarith)
+
+private theorem nonzero_13 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (-8 + (30)*t + (-72)*t^2)≠0 := by
+  apply no_quadratic
+  norm_num
+
+private theorem nonzero_14 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (0 + (18)*t + (-108)*t^2)≠0 := by
+  intro h
+  have e : ((-216)*t+(18)-(18))*((-216)*t+(18)+(18))=0 := by
+    linear_combination (-432)*h
+  rcases mul_eq_zero.mp e with e|e <;> first | linarith | exact q6 (by linarith) | exact q12 (by linarith) | exact q24 (by linarith)
+
+private theorem nonzero_15 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (0 + (18)*t + (0)*t^2)≠0 := by
+  intro h
+  first | linarith | exact q6 (by linarith) | exact q12 (by linarith) | exact q24 (by linarith)
+
+private theorem nonzero_16 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (0 + (30)*t + (-60)*t^2)≠0 := by
+  intro h
+  have e : ((-120)*t+(30)-(30))*((-120)*t+(30)+(30))=0 := by
+    linear_combination (-240)*h
+  rcases mul_eq_zero.mp e with e|e <;> first | linarith | exact q6 (by linarith) | exact q12 (by linarith) | exact q24 (by linarith)
+
+private theorem nonzero_17 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (0 + (48)*t + (-192)*t^2)≠0 := by
+  intro h
+  have e : ((-384)*t+(48)-(48))*((-384)*t+(48)+(48))=0 := by
+    linear_combination (-768)*h
+  rcases mul_eq_zero.mp e with e|e <;> first | linarith | exact q6 (by linarith) | exact q12 (by linarith) | exact q24 (by linarith)
+
+private theorem nonzero_18 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (2 + (-18)*t + (-72)*t^2)≠0 := by
+  intro h
+  have e : ((-144)*t+(-18)-(30))*((-144)*t+(-18)+(30))=0 := by
+    linear_combination (-288)*h
+  rcases mul_eq_zero.mp e with e|e <;> first | linarith | exact q6 (by linarith) | exact q12 (by linarith) | exact q24 (by linarith)
+
+private theorem nonzero_19 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (2 + (0)*t + (-72)*t^2)≠0 := by
+  intro h
+  have e : ((-144)*t+(0)-(24))*((-144)*t+(0)+(24))=0 := by
+    linear_combination (-288)*h
+  rcases mul_eq_zero.mp e with e|e <;> first | linarith | exact q6 (by linarith) | exact q12 (by linarith) | exact q24 (by linarith)
+
+private theorem nonzero_20 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (10 + (-30)*t + (0)*t^2)≠0 := by
+  intro h
+  first | linarith | exact q6 (by linarith) | exact q12 (by linarith) | exact q24 (by linarith)
+
+private theorem nonzero_21 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (14 + (-30)*t + (-144)*t^2)≠0 := by
+  apply no_quadratic
+  norm_num
+
+private theorem nonzero_22 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (18 + (-180)*t + (312)*t^2)≠0 := by
+  apply no_quadratic
+  norm_num
+
+private theorem nonzero_23 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (18 + (-162)*t + (216)*t^2)≠0 := by
+  apply no_quadratic
+  norm_num
+
+private theorem nonzero_24 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (18 + (-150)*t + (252)*t^2)≠0 := by
+  intro h
+  have e : ((504)*t+(-150)-(66))*((504)*t+(-150)+(66))=0 := by
+    linear_combination (1008)*h
+  rcases mul_eq_zero.mp e with e|e <;> first | linarith | exact q6 (by linarith) | exact q12 (by linarith) | exact q24 (by linarith)
+
+private theorem nonzero_25 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (18 + (-144)*t + (216)*t^2)≠0 := by
+  intro h
+  have e : ((432)*t+(-144)-(72))*((432)*t+(-144)+(72))=0 := by
+    linear_combination (864)*h
+  rcases mul_eq_zero.mp e with e|e <;> first | linarith | exact q6 (by linarith) | exact q12 (by linarith) | exact q24 (by linarith)
+
+private theorem nonzero_26 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (18 + (-108)*t + (216)*t^2)≠0 := by
+  apply no_quadratic
+  norm_num
+
+private theorem nonzero_27 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (18 + (-90)*t + (108)*t^2)≠0 := by
+  intro h
+  have e : ((216)*t+(-90)-(18))*((216)*t+(-90)+(18))=0 := by
+    linear_combination (432)*h
+  rcases mul_eq_zero.mp e with e|e <;> first | linarith | exact q6 (by linarith) | exact q12 (by linarith) | exact q24 (by linarith)
+
+private theorem nonzero_28 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (20 + (-126)*t + (144)*t^2)≠0 := by
+  intro h
+  have e : ((288)*t+(-126)-(66))*((288)*t+(-126)+(66))=0 := by
+    linear_combination (576)*h
+  rcases mul_eq_zero.mp e with e|e <;> first | linarith | exact q6 (by linarith) | exact q12 (by linarith) | exact q24 (by linarith)
+
+private theorem nonzero_29 (t : ℚ) (lo : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    (36 + (-270)*t + (432)*t^2)≠0 := by
+  apply no_quadratic
+  norm_num
+
+private theorem geometry_1 (k t : ℚ) (hk : 0<k) (ht : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    let P := k*(1 + (0)*t + (-6)*t^2)
+    let a := k*(-18 + (120)*t + (-192)*t^2)/18
+    let b := k*(18 + (-150)*t + (252)*t^2)/18
+    let c := k*(0 + (30)*t + (-60)*t^2)/18
+    let u := k*(-18 + (72)*t + (0)*t^2)/18
+    let v := k*(18 + (-90)*t + (108)*t^2)/18
+    let w := k*(0 + (18)*t + (-108)*t^2)/18
+    (|a|<P ∧ |b|<P ∧ |c|<P ∧ |u|<P ∧ |v|<P ∧ |w|<P) ∧
+    (a≠0 ∧ b≠0 ∧ c≠0 ∧ u≠0 ∧ v≠0 ∧ w≠0) ∧
+    (a≠b ∧ a≠c ∧ b≠c ∧ u≠v ∧ u≠w ∧ v≠w) ∧
+    (a≠u ∧ a≠v ∧ a≠w) ∧
+    a*b*c*(P^2+u*v+v*w+u*w)=u*v*w*(P^2+a*b+b*c+a*c) := by
+  dsimp only
+  refine ⟨?_,?_,?_,?_,?_⟩
+  · refine ⟨?_,?_,?_,?_,?_,?_⟩
+    · apply bounded_scale hk
+      · calc
+          0 < (0 + (120)*t + (-300)*t^2) := bound_3 t ht hi
+          _ = _ := by ring
+      · calc
+          0 < (36 + (-120)*t + (84)*t^2) := bound_22 t ht hi
+          _ = _ := by ring
+    · apply bounded_scale hk
+      · calc
+          0 < (36 + (-150)*t + (144)*t^2) := bound_19 t ht hi
+          _ = _ := by ring
+      · calc
+          0 < (0 + (150)*t + (-360)*t^2) := bound_6 t ht hi
+          _ = _ := by ring
+    · apply bounded_scale hk
+      · calc
+          0 < (18 + (30)*t + (-168)*t^2) := bound_15 t ht hi
+          _ = _ := by ring
+      · calc
+          0 < (18 + (-30)*t + (-48)*t^2) := bound_10 t ht hi
+          _ = _ := by ring
+    · apply bounded_scale hk
+      · calc
+          0 < (0 + (72)*t + (-108)*t^2) := bound_1 t ht hi
+          _ = _ := by ring
+      · calc
+          0 < (36 + (-72)*t + (-108)*t^2) := bound_24 t ht hi
+          _ = _ := by ring
+    · apply bounded_scale hk
+      · calc
+          0 < (36 + (-90)*t + (0)*t^2) := bound_23 t ht hi
+          _ = _ := by ring
+      · calc
+          0 < (0 + (90)*t + (-216)*t^2) := bound_2 t ht hi
+          _ = _ := by ring
+    · apply bounded_scale hk
+      · calc
+          0 < (18 + (18)*t + (-216)*t^2) := bound_13 t ht hi
+          _ = _ := by ring
+      · calc
+          0 < (18 + (-18)*t + (0)*t^2) := bound_12 t ht hi
+          _ = _ := by ring
+  · exact ⟨div_ne_zero (mul_ne_zero hk.ne' (nonzero_9 t ht hi q6 q12 q24)) (by norm_num),
+      div_ne_zero (mul_ne_zero hk.ne' (nonzero_24 t ht hi q6 q12 q24)) (by norm_num),
+      div_ne_zero (mul_ne_zero hk.ne' (nonzero_16 t ht hi q6 q12 q24)) (by norm_num),
+      div_ne_zero (mul_ne_zero hk.ne' (nonzero_6 t ht hi q6 q12 q24)) (by norm_num),
+      div_ne_zero (mul_ne_zero hk.ne' (nonzero_27 t ht hi q6 q12 q24)) (by norm_num),
+      div_ne_zero (mul_ne_zero hk.ne' (nonzero_14 t ht hi q6 q12 q24)) (by norm_num)⟩
+  · exact ⟨distinct_scale hk (nonzero_3 t ht hi q6 q12 q24) (by ring),
+      distinct_scale hk (nonzero_7 t ht hi q6 q12 q24) (by ring),
+      distinct_scale hk (nonzero_22 t ht hi q6 q12 q24) (by ring),
+      distinct_scale hk (nonzero_1 t ht hi q6 q12 q24) (by ring),
+      distinct_scale hk (nonzero_5 t ht hi q6 q12 q24) (by ring),
+      distinct_scale hk (nonzero_26 t ht hi q6 q12 q24) (by ring)⟩
+  · exact ⟨distinct_scale hk (nonzero_17 t ht hi q6 q12 q24) (by ring),
+      distinct_scale hk (nonzero_2 t ht hi q6 q12 q24) (by ring),
+      distinct_scale hk (nonzero_8 t ht hi q6 q12 q24) (by ring)⟩
+  · ring
+
+theorem lift_1 {p : ℕ} (hp : p.Prime) {B Y : ℤ} {k t : ℚ}
+    (hk : 0<k) (ht : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24)
+    (pEq : (p:ℚ)=k*(1-6*t^2)) (bEq : (B:ℚ)=k*(1-4*t+6*t^2)) (yEq : (Y:ℚ)=k*(1-6*t+6*t^2))
+    (db : (18:ℤ)∣(-12*(p:ℤ)+15*(B:ℤ)+15*(Y:ℤ)))
+    (dc : (18:ℤ)∣(5*(p:ℤ)-5*(Y:ℤ)))
+    (dv : (18:ℤ)∣(9*(B:ℤ)+9*(Y:ℤ)))
+    (dw : (18:ℤ)∣(9*(p:ℤ)-18*(B:ℤ)+9*(Y:ℤ)))
+    : ∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t := by
+  let a : ℚ := k*(-18 + (120)*t + (-192)*t^2)/18
+  let b : ℚ := k*(18 + (-150)*t + (252)*t^2)/18
+  let c : ℚ := k*(0 + (30)*t + (-60)*t^2)/18
+  let u : ℚ := k*(-18 + (72)*t + (0)*t^2)/18
+  let v : ℚ := k*(18 + (-90)*t + (108)*t^2)/18
+  let w : ℚ := k*(0 + (18)*t + (-108)*t^2)/18
+  have ib : ∃ z : ℤ, (z:ℚ)=b := by
+    obtain ⟨z,hz⟩ := db
+    have h : -12*(p:ℚ)+15*(B:ℚ)+15*(Y:ℚ)=18*(z:ℚ) := by exact_mod_cast hz
+    simp only [pEq,bEq,yEq] at h
+    exact ⟨z,by dsimp [b]; linarith only [h]⟩
+  have ic : ∃ z : ℤ, (z:ℚ)=c := by
+    obtain ⟨z,hz⟩ := dc
+    have h : 5*(p:ℚ)-5*(Y:ℚ)=18*(z:ℚ) := by exact_mod_cast hz
+    simp only [pEq,yEq] at h
+    exact ⟨z,by dsimp [c]; linarith only [h]⟩
+  have iv : ∃ z : ℤ, (z:ℚ)=v := by
+    obtain ⟨z,hz⟩ := dv
+    have h : 9*(B:ℚ)+9*(Y:ℚ)=18*(z:ℚ) := by exact_mod_cast hz
+    simp only [bEq,yEq] at h
+    exact ⟨z,by dsimp [v]; linarith only [h]⟩
+  have iw : ∃ z : ℤ, (z:ℚ)=w := by
+    obtain ⟨z,hz⟩ := dw
+    have h : 9*(p:ℚ)-18*(B:ℚ)+9*(Y:ℚ)=18*(z:ℚ) := by exact_mod_cast hz
+    simp only [pEq,bEq,yEq] at h
+    exact ⟨z,by dsimp [w]; linarith only [h]⟩
+  apply CollisionTwoSections.make_row hp (a:=a) (u:=u) ib ic iv iw (by dsimp [a,b,c]; ring) (by dsimp [u,v,w]; ring)
+  rw [pEq,show 1-6*t^2=1+0*t+(-6)*t^2 by ring]
+  exact geometry_1 k t hk ht hi q6 q12 q24
+
+private theorem geometry_2 (k t : ℚ) (hk : 0<k) (ht : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24) :
+    let P := k*(1 + (0)*t + (-6)*t^2)
+    let a := k*(2 + (0)*t + (-72)*t^2)/18
+    let b := k*(-12 + (30)*t + (72)*t^2)/18
+    let c := k*(10 + (-30)*t + (0)*t^2)/18
+    let u := k*(18 + (-144)*t + (216)*t^2)/18
+    let v := k*(0 + (18)*t + (0)*t^2)/18
+    let w := k*(-18 + (126)*t + (-216)*t^2)/18
+    (|a|<P ∧ |b|<P ∧ |c|<P ∧ |u|<P ∧ |v|<P ∧ |w|<P) ∧
+    (a≠0 ∧ b≠0 ∧ c≠0 ∧ u≠0 ∧ v≠0 ∧ w≠0) ∧
+    (a≠b ∧ a≠c ∧ b≠c ∧ u≠v ∧ u≠w ∧ v≠w) ∧
+    (a≠u ∧ a≠v ∧ a≠w) ∧
+    a*b*c*(P^2+u*v+v*w+u*w)=u*v*w*(P^2+a*b+b*c+a*c) := by
+  dsimp only
+  refine ⟨?_,?_,?_,?_,?_⟩
+  · refine ⟨?_,?_,?_,?_,?_,?_⟩
+    · apply bounded_scale hk
+      · calc
+          0 < (20 + (0)*t + (-180)*t^2) := bound_16 t ht hi
+          _ = _ := by ring
+      · calc
+          0 < (16 + (0)*t + (-36)*t^2) := bound_9 t ht hi
+          _ = _ := by ring
+    · apply bounded_scale hk
+      · calc
+          0 < (6 + (30)*t + (-36)*t^2) := bound_7 t ht hi
+          _ = _ := by ring
+      · calc
+          0 < (30 + (-30)*t + (-180)*t^2) := bound_18 t ht hi
+          _ = _ := by ring
+    · apply bounded_scale hk
+      · calc
+          0 < (28 + (-30)*t + (-108)*t^2) := bound_17 t ht hi
+          _ = _ := by ring
+      · calc
+          0 < (8 + (30)*t + (-108)*t^2) := bound_8 t ht hi
+          _ = _ := by ring
+    · apply bounded_scale hk
+      · calc
+          0 < (36 + (-144)*t + (108)*t^2) := bound_20 t ht hi
+          _ = _ := by ring
+      · calc
+          0 < (0 + (144)*t + (-324)*t^2) := bound_5 t ht hi
+          _ = _ := by ring
+    · apply bounded_scale hk
+      · calc
+          0 < (18 + (18)*t + (-108)*t^2) := bound_14 t ht hi
+          _ = _ := by ring
+      · calc
+          0 < (18 + (-18)*t + (-108)*t^2) := bound_11 t ht hi
+          _ = _ := by ring
+    · apply bounded_scale hk
+      · calc
+          0 < (0 + (126)*t + (-324)*t^2) := bound_4 t ht hi
+          _ = _ := by ring
+      · calc
+          0 < (36 + (-126)*t + (108)*t^2) := bound_21 t ht hi
+          _ = _ := by ring
+  · exact ⟨div_ne_zero (mul_ne_zero hk.ne' (nonzero_19 t ht hi q6 q12 q24)) (by norm_num),
+      div_ne_zero (mul_ne_zero hk.ne' (nonzero_12 t ht hi q6 q12 q24)) (by norm_num),
+      div_ne_zero (mul_ne_zero hk.ne' (nonzero_20 t ht hi q6 q12 q24)) (by norm_num),
+      div_ne_zero (mul_ne_zero hk.ne' (nonzero_25 t ht hi q6 q12 q24)) (by norm_num),
+      div_ne_zero (mul_ne_zero hk.ne' (nonzero_15 t ht hi q6 q12 q24)) (by norm_num),
+      div_ne_zero (mul_ne_zero hk.ne' (nonzero_10 t ht hi q6 q12 q24)) (by norm_num)⟩
+  · exact ⟨distinct_scale hk (nonzero_21 t ht hi q6 q12 q24) (by ring),
+      distinct_scale hk (nonzero_13 t ht hi q6 q12 q24) (by ring),
+      distinct_scale hk (nonzero_4 t ht hi q6 q12 q24) (by ring),
+      distinct_scale hk (nonzero_23 t ht hi q6 q12 q24) (by ring),
+      distinct_scale hk (nonzero_29 t ht hi q6 q12 q24) (by ring),
+      distinct_scale hk (nonzero_26 t ht hi q6 q12 q24) (by ring)⟩
+  · exact ⟨distinct_scale hk (nonzero_11 t ht hi q6 q12 q24) (by ring),
+      distinct_scale hk (nonzero_18 t ht hi q6 q12 q24) (by ring),
+      distinct_scale hk (nonzero_28 t ht hi q6 q12 q24) (by ring)⟩
+  · ring
+
+theorem lift_2 {p : ℕ} (hp : p.Prime) {B Y : ℤ} {k t : ℚ}
+    (hk : 0<k) (ht : 0<t) (hi : t<53/250) (q6 : t≠1/6) (q12 : t≠1/12) (q24 : t≠5/24)
+    (pEq : (p:ℚ)=k*(1-6*t^2)) (bEq : (B:ℚ)=k*(1-4*t+6*t^2)) (yEq : (Y:ℚ)=k*(1-6*t+6*t^2))
+    (db : (18:ℤ)∣(-12*(p:ℤ)+15*(B:ℤ)-15*(Y:ℤ)))
+    (dc : (18:ℤ)∣(5*(p:ℤ)+5*(Y:ℤ)))
+    (dv : (18:ℤ)∣(9*(B:ℤ)-9*(Y:ℤ)))
+    (dw : (18:ℤ)∣(9*(p:ℤ)-18*(B:ℤ)-9*(Y:ℤ)))
+    : ∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t := by
+  let a : ℚ := k*(2 + (0)*t + (-72)*t^2)/18
+  let b : ℚ := k*(-12 + (30)*t + (72)*t^2)/18
+  let c : ℚ := k*(10 + (-30)*t + (0)*t^2)/18
+  let u : ℚ := k*(18 + (-144)*t + (216)*t^2)/18
+  let v : ℚ := k*(0 + (18)*t + (0)*t^2)/18
+  let w : ℚ := k*(-18 + (126)*t + (-216)*t^2)/18
+  have ib : ∃ z : ℤ, (z:ℚ)=b := by
+    obtain ⟨z,hz⟩ := db
+    have h : -12*(p:ℚ)+15*(B:ℚ)-15*(Y:ℚ)=18*(z:ℚ) := by exact_mod_cast hz
+    simp only [pEq,bEq,yEq] at h
+    exact ⟨z,by dsimp [b]; linarith only [h]⟩
+  have ic : ∃ z : ℤ, (z:ℚ)=c := by
+    obtain ⟨z,hz⟩ := dc
+    have h : 5*(p:ℚ)+5*(Y:ℚ)=18*(z:ℚ) := by exact_mod_cast hz
+    simp only [pEq,yEq] at h
+    exact ⟨z,by dsimp [c]; linarith only [h]⟩
+  have iv : ∃ z : ℤ, (z:ℚ)=v := by
+    obtain ⟨z,hz⟩ := dv
+    have h : 9*(B:ℚ)-9*(Y:ℚ)=18*(z:ℚ) := by exact_mod_cast hz
+    simp only [bEq,yEq] at h
+    exact ⟨z,by dsimp [v]; linarith only [h]⟩
+  have iw : ∃ z : ℤ, (z:ℚ)=w := by
+    obtain ⟨z,hz⟩ := dw
+    have h : 9*(p:ℚ)-18*(B:ℚ)-9*(Y:ℚ)=18*(z:ℚ) := by exact_mod_cast hz
+    simp only [pEq,bEq,yEq] at h
+    exact ⟨z,by dsimp [w]; linarith only [h]⟩
+  apply CollisionTwoSections.make_row hp (a:=a) (u:=u) ib ic iv iw (by dsimp [a,b,c]; ring) (by dsimp [u,v,w]; ring)
+  rw [pEq,show 1-6*t^2=1+0*t+(-6)*t^2 by ring]
+  exact geometry_2 k t hk ht hi q6 q12 q24
+
+end CollisionSixSections
+
+namespace CollisionSixSections
+open OMA.S_mo_315313
+
+theorem of_same_residue {p : ℕ} (hp : p.Prime) (large : 11<p) (cls : p%24=5 ∨ p%24=19)
+    {B Y : ℤ} (y0 : 0<Y) (yb : Y<B) (bp : B<p) (norm : 3*B^2-2*Y^2=(p:ℤ)^2)
+    (res : B%3=(p:ℤ)%3) :
+    ∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t := by
+  obtain ⟨k,t,hk,ht,hi,pe,be,ye⟩ := parameters (P:=(p:ℚ)) (B:=(B:ℚ)) (Y:=(Y:ℚ))
+    (by exact_mod_cast y0.le) (by exact_mod_cast yb) (by exact_mod_cast bp) (by exact_mod_cast norm)
+  obtain ⟨q6,q12,q24⟩ := exceptional hp large cls pe be ye
+  rcases TripleCollisions.six_rows hp large B Y norm res with ⟨a,b,c,d⟩|⟨a,b,c,d⟩
+  · exact lift_1 hp hk ht hi q6 q12 q24 pe be ye a b c d
+  · apply lift_2 hp hk ht hi q6 q12 q24 pe be ye
+    · simpa only [mul_neg,← sub_eq_add_neg] using a
+    · simpa only [mul_neg,sub_neg_eq_add] using b
+    · simpa only [mul_neg,← sub_eq_add_neg] using c
+    · simpa only [mul_neg,← sub_eq_add_neg] using d
+
+theorem last_case {p : ℕ} (hp : p.Prime) (large : 11<p) (cls : p%24=5 ∨ p%24=19)
+    (opposite : ∀ B Y : ℤ, 0<Y → Y<B → B<p → 3*B^2-2*Y^2=(p:ℤ)^2 → B%3=(-(p:ℤ))%3 →
+      ∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t) :
+    ∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t := by
+  obtain ⟨B,Y,y0,yb,bp,norm⟩ := Pell6.small_pell hp large
+    (Norm6.represent hp large (TripleCollisions.exists_sq_six hp large cls))
+  by_cases divisible : 3∣B
+  · exact CollisionSix.of_certificate hp large y0 yb bp norm divisible
+  by_cases same : B%3=(p:ℤ)%3
+  · exact of_same_residue hp large cls y0 yb bp norm same
+  apply opposite B Y y0 yb bp norm
+  have nd : ¬(3:ℕ)∣p := fun d => by rcases (Nat.dvd_prime hp).mp d with h|h <;> omega
+  omega
+
+end CollisionSixSections
+
+namespace DivisorCollision
+open OMA.S_mo_315313
+
+/-- Clearing the denominator of the centered rational function gives a product
+of three integer factors with a linear relation between them. -/
+theorem factor_iff (P a x y : ℤ) :
+    (3*x+a)*(3*y+a)*(3*(x+y)-a)=a*(3*P-a)*(3*P+a) ↔
+    3*x*y*(x+y)=a*(P^2-x^2-x*y-y^2) := by
+  constructor <;> intro h <;> linarith only [show
+    (3*x+a)*(3*y+a)*(3*(x+y)-a)-a*(3*P-a)*(3*P+a) =
+    9*(3*x*y*(x+y)-a*(P^2-x^2-x*y-y^2)) by ring, h]
+
+private theorem canonical {p : ℕ} (hp : p.Prime) {a d : ℤ} (a0 : 0<a)
+    (d0 : 0<d) (pad : (p:ℤ)=a+2*d) (different : a≠d) :
+    ∃ t : ℕ × ℕ × ℕ, Admissible p t ∧
+      (t.2.1=((p:ℤ)+a).toNat ∨ t.2.1=((p:ℤ)+d).toNat) ∧ f p t=3/(3*(p:ℚ)-(a:ℚ)) := by
+  have second : 3*a*d*(a+d)=a*((p:ℤ)^2-a^2-a*d-d^2) := by rw [pad]; ring
+  rcases lt_or_gt_of_ne different with less|more
+  · exact ⟨_,CollisionWitness.valid hp a0 less (by omega),Or.inl rfl,
+      CollisionWitness.value a0 d0 (by omega) (by omega) second⟩
+  · exact ⟨_,CollisionWitness.valid hp d0 more (by omega),Or.inr rfl,
+      CollisionWitness.value d0 a0 (by omega) (by omega)
+        (by simpa only [mul_comm,mul_left_comm,mul_assoc,add_comm,add_left_comm,add_assoc,
+          sub_sub] using second)⟩
+
+/-- A second factorization of a(3p-a)(3p+a) gives two original admissible
+triples with the same value. The smaller positive offset distinguishes them. -/
+theorem of_factors {p : ℕ} (hp : p.Prime) (large : 3<p) {a d x y : ℤ}
+    (a0 : 0<a) (d0 : 0<d) (pad : (p:ℤ)=a+2*d) (x0 : 0<x)
+    (xy : x<y) (small : x+y<p) (xa : x≠a) (xd : x≠d)
+    (h : (3*x+a)*(3*y+a)*(3*(x+y)-a)=a*(3*(p:ℤ)-a)*(3*(p:ℤ)+a)) :
+    ∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t := by
+  have hdiff : a≠d := by
+    intro e
+    have div : (3:ℤ)∣(p:ℤ) := ⟨d,by omega⟩
+    have dv : 3∣p := by exact_mod_cast div
+    rcases (Nat.dvd_prime hp).mp dv with eq|eq <;> omega
+  obtain ⟨t,ht,which,val⟩ := canonical hp a0 d0 pad hdiff
+  refine ⟨_,t,CollisionWitness.valid hp x0 xy small,ht,?_,
+    (CollisionWitness.value x0 (by omega) small (by omega) ((factor_iff _ _ _ _).mp h)).trans val.symm⟩
+  intro same
+  have slot := congrArg (fun v : ℕ × ℕ × ℕ => v.2.1) same
+  change ((p:ℤ)+x).toNat=t.2.1 at slot
+  rcases which with w|w <;> omega
+
+end DivisorCollision
+
+namespace FactorEight
+open OMA.S_mo_315313
+
+/-- A linear coincidence on a primitive norm solution forces the prime to
+divide a determinant depending only on the two coefficients. -/
+private theorem determinant {p : ℕ} (hp : p.Prime) {B Z : ℤ} (blo : 0<B) (bhi : B<p)
+    (norm : 3*B^2-2*Z^2=(p:ℤ)^2) (k l m : ℤ)
+    (line : k*p+l*B+m*Z=0) : (p:ℤ) ∣ 2*l^2-3*m^2 := by
+  have : Fact p.Prime := ⟨hp⟩
+  have bn : (B : ZMod p)≠0 := by
+    rw [Ne, ZMod.intCast_zmod_eq_zero_iff_dvd]
+    intro h
+    exact (not_le_of_gt bhi) (Int.le_of_dvd blo h)
+  have n : (3:ZMod p)*(B:ZMod p)^2-2*(Z:ZMod p)^2=0 := by
+    have z := congrArg (fun t : ℤ => (t : ZMod p)) norm
+    simpa using z
+  have e : (l:ZMod p)*B+(m:ZMod p)*Z=0 := by
+    have z := congrArg (fun t : ℤ => (t : ZMod p)) line
+    simpa using z
+  apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
+  push_cast
+  apply (mul_eq_zero.mp (show ((2:ZMod p)*(l:ZMod p)^2-3*(m:ZMod p)^2)*(B:ZMod p)^2=0 from
+    by linear_combination 2*((l:ZMod p)*B-(m:ZMod p)*Z)*e-(m:ZMod p)^2*n)).resolve_right
+  exact pow_ne_zero _ bn
+
+private theorem common {p : ℕ} (hp : p.Prime) (large : 11<p) : ¬(p:ℤ) ∣ 750 := by
+  have small (n : ℕ) (lo : 0<n) (hi : n<p) : ¬p∣n := Nat.not_dvd_of_pos_of_lt lo hi
+  have h2 := small 2 (by decide) (by omega)
+  have h3 := small 3 (by decide) (by omega)
+  have h5 := small 5 (by decide) (by omega)
+  have no : ¬p∣(2*3*5*5*5) := by
+    intro h
+    have d150 := (hp.dvd_mul.mp h).resolve_right h5
+    have d30 := (hp.dvd_mul.mp d150).resolve_right h5
+    have d6 := (hp.dvd_mul.mp d30).resolve_right h5
+    exact (hp.dvd_mul.mp d6).elim h2 h3
+  exact_mod_cast no
+
+/-- The factor ratio 8/5 supplies different triples of the original problem
+for every prime with the indicated signed reduced norm solution. -/
+theorem of_norm {p : ℕ} (hp : p.Prime) (large : 11<p) {B Z : ℤ}
+    (blo : 0<B) (bhi : B<p) (zlo : -B<Z) (zhi : Z<B)
+    (norm : 3*B^2-2*Z^2=(p:ℤ)^2)
+    (rb : (B-(p:ℤ))%8=0) (rt : (B+(p:ℤ))%3=0) (rz : (Z-5*(p:ℤ))%12=0)
+    (cut : 5*B-10*Z<11*(p:ℤ)) :
+    ∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t := by
+  let a := (2*(p:ℤ)+10*B-20*Z)/24
+  let d := (11*(p:ℤ)-5*B+10*Z)/24
+  let x := (-9*(p:ℤ)+21*B-12*Z)/24
+  let v := (18*(p:ℤ)-6*B+12*Z)/24
+  have ha : 24*a=2*(p:ℤ)+10*B-20*Z := by dsimp [a]; omega
+  have hd : 24*d=11*(p:ℤ)-5*B+10*Z := by dsimp [d]; omega
+  have hx : 24*x= -9*(p:ℤ)+21*B-12*Z := by dsimp [x]; omega
+  have hv : 24*v=18*(p:ℤ)-6*B+12*Z := by dsimp [v]; omega
+  have regular (k l m : ℤ) (div : 2*l^2-3*m^2 ∣ 750) : k*p+l*B+m*Z≠0 :=
+    fun h => common hp large (dvd_trans (determinant hp blo bhi norm k l m h) div)
+  have e1 := regular 1 5 (-10) (by decide)
+  have e2 := regular (-3) 5 (-10) (by decide)
+  have e3 := regular 5 5 (-10) (by decide)
+  have e4 := regular (-3) 7 (-4) (by decide)
+  have e5 := regular (-9) 9 (-8) (by decide)
+  have e6 := regular (-2) 5 5 (by decide)
+  have e7 := regular 2 13 (-11) (by decide)
+  have inequalities :
+      (-(p:ℤ)< -(a+d) ∧ -(a+d)<p ∧ -(p:ℤ)<a ∧ a<p ∧ 0<d ∧ d<p ∧
+       -(p:ℤ)< -(x+v) ∧ -(x+v)<0 ∧ -(p:ℤ)<x ∧ x<p ∧ 0<v ∧ v<p) := by
+    omega
+  have distinct : -(a+d)≠0 ∧ a≠0 ∧ -(a+d)≠a ∧ -(a+d)≠d ∧ a≠d ∧ x≠0 ∧
+      -(x+v)≠x ∧ -(x+v)≠v ∧ x≠v ∧ -(a+d)≠ -(x+v) ∧ -(a+d)≠x ∧ -(a+d)≠v := by
+    omega
+  have hq : (a:ℚ)+2*d=p := by exact_mod_cast (show a+2*d=p by omega)
+  have level : 3*(x:ℚ)*v*(x+v)=(a:ℚ)*((p:ℚ)^2-x^2-x*v-v^2) := by
+    have A : (a:ℚ)=(2*(p:ℚ)+10*B-20*Z)/24 := by
+      have z := congrArg (fun t : ℤ => (t:ℚ)) ha
+      push_cast at z
+      linarith only [z]
+    have X : (x:ℚ)=(-9*(p:ℚ)+21*B-12*Z)/24 := by
+      have z := congrArg (fun t : ℤ => (t:ℚ)) hx
+      push_cast at z
+      linarith only [z]
+    have V : (v:ℚ)=(18*(p:ℚ)-6*B+12*Z)/24 := by
+      have z := congrArg (fun t : ℤ => (t:ℚ)) hv
+      push_cast at z
+      linarith only [z]
+    have n : 3*(B:ℚ)^2-2*(Z:ℚ)^2=(p:ℚ)^2 := by exact_mod_cast norm
+    rw [A,X,V]
+    linear_combination ((5040*(p:ℚ)-720*B+1440*Z)/13824)*n
+  obtain ⟨lb1,ub1,lb2,ub2,lb3,ub3,lb4,ub4,lb5,ub5,lb6,ub6⟩ := inequalities
+  obtain ⟨n1,n2,q12,q13,q23,n5,q45,q46,q56,q14,q15,q16⟩ := distinct
+  apply CollisionTwoSections.make_row hp (a:= -((a:ℚ)+d)) (b:=(a:ℚ)) (c:=(d:ℚ))
+    (u:= -((x:ℚ)+v)) (v:=(x:ℚ)) (w:=(v:ℚ)) ⟨a,rfl⟩ ⟨d,rfl⟩ ⟨x,rfl⟩ ⟨v,rfl⟩ (by ring) (by ring)
+  refine ⟨?_,?_,?_,?_,?_⟩
+  · repeat' apply And.intro
+    all_goals apply abs_lt.mpr
+    all_goals constructor <;> exact_mod_cast (by omega : _)
+  · refine ⟨?_,?_,?_,?_,?_,?_⟩
+    · exact_mod_cast n1
+    · exact_mod_cast n2
+    · exact_mod_cast lb3.ne'
+    · exact_mod_cast ub4.ne
+    · exact_mod_cast n5
+    · exact_mod_cast lb6.ne'
+  · refine ⟨?_,?_,?_,?_,?_,?_⟩
+    · exact_mod_cast q12
+    · exact_mod_cast q13
+    · exact_mod_cast q23
+    · exact_mod_cast q45
+    · exact_mod_cast q46
+    · exact_mod_cast q56
+  · refine ⟨?_,?_,?_⟩
+    · exact_mod_cast q14
+    · exact_mod_cast q15
+    · exact_mod_cast q16
+  · have D : (d:ℚ)=((p:ℚ)-a)/2 := by linarith only [hq]
+    rw [D]
+    linear_combination (((p:ℚ)^2-(a:ℚ)^2)/4)*level
+
+end FactorEight
+
+namespace PellNineteen
+
+private theorem finite_seed : ∀ x y : ZMod 24, (x^2-6*y^2=19 ∨ x^2-6*y^2= -19) →
+    3*(x^2+6*y^2+4*x*y-19)=0 ∧ 2*(x^2+6*y^2+6*x*y-1)=0 := by
+  decide +kernel
+
+private theorem seed {p : ℕ} (cls : p%24=19) (x y : ℤ)
+    (repr : x^2-6*y^2=(p:ℤ) ∨ x^2-6*y^2= -(p:ℤ)) :
+    (x^2+6*y^2+4*x*y-(p:ℤ))%8=0 ∧
+    ((x^2+6*y^2+6*x*y-1)%12=0 ∨ (x^2+6*y^2+6*x*y+1)%12=0) := by
+  have pp : (p:ZMod 24)=19 := by rw [← ZMod.natCast_mod p 24,cls]; rfl
+  have reduced : (x:ZMod 24)^2-6*(y:ZMod 24)^2=19 ∨ (x:ZMod 24)^2-6*(y:ZMod 24)^2= -19 := by
+    rcases repr with e|e
+    · left
+      have f:=congrArg (fun z : ℤ => (z : ZMod 24)) e
+      simpa only [Int.cast_sub,Int.cast_pow,Int.cast_mul,Int.cast_ofNat,Int.cast_natCast,pp] using f
+    · right
+      have f:=congrArg (fun z : ℤ => (z : ZMod 24)) e
+      simpa only [Int.cast_sub,Int.cast_pow,Int.cast_mul,Int.cast_ofNat,Int.cast_neg,Int.cast_natCast,pp] using f
+  obtain ⟨a,b⟩ := finite_seed x y reduced
+  have hB : (24:ℤ) ∣ 3*(x^2+6*y^2+4*x*y-19) :=
+    (ZMod.intCast_zmod_eq_zero_iff_dvd _ 24).mp (by push_cast; exact a)
+  have hY : (24:ℤ) ∣ 2*(x^2+6*y^2+6*x*y-1) :=
+    (ZMod.intCast_zmod_eq_zero_iff_dvd _ 24).mp (by push_cast; exact b)
+  exact ⟨by omega, Or.inl (by omega)⟩
+
+/-- Reduction through the real quadratic unit preserves the two congruences,
+up to the sign of the second coordinate. -/
+theorem reduced {p : ℕ} (hp : p.Prime) (large : 11<p) (cls : p%24=19) :
+    ∃ B Y : ℤ, 0<Y ∧ Y<B ∧ B<p ∧ 3*B^2-2*Y^2=(p:ℤ)^2 ∧
+      (B-(p:ℤ))%8=0 ∧ ((Y-5*(p:ℤ))%12=0 ∨ (-Y-5*(p:ℤ))%12=0) := by
+  let keep (b y : ℤ) := (b-(p:ℤ))%8=0 ∧ ((y-1)%12=0 ∨ (y+1)%12=0)
+  have sign (b y : ℤ) (inv : keep b y) : keep b |y| := by
+    dsimp only [keep] at *
+    rcases abs_choice y with h|h <;> rw [h] <;> omega
+  have step (b y : ℤ) (inv : keep b y) : keep (5*b-4*y) (5*y-6*b) := by
+    dsimp only [keep] at *
+    omega
+  obtain ⟨B,Y,hy,hb,bp,norm,inv⟩ := Pell6.small_pell_with hp large keep sign step (seed cls)
+    (Norm6.represent hp large (TripleCollisions.exists_sq_six hp large (Or.inr cls)))
+  dsimp only [keep] at inv
+  exact ⟨B,Y,hy,hb,bp,norm,inv.1,by omega⟩
+
+end PellNineteen
+
+namespace FactorEight
+open OMA.S_mo_315313
+
+/-- In residue class 19, failure of the original conjecture forces a
+particular sign, residue and size in the reduced real quadratic coordinates. -/
+theorem nineteen_case {p : ℕ} (hp : p.Prime) (large : 11<p) (cls : p%24=19) :
+    (∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t) ∨
+    ∃ B Y : ℤ, 0<Y ∧ Y<B ∧ B<p ∧ 3*B^2-2*Y^2=(p:ℤ)^2 ∧
+      (B+(p:ℤ))%3=0 ∧ (B-(p:ℤ))%8=0 ∧ (-Y-5*(p:ℤ))%12=0 ∧ 11*(p:ℤ)≤5*B+10*Y := by
+  obtain ⟨B,Y,hy,hb,bp,norm,rb,sign⟩ := PellNineteen.reduced hp large cls
+  by_cases zero : 3∣B
+  · exact Or.inl (CollisionSix.of_certificate hp large hy hb bp norm zero)
+  by_cases same : B%3=(p:ℤ)%3
+  · exact Or.inl (CollisionSixSections.of_same_residue hp large (Or.inr cls) hy hb bp norm same)
+  have pm : (p:ℤ)%3=1 := by omega
+  have bm : B%3=2 := by omega
+  have opposite : (B+(p:ℤ))%3=0 := by rw [Int.add_emod,bm,pm]; decide
+  rcases sign with pos|neg
+  · exact Or.inl (of_norm hp large (by omega) bp (by omega) hb norm rb opposite pos (by omega))
+  by_cases cut : 5*B+10*Y<11*(p:ℤ)
+  · apply Or.inl
+    apply of_norm hp large (B:=B) (Z:= -Y) (by omega) bp (by omega) (by omega)
+      (by simpa only [neg_sq] using norm) rb opposite neg (by omega)
+  exact Or.inr ⟨B,Y,hy,hb,bp,norm,opposite,rb,neg,by omega⟩
+
+end FactorEight
+
+namespace FactorEight
+open OMA.S_mo_315313
+
+private theorem square_factors {s t q : ℕ} (cop : s.Coprime t) (prod : s*t=q^2) :
+    ∃ z x : ℕ, s=z^2 ∧ t=x^2 := by
+  have h₁ : IsUnit (gcd s t) := by
+    change IsUnit (s.gcd t)
+    rw [cop.gcd_eq_one]
+    exact isUnit_one
+  have h₂ : IsUnit (gcd t s) := by simpa only [gcd_comm] using h₁
+  obtain ⟨z,hz⟩ := exists_eq_pow_of_mul_eq_pow h₁ prod
+  obtain ⟨x,hx⟩ := exists_eq_pow_of_mul_eq_pow h₂ (show t*s=q^2 by rwa [mul_comm])
+  exact ⟨z,x,hz,hx⟩
+
+/-- A counterexample in class 19 has a primitive norm representation in a
+small sector. The exact angular condition is x² - 20xz + 39z² ≥ 0. -/
+theorem residual_norm {p : ℕ} (hp : p.Prime) (large : 11<p) (cls : p%24=19) :
+    (∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t) ∨
+    ∃ x z : ℤ, 0<z ∧ 17*z<x ∧ (x+z)%6=0 ∧
+      (p:ℤ)=x^2-6*z^2 ∧ 20*x*z≤x^2+39*z^2 := by
+  rcases nineteen_case hp large cls with solved|⟨B,Y,hy,yb,bp,norm,r3,r8,ry,cut⟩
+  · exact Or.inl solved
+  let s := (3*B-(p:ℤ)-2*Y)/12
+  let q := (B-Y)/2
+  have h12 : 12*s=3*B-(p:ℤ)-2*Y := by dsimp [s]; omega
+  have h2 : 2*q=B-Y := by dsimp [q]; omega
+  have wpos : 0<(p:ℤ)+6*s := by omega
+  have qpos : 0<q := by omega
+  have eqn : s*((p:ℤ)+6*s)=q^2 := by
+    apply mul_left_cancel₀ (by decide : (24:ℤ)≠0)
+    linear_combination (12*s+3*B+(p:ℤ)-2*Y)*h12 - 6*(2*q+B-Y)*h2 + norm
+  have spos : 0<s := pos_of_mul_pos_left (eqn ▸ sq_pos_of_pos qpos) wpos.le
+  have less : s<(p:ℤ) := by omega
+  have ps : Nat.Coprime s.toNat p := (hp.coprime_iff_not_dvd.mpr
+    (Nat.not_dvd_of_pos_of_lt (by omega) (by omega))).symm
+  have cop := (Nat.coprime_add_mul_right_right s.toNat p 6).mpr ps
+  have identity : s.toNat*(p+6*s.toNat)=q.toNat^2 := by
+    zify
+    simpa only [Int.toNat_of_nonneg spos.le,Int.toNat_of_nonneg qpos.le] using eqn
+  obtain ⟨zn,xn,zz,xx⟩ := square_factors cop identity
+  let z : ℤ := zn
+  let x : ℤ := xn
+  have hz : s=z^2 := by
+    have e := congrArg (fun k : ℕ => (k:ℤ)) zz
+    simpa [z,Int.toNat_of_nonneg spos.le] using e
+  have hx : (p:ℤ)+6*s=x^2 := by
+    have e := congrArg (fun k : ℕ => (k:ℤ)) xx
+    simpa [x,Int.toNat_of_nonneg spos.le] using e
+  have z0 : 0<z := by
+    have : 0≤z := Int.natCast_nonneg _
+    nlinarith only [this,spos,hz]
+  have x0 : 0<x := by
+    have : 0≤x := Int.natCast_nonneg _
+    nlinarith only [this,wpos,hx]
+  have qxz : q=x*z := by
+    have eq : (q-x*z)*(q+x*z)=0 := by rw [mul_comm s] at eqn; rw [hx,hz] at eqn; nlinarith only [eqn]
+    rcases mul_eq_zero.mp eq with h|h
+    · linarith only [h]
+    · nlinarith only [h,qpos,mul_pos x0 z0]
+  have P : (p:ℤ)=x^2-6*z^2 := by linarith only [hz,hx]
+  have E : B=x^2-4*x*z+6*z^2 := by linarith only [h12,h2,qxz,hz,hx]
+  have H : Y=x^2-6*x*z+6*z^2 := by linarith only [h12,h2,qxz,hz,hx]
+  have sector : 20*x*z≤x^2+39*z^2 := by linarith only [cut,P,E,H]
+  have far : 3*z<x := by
+    have pr : 0<(p:ℤ) := by omega
+    by_contra! bad
+    have e := mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr bad) x0.le
+    have gt : 2*z<x := by
+      by_contra! small
+      have zz := mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr small) (show 0≤x+2*z by omega)
+      nlinarith only [zz,P,pr,sq_pos_of_pos z0]
+    have f := mul_pos (sub_pos.mpr gt) z0
+    nlinarith only [e,f,H,hy]
+  have far17 : 17*z<x := by
+    by_contra! bad
+    have e := mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr bad) (sub_nonneg.mpr far.le)
+    nlinarith only [e,sector,sq_pos_of_pos z0]
+  right
+  refine ⟨x,z,z0,far17,?_,P,sector⟩
+  have congr : (x:ZMod 24)^2-6*(z:ZMod 24)^2=19 ∧
+      8*((x:ZMod 24)^2-4*x*z+6*(z:ZMod 24)^2+19)=0 := by
+    have p24 : (p:ZMod 24)=19 := by rw [← ZMod.natCast_mod p 24,cls]; rfl
+    constructor
+    · have e := congrArg (fun k : ℤ => (k:ZMod 24)) P
+      simpa [p24] using e.symm
+    · have dv : (24:ℤ)∣8*(B+(p:ℤ)) := by omega
+      have e := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 24).mpr dv
+      rw [E] at e
+      simpa [p24] using e
+  have fin : ∀ a b : ZMod 24, a^2-6*b^2=19 → 8*(a^2-4*a*b+6*b^2+19)=0 →
+      4*(a+b)=0 := by decide +kernel
+  have dv : (24:ℤ)∣4*(x+z) := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 24).mp
+    (by push_cast; exact fin x z congr.1 congr.2)
+  omega
+
+end FactorEight
+
+namespace CollisionFive
+open OMA.S_mo_315313
+
+private theorem original {p : ℕ} (hp : p.Prime) (large : 11<p) {u v : ℤ}
+    (upos : 0<u) (vpos : 0<v) (cut : 3*u<p) (uo : u%2=1) (vo : v%2=1)
+    (norm : u^2+v^2=2*(p:ℤ)^2) :
+    ∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t := by
+  have odd := Nat.odd_iff.mp (hp.odd_of_ne_two (by omega))
+  let d := ((p:ℤ)-3*u)/2
+  let y := (v-u)/2
+  have hd : 2*d=(p:ℤ)-3*u := by dsimp [d]; omega
+  have ht : 2*y=v-u := by dsimp [y]; omega
+  have big : 3*u<v := by
+    by_contra! bad
+    have e:=mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr bad) (show 0≤v+3*u by omega)
+    have f:=mul_pos (sub_pos.mpr cut) (show 0<(p:ℤ)+3*u by omega)
+    nlinarith only [e,f,norm,sq_pos_of_pos upos]
+  have upper : v<2*(p:ℤ)-u := by
+    by_contra! bad
+    have e:=mul_nonneg (sub_nonneg.mpr bad) (show 0≤v+(2*(p:ℤ)-u) by omega)
+    nlinarith only [e,norm,sq_pos_of_pos (show 0<(p:ℤ)-u by omega)]
+  have ud : u≠d := by
+    intro same
+    have five : (5:ℤ)∣(p:ℤ) := ⟨u,by omega⟩
+    have d5 : 5∣p := by exact_mod_cast five
+    rcases (Nat.dvd_prime hp).mp d5 with h|h <;> omega
+  apply DivisorCollision.of_factors hp (by omega) (a:=3*u) (d:=d) (x:=u) (y:=y)
+    (by omega) (by omega) (by omega) upos (by omega) (by omega) (by omega) ud
+  apply (DivisorCollision.factor_iff _ _ _ _).mpr
+  rw [show v=2*y+u by omega] at norm
+  apply mul_left_cancel₀ (by decide : (2:ℤ)≠0)
+  linear_combination (3*u)*norm
+
+
+theorem of_gaussian_sector {p m n : ℕ} (hp : p.Prime) (large : 11<p)
+    (repr : (p:ℤ)=(m:ℤ)^2+(n:ℤ)^2) (cut : 3*(abs (|(m:ℤ)^2-(n:ℤ)^2| - 2*(m:ℤ)*n))<p) :
+    ∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t := by
+  let B := |(m:ℤ)^2-(n:ℤ)^2|
+  let W := 2*(m:ℤ)*n
+  have b0 : 0≤B := abs_nonneg _
+  have w0 : 0≤W := by dsimp [W]; positivity
+  have hB : B^2=((m:ℤ)^2-(n:ℤ)^2)^2 := sq_abs _
+  have norm : B^2+W^2=(p:ℤ)^2 := by rw [hB,repr]; dsimp [W]; ring
+  have parity := Nat.odd_iff.mp (hp.odd_of_ne_two (by omega))
+  have bo : B%2=1 := by
+    rcases abs_choice ((m:ℤ)^2-(n:ℤ)^2) with e|e <;> dsimp [B] <;> rw [e] <;> omega
+  have wo : W%2=0 := by dsimp [W]; rw [mul_assoc]; omega
+  have uo : (abs (|(m:ℤ)^2-(n:ℤ)^2| - 2*(m:ℤ)*n))%2=1 := by
+    change |B-W|%2=1
+    rcases abs_choice (B-W) with e|e <;> rw [e] <;> omega
+  have un : 0≤(abs (|(m:ℤ)^2-(n:ℤ)^2| - 2*(m:ℤ)*n)) := abs_nonneg _
+  apply original hp large (v:=B+W) (by omega) (by omega) cut uo (by omega)
+  change |B-W|^2+(B+W)^2=2*(p:ℤ)^2
+  rw [sq_abs]
+  linear_combination 2*norm
+
+/-- A counterexample in class 5 must evade the real quadratic and Gaussian
+constructions simultaneously. The inequality holds in every sum of squares
+representation, at least one of which exists. -/
+theorem five_case {p : ℕ} (hp : p.Prime) (large : 11<p) (cls : p%24=5) :
+    (∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t) ∨
+    (∃ B Y : ℤ, 0<Y ∧ Y<B ∧ B<p ∧ 3*B^2-2*Y^2=(p:ℤ)^2 ∧ B%3=(-(p:ℤ))%3) ∧
+    (∃ m n : ℕ, p=m^2+n^2) ∧
+    (∀ m n : ℕ, p=m^2+n^2 → (p:ℤ)≤3*(abs (|(m:ℤ)^2-(n:ℤ)^2| - 2*(m:ℤ)*n))) := by
+  by_cases answer : ∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t
+  · exact Or.inl answer
+  right
+  have : Fact p.Prime := ⟨hp⟩
+  refine ⟨?_,?_,?_⟩
+  · by_contra! missing
+    apply answer
+    apply CollisionSixSections.last_case hp large (Or.inl cls)
+    intro B Y a b c d e
+    exact (missing B Y a b c d e).elim
+  · obtain ⟨m,n,eqn⟩ := Nat.Prime.sq_add_sq (p:=p) (by omega)
+    exact ⟨m,n,eqn.symm⟩
+  · intro m n repr
+    by_contra! cut
+    exact answer (of_gaussian_sector hp large (by exact_mod_cast repr) cut)
+
+end CollisionFive
+
+namespace ImaginaryTwo
+open OMA.S_mo_315313
+
+theorem represent {p : ℕ} (hp : p.Prime) (cls : p%8=3) :
+    ∃ m n : ℤ, (p:ℤ)=m^2+2*n^2 := by
+  classical
+  have : Fact p.Prime := ⟨hp⟩
+  obtain ⟨r,root⟩ := (ZMod.exists_sq_eq_neg_two_iff (p:=p) (by omega)).2 (Or.inr cls)
+  have hr : r^2= -2 := by simpa [pow_two] using root.symm
+  let A := Nat.sqrt (p-1)
+  have lo : A^2<p := by have e:=Nat.sqrt_le' (p-1); change A^2≤p-1 at e; omega
+  have count : p<(A+1)*(A+1) := by
+    have ub:=Nat.lt_succ_sqrt' (p-1)
+    change p-1<(A+1)^2 at ub
+    rw [← pow_two]
+    by_contra! bad
+    have eqn : (A+1)*(A+1)=p := by rw [← pow_two]; omega
+    have dv : A+1∣p := ⟨A+1,eqn.symm⟩
+    rcases (Nat.dvd_prime hp).mp dv with h|h
+    · have : A=0 := by omega
+      rw [this] at eqn
+      norm_num at eqn
+      omega
+    · rw [h] at eqn
+      nlinarith only [eqn,hp.two_le,Nat.mul_le_mul_right p hp.two_le]
+  let f (w : Fin (A+1) × Fin (A+1)) : ZMod p := (w.1.val:ZMod p)-r*w.2.val
+  obtain ⟨a,b,neq,hit⟩ := Fintype.exists_ne_map_eq_of_card_lt f (by simpa [ZMod.card] using count)
+  let x : ℤ := (a.1.val:ℤ)-b.1.val
+  let y : ℤ := (a.2.val:ℤ)-b.2.val
+  have congr : (x:ZMod p)=r*(y:ZMod p) := by dsimp [x,y]; dsimp [f] at hit; push_cast; linear_combination hit
+  have zero : ((x^2+2*y^2:ℤ):ZMod p)=0 := by push_cast; rw [congr,mul_pow,hr]; ring
+  have div := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp zero
+  have positive : 0<x^2+2*y^2 := by
+    by_contra! bad
+    have xx : x=0 := by nlinarith only [bad,sq_nonneg y,sq_nonneg x]
+    have yy : y=0 := by nlinarith only [bad,sq_nonneg y,sq_nonneg x]
+    apply neq
+    dsimp [x,y] at xx yy
+    exact Prod.ext (Fin.ext (by omega)) (Fin.ext (by omega))
+  have bound (v : ℤ) (l : -(A:ℤ)≤v) (h : v≤A) : v^2<(p:ℤ) := by
+    have lt : (A:ℤ)^2<p := by exact_mod_cast lo
+    nlinarith only [lt,mul_nonneg (sub_nonneg.mpr h) (show 0≤(A:ℤ)+v by omega)]
+  have al := a.1.isLt
+  have ar := a.2.isLt
+  have bl := b.1.isLt
+  have br := b.2.isLt
+  have xb := bound x (by dsimp [x]; omega) (by dsimp [x]; omega)
+  have yb := bound y (by dsimp [y]; omega) (by dsimp [y]; omega)
+  obtain ⟨k,hk⟩ := div
+  have pp : 0<(p:ℤ) := by exact_mod_cast hp.pos
+  have kl : 0<k := pos_of_mul_pos_right (hk ▸ positive) pp.le
+  have kh : k<3 := by
+    by_contra! bad
+    nlinarith only [mul_le_mul_of_nonneg_left bad pp.le,xb,yb,hk]
+  rcases (show k=1 ∨ k=2 by omega) with h|h
+  · use x,y
+    simpa [h] using hk.symm
+  · rw [h] at hk
+    have ev : Even (x^2) := ⟨(p:ℤ)-y^2,by linarith only [hk]⟩
+    obtain ⟨v,hv⟩ := (Int.even_pow.mp ev).1
+    exact ⟨y,v,by rw [hv] at hk; nlinarith only [hk]⟩
+
+/-- A sector in the representation p=m²+2n² gives explicitly different
+admissible triples. Both signs of n are permitted. -/
+theorem of_sector {p : ℕ} (hp : p.Prime) (large : 11<p) {m n : ℤ}
+    (repr : (p:ℤ)=m^2+2*n^2) (cut : 9*|m^2-2*n^2+2*(m*n)|<(p:ℤ)) :
+    ∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t := by
+  let u := |m^2-2*n^2+2*(m*n)|
+  let v := |m^2-2*n^2-4*(m*n)|
+  have norm : v^2+2*u^2=3*(p:ℤ)^2 := by dsimp [u,v]; rw [sq_abs,sq_abs,repr]; ring
+  have po := Nat.odd_iff.mp (hp.odd_of_ne_two (by omega))
+  have uo : u%2=1 := by dsimp [u]; rcases abs_choice (m^2-2*n^2+2*(m*n)) with e|e <;> rw [e] <;> omega
+  have vo : v%2=1 := by dsimp [v]; rcases abs_choice (m^2-2*n^2-4*(m*n)) with e|e <;> rw [e] <;> omega
+  have un : 0≤u := abs_nonneg _
+  have vn : 0≤v := abs_nonneg _
+  change 9*u<p at cut
+  have big : 3*u<v := by
+    by_contra! bad
+    have e:=mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr bad) (show 0≤v+3*u by omega)
+    have f:=mul_pos (sub_pos.mpr cut) (show 0<(p:ℤ)+9*u by omega)
+    nlinarith only [e,f,norm,sq_nonneg u]
+  have upper : v<2*(p:ℤ)-u := by
+    by_contra! bad
+    have e:=mul_nonneg (sub_nonneg.mpr bad) (show 0≤v+(2*(p:ℤ)-u) by omega)
+    have f:=mul_pos (show 0<(p:ℤ)-u by omega) (show 0<(p:ℤ)-3*u by omega)
+    nlinarith only [e,f,norm]
+  let d := ((p:ℤ)-9*u)/2
+  let y := (v-u)/2
+  have hd : 2*d=(p:ℤ)-9*u := by dsimp [d]; omega
+  have hy : 2*y=v-u := by dsimp [y]; omega
+  have ud : u≠d := by
+    intro same
+    have n11 : (11:ℤ)∣(p:ℤ) := ⟨u,by omega⟩
+    have d11 : 11∣p := by exact_mod_cast n11
+    rcases (Nat.dvd_prime hp).mp d11 with h|h <;> omega
+  apply DivisorCollision.of_factors hp (by omega) (a:=9*u) (d:=d) (x:=u) (y:=y)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) ud
+  apply (DivisorCollision.factor_iff _ _ _ _).mpr
+  rw [show v=2*y+u by omega] at norm
+  linear_combination (3*u)*norm
+
+end ImaginaryTwo
+
+namespace CollisionFrontier
+open OMA.S_mo_315313
+
+/-- For every prime above eleven, failure forces one of two simultaneous
+constraints in real and imaginary quadratic representations. -/
+theorem alternatives {p : ℕ} (hp : p.Prime) (large : 11<p) :
+    (∃ s t : ℕ × ℕ × ℕ,
+  Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t) ∨ (p%24=5 ∧
+  (∃ B Y : ℤ, 0<Y ∧ Y<B ∧ B<p ∧ 3*B^2-2*Y^2=(p:ℤ)^2 ∧ B%3=(-(p:ℤ))%3) ∧
+  (∃ m n : ℕ, p=m^2+n^2) ∧
+  (∀ m n : ℕ, p=m^2+n^2 → (p:ℤ)≤3*(abs (|(m:ℤ)^2-(n:ℤ)^2| - 2*(m:ℤ)*n)))) ∨ (p%24=19 ∧
+  (∃ x z : ℤ, 0<z ∧ 17*z<x ∧ (x+z)%6=0 ∧
+    (p:ℤ)=x^2-6*z^2 ∧ 20*x*z≤x^2+39*z^2) ∧
+  (∃ m n : ℤ, (p:ℤ)=m^2+2*n^2) ∧
+  (∀ m n : ℤ, (p:ℤ)=m^2+2*n^2 → (p:ℤ)≤9*|m^2-2*n^2+2*(m*n)|)) := by
+  by_cases three : p%12=1 ∨ p%12=11
+  · exact Or.inl (CollisionWitness.of_pell hp large (CollisionPell.small_pell hp large
+      (Norm3.represent hp large (TripleCollisions.exists_sq_three hp large three))))
+  by_cases two : p%8=1 ∨ p%8=7
+  · exact Or.inl (CollisionTwoSections.split_two hp large two)
+  have odd := Nat.odd_iff.mp (hp.odd_of_ne_two (by omega))
+  have nd : ¬3∣p := fun d => by rcases (Nat.dvd_prime hp).mp d with h|h <;> omega
+  have cls : p%24=5 ∨ p%24=19 := by
+    have table : ∀ r : Fin 24, r.val%2=1 → r.val%3≠0 →
+      ¬(r.val%12=1 ∨ r.val%12=11) → ¬(r.val%8=1 ∨ r.val%8=7) → r.val=5 ∨ r.val=19 := by decide
+    apply table ⟨p%24,Nat.mod_lt _ (by decide)⟩
+    · simpa only [Nat.mod_mod_of_dvd p (by decide : 2∣24)] using odd
+    · simpa only [Nat.mod_mod_of_dvd p (by decide : 3∣24)] using
+        (fun h => nd (Nat.dvd_of_mod_eq_zero h) : p%3≠0)
+    · simpa only [Nat.mod_mod_of_dvd p (by decide : 12∣24)] using three
+    · simpa only [Nat.mod_mod_of_dvd p (by decide : 8∣24)] using two
+  rcases cls with five|nineteen
+  · rcases CollisionFive.five_case hp large five with done|residual
+    · exact Or.inl done
+    · exact Or.inr (Or.inl ⟨five,residual⟩)
+  · rcases FactorEight.residual_norm hp large nineteen with done|residual
+    · exact Or.inl done
+    by_cases done : (∃ s t : ℕ × ℕ × ℕ,
+  Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t)
+    · exact Or.inl done
+    refine Or.inr (Or.inr ⟨nineteen,residual,ImaginaryTwo.represent hp (by omega),?_⟩)
+    intro m n repr
+    by_contra! cut
+    exact done (ImaginaryTwo.of_sector hp large repr cut)
+
+end CollisionFrontier
+
+namespace NineteenRotation
+open OMA.S_mo_315313
+
+/-- A second angular sector with a congruence on its integral representation.
+The rotation of the norm form produces 16v²+3u²=19p² and anchor 19u/15. -/
+theorem of_sector {p : ℕ} (hp : p.Prime) (large : 11 < p) {m n : ℤ}
+    (repr : (p:ℤ)=m^2+3*n^2) (four : 4 ∣ m*n)
+    (fifteen : 15 ∣ |m^2-3*n^2+8*(m*n)|) (cut : 4*|m^2-3*n^2+8*(m*n)| < (p:ℤ)) :
+    ∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t := by
+  obtain ⟨w,hw⟩ := four
+  let u := |m^2-3*n^2+8*(m*n)|
+  let v := |m^2-3*n^2-6*w|
+  change 15 ∣ u at fifteen
+  obtain ⟨l,hl⟩ := fifteen
+  have norm : 16*v^2+3*u^2=19*(p:ℤ)^2 := by
+    dsimp only [v,u]
+    rw [sq_abs,sq_abs,repr]
+    linear_combination (48*(m^2-3*n^2)-36*(m*n+4*w))*hw
+  have po := Nat.odd_iff.mp (hp.odd_of_ne_two (by omega))
+  have uo : u%2=1 := by
+    dsimp only [u]
+    rcases abs_choice (m^2-3*n^2+8*(m*n)) with e|e <;> rw [e] <;> omega
+  have vo : v%2=1 := by
+    dsimp only [v]
+    rcases abs_choice (m^2-3*n^2-6*w) with e|e <;> rw [e] <;> omega
+  change 4*u < (p:ℤ) at cut
+  have un : 0≤u := abs_nonneg _
+  have vn : 0≤v := abs_nonneg _
+  have u0 : 0<u := by omega
+  have d1 := mul_pos (sub_pos.mpr cut) (show 0 < (p:ℤ)+4*u by omega)
+  have big : 3*u<v := by
+    by_contra! bad
+    have f := mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr bad) (show 0≤v+3*u by omega)
+    nlinarith only [d1,f,norm,sq_nonneg u]
+  have upper : v+u<(p:ℤ)*2 := by
+    by_contra! bad
+    have f := mul_nonneg (show 0≤v-(2*(p:ℤ)-u) by omega) (show 0≤v+(2*(p:ℤ)-u) by omega)
+    have g := mul_pos (sub_pos.mpr cut) (show 0 < (p:ℤ) by omega)
+    nlinarith only [f,g,norm,sq_nonneg u,sq_pos_of_pos (show 0<(p:ℤ) by omega)]
+  let d := ((p:ℤ)-19*l)/2
+  let y := (v-u)/2
+  have hd : 2*d=(p:ℤ)-19*l := by dsimp [d]; omega
+  have hy : 2*y=v-u := by dsimp [y]; omega
+  apply DivisorCollision.of_factors hp (by omega) (a:=19*l) (d:=d) (x:=u) (y:=y)
+    (by omega) (by omega) (by omega) u0 (by omega) (by omega) (by omega) (by omega)
+  apply (DivisorCollision.factor_iff _ _ _ _).mpr
+  rw [show v=2*y+u by omega,hl] at norm
+  rw [hl]
+  linear_combination l*norm
+
+end NineteenRotation
+
+namespace NineteenRotation
+open CollisionFrontier
+
+private theorem four_dvd {p : ℕ} {m n : ℤ} (cl : p%24=19) (repr : (p:ℤ)=m^2+3*n^2) :
+    4 ∣ m*n := by
+  have residues : ∀ a b : ZMod 8, a^2+3*b^2=3 → a=0 ∨ a=4 := by decide
+  have p8 : p%8=3 := by omega
+  have inring : (p : ZMod 8)=3 := by rw [←ZMod.natCast_mod p 8,p8]; rfl
+  have eq := congrArg (fun a : ℤ => (a : ZMod 8)) repr
+  push_cast at eq
+  rw [inring] at eq
+  have four : (4:ℤ) ∣ m := by
+    rcases residues _ _ eq.symm with h|h
+    · have d := (ZMod.intCast_zmod_eq_zero_iff_dvd m 8).mp h
+      omega
+    · have hzero : ((m-4:ℤ):ZMod 8)=0 := by push_cast; rw [h]; simp
+      have d := (ZMod.intCast_zmod_eq_zero_iff_dvd (m-4) 8).mp hzero
+      omega
+  exact dvd_mul_of_dvd_left four _
+
+/-- Class 19 supplies the divisibility by four in the rotated construction. -/
+theorem class_nineteen {p : ℕ} (hp : p.Prime) (large : 11 < p) (cl : p%24=19)
+    {m n : ℤ} (repr : (p:ℤ)=m^2+3*n^2) (congr : 15 ∣ |m^2-3*n^2+8*(m*n)|)
+    (cut : 4*|m^2-3*n^2+8*(m*n)| < (p:ℤ)) :
+    ∃ s t : ℕ × ℕ × ℕ, OMA.S_mo_315313.Admissible p s ∧ OMA.S_mo_315313.Admissible p t ∧
+      s≠t ∧ OMA.S_mo_315313.f p s=OMA.S_mo_315313.f p t :=
+  of_sector hp large repr (four_dvd cl repr) congr cut
+
+end NineteenRotation
+
+namespace SignedAnchor
+open OMA.S_mo_315313
+
+/-- A signed second pair and a canonical pair give a collision. -/
+theorem make {p : ℕ} (hp : p.Prime) (a d x v : ℤ) (canonical : a+2*d=p)
+    (bounds : |-(a+d)|<(p:ℤ) ∧ |a|<(p:ℤ) ∧ |d|<(p:ℤ) ∧
+      |-(x+v)|<(p:ℤ) ∧ |x|<(p:ℤ) ∧ |v|<(p:ℤ))
+    (nonzero : -(a+d)≠0 ∧ a≠0 ∧ d≠0 ∧ -(x+v)≠0 ∧ x≠0 ∧ v≠0)
+    (distinct : -(a+d)≠a ∧ -(a+d)≠d ∧ a≠d ∧ -(x+v)≠x ∧ -(x+v)≠v ∧ x≠v)
+    (separate : -(a+d)≠ -(x+v) ∧ -(a+d)≠x ∧ -(a+d)≠v)
+    (level : 3*x*v*(x+v)=a*((p:ℤ)^2-x^2-x*v-v^2)) :
+    ∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t := by
+  apply CollisionTwoSections.make_row hp (a:= -((a:ℚ)+d)) (b:=(a:ℚ)) (c:=(d:ℚ))
+    (u:= -((x:ℚ)+v)) (v:=(x:ℚ)) (w:=(v:ℚ)) ⟨a,rfl⟩ ⟨d,rfl⟩ ⟨x,rfl⟩ ⟨v,rfl⟩ (by ring) (by ring)
+  refine ⟨by exact_mod_cast bounds,by exact_mod_cast nonzero,by exact_mod_cast distinct,
+    by exact_mod_cast separate,?_⟩
+  have lev : 3*(x:ℚ)*v*(x+v)=(a:ℚ)*((p:ℚ)^2-x^2-x*v-v^2) := by exact_mod_cast level
+  have h : (a:ℚ)+2*d=p := by exact_mod_cast canonical
+  have hd : (d:ℚ)=((p:ℚ)-a)/2 := by linarith only [h]
+  rw [hd]
+  linear_combination (((p:ℚ)^2-(a:ℚ)^2)/4)*lev
+
+end SignedAnchor
+
+namespace GaussianProjection
+open OMA.S_mo_315313
+
+private theorem regular {p : ℕ} (hp : p.Prime) (large : 11<p) {B Y : ℤ}
+    (bn : ¬(p:ℤ) ∣ B) (norm : B^2+Y^2=(p:ℤ)^2) (k l m : ℤ)
+    (div : l^2+m^2 ∣ 250) : k*p+l*B+m*Y≠0 := by
+  intro line
+  have : Fact p.Prime := ⟨hp⟩
+  have b : (B:ZMod p)≠0 := by rwa [Ne,ZMod.intCast_zmod_eq_zero_iff_dvd]
+  have h₁ : (B:ZMod p)^2+(Y:ZMod p)^2=0 := by
+    have e := congrArg (fun z : ℤ => (z : ZMod p)) norm
+    simpa using e
+  have h₂ : (l:ZMod p)*B+(m:ZMod p)*Y=0 := by
+    have e := congrArg (fun z : ℤ => (z : ZMod p)) line
+    simpa using e
+  have det : (p:ℤ) ∣ l^2+m^2 := by
+    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
+    push_cast
+    apply (mul_eq_zero.mp (show ((l:ZMod p)^2+(m:ZMod p)^2)*(B:ZMod p)^2=0 from
+      by linear_combination ((l:ZMod p)*B-(m:ZMod p)*Y)*h₂+(m:ZMod p)^2*h₁)).resolve_right
+    exact pow_ne_zero _ b
+  have bad : p ∣ 250 := by exact_mod_cast dvd_trans det div
+  have h2 : ¬p∣2 := Nat.not_dvd_of_pos_of_lt (by decide) (by omega)
+  have h5 : ¬p∣5 := Nat.not_dvd_of_pos_of_lt (by decide) (by omega)
+  change p∣2*5*5*5 at bad
+  exact (hp.dvd_mul.mp ((hp.dvd_mul.mp ((hp.dvd_mul.mp bad).resolve_right h5)).resolve_right h5)).elim h2 h5
+
+/-- A primitive Gaussian norm point in a half-plane determined by (2,1)
+gives a collision. Only a single linear bound and two congruences are used. -/
+theorem of_point {p : ℕ} (hp : p.Prime) (large : 11<p) {B Y : ℤ}
+    (bn : ¬(p:ℤ) ∣ B) (norm : B^2+Y^2=(p:ℤ)^2)
+    (ev : Y%2=0) (par : (B+Y-(p:ℤ))%2=0) (congr : (2*B+Y-(p:ℤ))%3=0)
+    (cut : 8*(p:ℤ)<5*(2*B+Y)) :
+    ∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t := by
+  let L := 2*B+Y
+  let K := -B+2*Y
+  have lk : L^2+K^2=5*(p:ℤ)^2 := by dsimp only [L,K]; linear_combination 5*norm
+  have pp : 0<(p:ℤ) := by omega
+  change 8*(p:ℤ)<5*L at cut
+  have ls := mul_pos (sub_pos.mpr cut) (show 0<5*L+8*(p:ℤ) by omega)
+  have lub : 4*L<9*(p:ℤ) := by
+    by_contra! bad
+    have g := mul_nonneg (sub_nonneg.mpr bad) (show 0≤4*L+9*(p:ℤ) by omega)
+    nlinarith only [g,lk,sq_nonneg K,sq_pos_of_pos pp]
+  have kub : 12*K<19*(p:ℤ) := by
+    by_contra! bad
+    have g := mul_nonneg (sub_nonneg.mpr bad) (show 0≤12*K+19*(p:ℤ) by omega)
+    nlinarith only [g,ls,lk,sq_nonneg (p:ℤ)]
+  have klb : -(19*(p:ℤ))<12*K := by
+    by_contra! bad
+    have g := mul_nonneg (show 0≤ -12*K-19*(p:ℤ) by omega) (show 0≤ -12*K+19*(p:ℤ) by omega)
+    nlinarith only [g,ls,lk,sq_nonneg (p:ℤ)]
+  dsimp only [L,K] at cut lub kub klb
+  let a := (-22*(p:ℤ)+20*B+10*Y)/6
+  let d := (14*(p:ℤ)-10*B-5*Y)/6
+  let x := (-(p:ℤ)-B+7*Y)/6
+  let v := (2*(p:ℤ)-4*B-2*Y)/6
+  have ha : 6*a= -22*(p:ℤ)+20*B+10*Y := by dsimp [a]; omega
+  have hd : 6*d=14*(p:ℤ)-10*B-5*Y := by dsimp [d]; omega
+  have hx : 6*x= -(p:ℤ)-B+7*Y := by dsimp [x]; omega
+  have hv : 6*v=2*(p:ℤ)-4*B-2*Y := by dsimp [v]; omega
+  have get := regular hp large bn norm
+  apply SignedAnchor.make hp a d x v (by omega)
+  · simp only [abs_lt]; omega
+  · refine ⟨?_,?_,?_,?_,?_,?_⟩
+    · have ne := get 8 (-10) (-5) (by decide)
+      omega
+    · have ne := get (-11) 10 5 (by decide)
+      omega
+    · have ne := get 14 (-10) (-5) (by decide)
+      omega
+    · have ne := get (-1) 5 (-5) (by decide)
+      omega
+    · have ne := get (-1) (-1) 7 (by decide)
+      omega
+    · have ne := get 1 (-2) (-1) (by decide)
+      omega
+  · refine ⟨?_,?_,?_,?_,?_,?_⟩
+    · have ne := get 2 (-2) (-1) (by decide)
+      omega
+    · omega
+    · have ne := get (-12) 10 5 (by decide)
+      omega
+    · have ne := get 0 1 (-2) (by decide)
+      omega
+    · have ne := get (-1) 3 (-1) (by decide)
+      omega
+    · have ne := get (-1) 1 3 (by decide)
+      omega
+  · refine ⟨?_,?_,?_⟩
+    · have ne := get 3 (-5) 0 (by decide)
+      omega
+    · have ne := get 3 (-3) (-4) (by decide)
+      omega
+    · have ne := get 2 (-2) (-1) (by decide)
+      omega
+  · have scaled : 3*(6*x)*(6*v)*(6*x+6*v)=(6*a)*((6*(p:ℤ))^2-(6*x)^2-(6*x)*(6*v)-(6*v)^2) := by
+      rw [ha,hx,hv]
+      linear_combination (-720*(p:ℤ)+360*B+180*Y)*norm
+    apply mul_left_cancel₀ (by decide : (216:ℤ)≠0)
+    linear_combination scaled
+
+end GaussianProjection
+
+namespace GaussianProjection
+open OMA.S_mo_315313
+
+/-- On class 5 the congruences choose one leg sign automatically. A single
+linear bound on this oriented point is sufficient for the original problem. -/
+theorem class_five {p m n : ℕ} (hp : p.Prime) (large : 11<p) (cl : p%24=5)
+    (repr : p=m^2+n^2)
+    (cut : 8*(p:ℤ)<5*(2*abs ((m:ℤ)^2-(n:ℤ)^2)+(let y := 2*(m:ℤ)*n; if (y-(p:ℤ))%3=0 then y else -y))) : (∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t) := by
+  let B := |(m:ℤ)^2-(n:ℤ)^2|
+  let Y := 2*(m:ℤ)*n
+  have P : (p:ℤ)=(m:ℤ)^2+(n:ℤ)^2 := by exact_mod_cast repr
+  have cl3 : p%3=2 := by omega
+  have p3 : (p:ZMod 3)=2 := by rw [←ZMod.natCast_mod p 3,cl3]; rfl
+  have red : (m:ZMod 3)^2+(n:ZMod 3)^2=2 := by
+    have e:=congrArg (fun a : ℕ => (a : ZMod 3)) repr
+    simpa [p3] using e.symm
+  have table : ∀ a b : ZMod 3, a^2+b^2=2 → a≠0 ∧ b≠0 ∧ a^2-b^2=0 ∧
+      (2*a*b=2 ∨ 2*a*b= -2) := by decide
+  obtain ⟨mn,nn,eq,sign⟩ := table m n red
+  have mp : 0 < m := Nat.pos_of_ne_zero (fun h => mn (by simp [h]))
+  have np : 0 < n := Nat.pos_of_ne_zero (fun h => nn (by simp [h]))
+  have nm := sq_pos_of_pos (show (0:ℤ) < m by exact_mod_cast mp)
+  have nq := sq_pos_of_pos (show (0:ℤ) < n by exact_mod_cast np)
+  have bsmall : B<(p:ℤ) := by dsimp [B]; apply abs_lt.mpr; constructor <;> linarith only [nm,nq,P]
+  have odd := Nat.odd_iff.mp (hp.odd_of_ne_two (by omega))
+  have bo : B%2=1 := by
+    dsimp only [B]
+    rcases abs_choice ((m:ℤ)^2-(n:ℤ)^2) with h|h <;> rw [h] <;> omega
+  have bp : 0<B := by have h : 0≤B := abs_nonneg _; omega
+  have bn : ¬(p:ℤ) ∣ B := fun h => (not_le_of_gt bsmall) (Int.le_of_dvd bp h)
+  have dv : (3:ℤ) ∣ (m:ℤ)^2-(n:ℤ)^2 := by
+    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ 3).mp
+    simpa using eq
+  have b3 : B%3=0 := by
+    dsimp only [B]
+    rcases abs_choice ((m:ℤ)^2-(n:ℤ)^2) with h|h <;> rw [h] <;> omega
+  have alt : (Y-(p:ℤ))%3=0 ∨ (Y+(p:ℤ))%3=0 := by
+    rcases sign with z|z
+    · left; apply Int.emod_eq_zero_of_dvd
+      apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ 3).mp
+      simp [Y,p3,z]
+    · right; apply Int.emod_eq_zero_of_dvd
+      apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ 3).mp
+      simp [Y,p3,z]
+  have even : Y%2=0 := by dsimp [Y]; rw [mul_assoc]; omega
+  have norm : B^2+Y^2=(p:ℤ)^2 := by dsimp only [B,Y]; rw [sq_abs,P]; ring
+  change 8*(p:ℤ)<5*(2*B+(if (Y-(p:ℤ))%3=0 then Y else -Y)) at cut
+  split at cut
+  · apply of_point hp large bn norm even (by omega) (by omega) cut
+  · apply of_point hp large bn (Y:= -Y) (by simpa only [neg_sq] using norm) (by omega) (by omega) (by omega) cut
+
+
+/-- The entire sector 0 < n ≤ m/7 works, for either oriented leg. -/
+theorem axis_sector {p m n : ℕ} (hp : p.Prime) (large : 11 < p)
+    (cl : p%24=5) (repr : p=m^2+n^2) (positive : 0 < n) (sep : 7*n ≤ m) :
+    (∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t) := by
+  apply class_five hp large cl repr
+  have P : (p:ℤ)=(m:ℤ)^2+(n:ℤ)^2 := by exact_mod_cast repr
+  have ratio : 7*(n:ℤ) ≤ m := by exact_mod_cast sep
+  have N : (0:ℤ) < n := by exact_mod_cast positive
+  have product := mul_nonneg (sub_nonneg.mpr ratio) N.le
+  have square := sq_nonneg ((m:ℤ)-7*n)
+  have cut : 8*(p:ℤ)<5*(2*((m:ℤ)^2-(n:ℤ)^2)-2*(m:ℤ)*n) := by
+    nlinarith only [square,product,sq_pos_of_pos N,P]
+  have leg : -(2*(m:ℤ)*n) ≤ (let y := 2*(m:ℤ)*n; if (y-(p:ℤ))%3=0 then y else -y) := by
+    have positiveProduct : (0:ℤ)≤2*(m:ℤ)*n := by positivity
+    dsimp only
+    split <;> omega
+  linarith only [cut,leg,le_abs_self ((m:ℤ)^2-(n:ℤ)^2)]
+
+end GaussianProjection
+
 namespace OMA.R_mo_315313_R1
 open OMA.S_mo_315313
 
-/-- The first remaining residue class, after excluding the bounded norm certificates. -/
+/-- Class 5 must miss both Gaussian sectors and the real quadratic construction. -/
 def H1 : Prop := ∀ p : ℕ, p.Prime → 11 < p → p%24=5 →
-  (¬ ∃ B Y : ℤ, 0<Y ∧ Y<B ∧ B<p ∧ 3*B^2-2*Y^2=(p:ℤ)^2 ∧ 3∣B) →
+  (∃ B Y : ℤ, 0<Y ∧ Y<B ∧ B<p ∧ 3*B^2-2*Y^2=(p:ℤ)^2 ∧ B%3=(-(p:ℤ))%3) →
+  (∃ m n : ℕ, p=m^2+n^2) →
+  (∀ m n : ℕ, p=m^2+n^2 → (p:ℤ)≤3*abs (|(m:ℤ)^2-(n:ℤ)^2| - 2*(m:ℤ)*n)) →
+  (∀ m n : ℕ, p=m^2+n^2 → let y := 2*(m:ℤ)*n
+    5*(2*abs ((m:ℤ)^2-(n:ℤ)^2)+(if (y-(p:ℤ))%3=0 then y else -y)) ≤ 8*(p:ℤ)) →
   ∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t
 
-/-- The second remaining residue class, after excluding the bounded norm certificates. -/
+/-- Class 19 must miss the imaginary rotations for D=2 and D=3 in addition
+to a constraint on a representative of the real quadratic norm. -/
 def H2 : Prop := ∀ p : ℕ, p.Prime → 11 < p → p%24=19 →
-  (¬ ∃ B Y : ℤ, 0<Y ∧ Y<B ∧ B<p ∧ 3*B^2-2*Y^2=(p:ℤ)^2 ∧ 3∣B) →
+  (∃ x z : ℤ, 0<z ∧ 17*z<x ∧ (x+z)%6=0 ∧
+    (p:ℤ)=x^2-6*z^2 ∧ 20*x*z≤x^2+39*z^2) →
+  (∃ m n : ℤ, (p:ℤ)=m^2+2*n^2) →
+  (∀ m n : ℤ, (p:ℤ)=m^2+2*n^2 → (p:ℤ)≤9*|m^2-2*n^2+2*(m*n)|) →
+  (∀ m n : ℤ, (p:ℤ)=m^2+3*n^2 → 15 ∣ |m^2-3*n^2+8*(m*n)| →
+    (p:ℤ)≤4*|m^2-3*n^2+8*(m*n)|) →
   ∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t
 
 theorem main : H1 → H2 → type_of% @OMA.S_mo_315313.main := by
   intro five nineteen p hp large
-  by_cases three : p%12=1 ∨ p%12=11
-  · exact CollisionWitness.of_pell hp large (CollisionPell.small_pell hp large
-      (Norm3.represent hp large (TripleCollisions.exists_sq_three hp large three)))
-  by_cases two : p%8=1 ∨ p%8=7
-  · exact CollisionTwoSections.split_two hp large two
-  by_cases six : ∃ B Y : ℤ, 0<Y ∧ Y<B ∧ B<p ∧ 3*B^2-2*Y^2=(p:ℤ)^2 ∧ 3∣B
-  · obtain ⟨B,Y,pos,yb,bp,norm,div⟩ := six
-    exact CollisionSix.of_certificate hp large pos yb bp norm div
-  by_cases hf : p%24=5
-  · exact five p hp large hf six
-  apply nineteen p hp large _ six
-  have odd := Nat.odd_iff.mp (hp.odd_of_ne_two (by omega))
-  have nd : ¬3∣p := fun d => by rcases (Nat.dvd_prime hp).mp d with h|h <;> omega
-  have table : ∀ r : Fin 24, r.val%2=1 → r.val%3≠0 →
-      ¬(r.val%12=1 ∨ r.val%12=11) → ¬(r.val%8=1 ∨ r.val%8=7) → r.val≠5 → r.val=19 := by decide
-  apply table ⟨p%24,Nat.mod_lt _ (by decide)⟩ _ _ _ _ hf
-  · simpa only [Nat.mod_mod_of_dvd p (by decide : 2∣24)] using odd
-  · simpa only [Nat.mod_mod_of_dvd p (by decide : 3∣24)] using (fun h => nd (Nat.dvd_of_mod_eq_zero h) : p%3≠0)
-  · simpa only [Nat.mod_mod_of_dvd p (by decide : 12∣24)] using three
-  · simpa only [Nat.mod_mod_of_dvd p (by decide : 8∣24)] using two
+  rcases CollisionFrontier.alternatives hp large with solved|⟨cls,real,repr,angular⟩|⟨cls,real,repr,angular⟩
+  · exact solved
+  · by_contra miss
+    apply miss
+    apply five p hp large cls real repr angular
+    intro m n eq
+    exact le_of_not_gt (fun h => miss (GaussianProjection.class_five hp large cls eq h))
+  · by_contra miss
+    apply miss
+    apply nineteen p hp large cls real repr angular
+    intro m n eq congr
+    exact le_of_not_gt (fun h => miss (NineteenRotation.class_nineteen hp large cls eq congr h))
 
 end OMA.R_mo_315313_R1
