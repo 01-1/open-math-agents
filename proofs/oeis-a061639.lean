@@ -5,25 +5,20 @@ open OMA.S_oeis_a061639 PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a061639.main := by
   intro n hn
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
-  have e (c : ℕ) [c.AtLeastTwo] : (OfNat.ofNat c : ℚ⟦X⟧) = C (OfNat.ofNat c) := (map_ofNat C c).symm
-  have hb : PowerSeries.binomialSeries ℚ (1/2:ℚ)^2 = 1+X := by
-    rw [sq, ← PowerSeries.binomialSeries_add, show (1/2+1/2:ℚ) = (1:ℕ) by norm_num, PowerSeries.binomialSeries_nat, pow_one]
-  have hS : S^2 = 1 - 2 * X - 5 * X ^ 2 - 6 * X ^ 3 - 3 * X ^ 4 := by
-    rw [S, ← coe_substAlgHom (HasSubst.of_constantCoeff_zero' (by simp [R])), ← map_pow, hb, map_add, map_one, substAlgHom_X, R]
+  have hS : S^2 = 1 - 2*X - 5*X^2 - 6*X^3 - 3*X^4 := by
+    rw [S, ← coe_substAlgHom (.of_constantCoeff_zero' (by simp [R])), ← map_pow, sq (PowerSeries.binomialSeries ℚ _), ← PowerSeries.binomialSeries_add, show (1/2+1/2:ℚ) = (1:ℕ) by norm_num, PowerSeries.binomialSeries_nat, pow_one, map_add, map_one, substAlgHom_X, R]
     ring
   simp only [a]
-  generalize hd : ((1 + X + X ^ 2 - S) * (2 + 2 * X + 2 * X ^ 2 : ℚ⟦X⟧)⁻¹) = G
-  have hG : (2 + 2 * X + 2 * X ^ 2)*G = 1 + X + X ^ 2 - S := by
-    rw [← hd, mul_comm, mul_assoc, PowerSeries.inv_mul_cancel _ (by simp [e]), mul_one]
-  have t (i : ℕ) : coeff i (X * derivative ℚ G) = i * coeff i G := by
-    cases i <;> simp [coeff_derivative, mul_comm]
-  have h1 := congrArg (derivative ℚ) hS
-  have h2 := congrArg (derivative ℚ) hG
-  simp [e, Derivation.leibniz] at h1 h2
+  generalize hd : (_ * _⁻¹ : ℚ⟦X⟧) = G
+  have hG := (PowerSeries.eq_mul_inv_iff_mul_eq (by simp [← map_ofNat C])).1 hd.symm
+  have h1 := congrArg (d⁄dX ℚ) hS
+  have h2 := congrArg (d⁄dX ℚ) hG
+  simp [← map_ofNat C, Derivation.leibniz] at h1 h2
   simp only [map_ofNat] at h1 h2
-  have key : 4*(X*derivative ℚ G) - 8*(X*(X*derivative ℚ G)) - 20*(X^2*(X*derivative ℚ G)) - 24*(X^3*(X*derivative ℚ G)) - 12*(X^4*(X*derivative ℚ G)) + 8*(X*G) + 16*(X^2*G) = 4*X + 8*X^2 := by
-    refine mul_left_cancel₀ (a := 1 + X + X^2) (fun z => by simpa using congrArg constantCoeff z) ?_
-    linear_combination (-X)*((-2 + 4*X + 10*X^2 + 12*X^3 + 6*X^4)*h2 - (2 + 10*X + 18*X^2 + 12*X^3)*hG + (1)*S*h1 - (2)*derivative ℚ S*hS)
+  have key : (4 - 8*X - 20*X^2 - 24*X^3 - 12*X^4)*(X*d⁄dX ℚ G) + (8*X + 16*X^2)*G = 4*X + 8*X^2 := mul_left_cancel₀ (fun h => by simpa [← map_ofNat C] using congrArg (coeff 0) h : (1 + X + X^2 : ℚ⟦X⟧) ≠ 0) (by
+    linear_combination -X*((-2 + 4*X + 10*X^2 + 12*X^3 + 6*X^4)*h2 - (2 + 10*X + 18*X^2 + 12*X^3)*hG + (-1)^2*(S*h1 - 2*d⁄dX ℚ S*hS)))
+  have t (i : ℕ) : coeff i (X * d⁄dX ℚ G) = i * coeff i G := by
+    cases i <;> simp [coeff_derivative, mul_comm]
   have h := congrArg (coeff (m+4)) key
-  simp [e, coeff_C_mul, t, coeff_X_pow_mul'] at h ⊢
-  linear_combination h/(4)
+  simp [← map_ofNat C, add_mul, sub_mul, mul_assoc, coeff_C_mul, t, coeff_X_pow_mul'] at h ⊢
+  linear_combination h/4
