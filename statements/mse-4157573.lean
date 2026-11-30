@@ -12,7 +12,7 @@ is a multiple of 4. In particular it cannot be 6.
 
 namespace OMA.S_mse_4157573
 
-theorem main (m p : ℤ) (k : ℕ) (hm : m % 2 = 1) (hp : p % 4 = 1) :
+theorem main : ∀ (m p : ℤ) (k : ℕ) (hm : m % 2 = 1) (hp : p % 4 = 1),
     (m^2 - p^k) % 4 = 0 ∧ m^2 - p^k ≠ 6 := by
   sorry
 
