@@ -4,7 +4,7 @@ import OMAReductions.R_opg_caccetta_haggkvist_conjecture_R1_H2_R1
 
 We formalize Shen's large-order theorem (Discrete Mathematics 211 (2000),
 167–181; doi:10.1016/S0012-365X(99)00323-4). A minimum-outdegree-r
-counterexample has at most r(2r−3) vertices. This makes each fixed-degree
+counterexample with r≥3 has at most r(2r−4) vertices after the additional equality argument. This makes each fixed-degree
 question finite. The remaining steps distinguish degrees four, five,
 and at least six and retain the structural restrictions from the parent.
 
@@ -14,7 +14,7 @@ when K ≥ 2(r−1). Clone a full-degree successor of a deficient vertex
 to obtain a defect-free extremizer, then apply the invariant to
 forward balls with their root removed. Thin consecutive layers s,t
 satisfy (s−1)t ≤ (r−1)². Double-counting balls of complementary radii
-forces the desired cycle. The degree-deficit approach follows Chapter 8 of
+forces the desired cycle. For K=2r−3 a second growth threshold from degree r−1 implies complementary balls cover every pair of vertices in any full-degree optimizer. An optimal graph with positive deficit would produce full-degree out-twins after the final clone, contrary to this covering. The resulting strict minimum for proper balls raises the growth threshold by one and finishes the additional budget. The degree-deficit approach follows Chapter 8 of
 Shen's thesis. Several BFS and induced-degree lemmas are adapted from
 Carter Leffen's merged degree-three proof (PR 60089). The closed-walk lemma
 and parent structural reduction come from the earlier merged reductions (PR 33895).
@@ -27,9 +27,9 @@ and parent structural reduction come from the earlier merged reductions (PR 3389
 namespace OMA.R_opg_caccetta_haggkvist_conjecture_R1_H2_R1_H2_R1
 open Finset OMA.S_opg_caccetta_haggkvist_conjecture OMA.R_opg_caccetta_haggkvist_conjecture_R1
 open scoped BigOperators
-set_option maxHeartbeats 4000000 in
-theorem shen_deficit :
-    ∀ (r K : ℕ), 1 ≤ r → 2*(r-1) ≤ K →
+set_option maxHeartbeats 8000000 in
+theorem degree_deficit :
+    ∀ (r K : ℕ), 1 ≤ r → (2*(r-1) ≤ K ∨ (3 ≤ r ∧ K=2*r-3)) →
     ∀ (V : Type) [Fintype V] [Nonempty V] (G : Digraph V) [DecidableRel G.Adj],
     (∀ x, ¬G.Adj x x) → (∀ x, 1 ≤ outdegree G x) → (¬∃ l ≤ K, HasDirectedCycleOfLength G l) →
     r*K+1 ≤ Fintype.card V + ∑ x, (r-outdegree G x) := by
@@ -57,13 +57,13 @@ theorem shen_deficit :
   let deficit {V : Type} [Fintype V] (G : Digraph V) [DecidableRel G.Adj] (r : ℕ) :=
     ∑ x, (r - outdegree G x)
 
-  have clone_deficient {V : Type} [Fintype V] [DecidableEq V] (G : Digraph V)
+  have clone_with_twins {V : Type} [Fintype V] [DecidableEq V] (G : Digraph V)
       [DecidableRel G.Adj] (r K : ℕ) (u v : V) (arc : G.Adj u v) (du : outdegree G u < r)
       (dv : r ≤ outdegree G v) (hl : ∀ x, ¬G.Adj x x) (hd : ∀ x, 1 ≤ outdegree G x)
       (hn : Free G K) :
       ∃ (D : Digraph (Option V)) (inst : DecidableRel D.Adj),
       (∀ x, ¬D.Adj x x) ∧ (∀ x, 1 ≤ @outdegree _ _ D inst x) ∧ Free D K ∧
-      @deficit _ _ D inst r + 1 = deficit G r := by
+      @deficit _ _ D inst r + 1 = deficit G r ∧ (∀ z, D.Adj none z ↔ D.Adj (some v) z) := by
     classical
     let D : Digraph (Option V) := ⟨fun x y => match x,y with
       | some a,some b => G.Adj a b
@@ -89,7 +89,7 @@ theorem shen_deficit :
       apply sum_congr rfl
       intro b _
       by_cases adj : G.Adj v b <;> simp [D,adj]
-    refine ⟨D,dec,fun x h => hl _ (maps x x h),?_,free_hom p maps hl hn,?_⟩
+    refine ⟨D,dec,fun x h => hl _ (maps x x h),?_,free_hom p maps hl hn,?_,?_⟩
     · intro x
       cases x with
       | none => simpa only [den] using hd v
@@ -100,6 +100,9 @@ theorem shen_deficit :
       have sum := sum_congr (s₁ := (univ : Finset V)) rfl (fun a _ => per a)
       simp only [sum_add_distrib, sum_ite_eq',mem_univ,if_true] at sum
       simpa [deficit,Fintype.sum_option,den, Nat.sub_eq_zero_of_le dv] using sum
+    · intro z
+      have hne : v≠u := fun eq => hl u (eq ▸ arc)
+      cases z <;> simp [D,hne]
 
   have small_frontier_product {r s t : ℕ} (hr : 1 ≤ r) (h : t + (s-r) < r) :
       (s-1)*t ≤ (r-1)^2 := by
@@ -531,7 +534,7 @@ theorem shen_deficit :
     by_cases someLow : ∃ u, outdegree D u < r
     · by_cases edge : ∃ u v, outdegree D u < r ∧ D.Adj u v ∧ r ≤ outdegree D v
       · obtain ⟨u,v,du,arc,dv⟩ := edge
-        obtain ⟨T,inst,tl,tp,tn,less⟩ := clone_deficient D r K u v arc du dv loops pos free
+        obtain ⟨T,inst,tl,tp,tn,less,_⟩ := clone_with_twins D r K u v arc du dv loops pos free
         letI : DecidableRel T.Adj := inst
         have count : Fintype.card (Option V)+deficit T r=m := by rw [Fintype.card_option]; omega
         have := minD (b:=deficit T r) ⟨Option V,inferInstance,inferInstance,T,inst,tl,tp,tn,count,rfl⟩
@@ -566,8 +569,357 @@ theorem shen_deficit :
         apply ih (by omega)
         omega
 
+
+  have twin_far {V : Type} [Fintype V] [DecidableEq V] (G : Digraph V) [DecidableRel G.Adj]
+      {K j : ℕ} (hj : j ≤ K) (hl : ∀ x, ¬G.Adj x x) (hn : Free G K) (x y : V)
+      (ne : x≠y) (same : ∀ z, G.Adj x z ↔ G.Adj y z) : y ∉ ball G x j := by
+    intro inside
+    obtain ⟨m,hm,f,h0,he,step⟩ := walk_of_mem_ball G x j inside
+    have pos : 0 < m := by
+      by_contra! hh
+      exact ne (h0.symm.trans ((show m=0 by omega) ▸ he))
+    let g (i : ℕ) := if i=0 then y else f i
+    have cl : g m=g 0 := by simp [g,Nat.ne_of_gt pos,he]
+    have st (i : ℕ) (hi : i < m) : G.Adj (g i) (g (i+1)) := by
+      by_cases iz : i=0
+      · subst i
+        simpa [g] using (same (f 1)).mp (h0 ▸ step 0 pos)
+      · simpa [g,iz] using step i hi
+    obtain ⟨t,ht,ct⟩ := cycle_of_closed_walk G hl m g pos cl st
+    exact hn ⟨t,by omega,ct⟩
+
+  have twin_gap {V : Type} [Fintype V] [Nonempty V] [DecidableEq V]
+      (G : Digraph V) [DecidableRel G.Adj] {a b K P Q : ℕ} (budget : a+b ≤ K)
+      (hl : ∀ x, ¬G.Adj x x) (hn : Free G K)
+      (first : ∀ v, P ≤ (ball G v a).card) (last : ∀ v, Q ≤ (ball G v b).card)
+      (x y : V) (ne : x≠y) (same : ∀ z, G.Adj x z ↔ G.Adj y z) :
+      P+Q ≤ Fintype.card V := by
+    classical
+    let I (v : V) : Finset V := @Finset.filter V (fun z : V => v ∈ ball G z b) (fun _ => Classical.propDecidable _) univ
+    have cap (v : V) : (ball G v a).card + (I v).card ≤ Fintype.card V+1 := by
+      have common : ball G v a ∩ I v ⊆ {v} := by
+        intro z hz
+        exact mem_singleton.mpr (no_two_balls G budget hl hn v z (mem_inter.mp hz).1 ((@Finset.mem_filter V (fun z : V => v ∈ ball G z b) (fun _ => Classical.propDecidable _) univ z).mp (mem_inter.mp hz).2).2)
+      have ov := card_le_card common
+      have total := card_le_univ (ball G v a ∪ I v)
+      have incl := card_union_add_card_inter (ball G v a) (I v)
+      simp only [card_singleton] at ov
+      omega
+    have one : (ball G x a).card+(I x).card<Fintype.card V+1 := by
+      have absent : y ∉ ball G x a ∪ I x := by
+        intro h
+        rcases mem_union.mp h with h|h
+        · exact twin_far G (by omega) hl hn x y ne same h
+        · exact twin_far G (by omega) hl hn y x ne.symm (fun z => (same z).symm) ((@Finset.mem_filter V (fun w : V => x ∈ ball G w b) (fun _ => Classical.propDecidable _) univ y).mp h).2
+      have common : ball G x a ∩ I x ⊆ {x} := by
+        intro z hz
+        exact mem_singleton.mpr (no_two_balls G budget hl hn x z (mem_inter.mp hz).1 ((@Finset.mem_filter V (fun z : V => x ∈ ball G z b) (fun _ => Classical.propDecidable _) univ z).mp (mem_inter.mp hz).2).2)
+      have ov := card_le_card common
+      have proper : ball G x a ∪ I x ⊂ univ := ssubset_univ_iff.mpr (fun eq => absent (eq ▸ mem_univ y))
+      have total := card_lt_card proper
+      have incl := card_union_add_card_inter (ball G x a) (I x)
+      simp only [card_singleton,card_univ] at ov total
+      omega
+    have exchange : ∑ v, (I v).card = ∑ x, (ball G x b).card := by
+      unfold I
+      simp only [card_filter]
+      rw [sum_comm]
+      apply sum_congr rfl
+      intro x _
+      let z : Finset V := ball G x b
+      letI decz (y : V) : Decidable (y ∈ z) := Classical.propDecidable _
+      have idx : @Finset.filter V (fun y : V => y ∈ z) decz univ = z := by ext y; simp only [mem_filter,mem_univ,true_and]
+      have formula := @Finset.sum_boole V ℕ _ (fun y : V => y ∈ z) decz univ
+      simpa only [idx,Nat.cast_id] using formula
+    have lo := sum_le_sum (s := (univ : Finset V)) (fun v _ => Nat.add_le_add (first v) (last v))
+    have hi := sum_lt_sum (s := (univ : Finset V)) (fun v _ => cap v) ⟨x,mem_univ _,one⟩
+    simp only [sum_add_distrib,sum_const,card_univ,smul_eq_mul,exchange] at lo hi
+    by_contra! bad
+    have mul := Nat.mul_le_mul_left (Fintype.card V) (show Fintype.card V+1 ≤ P+Q by omega)
+    nlinarith
+
+  have near_product {r s t : ℕ} (hr : 3 ≤ r) (thin : t + (s-r)<r)
+      (hs : 1 ≤ s) (ht : 1 ≤ t) : (s-1)*(t-1) ≤ (r-1)*(r-2) := by
+    obtain ⟨u,ru⟩ : ∃ u, r=u+3 := ⟨r-3,by omega⟩
+    subst r
+    have tot : (s-1)+(t-1) ≤ 2*u+3 := by omega
+    have sq := Nat.mul_self_le_mul_self tot
+    have prod : 4*((s-1)*(t-1)) ≤ ((s-1)+(t-1))^2 := by
+      zify
+      nlinarith [sq_nonneg ((((s-1:ℕ):ℤ))-(t-1:ℕ))]
+    have aa : u+3-1=u+2 := by omega
+    have bb : u+3-2=u+1 := by omega
+    rw [aa,bb]
+    nlinarith
+
+  have thin_lower {r K s t z : ℕ} (hr : 3 ≤ r) (hk : K=2*r-3)
+      (thin : t+(s-r)<r) (cost : (r-1)*K+1 ≤ z+s*(t-1)) : (r-1)^2 ≤ z+1+t := by
+    obtain ⟨u,ru⟩ : ∃ u, r=u+3 := ⟨r-3,by omega⟩
+    have kval : K=2*u+3 := by omega
+    have rm : r-1=u+2 := by omega
+    have rm2 : r-2=u+1 := by omega
+    by_cases zero : t=0 ∨ s=0
+    · rcases zero with h|h <;> simp [h,kval,rm] at cost ⊢ <;> nlinarith
+    have small := near_product hr thin (by omega : 1 ≤ s) (by omega : 1 ≤ t)
+    rw [rm,rm2] at small
+    rw [rm,kval] at cost
+    rw [rm]
+    have se : s=(s-1)+1 := by omega
+    have te : t=(t-1)+1 := by omega
+    nlinarith [congrArg (fun k => k*(t-1)) se]
+
+  have half_near {r K n d : ℕ} (hr : 3 ≤ r) (hk : K=2*r-3) (upper : n ≤ r*K)
+      (dle : d ≤ 1) :
+      let A := (r-1)^2
+      let F := max A (n+d+1-A)
+      n+d+1 ≤ min F (1+r*(r-2)) + min F (1+r*(r-1)) := by
+    dsimp
+    obtain ⟨u,ru⟩ : ∃ u, r=u+3 := ⟨r-3,by omega⟩
+    have kval : K=2*u+3 := by omega
+    have rm : r-1=u+2 := by omega
+    have rm2 : r-2=u+1 := by omega
+    rw [ru,kval] at upper
+    have aa : 1+r*(r-2)=(r-1)^2 := by rw [rm,rm2,ru]; ring
+    have ab : (r-1)^2+(1+r*(r-1))=(u+3)*(2*u+3)+2 := by rw [rm,ru]; ring
+    have a_le_b : (r-1)^2 ≤ 1+r*(r-1) := by rw [rm,ru]; nlinarith
+    rw [aa]
+    omega
+
+
+  have slice_frontier {V : Type} [Fintype V] [DecidableEq V]
+      (G : Digraph V) [DecidableRel G.Adj] (r K d : ℕ) (hr : 3 ≤ r) (hk : K=2*r-3) (ind : Bound (r-1) K)
+      (hl : ∀ x, ¬G.Adj x x) (degrees : ∀ x, r ≤ outdegree G x) (hn : Free G K)
+      (minimal : ∀ (W : Type) [Fintype W] [Nonempty W] (Q : Digraph W) [DecidableRel Q.Adj],
+        (∀ w, ¬Q.Adj w w) → (∀ w, 1 ≤ outdegree Q w) → Free Q K →
+        Fintype.card W < Fintype.card V → Fintype.card V+d ≤ Fintype.card W + deficit Q r)
+      (v : V) (j : ℕ) (hj : j+2 ≤ K) :
+      max ((r-1)^2) (Fintype.card V+d+1-(r-1)^2) ≤ (ball G v (j+2)).card ∨
+      r ≤ (layer G v (j+2)).card + ((layer G v (j+1)).card-r) := by
+    classical
+    by_cases grow : r ≤ (layer G v (j+2)).card + ((layer G v (j+1)).card-r)
+    · exact Or.inr grow
+    left
+    let B := ball G v (j+1)
+    let S := B.erase v
+    let L := layer G v (j+1)
+    let E := layer G v (j+2)
+    let Q : Digraph S := ⟨fun x y => G.Adj x.val y.val⟩
+    letI : DecidableRel Q.Adj := fun x y => ‹DecidableRel G.Adj› x.val y.val
+    have eqB : (ball G v (j+2)).card = B.card + E.card := card_ball_succ G v (j+1)
+    have hvB : v ∈ B := self_mem_ball G v (j+1)
+    have cardS : S.card+1=B.card := card_erase_add_one hvB
+    have Lsub : L ⊆ S := by
+      intro x hx
+      apply mem_erase.mpr
+      exact ⟨fun h => disjoint_left.mp (disjoint_ball_layer G v j) (self_mem_ball G v j) (show v ∈ L by simpa only [← h] using (show x ∈ L from hx)),mem_union_right _ hx⟩
+    have neS : Nonempty S := by
+      obtain ⟨w,hw⟩ := card_pos.mp (lt_of_lt_of_le (by omega : 0 < r) (degrees v))
+      have vw : G.Adj v w := (mem_filter.mp hw).2
+      exact ⟨⟨w,mem_erase.mpr ⟨fun e => hl v (e ▸ vw), ball_mono G v (by omega : 1 ≤ j+1)
+        (adj_mem_ball_succ G v 0 (mem_singleton_self v) vw)⟩⟩⟩
+    letI := neS
+    have small : E.card < r := by dsimp [E]; omega
+    have bounds (x : S) : outdegree G x.1 ≤ outdegree Q x + (if x.val ∈ L then E.card else 0) := by
+      have fx := (mem_erase.mp x.property).2
+      have away {y} (hxy : G.Adj x.val y) : y ≠ v := by
+        intro e
+        exact not_adj_root_of_mem_ball G hl hn v (by omega : j+1 < K) fx (e ▸ hxy)
+      by_cases front : x.val ∈ L
+      · rw [if_pos front]
+        apply outdegree_le_induced_add_outside G S E x
+        intro y xy
+        have hy := adj_mem_ball_succ G v (j+1) fx xy
+        rcases mem_union.mp hy with inside | external
+        · exact Or.inl (mem_erase.mpr ⟨away xy,inside⟩)
+        · exact Or.inr external
+      · rw [if_neg front,add_zero]
+        apply le_of_eq
+        apply Eq.symm
+        apply outdegree_induced_eq_of_subset G S x
+        intro y xy
+        have xi : x.val ∈ ball G v j := (mem_union.mp fx).resolve_right front
+        exact mem_erase.mpr ⟨away xy,adj_mem_ball_succ G v j xi xy⟩
+    have pos (x : S) : 1 ≤ outdegree Q x := by
+      have b := bounds x
+      have d := degrees x.val
+      split at b <;> omega
+    have cost : deficit Q r ≤ L.card*E.card := by
+      calc
+        _ ≤ ∑ x : S, if x.val ∈ L then E.card else 0 := by
+          apply sum_le_sum
+          intro x _
+          have d := degrees x.val
+          have b := bounds x
+          omega
+        _ = ∑ x ∈ S, if x ∈ L then E.card else 0  := sum_coe_sort S (fun x => if x ∈ L then E.card else 0)
+        _ = _ := by rw [←sum_filter,filter_mem_eq_inter,inter_eq_right.mpr Lsub]; simp
+    have cost2 : deficit Q (r-1) ≤ L.card*(E.card-1) := by
+      calc
+        _ ≤ ∑ x : S, if x.val ∈ L then E.card-1 else 0 := by
+          apply sum_le_sum
+          intro x _
+          have d := degrees x.val
+          have b := bounds x
+          by_cases inL : x.val ∈ L <;> simp only [inL,if_true,if_false] at b ⊢ <;> omega
+        _ = ∑ x ∈ S, if x ∈ L then E.card-1 else 0  := sum_coe_sort S (fun x => if x ∈ L then E.card-1 else 0)
+        _ = _ := by rw [←sum_filter,filter_mem_eq_inter,inter_eq_right.mpr Lsub]; simp
+    have lower := ind S Q (fun x => hl x.val) pos (free_hom Subtype.val (fun _ _ h => h) hl hn)
+    rw [Fintype.card_coe] at lower
+    have lm := thin_lower hr hk (s:=L.card) (t:=E.card) (z:=S.card)
+      (Nat.lt_of_not_ge grow) (lower.trans (Nat.add_le_add_left cost2 _))
+    apply max_le
+    · omega
+    have proper : Fintype.card S < Fintype.card V := by
+      rw [Fintype.card_coe]
+      have size := card_le_univ B
+      omega
+    have major := minimal S Q (fun x => hl x.val) pos (free_hom Subtype.val (fun _ _ h => h) hl hn) proper
+    have m : Fintype.card V+d ≤ S.card+L.card*E.card := by simpa using major.trans (Nat.add_le_add_left cost _)
+    have prod := small_frontier_product (s:=L.card) (t:=E.card) (by omega : 1 ≤ r) (by exact Nat.lt_of_not_ge grow)
+    by_cases nz : L.card=0
+    · simp [nz] at m; omega
+    · have expand : L.card*E.card=(L.card-1)*E.card+E.card := by
+        have e : L.card=L.card-1+1 := by omega
+        conv_lhs => rw [e,Nat.add_mul,one_mul]
+      omega
+
+  have slice_balls {V : Type} [Fintype V] [Nonempty V] [DecidableEq V]
+      (G : Digraph V) [DecidableRel G.Adj] (r K d : ℕ) (hr : 3 ≤ r) (hk : K=2*r-3)
+      (hl : ∀ x, ¬G.Adj x x) (degrees : ∀ x, r ≤ outdegree G x) (hn : Free G K)
+      (ind : Bound (r-1) K)
+      (minimal : ∀ (W : Type) [Fintype W] [Nonempty W] (Q : Digraph W) [DecidableRel Q.Adj],
+        (∀ w, ¬Q.Adj w w) → (∀ w, 1 ≤ outdegree Q w) → Free Q K → Fintype.card W < Fintype.card V →
+        Fintype.card V+d ≤ Fintype.card W + deficit Q r) (t : ℕ) (ht : 1 ≤ t) (ht' : t ≤ K) (v : V) :
+      min (max ((r-1)^2) (Fintype.card V+d+1-(r-1)^2)) (1+r*t) ≤ (ball G v t).card := by
+    classical
+    let F := max ((r-1)^2) (Fintype.card V+d+1-(r-1)^2)
+    have growth (v : V) (i : ℕ) (hi : i+1 ≤ K) :
+        min F (1+r*(i+1)+((layer G v (i+1)).card-r)) ≤ (ball G v (i+1)).card := by
+      induction i with
+      | zero =>
+        have de : (layer G v 1).card = outdegree G v := congrArg Finset.card (layer_one_eq_outNeighbors G hl v)
+        have eq := card_ball_succ G v 0
+        have one : (ball G v 0).card=1 := card_singleton v
+        apply le_trans (min_le_right _ _)
+        simp only [zero_add,mul_one] at *
+        have := degrees v
+        omega
+      | succ i ih =>
+        have old := ih (by omega)
+        obtain cap | expand := slice_frontier G r K d hr hk ind hl degrees hn minimal v i (by omega)
+        · exact (min_le_left _ _).trans cap
+        · have cnt := card_ball_succ G v (i+1)
+          by_cases large : F ≤ (ball G v (i+1)).card
+          · exact (min_le_left _ _).trans (large.trans (by omega))
+          · have prev : 1+r*(i+1)+((layer G v (i+1)).card-r) ≤ (ball G v (i+1)).card := by omega
+            apply le_trans (min_le_right _ _)
+            rw [Nat.mul_succ]
+            change r ≤ (layer G v (i+1+1)).card + ((layer G v (i+1)).card-r) at expand
+            omega
+    have simpler (t : ℕ) (ht : 1 ≤ t) (ht' : t ≤ K) (v : V) :
+      min F (1+r*t) ≤ (ball G v t).card := by
+      obtain ⟨i,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : t ≠ 0)
+      exact (min_le_min_left F (Nat.le_add_right _ _)).trans (growth v i ht')
+    exact simpler t ht ht' v
+
+  let LeastCost (r K m : ℕ) := ∀ {n d}, Witness r K n d → m ≤ n
+
+  have no_optimal_twins {V : Type} [Fintype V] [Nonempty V] [DecidableEq V]
+      (G : Digraph V) [DecidableRel G.Adj] {r K m : ℕ} (hr : 3 ≤ r) (hk : K=2*r-3)
+      (upper : m ≤ r*K) (mc : Fintype.card V=m) (least : LeastCost r K m)
+      (hl : ∀ x, ¬G.Adj x x) (hd : ∀ x, r ≤ outdegree G x) (hn : Free G K)
+      (ind : Bound (r-1) K) (x y : V) (ne : x≠y) (same : ∀ z, G.Adj x z ↔ G.Adj y z) : False := by
+    classical
+    subst m
+    have growth := slice_balls G r K 0 hr hk hl hd hn ind (by
+      intro W _ _ Q _ ql qd qn _
+      simpa using least (d:=deficit Q r) ⟨W,inferInstance,inferInstance,Q,inferInstance,ql,qd,qn,rfl,rfl⟩)
+    have hi := twin_gap G (a:=r-2) (b:=r-1) (by omega : r-2+(r-1) ≤ K) hl hn
+      (growth (r-2) (by omega) (by omega)) (growth (r-1) (by omega) (by omega)) x y ne same
+    have lo := half_near hr hk upper (d:=0) (by decide)
+    dsimp only at lo
+    omega
+
+  have optimal_debt_zero {r K m : ℕ} (hr : 3 ≤ r) (hk : K=2*r-3) (upper : m ≤ r*K)
+      (least : LeastCost r K m) (ind : Bound (r-1) K) :
+      ∀ d, Witness r K m d → d=0 := by
+    classical
+    intro d
+    induction d with
+    | zero => simp
+    | succ d ih =>
+      rintro ⟨V,fi,ne,G,dc,hl,hd,hn,cost,debt⟩
+      letI : Fintype V := fi
+      letI : Nonempty V := ne
+      letI : DecidableRel G.Adj := dc
+      have deficient : ∃ x, outdegree G x<r := by
+        by_contra! all
+        have zero : deficit G r=0 := sum_eq_zero (fun i _ => Nat.sub_eq_zero_of_le (all i))
+        omega
+      by_cases edge : ∃ u v, outdegree G u<r ∧ G.Adj u v ∧ r≤outdegree G v
+      · obtain ⟨u,v,du,arc,dv⟩ := edge
+        obtain ⟨T,it,tl,tp,tn,drop,same⟩ := clone_with_twins G r K u v arc du dv hl hd hn
+        letI : DecidableRel T.Adj := it
+        have count : Fintype.card (Option V)+deficit T r=m := by rw [Fintype.card_option]; omega
+        have dz := ih ⟨Option V,inferInstance,inferInstance,T,it,tl,tp,tn,count,by omega⟩
+        have zero : deficit T r=0 := by omega
+        have reg (x : Option V) : r ≤ outdegree T x := by
+          have bound : r-outdegree T x ≤ deficit T r := single_le_sum (f:=fun z => r-outdegree T z)
+            (fun _ _ => Nat.zero_le _) (mem_univ x)
+          omega
+        exact False.elim (no_optimal_twins T hr hk upper (by omega) least tl reg tn ind none (some v) (by simp) same)
+      · have bound := deficient_closed_cost G r K (by omega) ind hl hd hn deficient (by
+          intro x y dx xy
+          by_contra! high
+          exact edge ⟨x,y,dx,xy,high⟩)
+        omega
+
+  have near_deficit (r K : ℕ) (hr : 3 ≤ r) (hk : K=2*r-3) : Bound r K := by
+    classical
+    have ind := large_order_deficit (r-1) K (by omega) (by omega)
+    intro W _ _ G _ hl hd hn
+    have witnesses : ∃ m, ∃ d, Witness r K m d :=
+      ⟨_,_,W,inferInstance,inferInstance,G,inferInstance,hl,hd,hn,rfl,rfl⟩
+    let m := Nat.find witnesses
+    have least : LeastCost r K m := fun {n d} w => Nat.find_min' witnesses ⟨d,w⟩
+    have initial := least (d:=deficit G r) ⟨W,inferInstance,inferInstance,G,inferInstance,hl,hd,hn,rfl,rfl⟩
+    apply le_trans _ initial
+    by_contra! bad
+    obtain ⟨d,mem⟩ : ∃ d, Witness r K m d := Nat.find_spec witnesses
+    have all := optimal_debt_zero hr hk (show m ≤ r*K by omega) least ind
+    have dz := all d mem
+    obtain ⟨V,fi,ne,D,dc,loops,pos,free,cost,debt⟩ := mem
+    letI : Fintype V := fi
+    letI : Nonempty V := ne
+    letI : DecidableRel D.Adj := dc
+    have order : Fintype.card V=m := by omega
+    have full (x : V) : r ≤ outdegree D x := by
+      have le : r-outdegree D x ≤ deficit D r := single_le_sum (f:=fun z => r-outdegree D z)
+        (fun _ _ => Nat.zero_le _) (mem_univ x)
+      omega
+    have growth := slice_balls D r K 1 hr hk loops full free ind (by
+      intro U _ _ Q _ ql qd qn lt
+      have least' := least (d:=deficit Q r) ⟨U,inferInstance,inferInstance,Q,inferInstance,ql,qd,qn,rfl,rfl⟩
+      by_contra! fail
+      have eq : Fintype.card U+deficit Q r=m := by omega
+      have := all (deficit Q r) ⟨U,inferInstance,inferInstance,Q,inferInstance,ql,qd,qn,eq,rfl⟩
+      omega)
+    have hi := balls_count D (a:=r-2) (b:=r-1) (by omega : r-2+(r-1) ≤ K) loops free
+      (growth (r-2) (by omega) (by omega)) (growth (r-1) (by omega) (by omega))
+    have lo := half_near hr hk (show Fintype.card V ≤ r*K by omega) (d:=1) (by decide)
+    dsimp only at lo
+    omega
+
+
   intro r K hr hK V _ _ G _ hl hd hn
-  exact large_order_deficit r K hr hK V G hl hd hn
+  rcases hK with high|⟨large,near⟩
+  · exact large_order_deficit r K hr high V G hl hd hn
+  · exact near_deficit r K large near V G hl hd hn
+
+theorem shen_deficit (r K : ℕ) (hr : 1 ≤ r) (hk : 2*(r-1) ≤ K)
+    (V : Type) [Fintype V] [Nonempty V] (G : Digraph V) [DecidableRel G.Adj]
+    (hl : ∀ x, ¬G.Adj x x) (hd : ∀ x, 1 ≤ outdegree G x) (hn : ¬∃ t ≤ K, HasDirectedCycleOfLength G t) :
+    r*K+1 ≤ Fintype.card V + ∑ x, (r-outdegree G x) := degree_deficit r K hr (Or.inl hk) V G hl hd hn
 
 theorem shen_cycle {V : Type} [Fintype V] [Nonempty V] (G : Digraph V) [DecidableRel G.Adj]
     (r K : ℕ) (hr : 1 ≤ r) (hK : 2*(r-1) ≤ K) (order : Fintype.card V ≤ r*K)
@@ -593,10 +945,31 @@ theorem shen_large_order {V : Type} [Fintype V] [Nonempty V] (G : Digraph V) [De
   rw [Nat.mul_comm K r] at budget
   omega
 
+/-- The additional budget K=2r−3 follows by excluding out-twins in an extremal graph. -/
+theorem extended_large_order {V : Type} [Fintype V] [Nonempty V] (G : Digraph V) [DecidableRel G.Adj]
+    (r : ℕ) (hr : 3 ≤ r) (order : r*(2*r-4)+1 ≤ Fintype.card V)
+    (hl : ∀ x, ¬G.Adj x x) (hd : ∀ x, r ≤ outdegree G x) :
+    ∃ t ≤ ⌈(Fintype.card V : ℚ)/r⌉₊, HasDirectedCycleOfLength G t := by
+  let K := ⌈(Fintype.card V : ℚ)/r⌉₊
+  have pos : (0:ℚ)<r := by exact_mod_cast (show 0<r by omega)
+  have budget : Fintype.card V ≤ K*r := by
+    exact_mod_cast (div_le_iff₀ pos).mp (Nat.le_ceil ((Fintype.card V:ℚ)/r))
+  have lower : 2*r-3 ≤ K := by
+    by_contra! small
+    have upper := Nat.mul_le_mul_left r (show K ≤ 2*r-4 by omega)
+    rw [Nat.mul_comm K r] at budget
+    omega
+  have condition : 2*(r-1) ≤ K ∨ (3 ≤ r ∧ K=2*r-3) := by omega
+  by_contra hn
+  have major := degree_deficit r K (by omega) condition V G hl (fun x => (show 1 ≤ r by omega).trans (hd x)) hn
+  have zero : (∑ x, (r-outdegree G x))=0 := sum_eq_zero (fun x _ => Nat.sub_eq_zero_of_le (hd x))
+  rw [zero,add_zero,Nat.mul_comm] at major
+  omega
+
 open scoped Classical
 
 def H1 : Prop :=
-  ∀ (V : Type) [Fintype V] [Nonempty V] (G : Digraph V) [DecidableRel G.Adj] (r : ℕ), r = 4 → Fintype.card V ≤ 20 →
+  ∀ (V : Type) [Fintype V] [Nonempty V] (G : Digraph V) [DecidableRel G.Adj] (r : ℕ), r = 4 → Fintype.card V ≤ 16 →
     (∀ x, ¬ G.Adj x x) → (∀ x, outdegree G x = r) →
     (∀ x y, Relation.ReflTransGen G.Adj x y) →
     3 * ((Fintype.card V : ℤ) + 1) * ((r : ℤ) + 1) ≤
@@ -617,7 +990,7 @@ def H1 : Prop :=
     ∃ k, k ≤ ⌈(Fintype.card V : ℚ) / r⌉₊ ∧ HasDirectedCycleOfLength G k
 
 def H2 : Prop :=
-  ∀ (V : Type) [Fintype V] [Nonempty V] (G : Digraph V) [DecidableRel G.Adj] (r : ℕ), r = 5 → Fintype.card V ≤ 35 →
+  ∀ (V : Type) [Fintype V] [Nonempty V] (G : Digraph V) [DecidableRel G.Adj] (r : ℕ), r = 5 → Fintype.card V ≤ 30 →
     (∀ x, ¬ G.Adj x x) → (∀ x, outdegree G x = r) →
     (∀ x y, Relation.ReflTransGen G.Adj x y) →
     3 * ((Fintype.card V : ℤ) + 1) * ((r : ℤ) + 1) ≤
@@ -638,7 +1011,7 @@ def H2 : Prop :=
     ∃ k, k ≤ ⌈(Fintype.card V : ℚ) / r⌉₊ ∧ HasDirectedCycleOfLength G k
 
 def H3 : Prop :=
-  ∀ (V : Type) [Fintype V] [Nonempty V] (G : Digraph V) [DecidableRel G.Adj] (r : ℕ), 6 ≤ r → Fintype.card V ≤ r*(2*r-3) →
+  ∀ (V : Type) [Fintype V] [Nonempty V] (G : Digraph V) [DecidableRel G.Adj] (r : ℕ), 6 ≤ r → Fintype.card V ≤ r*(2*r-4) →
     (∀ x, ¬ G.Adj x x) → (∀ x, outdegree G x = r) →
     (∀ x y, Relation.ReflTransGen G.Adj x y) →
     3 * ((Fintype.card V : ℤ) + 1) * ((r : ℤ) + 1) ≤
@@ -660,8 +1033,8 @@ def H3 : Prop :=
 
 theorem main : H1 → H2 → H3 → OMA.R_opg_caccetta_haggkvist_conjecture_R1_H2_R1.H2 := by
   intro four five higher V _ _ G _ r hr hl degrees strong density noTri cut excl
-  by_cases large : r*(2*r-3)+1 ≤ Fintype.card V
-  · exact shen_large_order G r (by omega) large hl (fun x => (degrees x).ge)
+  by_cases large : r*(2*r-4)+1 ≤ Fintype.card V
+  · exact extended_large_order G r (by omega) large hl (fun x => (degrees x).ge)
   by_cases r4 : r=4
   · subst r
     exact four V G 4 rfl (by omega) hl degrees strong density noTri cut excl
