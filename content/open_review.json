@@ -40223,6 +40223,50 @@
   "mo-374371": {
    "date": "2026-11-30",
    "reason": "Known easy fact (evening patrol): all elementary symmetric functions are nonnegative iff all x_i are. Flag before a proof lands."
+  },
+  "Green27.green_27.equivalent": {
+   "date": "2026-11-30",
+   "reason": "Night review: Answer loophole: FC asks for an answer function asymptotic to m(p) and leaves the answer free, and the proof supplies an exact finite algorithm (rank tests mod p with Hou-Yang's cutoff) whose value equals m(p) itself, so 'answer ~ m' is trivial and the open question (the order of m(p), known to be (log p)^{2+o(1)}) is not touched; 814 lines, no sorry/axiom/native_decide."
+  },
+  "erdos-112": {
+   "date": "2026-11-30",
+   "reason": "Night review: The source asks to determine k(n,m), but the statement only restates the recorded bounds (Erdos-Rado 1967 bound and Larson-Mitchell 1997 bound k(n,3) <= n^2, with the forcing property), so the proof (404 lines, no sorry/axiom/native_decide) formalizes known results and does not touch the open part. Flag rather than known: the open problem itself (determine/estimate) is not settled, and the statement captures only already-published bounds."
+  },
+  "erdos-1188": {
+   "date": "2026-11-30",
+   "reason": "Night review: The source asks to estimate F(x), but main only restates the recorded results (F -> infinity by Hough 2015, the BBMST24 lower bound exp((log x)^{3-eps}) and the trivial upper bound), so the 580-line proof (no sorry/axiom/native_decide) formalizes known results; erdosproblems also links a separate Lean proof (williamjblair). Flag rather than known: the open problem itself (determine/estimate) is not settled, and the statement captures only already-published bounds."
+  },
+  "wp-values-of-the-van-der-waerden-numbers": {
+   "date": "2026-11-30",
+   "reason": "Night review: The open problem is the general values W(r,k), but main only states W(2,3)=9, W(2,4)=35, W(3,3)=27, which are classical (Chvatal 1970) and listed on the Wikipedia page itself; the proof is a machine check (558 lines, kernel decide), so nothing open is addressed."
+  },
+  "wp-convex-uniform-5-polytopes-find-and-classify-the-complete-set-of-these-shapes": {
+   "date": "2026-11-30",
+   "reason": "Night review: Unrelated trivial instance: the open problem is to classify the convex uniform 5-polytopes, but main only checks the coordinates of the regular 5-simplex (zero sum, affinely independent, equidistant, vertex-transitive); 43-line proof (Genbox submission, AI-generated statement)."
+  },
+  "wp-determine-growth-rate-of-rk-n-see-szemeredi-s-theorem": {
+   "date": "2026-11-30",
+   "reason": "Night review: Unrelated textbook fact: the open problem is the growth rate of r_k(N), but main only states that ternary numbers with digits 0,1 form a 3-AP-free set of size 2^n in [0,3^n) (classical, far weaker than Behrend); 50-line proof (Genbox submission)."
+  },
+  "aist-cap-set-dimension-8": {
+   "date": "2026-11-30",
+   "reason": "Night review: The problem is to determine r_3(8), but main only states the known lower bound r_3(8) >= 512 (FunSearch, Nature 2023), checked by an explicit cap set; nothing open is addressed (543 lines, kernel computation)."
+  },
+  "aist-difference-bases-constant": {
+   "date": "2026-11-30",
+   "reason": "Night review: The problem is to improve bounds on the difference-bases constant C, but main only restates Redei-Renyi convergence, Leech's lower bound and the source's own upper bound 360^2/49109 (AlphaEvolve construction), so the proof (1618 lines, no sorry/axiom/native_decide) certifies the known state of knowledge, not a new bound."
+  },
+  "aist-plane-six-colourings-second-distance": {
+   "date": "2026-11-30",
+   "reason": "Night review: The problem is to determine D, but main only states the known inclusion [0.354, 0.657] in D proved by Mundinger-Pokutta-Spiegel-Zimmer (arXiv:2404.05509), and the proof re-certifies their two colourings; nothing open is addressed (3041 lines, kernel decide)."
+  },
+  "opg-criterion-for-boundedness-of-power-series": {
+   "date": "2026-11-30",
+   "reason": "Night review: Answer loophole: Rudinger asks for a meaningful coefficient criterion for boundedness of an entire real power series, but the statement invents its own 'criterion' (normalized L^{2n} moments of Taylor sections on growing intervals), which is a disguised restatement of sup-norm boundedness, so the 288-line proof does not answer the open question."
+  },
+  "opg-monadic-second-order-logic-with-cardinality-predicates": {
+   "date": "2026-11-30",
+   "reason": "Night review: Degenerate literal reading: since A may be any recursive set, the disproof takes edgeless graphs and the formula Card(V) in A for an A that cannot be decided in polynomial time (unary input), which is trivially no poly-time test and says nothing about the treewidth/MSO question Courcelle meant (A with tractable membership)."
   }
  },
  "known": {
@@ -67947,6 +67991,347 @@
     "https://github.com/google-deepmind/formal-conjectures"
    ],
    "reason": "Checked by the night verifier: upstream formal-conjectures now marks this solved ('Proved in ZFC by Tanner Clary, with AI assistance'), by the same k-shift-graph n^{1+1/k} method, with a formal proof registered 27 Nov 2026 (palomar-registry PALOMAR-2026-11-27-000058). Our catalogue pin predates that update, so the outcome here is known."
+  },
+  "Erdos1132.erdos_1132.parts.ii": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://zenodo.org/records/22646508",
+    "https://www.erdosproblems.com/forum/thread/1132/proof-claims"
+   ],
+   "reason": "Night review: Faithful FC statement (a.e. limsup L_n(x)/log n >= 2/pi for a node sequence), but the proof is a port of the public CC-BY archive 'Sharp pointwise bounds for Lebesgue functions' (Zenodo 22646508, Thm 1(ii)), also claimed on the erdosproblems forum; parts.i is already 'known'; 2982 lines, no sorry/axiom/native_decide."
+  },
+  "Erdos1182.erdos_1182.parts.i": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.erdosproblems.com/1182",
+    "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-28-000021"
+   ],
+   "reason": "Night review: Faithful (f(n)=Theta(n^{3/2} sqrt(log n)) with an explicit answer function, not a loophole), but the proof is a credited port of Liesegang/erdos-1182-lean (Palomar PALOMAR-2026-11-28-000021), which erdosproblems already links as the Lean proof of 1182; 9763 lines, no sorry/axiom/native_decide."
+  },
+  "Erdos59.erdos_59.variants.c4": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.erdosproblems.com/59",
+    "https://arxiv.org/abs/2610.39595"
+   ],
+   "reason": "Night review: Faithful (number of C4-free graphs on n vertices <= 2^{(1+eps) ex(n,C4)}), but the proof says it follows Tianchi Yang, 'The number of C4-free graphs' (arXiv:2610.39595), plus Campos-Samotij and Morris-Saxton, so it formalizes a published result; 9098 lines, no sorry/axiom/native_decide."
+  },
+  "Erdos81.erdos_81": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.erdosproblems.com/81",
+    "https://raw.githubusercontent.com/teorth/erdosproblems/main/data/problems.yaml"
+   ],
+   "reason": "Night review: Faithful FC statement (chordal graphs: edge partition into n^2/6+O(n) cliques), but erdosproblems (teorth data) has marked 81 'proved' since 2026-10-15, with 8 proof claims on the forum, so the Lean proof (10091 lines, no sorry/axiom/native_decide) formalizes a settled result."
+  },
+  "Erdos917.erdos_917.variants.three_dvd": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.erdosproblems.com/917",
+    "https://doi.org/10.5281/zenodo.22569201"
+   ],
+   "reason": "Night review: Faithful (refutes the universal claim f_k(n) ~ (1/2)(1-1/(k/3))n^2 for all k>=6 with 3|k, using k=18), but the header credits Qiyuan Gu's erdosproblems proof claim of 5 Sep 2026 and Zenodo note 10.5281/zenodo.22569201, which already refutes it for every k>=12 with 3|k via Pegden's module; 1200 lines, no sorry/axiom/native_decide."
+  },
+  "Green14.green_14_variant_2r2": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://github.com/KitaKen1/green14-explicit-coloring/tree/05845144e51d7c10eeda31e64cc1239f534992f6",
+    "https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf"
+   ],
+   "reason": "Night review: Faithful (explicit 2-colouring of [1,2r^2-1] with no red 3-AP and no blue r-AP), but the proof is a credited port of Kenta Kitamura's public KitaKen1/green14-explicit-coloring (commit 05845144, Singer difference sets, r ~ 5.2e26), which predates this proof; 2173 lines, no sorry/axiom/native_decide."
+  },
+  "erdos-117": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2608.20507",
+    "https://www.erdosproblems.com/117"
+   ],
+   "reason": "Night review: Faithful (h(n) is the least universal abelian-cover bound; log2 h(n) = n/2 + O(sqrt n (log n)^3) and h(n)^(1/n) -> sqrt 2), but this is exactly Guillaume Lecomte's result (arXiv:2608.20507, Aug 2026; proof claim on erdosproblems), which the statement header names; 6893 lines, no sorry/axiom/native_decide."
+  },
+  "erdos-256": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.erdosproblems.com/256"
+   ],
+   "reason": "Night review: Statement is the affirmative 'log f(n) >> n^c', which the source page itself records as answered NO by Belov-Konyagin 1996 (log f(n) << (log n)^4); the merged proof is a disproof (2285 lines, no sorry/axiom/native_decide) of an already refuted claim."
+  },
+  "erdos-260": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2606.24972",
+    "https://github.com/Hanziwww/erdos260/blob/1f2baf4547f2c2805cdd160611b0b983f43941aa/Erdos260/DeepMind.lean"
+   ],
+   "reason": "Night review: Faithful (strictly increasing a_n with a_n/n -> infinity gives an irrational sum a_n/2^{a_n}), but this was proved by Han Wang and J. M. Grau Ribas (arXiv:2606.24972, June 2026), with a public Lean proof (Hanziwww/erdos260) that erdosproblems and formal-conjectures now link (status 'open (Lean)'); 17064 lines, no sorry/axiom/native_decide."
+  },
+  "erdos-468": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.erdosproblems.com/468",
+    "https://www.erdosproblems.com/1054",
+    "https://althofer.de/erdos1054_compilation.pdf"
+   ],
+   "reason": "Night review: Faithful to the second question (f(N) = o(N), with the unrepresentable-N junk value handled), but the disproof is the density obstruction Terence Tao gave on the erdosproblems forum (problem 1054, the same problem with an index shift; strengthened by Kovac); the proof's key lemma is even named tao_upper_bound; 3727 lines, no sorry/axiom/native_decide."
+  },
+  "erdos-635": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.erdosproblems.com/forum/thread/635",
+    "https://raw.githubusercontent.com/plasma-ai/erdos/main/wiki/problems/integer_sequences/E0635/_index.md"
+   ],
+   "reason": "Night review: Faithful to the second question (|A| <= (1/2+o_t(1))N), but erdosproblems' commentary credits a forum proof by 'Leeham' (GPT-5.2 Pro, Lean by Aristotle, 30 Jan 2026), and Tao noted it also follows from Elliott's inequality; this short 232-line proof (no sorry/axiom/native_decide) is the same kind of elementary argument."
+  },
+  "erdos-638": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.erdosproblems.com/forum/thread/638"
+   ],
+   "reason": "Night review: Statement adds Barreto's subgraph-closure hypothesis (it makes the disproof stronger), and the header calls the disproof 'first complete Lean formalization of a known result', crediting Brian Saturnino's Apr 2026 forum disproof and Kevin Barreto, with Nenadov-Pham containers; 5306 lines, no sorry/axiom/native_decide."
+  },
+  "erdos-791": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.erdosproblems.com/791"
+   ],
+   "reason": "Night review: Statement 'g(n)/sqrt n -> 2' is faithful, but the source page already records that the answer is negative (Mrose's construction, g(n)^2 <= (7/2)n), and the disproof follows Kohonen, J. Number Theory 174 (2017), Sec. 2, Example 2; 237 lines, no sorry/axiom/native_decide."
+  },
+  "erdos-956": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.ulam.ai/research/erdos956.pdf",
+    "https://www.erdosproblems.com/956"
+   ],
+   "reason": "Night review: Faithful to the sub-question (h(n) > n^{1+c} for disjoint convex translates), but the construction (k^4 unit pairs, c = 1/3) follows P. Chojecki's note 'Erdos Problem #956' (ulam.ai, Apr 2026), and Valtr announced Theta(n^{4/3}) in 2005; 866 lines, no sorry/axiom/native_decide."
+  },
+  "wp-is-every-group-surjunctive": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://github.com/openai/math/tree/adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+    "https://en.wikipedia.org/wiki/Surjunctive_group"
+   ],
+   "reason": "Night review: Faithful (CA = continuous shift-equivariant map on S^G, S finite discrete), but the disproof is a credited port of OpenAI's counterexample to Kaplansky's direct-finiteness conjecture in characteristic 2 (openai/math adc7f124, Sept 2026) plus the classical 'surjunctive implies K[G] directly finite'; a major result, but OpenAI's, not this site's; 12686 lines, no sorry/axiom/native_decide."
+  },
+  "wp-complete-graph": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2608.08799"
+   ],
+   "reason": "Night review: Faithful statement of Gurvich's Delta-conjecture (finite V, Sym2 colouring, maximal independent sets, rainbow-triangle hypothesis), but it was proved by Y. Liu and Q. Tang, 'The Delta-Conjecture for CIS d-Graphs', arXiv:2608.08799 (2026), and the proof header says it follows them; 446 lines, no sorry/axiom/native_decide."
+  },
+  "wpc-komlos-conjecture": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://github.com/gdahia/komlos",
+    "https://arxiv.org/abs/2609.20979"
+   ],
+   "reason": "Night review: Faithful (Euclidean norm <= 1, sup-norm bound K fixed before m, n), but the proof is a credited port of gdahia/komlos (d8028574), formalizing Karingula-Lovett, 'An elementary proof of the Komlos conjecture' (ECCC TR26-188 / arXiv:2609.20979, K=36); a major result, but prior art; 1378 lines, no sorry/axiom/native_decide."
+  },
+  "aist-erdos-squares-in-a-square": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.erdosproblems.com/106",
+    "https://github.com/Sprite143/erdos-106-counterexample"
+   ],
+   "reason": "Night review: Faithful (f(k^2+1)=k for all k, tilted squares allowed), but the disproof at k=4 machine-checks the public counterexample Sprite143/erdos-106-counterexample (29 July 2026), checked by Stijn Cambie and recorded as a negative answer on erdosproblems.com/106 since 28 Aug 2026; the header says so itself; 228 lines, no sorry/axiom/native_decide."
+  },
+  "opg-a-game-on-an-n-x-n-grid": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1109.2341",
+    "https://arxiv.org/abs/2610.22410"
+   ],
+   "reason": "Night review: Faithful (least n with a first-player win in the square achievement game is 5), but the 5x5 win is Jenrich's (arXiv:1109.2341) and the all-board result is Sean Reid's (arXiv:2610.22410, with Lean sources), which the proof ports and credits; 4089 lines, no sorry/axiom/native_decide."
+  },
+  "opg-a-sequence-defined-on-multisets": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://openproblemgarden.org/op/a_sequence_defined_on_multisets"
+   ],
+   "reason": "Night review: Faithful encoding of Erickson's conjecture (iterating the 'distinct values / multiplicities' 2 x n array always ends in a loop of 1, 2 or 3 arrays), but the OPG page itself says it 'has recently been solved by the author' (Martin Erickson), so the Lean proof (1043 lines, no sorry/axiom/native_decide) formalizes a settled result."
+  },
+  "opg-are-critical-k-forests-tight": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1109.3390"
+   ],
+   "reason": "Night review: Faithful (saturated k-uniform hyperforests are tight), but the counterexample is Gebauer-Gundert-Moser-Okamoto, 'Not All Saturated 3-Forests Are Tight' (arXiv:1109.3390, Thm 2.2), which the header credits; 176 lines, kernel decide."
+  },
+  "opg-bene-conjecture-graph-theoretic-form-0": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2607.15296",
+    "https://openproblemgarden.org/op/bene_conjecture_graph_theoretic_form_0"
+   ],
+   "reason": "Night review: OPG graph-theoretic Benes form (L^m externally connected implies L^{2m} rearrangeable) is encoded faithfully, and it was already refuted in arXiv:2607.15296 ('Benes and Shuffle-Exchange Counterexamples': F(L_N)=2 but R(L_N) >= N); the merged 139-line disproof uses a small 3-regular 6-vertex bottleneck graph of the same kind (no sorry/axiom/native_decide)."
+  },
+  "opg-book-thickness-of-subdivisions": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2011.04195",
+    "https://openproblemgarden.org/op/book_thickness_of_subdivisions"
+   ],
+   "reason": "Night review: Faithful (bt(G) <= f(bt(G')) for the 1-subdivision G'), but the Blankenship-Oporowski conjecture was disproved by Dujmovic-Eppstein-Hickingbotham-Morin-Wood ('Stack-number is not bounded by queue-number', Combinatorica 2022) with strong products of triangular grids and stars, the same construction as this proof (hex grid x star); 1694 lines, no sorry/axiom/native_decide."
+  },
+  "opg-chromatic-number-of-associahedron": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2611.05323"
+   ],
+   "reason": "Night review: Faithful (flip graphs of convex n-gons have unbounded chromatic number), but the disproof implements Jane Tan's 12-colouring ('Associahedra are 12-colourable', arXiv:2611.05323v1, Thm 2), as the header says; 638 lines, no sorry/axiom/native_decide."
+  },
+  "opg-chromatic-number-of-common-graphs": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2206.05800"
+   ],
+   "reason": "Night review: Faithful (step-graphon definition of common graphs; asks whether common graphs have bounded chromatic number), but answered negatively by Kral-Volec-Wei, 'Common graphs with arbitrary chromatic number' (arXiv:2206.05800, Compositio 2024), whose construction the proof follows and credits; 2637 lines, no sorry/axiom/native_decide."
+  },
+  "opg-complete-bipartite-subgraphs-of-perfect-graphs": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2105.03956"
+   ],
+   "reason": "Night review: Faithful (perfect G: G or its complement has a biclique with parts n^{1-o(1)}), but this is Fox's conjecture, proved by Scott-Seymour-Spirkl, 'Pure pairs. V. Excluding some long subdivision' (Combinatorica 43 (2023), arXiv:2105.03956): pure pairs of sizes eps n and eps n^{1-c} in graphs with no long hole or antihole; the proof uses their levelling/pathfinder method; 4711 lines, no sorry/axiom/native_decide."
+  },
+  "opg-continous-analogue-of-hirsch-conjecture": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1405.4161"
+   ],
+   "reason": "Night review: Faithful (central-path total curvature not bounded linearly in the number of inequalities), but refuted by Allamigeon-Benchimol-Gaubert-Joswig (2018), whose construction the proof uses and credits; 3029 lines, no sorry/axiom/native_decide."
+  },
+  "opg-cores-of-strongly-regular-graphs": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1601.00969",
+    "https://alco.centre-mersenne.org/articles/10.5802/alco.50"
+   ],
+   "reason": "Night review: Faithful (every SRG is a core or has a complete core, in homomorphism language), but proved by D. Roberson, 'Homomorphisms of strongly regular graphs', Algebraic Combinatorics 2 (2019), and the proof itself follows 'Roberson's proof' for primitive SRGs; 1186 lines, no sorry/axiom/native_decide."
+  },
+  "opg-edge-disjoint-hamilton-cycles": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1301.1452",
+    "https://www.openproblemgarden.org/op/edge_disjoint_hamilton_cycles"
+   ],
+   "reason": "Night review: Faithful statement of Thomassen's conjecture (strongly f(k)-connected tournaments have k edge-disjoint Hamilton cycles), but it was proved by Kuhn-Lapinskas-Osthus-Patel (Proc. LMS 2014, f(k)=O(k^2 log^2 k)) using linkage structures, as this proof does (namespace Thomassen.Linkers); 5698 lines, no sorry/axiom/native_decide."
+  },
+  "opg-every-prism-over-a-3-connected-planar-graph-is-hamiltonian": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1906.06683"
+   ],
+   "reason": "Night review: Faithful (straight-line planar, 3-connected, box product with K2 is Hamiltonian), but refuted by Spacapan, 'A counterexample to prism-hamiltonicity of 3-connected planar graphs' (arXiv:1906.06683, JCTB 2021), whose Thm 2.6 graph the proof checks; 5341 lines, kernel certificates, no sorry/axiom/native_decide."
+  },
+  "opg-extremal-problem-on-the-number-of-tree-endomorphism": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.combinatorics.org/ojs/index.php/eljc/article/view/v21i4p9",
+    "https://arxiv.org/abs/1307.6721"
+   ],
+   "reason": "Night review: Faithful (among n-vertex trees the path has the fewest endomorphisms and the star the most), but proved by Csikvari and Lin, 'Graph homomorphisms between trees' (Electron. J. Combin. 21(4) (2014) P4.9); OPG comment says it is not open; 2155 lines, no sorry/axiom/native_decide."
+  },
+  "opg-finite-satisfiability-of-positive-horn-logic-entailment": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://doi.org/10.1109/LICS.2017.8005073"
+   ],
+   "reason": "Night review: Faithful (pH and not-pH has the finite model property over finite relational signatures), but the header says it follows Bova and Mogavero, LICS 2017 (doi 10.1109/LICS.2017.8005073), which settled Madelaine-Martin's question; 599 lines, no sorry/axiom/native_decide."
+  },
+  "opg-grunbaums-conjecture": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://doi.org/10.1007/978-3-642-00219-9_31"
+   ],
+   "reason": "Night review: Faithful combinatorial-map encoding (the dual of a simple loopless triangulation of an orientable surface is 3-edge-colourable), but refuted by Martin Kochol (2009, polyhedral embeddings of snarks), whose Figure 6 rotation system the proof transcribes and credits; 582 lines, no sorry/axiom/native_decide."
+  },
+  "opg-highly-arc-transitive-two-ended-digraphs": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1110.2945"
+   ],
+   "reason": "Night review: Faithful (tiles of two-ended highly arc transitive digraphs are disjoint unions of complete bipartite graphs), but refuted by DeVos-Mohar-Samal, 'Highly arc-transitive digraphs: structure and counterexamples' (arXiv:1110.2945, Construction 2), which the proof implements and credits; 392 lines, no sorry/axiom/native_decide."
+  },
+  "opg-laplacian-degrees-of-a-graph": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.openproblemgarden.org/op/laplacian_degrees_of_a_graph"
+   ],
+   "reason": "Night review: Faithful statement of Guo's conjecture (mu_k >= d_k - k + 2 for connected graphs), but proved by Brouwer and Haemers, LAA 429 (2008) 2131-2135, as the statement file itself notes; the proof re-derives their argument; 599 lines, no sorry/axiom/native_decide."
+  },
+  "opg-list-total-colouring-conjecture": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2609.38417"
+   ],
+   "reason": "Night review: Faithful (total graphs of loopless multigraphs: list chromatic number = chromatic number), but refuted by J. A. Noel, 'The List Total Colouring Conjecture is False' (arXiv:2609.38417, 2026), whose 20-vertex cubic counterexample and lists the proof checks and credits; 542 lines, kernel decide."
+  },
+  "opg-monotone-4-term-arithmetic-progressions": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2609.12780",
+    "https://www.erdosproblems.com/196"
+   ],
+   "reason": "Night review: Faithful (every permutation of the positive integers has a monotone 4-AP), but answered no by B. S. Ho, 'A 4AP-free permutation of the positive integers' (arXiv:2609.12780), as the statement itself notes (same as Erdos 196); 1053 lines, no sorry/axiom/native_decide."
+  },
+  "opg-number-of-cliques-in-minor-closed-classes": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.openproblemgarden.org/op/number_of_cliques_in_minor_closed_classes",
+    "https://arxiv.org/abs/1311.3780"
+   ],
+   "reason": "Night review: Faithful (K_t-minor-free n-vertex graphs have at most c^t n cliques), but the source itself records that Lee and Oum answered it affirmatively (2015), and the proof follows them; 2213 lines, no sorry/axiom/native_decide."
+  },
+  "opg-real-roots-of-the-flow-polynomial": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.openproblemgarden.org/op/real_roots_of_the_flow_polynomial",
+    "https://arxiv.org/abs/1209.1849"
+   ],
+   "reason": "Night review: Faithful (real roots of nonzero flow polynomials are at most 4), but Welsh's conjecture was refuted by Haggard, Pearce and Royle (2010: generalized Petersen-type graphs with flow roots slightly above 4) and studied further by Jacobsen-Salas; the proof checks a transfer-matrix generalized-Petersen strip of the same kind; 2848 lines, no sorry/axiom/native_decide."
+  },
+  "opg-shuffle-exchange-conjecture-graph-theoretic-form": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2607.15296"
+   ],
+   "reason": "Night review: Faithful encoding of the graph form (r(k,n) = 2n-1 for SE(k,n)), but the disproof specializes the counterexample of arXiv:2607.15296 ('Benes and Shuffle-Exchange Counterexamples', July 2026) to three letters, and cites it; 217 lines, no sorry/axiom/native_decide."
+  },
+  "opg-shuffle-exchange-conjecture": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2607.15296"
+   ],
+   "reason": "Night review: Faithful group form (d(k,n) = 2n-1 for (sigma G)^d = Sym), but refuted for k = n = 3 by the counterexamples of arXiv:2607.15296 ('Benes and Shuffle-Exchange Counterexamples', July 2026), which the companion graph-form proof cites; 381 lines, no sorry/axiom/native_decide."
+  },
+  "opg-snevilys-conjecture": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://doi.org/10.1007/s11856-011-0040-6"
+   ],
+   "reason": "Night review: Faithful (odd-order abelian G, |A|=|B|: a bijection A to B with distinct sums), but proved by B. Arsovski, Israel J. Math. 182 (2011) 505-508, as the statement file itself says; 310 lines, no sorry/axiom/native_decide."
+  },
+  "opg-termination-of-the-sixth-goodstein-sequence": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://openproblemgarden.org/op/termination_of_the_sixth_goodstein_sequence",
+    "https://emis.dsd.sztaki.hu/journals/RCM/Articulos/878.pdf"
+   ],
+   "reason": "Night review: Hereditary-base Goodstein encoding is faithful, but the claimed outcome (first zero after F_6(6)-2 terms) is the identity derived on the OPG page itself (G(6) = F_6(6) - 2 via Hardy hierarchy) and follows from Caicedo, 'Goodstein's function' (Rev. Col. Mat. 41 (2007)); the 246-line odometer proof (no sorry/axiom/native_decide) formalizes a known computation."
+  },
+  "opg-the-robustness-of-the-tensor-product-0": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.openproblemgarden.org/op/the_robustness_of_the_tensor_product_0"
+   ],
+   "reason": "Night review: The statement takes one specific known reading of the OPG question (the Goldreich-Meir / Valiant obstruction: good codes with no uniform tensor robustness), and the proof is that classical construction, as its header says; 744 lines, no sorry/axiom/native_decide."
+  },
+  "opg-turan-problem-for-10-cycles-in-the-hypercube": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2402.19409",
+    "https://arxiv.org/abs/1605.06572"
+   ],
+   "reason": "Night review: Faithful (ex(Q_n, C_10) = o(e(Q_n))), but disproved by Grebennikov and Marciano (arXiv:2402.19409), with the Axenovich-Martin common-prefix parity colouring; the proof follows and credits them; 1658 lines, no sorry/axiom/native_decide."
   }
  },
  "reviewed": "2026-11-28"
