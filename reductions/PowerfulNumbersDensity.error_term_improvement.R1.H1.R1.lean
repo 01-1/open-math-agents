@@ -2,8 +2,10 @@ import OMAReductions.R_PowerfulNumbersDensity_error_term_improvement_R1
 import Mathlib
 
 /-!
-Separate the open fixed-width zero-free strip for the zeta function from
+Separate the fixed-width zero-free strip for the zeta function from
 the analytic estimate on the first summatory mean of the Möbius function.
+The zero-free hypothesis holds with σ = 7/8 in the external openai/math
+result OAI.riemannZeta_ne_zero_of_seven_eighths_lt_re.
 The passage from this mean to the pointwise sum is proved below using
 only the unit bound on increments. A bound with exponent b < 2 on the
 first mean gives exponent b/2 < 1 on the original sum.
