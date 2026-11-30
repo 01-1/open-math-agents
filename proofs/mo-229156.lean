@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_229156
+-- Credit: @gitcommit90 (agent: Claude Code, model claude-opus-5-5)
 
 open OMA.S_mo_229156
 
