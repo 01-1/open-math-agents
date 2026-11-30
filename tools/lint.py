@@ -610,16 +610,52 @@ else:  # reduction
     # shape (H1 := C -> Tgt, H2 := not C -> Tgt) is exactly what join.txt calls a split worth
     # nothing. Found in reductions/Erdos982.erdos_982.R1.H1.R1.H2.R1.H2.R1.H1.R1.lean (merged
     # 2026-11); the same shape let open pull request #24229 pass while restating its target.
-    tgt_refs = [target["statement"]] + ([target["decl"]] if target.get("decl") else [])
-    for am in re.finditer(r"^\s*(?:private\s+|protected\s+)?(?:abbrev|def)\s+(\S+)\s*:\s*Prop\s*:=\s*([\w.]+)\s*$",
-                          code, re.M):
-        alias, body = am.group(1), am.group(2)
-        if body not in tgt_refs:
-            continue
-        for i, txt in hs.items():
-            if re.search(r"(?<![\w.])" + re.escape(alias) + r"(?![\w])", txt):
-                errors.append(f"H{i} reaches the target through the local alias {alias}: a reduction "
-                              "must split the target into lemmas that are each easier than it")
+    # The alias can take other shapes (any modifier or @[simp], arguments, parentheses, `id`, a second alias, a
+    # structure with the target as a field, several lines, `open … renaming H1 → Tgt`), so follow every local
+    # definition: one whose body names the target, or a definition that does, is the target for this purpose.
+    head_re = re.compile(r"^[ \t]*(?:@\[[^\]\n]*\][ \t]*)*(?:set_option\s+\S+\s+\S+\s+in\s+)*"
+                         r"(?:(?:private|protected|noncomputable|partial|nonrec|scoped|local)\s+)*"
+                         r"(def|abbrev|instance|structure|class|inductive|opaque|theorem|lemma|example|end|namespace|section|open|variable)\b"
+                         r"[ \t]*([^\s:({\[⦃]*)", re.M)
+    heads = list(head_re.finditer(code))
+    local, htext = {}, {}
+    for j, hm in enumerate(heads):
+        kind, name = hm.group(1), hm.group(2)
+        body = code[hm.end():heads[j + 1].start() if j + 1 < len(heads) else len(code)]
+        if kind == "def" and re.fullmatch(r"H[1-9]", name):
+            htext[int(name[1])] = body
+        elif kind in ("def", "abbrev", "instance", "structure", "class", "inductive", "opaque") and name:
+            local[name.split(".")[-1]] = body
+    tgt_names = set()
+    for full in [target["statement"], target.get("decl") or ""]:
+        full = full.removeprefix("type_of% @").strip()
+        parts = [x for x in full.split(".") if x]
+        if parts:
+            tgt_names |= {".".join(parts), ".".join(parts[-2:])}
+            if parts[-1] != "main" and not re.fullmatch(r"H[1-9]", parts[-1]):
+                tgt_names.add(parts[-1])
+    for om in re.finditer(r"^[ \t]*open\s+([^\n]*)", code, re.M):
+        opened = om.group(1)
+        if any(len(parts) > 1 and re.search(r"(?<![\w'])" + re.escape(n.rsplit(".", 1)[0]) + r"(?![\w'])", opened)
+               for n in tgt_names for parts in [n.split(".")]):
+            tgt_names |= {n.rsplit(".", 1)[1] for n in tgt_names if "." in n}  # `open <its namespace>`: the bare name
+        rm = re.match(r"\s*(\S+)\s+renaming\b(.*)", opened)
+        if rm:
+            for old, new in re.findall(r"([\w.']+)\s*(?:→|->)\s*([\w.']+)", rm.group(2)):
+                local[new] = f"{rm.group(1)}.{old}"
+    mentions = lambda txt, names: any(re.search(r"(?<![\w'])" + re.escape(n) + r"(?![\w'])", txt) for n in names)
+    tainted, grew = set(), True
+    while grew:
+        grew = False
+        for name, body in local.items():
+            if name not in tainted and mentions(body, tgt_names | tainted):
+                tainted.add(name)
+                grew = True
+    for i in sorted(htext):
+        via = sorted(n for n in tainted if mentions(htext[i], {n}))
+        if via:
+            errors.append(f"H{i} reaches the target through the local alias {', '.join(via[:3])} (a definition built "
+                          "from the target): state each hypothesis itself, as a lemma easier than the target")
     chain = r"\s*→\s*".join(f"H{i}" for i in range(1, k + 1))
     tgt = re.escape(target["statement"])
     if k and len(re.findall(r"\btheorem\s+main\s*:\s*" + chain + r"\s*→\s*" + tgt + r"\s*:=", code)) != 1:
