@@ -17,6 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import sweep_dead as sd  # noqa: E402
 
+REAL_RUN = sd._run   # setUp replaces sd._run with the stub
+
 LONG = "theorem OMA.solution : True := by\n" + "  trivial\n" * 40   # the proof on main
 SAME = "-- mine\ntheorem OMA.solution : True := by\n" + "  trivial\n" * 40
 SHORT = "theorem OMA.solution : True := trivial\n"
@@ -210,6 +212,47 @@ class SweepTest(unittest.TestCase):
         self.sweep("--apply")
         self.assertEqual(self.closes(), [])
         self.assertIn("unknown polarity", self.report)
+
+    def test_invalid_utf8_does_not_stop_the_run(self):
+        rc, out, _ = REAL_RUN([sys.executable, "-c", "import sys; sys.stdout.buffer.write(b'ok \\xff')"], None)
+        self.assertEqual((rc, out), (0, "ok \ufffd"))
+
+    def test_listing_failure_stops_cleanly(self):
+        self.gh.errors["pulls?"] = ["gh: Server Error (HTTP 502)"] * 10
+        counts = self.sweep("--apply")
+        self.assertEqual(counts.get("stopped: listing failed"), 1)
+        self.assertEqual(self.gh.writes, [])
+
+    def test_close_sent_but_answers_lost_reported(self):
+        self.gh.add(1, "proofs/A.lean", SAME)
+        real = self.gh
+
+        def flaky(cmd, inp):
+            method, path = cmd[3], cmd[4]
+            if path.endswith("pulls/1") and (method == "PATCH" or real.prs[1]["state"] == "closed"):
+                real.prs[1]["state"] = "closed"     # the close went through, its answer did not come back
+                return 1, "", "gh: Server Error (HTTP 502)"
+            return real(cmd, inp)
+        with mock.patch.object(sd, "_run", flaky):
+            counts = self.sweep("--apply")
+        self.assertEqual(counts.get("closed?"), 1)
+        self.assertIn("1\tsha1\tproofs/A.lean\tclosed?: close sent", self.report)
+
+    def test_rate_limit_stops_the_run(self):
+        self.gh.add(1, "proofs/A.lean", SAME)
+        self.gh.add(2, "proofs/B.lean", SAME)
+        real = self.gh
+
+        def limited(cmd, inp):
+            if cmd[3] == "POST":
+                return 1, "", "gh: You have exceeded a secondary rate limit (HTTP 403)"
+            return real(cmd, inp)
+        with mock.patch.object(sd, "_run", limited):
+            counts = self.sweep("--apply")
+        self.assertEqual(self.gh.prs[1]["state"], "closed")
+        self.assertIn("comment refused (rate limit)", self.report)
+        self.assertEqual(self.gh.prs[2]["state"], "open")      # not reached
+        self.assertEqual(counts.get("stopped: rate limited"), 1)
 
     def test_disproof_of_proved_target_kept(self):
         self.gh.add(60, "proofs/E.lean", DIS)

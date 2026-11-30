@@ -68,8 +68,16 @@ class Doubt(Exception):
     """An answer that could not be trusted: the pull request stays open."""
 
 
+class RateLimited(Exception):
+    """A write refused with 403 or 429: the run stops at once instead of carrying on without its comments."""
+
+
+STOP = {}
+
+
 def _run(cmd, inp):
-    r = subprocess.run(cmd, input=inp, capture_output=True, text=True)
+    # errors="replace": a submitted file with invalid UTF-8 must not stop the run (prooflen.py reads the same way)
+    r = subprocess.run(cmd, input=inp, capture_output=True, text=True, encoding="utf-8", errors="replace")
     return r.returncode, r.stdout, r.stderr
 
 
@@ -250,12 +258,16 @@ def write(path, method, fields, retry):
         time.sleep(wait)
     try:
         return gh(path, method, fields, expect=dict, retry=retry)
+    except Doubt as e:
+        if len(e.args) > 1 and e.args[1] in (403, 429):
+            raise RateLimited(e.args[0]) from e
+        raise
     finally:
         _writes["last"] = time.monotonic()
 
 
 def close(n, sha, path, comment):
-    """Close pull request n if its head is still sha; returns (closed, reason)."""
+    """Close pull request n if its head is still sha; returns (closed, reason), closed None when unknown."""
     cur = gh(f"repos/{REPO}/pulls/{n}", expect=dict)
     if cur.get("state") != "open" or (cur.get("base") or {}).get("ref") != "main":
         return False, "no longer open"
@@ -266,13 +278,19 @@ def close(n, sha, path, comment):
     try:
         res = write(f"repos/{REPO}/pulls/{n}", "PATCH", {"state": "closed"}, retry=True)
     except Doubt:
-        res = gh(f"repos/{REPO}/pulls/{n}", expect=dict)  # a lost answer may still have closed it
+        try:
+            res = gh(f"repos/{REPO}/pulls/{n}", expect=dict)  # a lost answer may still have closed it
+        except Doubt:
+            return None, "close sent, its answer and the re-read lost: check this pull request"
     if res.get("state") != "closed" or res.get("merged"):
         return False, "close not confirmed"
     if (res.get("head") or {}).get("sha") != sha:
         # pushed to in between: reopened, its new head gets its own check
         try:
             write(f"repos/{REPO}/pulls/{n}", "PATCH", {"state": "open"}, retry=True)
+        except RateLimited:
+            STOP["why"] = "rate limited"
+            return True, "closed but head changed meanwhile; reopening refused (rate limit)"
         except Doubt:
             return True, "closed but head changed meanwhile; reopening failed"
         return False, "head changed while closing; reopened"
@@ -281,6 +299,9 @@ def close(n, sha, path, comment):
         try:
             write(f"repos/{REPO}/issues/{n}/comments", "POST", {"body": COMMENT.format(path=path, what=what)},
                   retry=False)  # a retried POST could comment twice
+        except RateLimited:
+            STOP["why"] = "rate limited"
+            return True, "closed; comment refused (rate limit)"
         except Doubt:
             return True, "closed; comment failed"
     return True, "closed"
@@ -317,8 +338,18 @@ def main(argv=None):
     HELD.clear()
     HELD.update(held_prs(a.base, a.ref))
     counts, closed = {}, 0
+    STOP.clear()
     print("pr\thead\tpath\tdecision")
-    for pr in list_open(a.max_pages, a.newest_first):
+    listing = list_open(a.max_pages, a.newest_first)
+    while True:
+        try:
+            pr = next(listing)
+        except StopIteration:
+            break
+        except Doubt as e:  # a listing page that keeps failing: stop cleanly, the next run starts over
+            print(f"listing stopped: {e.args[0]}", file=sys.stderr)
+            counts["stopped: listing failed"] = 1
+            break
         if a.apply and closed >= a.limit:
             counts["stopped at limit"] = 1
             break
@@ -327,10 +358,12 @@ def main(argv=None):
             decision, path, reason = judge(pr, on_main, a.base, a.ref, a.thorough)
             if decision == "dead" and a.apply:
                 ok, why = close(n, pr["head"]["sha"], path, not a.no_comment)
-                decision, reason = ("closed", why) if ok else ("keep", why)
-                closed += ok
+                decision, reason = ("closed", why) if ok else ("closed?", why) if ok is None else ("keep", why)
+                closed += ok is not False
             elif decision == "dead":
                 decision = "would close"
+        except RateLimited as e:
+            decision, reason, STOP["why"] = "keep", f"rate limited, stopping: {e.args[0]}", "rate limited"
         except Doubt as e:
             decision, path, reason = "keep", "", f"doubt: {e.args[0]}"
         except (KeyError, TypeError, AttributeError) as e:
@@ -338,7 +371,10 @@ def main(argv=None):
         counts[decision] = counts.get(decision, 0) + 1
         if decision != "none":
             print(f"{n}\t{(pr.get('head') or {}).get('sha', '')}\t{path}\t{decision}: {reason}", flush=True)
-    counts["listed"] = sum(v for k, v in counts.items() if k != "stopped at limit")
+        if STOP.get("why"):
+            counts["stopped: " + STOP["why"]] = 1
+            break
+    counts["listed"] = sum(v for k, v in counts.items() if not k.startswith("stopped"))
     for k in sorted(counts):
         print(f"{k}\t{counts[k]}", file=sys.stderr)
     return counts
