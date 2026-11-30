@@ -31,6 +31,21 @@
     "dwdop5"
    ],
    "issue": 88878
+  },
+  "opg-list-total-colouring-conjecture": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2609.38417",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100132"
+   ],
+   "reason": "Community review (issue 100132): **Statement (faithful).** `statements/opg-list-total-colouring-conjecture.lean` states the Borodin–Kostochka–Woodall conjecture as in the Open Problem Garden: for every finite loopless multigraph, if its total graph is `k`-colourable then it is `k`-choosable. The total graph and the list colouring are defined in the standard way; the disproof uses a genuine simple cubic graph, so this is not a loophole. **Already disproved in the literature, two months before the PR.** - J. A. Noel, *The List Total Colouring Conjecture is False*, arXiv:2609.38417, v1 submitted **29 Sep 2026** (v2 9 Oct 2026): https://arxiv.org/abs/2609.38417 . Abstract: \"We exhibit a cubic graph with total chromatic number equal to four and list total chromatic number five. This disproves the List Total Colouring Conjecture of Borodin–Kostochka–Woodall, Juvan–Mohar–Škrekovski and Hilton–Johnson\". - The disproof file of #44819 says so in its header: \"Refutation. The counterexample and the argument follow J. A. Noel, The List Total Colouring Conjecture is False, arXiv:2609.38417 (2026): the simple cubic graph on 20 vertices made of four copies B_1, ..., B_4 of K_{2,3} … (Noel, Lemma 2.1)\". Only the Lean formalization…",
+   "reporter": "ThomasRbr",
+   "confirmed_by": [
+    "ivanstambuk",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 100132
   }
  },
  "checked": {}
