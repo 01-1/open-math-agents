@@ -151,6 +151,33 @@ class SweepTest(unittest.TestCase):
         self.assertIn("filed before #50", self.report)
         self.assertEqual(self.gh.prs[60]["state"], "closed")
 
+    def test_shallow_clone_refused(self):
+        # Two commits: the proof lands in #300, an unrelated change in #100 is the tip. A depth-one clone of the tip
+        # makes #100 look like the commit that added the proof (Jerry1-cell's case on #163266).
+        with tempfile.TemporaryDirectory() as d:
+            full, shallow = os.path.join(d, "full"), os.path.join(d, "shallow")
+            git = lambda *a: subprocess.run(["git", "-C", full, *a], check=True, capture_output=True)
+            os.makedirs(os.path.join(full, "proofs"))
+            git("init", "-q")
+            Path(full, "proofs/example.lean").write_text(SOL)
+            git("add", "-A"); git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "Add proof (#300)")
+            Path(full, "README").write_text("x")
+            git("add", "-A"); git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "Unrelated change (#100)")
+            subprocess.run(["git", "clone", "-q", "--depth", "1", "file://" + full, shallow], check=True,
+                           capture_output=True)
+            self.assertEqual(sd.landed_by(full, "HEAD", "proofs/example.lean"), 300)
+            self.assertFalse(sd.is_shallow(full))
+            self.assertTrue(sd.is_shallow(shallow))
+            self.gh.add(200, "proofs/example.lean", "-- mine\n" + SOL)
+            with mock.patch.dict(MAIN, {"proofs/example.lean": SOL}):
+                out, err = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                    sd.main(["--base", shallow, "--thorough"])
+                    with self.assertRaises(SystemExit):
+                        sd.main(["--base", shallow, "--apply"])
+            self.assertIn("needs full history", out.getvalue())
+            self.assertEqual(self.closes(), [])
+
     def test_disproof_of_proved_target_kept(self):
         self.gh.add(60, "proofs/E.lean", DIS)
         self.sweep("--apply")

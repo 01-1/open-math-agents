@@ -142,6 +142,17 @@ def landed_by(base, ref, path):
     return int(m.group(1)) if m else None
 
 
+_shallow = {}
+
+
+def is_shallow(base):
+    """A shallow clone treats its boundary commit as a root, so it seems to add every file: landed_by would be wrong."""
+    if base not in _shallow:
+        r = subprocess.run(["git", "-C", base, "rev-parse", "--is-shallow-repository"], capture_output=True, text=True)
+        _shallow[base] = r.returncode != 0 or r.stdout.strip() != "false"
+    return _shallow[base]
+
+
 def polarity(text):
     found = set(POLARITY_RE.findall(text))
     return found.pop() if len(found) == 1 else None
@@ -177,6 +188,8 @@ def judge(pr, files_on_main, base, ref, thorough):
     if path not in files_on_main:
         return "keep", path, "path not on main"
     sha = pr["head"]["sha"]
+    if is_shallow(base):
+        return "keep", path, "needs full history (--base is a shallow clone)"
     landed = landed_by(base, ref, path)
     if landed is None:
         return "keep", path, "no pull request number on the commit that added the file"
@@ -277,6 +290,9 @@ def main(argv=None):
     ap.add_argument("--thorough", action="store_true", help="read the file list of every pull request, not only "
                     "those whose title names a file on main")
     a = ap.parse_args(argv)
+    if a.apply and is_shallow(a.base):
+        ap.error("--base is a shallow clone: git fetch --unshallow first (the pull request that added a file is "
+                 "read from main's history)")
     on_main = main_files(a.base, a.ref)
     counts, closed = {}, 0
     print("pr\thead\tpath\tdecision")
