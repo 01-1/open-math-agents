@@ -9,7 +9,7 @@ two distinct constructions, in a real and an imaginary quadratic field.
 For class 19, construct an integer representation p = x² − 6z² with
 x > 17z > 0, x + z divisible by 6, and x² − 20xz + 39z² ≥ 0.
 For class 5, use both the reduced Pell solution and a sum of two squares.
-Class 5 must also miss an oriented half-plane on its Gaussian norm circle. Class 19 must miss a congruence sector on the norm form m² + 3n². Two rational Pell parameters give further sectors in the classes 5 and 19. No upper bound on the prime is assumed.
+Class 5 must also miss an oriented half-plane on its Gaussian norm circle. Class 19 must miss a congruence sector on the norm form m² + 3n². Two rational Pell parameters give further sectors in the classes 5 and 19. Every class-5 prime has a representation by 2m² + 3n² and a counterexample must satisfy 28|mn| ≤ 13m² + 9n². In class 19, every representation by m² + 3n² must satisfy |n| ≤ 3|m|, and the real norm must avoid two additional slopes modulo 328. No upper bound on the prime is assumed.
 -/
 
 namespace TripleCollisions
@@ -3507,12 +3507,548 @@ theorem sector {p : ℕ} (hp : p.Prime) {m n : ℤ} (repr : (p:ℤ)=m^2+2*n^2)
 
 end NineteenPellSector
 
+namespace OrientedProjection
+open OMA.S_mo_315313
+
+/-- For an admissible offset P+v is positive. The cubic level is then
+equivalent to a single conic in the offsets for each rational parameter U. -/
+theorem level_iff {P U x v : ℚ} (regular : P+v≠0) (den : U+1≠0) :
+    (3*x*v*(x+v)=(-(2*U+1)*v-2*(U-1)*P)*(P^2-x^2-x*v-v^2)) ↔
+      3*(P-(U+1)*v)^2+(U^2-1)*(2*x+v)^2=(4*U^2-1)*P^2 := by
+  let q := 2*(U-1)*(x^2+x*v-P^2)-3*P*v+(2*U+1)*v^2
+  have leftId : 3*x*v*(x+v)-(-(2*U+1)*v-2*(U-1)*P)*(P^2-x^2-x*v-v^2)= -(P+v)*q := by
+    dsimp only [q]; ring
+  have rightId : 3*(P-(U+1)*v)^2+(U^2-1)*(2*x+v)^2-(4*U^2-1)*P^2=2*(U+1)*q := by
+    dsimp only [q]; ring
+  rw [←sub_eq_zero,leftId,←sub_eq_zero (b:=(4*U^2-1)*P^2),rightId]
+  have l : -(P+v)≠0 := neg_ne_zero.mpr regular
+  have r : 2*(U+1)≠0 := mul_ne_zero (by norm_num) den
+  simp only [mul_eq_zero,l,r,false_or]
+
+/-- Any representation of the multiplier norm may be used independently
+of the representation of p². -/
+theorem collision {p : ℕ} (hp : p.Prime) {B Y U V D K L : ℚ} {a d x v : ℤ}
+    (pos : 0 < U) (pell : U^2-3*D*V^2=1) (circle : B^2+D*Y^2=(p:ℚ)^2)
+    (multiplier : K^2+D*L^2=1+4*D*V^2)
+    (first : (p:ℚ)-(U+1)*v=K*B-D*L*Y)
+    (second : V*(2*(x:ℚ)+v)=L*B+K*Y)
+    (anchor : (a:ℚ)= -(2*U+1)*v-2*(U-1)*p) (canonical : a+2*d=p)
+    (bounds : |-(a+d)|<(p:ℤ) ∧ |a|<(p:ℤ) ∧ |d|<(p:ℤ) ∧
+      |-(x+v)|<(p:ℤ) ∧ |x|<(p:ℤ) ∧ |v|<(p:ℤ))
+    (nonzero : -(a+d)≠0 ∧ a≠0 ∧ d≠0 ∧ -(x+v)≠0 ∧ x≠0 ∧ v≠0)
+    (distinct : -(a+d)≠a ∧ -(a+d)≠d ∧ a≠d ∧ -(x+v)≠x ∧ -(x+v)≠v ∧ x≠v)
+    (separate : -(a+d)≠ -(x+v) ∧ -(a+d)≠x ∧ -(a+d)≠v) :
+    ∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t := by
+  apply SignedAnchor.make hp a d x v canonical bounds nonzero distinct separate
+  have hpos : 0<(p:ℤ)+v := by have t := (abs_lt.mp bounds.2.2.2.2.2).1; omega
+  have reg : (p:ℚ)+(v:ℚ)≠0 := by exact_mod_cast hpos.ne'
+  have norm : ((p:ℚ)-(U+1)*v)^2+D*(V*(2*(x:ℚ)+v))^2=(1+4*D*V^2)*(p:ℚ)^2 := by
+    rw [first,second]
+    linear_combination (K^2+D*L^2)*circle+(p:ℚ)^2*multiplier
+  have e := (level_iff (P:=(p:ℚ)) (x:=(x:ℚ)) reg (show U+1≠0 by linarith)).mpr (by
+    linear_combination 3*norm+((2*(x:ℚ)+v)^2-4*(p:ℚ)^2)*pell)
+  rw [←anchor] at e
+  exact_mod_cast e
+
+end OrientedProjection
+
+namespace EisensteinProjection
+open OMA.S_mo_315313
+
+private theorem regular {p : ℕ} (hp : p.Prime) (large : 7 < p) {m n : ℤ}
+    (repr : (p:ℤ)=m^2+3*n^2) (np : 0 < n) (a b c : ℤ)
+    (div : (c-3*a)^2+3*b^2 ∣ 2^4*3*7^3) : a*m^2+b*m*n+c*n^2≠0 := by
+  intro bad
+  have : Fact p.Prime := ⟨hp⟩
+  have small : n < (p:ℤ) := by nlinarith only [repr,sq_nonneg m,sq_nonneg (n-1),np]
+  have nz : (n:ZMod p)≠0 := by
+    rw [Ne,ZMod.intCast_zmod_eq_zero_iff_dvd]
+    exact fun h => (not_le_of_gt small) (Int.le_of_dvd np h)
+  have e₁ : (m:ZMod p)^2+3*(n:ZMod p)^2=0 := by
+    simpa using congrArg (fun i : ℤ => (i:ZMod p)) repr.symm
+  have e₂ : (a:ZMod p)*m^2+b*m*n+c*n^2=0 := by
+    simpa using congrArg (fun i : ℤ => (i:ZMod p)) bad
+  have eq : (b:ZMod p)*m+(c-3*(a:ZMod p))*n=0 := by
+    apply (mul_eq_zero.mp (show (n:ZMod p)*((b:ZMod p)*m+(c-3*(a:ZMod p))*n)=0 from
+      by linear_combination e₂-(a:ZMod p)*e₁)).resolve_left nz
+  have det : (p:ℤ) ∣ (c-3*a)^2+3*b^2 := by
+    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp
+    push_cast
+    apply (mul_eq_zero.mp (show (((c:ZMod p)-3*a)^2+3*(b:ZMod p)^2)*(n:ZMod p)^2=0 from
+      by linear_combination (((c:ZMod p)-3*a)*n-b*m)*eq+(b:ZMod p)^2*e₁)).resolve_right
+    exact pow_ne_zero _ nz
+  have tot : p ∣ 2^4*3*7^3 := by exact_mod_cast dvd_trans det div
+  rcases hp.dvd_mul.mp tot with t|t
+  · rcases hp.dvd_mul.mp t with t|t
+    · exact Nat.not_dvd_of_pos_of_lt (by decide) (by omega : 2 < p) (hp.dvd_of_dvd_pow t)
+    · exact Nat.not_dvd_of_pos_of_lt (by decide) (by omega : 3 < p) t
+  · exact Nat.not_dvd_of_pos_of_lt (by decide) large (hp.dvd_of_dvd_pow t)
+
+private theorem bounds {P a d x v R H S : ℤ}
+    (rr : 0 < R) (hh : 0 ≤ H) (ss : 0 < S)
+    (pp : 216*P=168*R+312*H+168*S) (aa : 216*a= -84*R+12*H)
+    (dd : 216*d=126*R+150*H+84*S) (xx : 216*x=168*R+192*H)
+    (vv : 216*v= -48*H-24*S) :
+    |-(a+d)|<P ∧ |a|<P ∧ |d|<P ∧ |-(x+v)|<P ∧ |x|<P ∧ |v|<P := by
+  simp only [abs_lt]
+  refine ⟨⟨?_,?_⟩,⟨?_,?_⟩,⟨?_,?_⟩,⟨?_,?_⟩,⟨?_,?_⟩,⟨?_,?_⟩⟩ <;>
+    linarith only [rr,hh,ss,pp,aa,dd,xx,vv]
+
+set_option maxHeartbeats 800000 in
+private theorem oriented {p : ℕ} (hp : p.Prime) (large : 7 < p) {m n : ℤ}
+    (repr : (p:ℤ)=m^2+3*n^2) (even : 2 ∣ m) (third : 3 ∣ n*(m+n)) (narrow : 3*|m| < n) :
+    ∃ t z : ℕ × ℕ × ℕ, Admissible p t ∧ Admissible p z ∧ t≠z ∧ f p t=f p z := by
+  obtain ⟨w,hw⟩ := third
+  obtain ⟨k,hk⟩ := even
+  let B := 3*n^2-m^2
+  let Y := 2*m*n
+  let a := -4*m^2-2*m*n-w
+  let d := k*(5*m-n)+5*w
+  let x := -m^2+3*m*n+5*w
+  let v := m^2+m*n-w
+  have aa : 6*a= -24*m^2-14*m*n-2*n^2 := by dsimp only [a]; linear_combination 2*hw
+  have dd : 6*d=15*m^2+7*m*n+10*n^2 := by dsimp only [d]; rw [hk] at hw ⊢; linear_combination -10*hw
+  have xx : 6*x= -6*m^2+28*m*n+10*n^2 := by dsimp only [x]; linear_combination -10*hw
+  have vv : 6*v=6*m^2+4*m*n-2*n^2 := by dsimp only [v]; linear_combination 2*hw
+  have ad : a+2*d=p := by linarith only [aa,dd,repr]
+  have n0 : 0 < n := by have h:=abs_nonneg m; omega
+  have norm : B^2+3*Y^2=(p:ℤ)^2 := by dsimp only [B,Y]; rw [repr]; ring
+  have one : 4*(p:ℤ)-9*v=5*B-3*Y := by dsimp only [B,Y]; linarith only [vv,repr]
+  have two : 2*x+v=B+5*Y := by dsimp only [B,Y]; linarith only [xx,vv]
+  have anc : 2*a= -7*v-(p:ℤ) := by linarith only [aa,vv,repr]
+  have oneQ : 4*(p:ℚ)-9*v=5*B-3*Y := by exact_mod_cast one
+  have twoQ : 2*(x:ℚ)+v=B+5*Y := by exact_mod_cast two
+  have ancQ : 2*(a:ℚ)= -7*v-(p:ℚ) := by exact_mod_cast anc
+  have avoid := regular hp large repr n0
+  refine OrientedProjection.collision hp (D:=3) (U:=5/4) (V:=1/4) (K:=5/4) (L:=1/4)
+    (B:=(B:ℚ)) (Y:=(Y:ℚ)) (a:=a) (d:=d) (x:=x) (v:=v) (by norm_num) (by norm_num) ?_
+    (by norm_num) ?_ ?_ ?_ ad ?_ ?_ ?_ ?_
+  · exact_mod_cast norm
+  · linarith only [oneQ]
+  · linarith only [twoQ]
+  · linarith only [ancQ]
+  · let r := n+3*m
+    let s := n-3*m
+    have rp : 0 < r := by dsimp only [r]; have h:=neg_abs_le m; omega
+    have sp : 0 < s := by dsimp only [s]; have h:=le_abs_self m; omega
+    apply bounds (sq_pos_of_pos rp) (mul_nonneg rp.le sp.le) (sq_pos_of_pos sp)
+    · dsimp only [r,s]; rw [repr]; ring
+    · dsimp only [r,s]; linear_combination 36*aa
+    · dsimp only [r,s]; linear_combination 36*dd
+    · dsimp only [r,s]; linear_combination 36*xx
+    · dsimp only [r,s]; linear_combination 36*vv
+  · refine ⟨?_,?_,?_,?_,?_,?_⟩
+    · intro h; exact avoid 9 7 (-8) (by decide) (by linarith only [h,aa,dd])
+    · intro h; exact avoid (-12) (-7) (-1) (by decide) (by linarith only [h,aa])
+    · intro h; exact avoid 15 7 10 (by decide) (by linarith only [h,dd])
+    · intro h; exact avoid 0 (-4) (-1) (by decide) (by linarith only [h,xx,vv])
+    · intro h; exact avoid (-3) 14 5 (by decide) (by linarith only [h,xx])
+    · intro h; exact avoid 3 2 (-1) (by decide) (by linarith only [h,vv])
+  · refine ⟨?_,?_,?_,?_,?_,?_⟩
+    · intro h; exact avoid 11 7 (-2) (by decide) (by linarith only [h,aa,dd])
+    · intro h
+      have p0 : (0:ℤ) < p := by omega
+      linarith only [h,ad,p0]
+    · intro h; exact avoid (-13) (-7) (-4) (by decide) (by linarith only [h,aa,dd])
+    · intro h; exact avoid 1 (-10) (-3) (by decide) (by linarith only [h,xx,vv])
+    · intro h; exact avoid (-1) (-6) (-1) (by decide) (by linarith only [h,xx,vv])
+    · intro h; exact avoid (-1) 2 1 (by decide) (by linarith only [h,xx,vv])
+  · refine ⟨?_,?_,?_⟩
+    · intro h; exact avoid 3 13 0 (by decide) (by linarith only [h,aa,dd,xx,vv])
+    · intro h; exact avoid 5 (-7) (-6) (by decide) (by linarith only [h,aa,dd,xx])
+    · intro h; exact avoid 1 1 (-2) (by decide) (by linarith only [h,aa,dd,vv])
+
+/-- The near-axis sector has no extra congruence on the coordinates. -/
+theorem class_nineteen {p : ℕ} (hp : p.Prime) (large : 11 < p) (cl : p%24=19) {m n : ℤ}
+    (repr : (p:ℤ)=m^2+3*n^2) (narrow : 3*|m| < n) :
+    ∃ t z : ℕ × ℕ × ℕ, Admissible p t ∧ Admissible p z ∧ t≠z ∧ f p t=f p z := by
+  have p4 : (p:ZMod 4)=3 := by rw [←ZMod.natCast_mod p 4,show p%4=3 by omega]; rfl
+  have p3 : (p:ZMod 3)=1 := by rw [←ZMod.natCast_mod p 3,show p%3=1 by omega]; rfl
+  have e₄ := congrArg (fun z : ℤ => (z:ZMod 4)) repr
+  push_cast at e₄
+  rw [p4] at e₄
+  have t₄ : ∀ a b : ZMod 4, 3=a^2+3*b^2 → 2*a=0 := by decide
+  have even : 2 ∣ m := by
+    have h : (4:ℤ) ∣ 2*m := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 4).mp (by push_cast; exact t₄ _ _ e₄)
+    omega
+  have e₃ := congrArg (fun z : ℤ => (z:ZMod 3)) repr
+  push_cast at e₃
+  rw [p3] at e₃
+  have t₃ : ∀ a b : ZMod 3, 1=a^2+3*b^2 → b*(a+b)=0 ∨ b*(-a+b)=0 := by decide
+  rcases t₃ _ _ e₃ with h|h
+  · exact oriented hp (by omega) repr even ((ZMod.intCast_zmod_eq_zero_iff_dvd _ 3).mp (by push_cast; exact h)) narrow
+  · apply oriented hp (by omega) (m:= -m) (n:=n) (by simpa only [neg_sq] using repr) (dvd_neg.mpr even)
+    · apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ 3).mp
+      push_cast; exact h
+    · simpa only [abs_neg] using narrow
+
+
+theorem remaining {p : ℕ} (hp : p.Prime) (large : 11 < p) (cl : p%24=19)
+    (miss : ¬ ∃ t z : ℕ × ℕ × ℕ, Admissible p t ∧ Admissible p z ∧ t≠z ∧ f p t=f p z)
+    {m n : ℤ} (repr : (p:ℤ)=m^2+3*n^2) : |n| ≤ 3*|m| := by
+  apply le_of_not_gt
+  intro wide
+  apply miss
+  exact class_nineteen hp large cl (m:=m) (n:=|n|) (by simpa only [sq_abs] using repr) wide
+
+end EisensteinProjection
+
+namespace RealSixProjection
+open OMA.S_mo_315313
+
+private theorem ordered {P a d x v R H S : ℤ}
+    (rr : 0 < R) (rs : 0 ≤ H) (ss : 0 ≤ S)
+    (pp : 1312*P=371296*R+44608*H+1312*S) (aa : 1312*a= -29640*R-3288*H-66*S)
+    (dd : 1312*d=200468*R+23948*H+689*S) (xx : 1312*x= -71668*R-6560*H-123*S)
+    (vv : 1312*v=167608*R+20008*H+574*S) :
+    -P < -(a+d) ∧ -(a+d) < -(x+v) ∧ -(x+v) < x ∧ x < a ∧ a < 0 ∧
+      0 < v ∧ v < d ∧ d < P := by
+  refine ⟨?_,?_,?_,?_,?_,?_,?_,?_⟩ <;> linarith only [rr,rs,ss,pp,aa,dd,xx,vv]
+
+private theorem conditions {P a d x v : ℤ}
+    (chain : -P < -(a+d) ∧ -(a+d) < -(x+v) ∧ -(x+v) < x ∧ x < a ∧ a < 0 ∧
+      0 < v ∧ v < d ∧ d < P) :
+    (|-(a+d)|<P ∧ |a|<P ∧ |d|<P ∧ |-(x+v)|<P ∧ |x|<P ∧ |v|<P) ∧
+    (-(a+d)≠0 ∧ a≠0 ∧ d≠0 ∧ -(x+v)≠0 ∧ x≠0 ∧ v≠0) ∧
+    (-(a+d)≠a ∧ -(a+d)≠d ∧ a≠d ∧ -(x+v)≠x ∧ -(x+v)≠v ∧ x≠v) ∧
+    (-(a+d)≠ -(x+v) ∧ -(a+d)≠x ∧ -(a+d)≠v) := by
+  simp only [abs_lt]; omega
+
+set_option maxHeartbeats 800000 in
+/-- In the real norm cone already forced in the class-19 residual, two slope
+classes modulo 328 always give explicit integral triples. -/
+theorem sector {p : ℕ} (hp : p.Prime) {m n : ℤ} (repr : (p:ℤ)=m^2-6*n^2)
+    (np : 0 < n) (wide : 17*n ≤ m) (congr : 328 ∣ m-143*n ∨ 328 ∣ m-199*n) :
+    ∃ t z : ℕ × ℕ × ℕ, Admissible p t ∧ Admissible p z ∧ t≠z ∧ f p t=f p z := by
+  let B := 5*(m^2+6*n^2)-24*m*n
+  let Y := 2*(m^2+6*n^2)-10*m*n
+  let a := (-66*m^2-1044*m*n+7182*n^2)/1312
+  let d := (689*m^2+522*m*n-7527*n^2)/1312
+  let x := (-123*m^2-2378*m*n+4305*n^2)/1312
+  let v := (574*m^2+492*m*n-6642*n^2)/1312
+  have ints : (-66*m^2-1044*m*n+7182*n^2)%1312=0 ∧ (689*m^2+522*m*n-7527*n^2)%1312=0 ∧
+      (-123*m^2-2378*m*n+4305*n^2)%1312=0 ∧ (574*m^2+492*m*n-6642*n^2)%1312=0 := by
+    rcases congr with ⟨q,h⟩|⟨q,h⟩
+    · have e : m=143*n+328*q := by omega
+      rw [e]; refine ⟨?_,?_,?_,?_⟩ <;> ring_nf <;> omega
+    · have e : m=199*n+328*q := by omega
+      rw [e]; refine ⟨?_,?_,?_,?_⟩ <;> ring_nf <;> omega
+  obtain ⟨ia,idg,ix,iv⟩ := ints
+  have aa : 1312*a= -66*m^2-1044*m*n+7182*n^2 := by dsimp only [a]; omega
+  have dd : 1312*d=689*m^2+522*m*n-7527*n^2 := by dsimp only [d]; omega
+  have xx : 1312*x= -123*m^2-2378*m*n+4305*n^2 := by dsimp only [x]; omega
+  have vv : 1312*v=574*m^2+492*m*n-6642*n^2 := by dsimp only [v]; omega
+  have ad : a+2*d=p := by linarith only [aa,dd,repr]
+  have norm : B^2-6*Y^2=(p:ℤ)^2 := by dsimp only [B,Y]; rw [repr]; ring
+  have eq₁ : 64*v=41*((p:ℤ)-B)+96*Y := by dsimp only [B,Y]; linarith only [vv,repr]
+  have eq₂ : 8*(2*x+v)= -16*B+41*Y := by dsimp only [B,Y]; linarith only [xx,vv]
+  have eq₃ : 41*a= -87*v+36*(p:ℤ) := by linarith only [aa,vv,repr]
+  have normQ : (B:ℚ)^2-6*(Y:ℚ)^2=(p:ℚ)^2 := by exact_mod_cast norm
+  have firstQ : 64*(v:ℚ)=41*((p:ℚ)-B)+96*Y := by exact_mod_cast eq₁
+  have secondQ : 8*(2*(x:ℚ)+v)= -16*B+41*Y := by exact_mod_cast eq₂
+  have anchorQ : 41*(a:ℚ)= -87*v+36*(p:ℚ) := by exact_mod_cast eq₃
+  let s := m-17*n
+  have sn : 0 ≤ s := by dsimp only [s]; omega
+  have mf : m=17*n+s := by dsimp only [s]; ring
+  have chain := ordered (P:=(p:ℤ)) (a:=a) (d:=d) (x:=x) (v:=v)
+    (sq_pos_of_pos np) (mul_nonneg np.le sn) (sq_nonneg s)
+    (by rw [repr,mf]; ring) (by rw [aa,mf]; ring) (by rw [dd,mf]; ring)
+    (by rw [xx,mf]; ring) (by rw [vv,mf]; ring)
+  obtain ⟨bounds,nonzero,distinct,separate⟩ := conditions chain
+  refine PellProjection.collision hp (D:= -6) (U:=23/41) (V:=8/41) (B:=(B:ℚ)) (Y:=(Y:ℚ))
+    (a:=a) (d:=d) (x:=x) (v:=v) (by norm_num) (by norm_num) ?_ ?_ ?_ ?_ ad bounds nonzero distinct separate
+  · linarith only [normQ]
+  · linarith only [firstQ]
+  · linarith only [secondQ]
+  · linarith only [anchorQ]
+
+
+/-- Any surviving class-19 prime admits a representative in the old forced
+cone, and this same representative must miss both slope classes. -/
+theorem class_nineteen {p : ℕ} (hp : p.Prime) (large : 11 < p) (cl : p%24=19) :
+    (∃ t z : ℕ × ℕ × ℕ, Admissible p t ∧ Admissible p z ∧ t≠z ∧ f p t=f p z) ∨
+    ∃ m n : ℤ, 0 < n ∧ 17*n < m ∧ (m+n)%6=0 ∧ (p:ℤ)=m^2-6*n^2 ∧
+      20*m*n ≤ m^2+39*n^2 ∧ ¬(328 ∣ m-143*n ∨ 328 ∣ m-199*n) := by
+  rcases FactorEight.residual_norm hp large cl with done|⟨m,n,np,wide,c,rep,quad⟩
+  · exact Or.inl done
+  by_cases hit : 328 ∣ m-143*n ∨ 328 ∣ m-199*n
+  · exact Or.inl (sector hp rep np wide.le hit)
+  · exact Or.inr ⟨m,n,np,wide,c,rep,quad,hit⟩
+
+end RealSixProjection
+
+namespace QuadraticNormBox
+
+theorem short_vector {p : ℕ} (hp : p.Prime) (large : 11 < p) (r : ZMod p) :
+    ∃ x y : ℤ, (x:ZMod p)=r*y ∧ (x≠0 ∨ y≠0) ∧ x^2<(p:ℤ) ∧ y^2<(p:ℤ) := by
+  classical
+  let : NeZero p := ⟨hp.ne_zero⟩
+  let A := Nat.sqrt p
+  have lo : A^2<p := by
+    have e := Nat.sqrt_le' p
+    change A^2≤p at e
+    apply lt_of_le_of_ne e
+    intro same
+    have div : A ∣ p := ⟨A,by simpa only [pow_two] using same.symm⟩
+    rcases (Nat.dvd_prime hp).mp div with h|h
+    · rw [h] at same
+      norm_num at same
+      omega
+    · rw [h] at same
+      nlinarith only [same,Nat.mul_le_mul_right p hp.two_le,large]
+  let f (z : Fin (A+1) × Fin (A+1)) : ZMod p := (z.1.val:ZMod p)-r*z.2.val
+  have count : p<(A+1)*(A+1) := by simpa only [A,pow_two] using Nat.lt_succ_sqrt' p
+  obtain ⟨a,b,neq,hit⟩ := Fintype.exists_ne_map_eq_of_card_lt f (by simpa [ZMod.card] using count)
+  let x : ℤ := (a.1.val:ℤ)-b.1.val
+  let y : ℤ := (a.2.val:ℤ)-b.2.val
+  have bound (u v : Fin (A+1)) : ((u.val:ℤ)-v.val)^2<(p:ℤ) := by
+    have l := u.isLt
+    have h := v.isLt
+    have e : (A:ℤ)^2<p := by exact_mod_cast lo
+    nlinarith only [e,mul_nonneg (show 0≤(A:ℤ)-((u.val:ℤ)-v.val) by omega)
+      (show 0≤(A:ℤ)+((u.val:ℤ)-v.val) by omega)]
+  refine ⟨x,y,?_,?_,bound _ _,bound _ _⟩
+  · dsimp [x,y]; dsimp [f] at hit; push_cast; linear_combination hit
+  · by_contra! zero
+    obtain ⟨hx,hy⟩ := zero
+    dsimp only [x,y] at hx hy
+    exact neq (Prod.ext (Fin.ext (by omega)) (Fin.ext (by omega)))
+
+end QuadraticNormBox
+
+namespace ImaginarySix
+
+/-- Every prime in the remaining class 5 has a representation by the other
+reduced form of discriminant -24. The pigeonhole proof only needs the
+four possible positive multiples below 5p. -/
+theorem represent {p : ℕ} (hp : p.Prime) (large : 11 < p) (cl : p%24=5) :
+    ∃ m n : ℤ, (p:ℤ)=2*m^2+3*n^2 := by
+  have : Fact p.Prime := ⟨hp⟩
+  obtain ⟨s,hs⟩ := TripleCollisions.exists_sq_six hp large (Or.inl cl)
+  obtain ⟨i,hi⟩ := (ZMod.exists_sq_eq_neg_one_iff (p:=p)).2 (by omega)
+  have ii : i^2= -1 := by simpa only [pow_two] using hi.symm
+  have tn : (2:ZMod p) ≠ 0 := by
+    change ((2:ℕ):ZMod p)≠0
+    rw [Ne, ZMod.natCast_eq_zero_iff]
+    exact Nat.not_dvd_of_pos_of_lt (by decide) (by omega)
+  let r := s*i/2
+  have rr : 2*r^2+3=0 := by
+    dsimp only [r]
+    rw [div_pow,mul_pow,hs,ii]
+    field_simp
+    ring
+  obtain ⟨x,y,xy,nz,xb,yb⟩ := QuadraticNormBox.short_vector hp large r
+  have zero : ((2*x^2+3*y^2:ℤ):ZMod p)=0 := by
+    push_cast
+    rw [xy,mul_pow]
+    linear_combination (y:ZMod p)^2*rr
+  obtain ⟨k,hk⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp zero
+  have pos : 0<2*x^2+3*y^2 := by
+    rcases nz with h|h
+    · nlinarith only [sq_pos_of_ne_zero h,sq_nonneg y]
+    · nlinarith only [sq_pos_of_ne_zero h,sq_nonneg x]
+  have pp : 0<(p:ℤ) := by exact_mod_cast hp.pos
+  have kl : 0<k := pos_of_mul_pos_right (hk ▸ pos) pp.le
+  have kh : k<5 := by
+    by_contra! bad
+    nlinarith only [mul_le_mul_of_nonneg_left bad pp.le,xb,yb,hk]
+  rcases (show k=1 ∨ k=2 ∨ k=3 ∨ k=4 by omega) with h|h|h|h <;> rw [h] at hk
+  · exact ⟨x,y,by simpa using hk.symm⟩
+  · have e := congrArg (fun z : ℤ => (z:ZMod 3)) hk
+    push_cast at e
+    rw [← ZMod.natCast_mod p 3,show p%3=2 by omega] at e
+    exact False.elim ((by decide : ∀ a b : ZMod 3, 2*a^2+3*b^2≠2*2) _ _ e)
+  · have mod9 : (p*3)%9=6 := by omega
+    have e := congrArg (fun z : ℤ => (z:ZMod 9)) hk
+    push_cast at e
+    have t : (p:ZMod 9)*3=6 := by
+      rw [←Nat.cast_ofNat (R:=ZMod 9) (n:=3),←Nat.cast_mul,←ZMod.natCast_mod (p*3) 9,mod9]
+      rfl
+    rw [t] at e
+    exact False.elim ((by decide : ∀ a b : ZMod 9, 2*a^2+3*b^2≠6) _ _ e)
+  · have e := congrArg (fun z : ℤ => (z:ZMod 4)) hk
+    push_cast at e
+    have ev : ∀ a b c : ZMod 4, 2*a^2+3*b^2=c*4 → 2*a=0 ∧ 2*b=0 := by decide
+    obtain ⟨u,v⟩ := ev _ _ _ e
+    have half (z : ℤ) (hz : 2*(z:ZMod 4)=0) : 2 ∣ z := by
+      have : (4:ℤ) ∣ 2*z := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 4).mp (by push_cast; exact hz)
+      omega
+    obtain ⟨m,hm⟩ := half x u
+    obtain ⟨n,hn⟩ := half y v
+    exact ⟨m,n,by rw [hm,hn] at hk; linarith only [hk]⟩
+
+end ImaginarySix
+
+namespace EisensteinNorm
+
+theorem represent {p : ℕ} (hp : p.Prime) (large : 11 < p) (cl : p%24=19) :
+    ∃ m n : ℤ, (p:ℤ)=m^2+3*n^2 := by
+  have : Fact p.Prime := ⟨hp⟩
+  obtain ⟨s,hs⟩ := TripleCollisions.exists_sq_six hp large (Or.inr cl)
+  obtain ⟨i,hi⟩ := (ZMod.exists_sq_eq_neg_two_iff (p:=p) (by omega)).2 (Or.inr (by omega))
+  have ii : i^2= -2 := by simpa only [pow_two] using hi.symm
+  have tn : (2:ZMod p) ≠ 0 := by
+    change ((2:ℕ):ZMod p)≠0
+    rw [Ne,ZMod.natCast_eq_zero_iff]
+    exact Nat.not_dvd_of_pos_of_lt (by decide) (by omega)
+  let r := s*i/2
+  have rr : r^2+3=0 := by
+    dsimp only [r]; rw [div_pow,mul_pow,hs,ii]; field_simp; ring
+  obtain ⟨x,y,xy,nz,xb,yb⟩ := QuadraticNormBox.short_vector hp large r
+  have zero : ((x^2+3*y^2:ℤ):ZMod p)=0 := by
+    push_cast; rw [xy,mul_pow]; linear_combination (y:ZMod p)^2*rr
+  obtain ⟨k,hk⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp zero
+  have pos : 0<x^2+3*y^2 := by
+    rcases nz with h|h
+    · nlinarith only [sq_pos_of_ne_zero h,sq_nonneg y]
+    · nlinarith only [sq_pos_of_ne_zero h,sq_nonneg x]
+  have pp : 0<(p:ℤ) := by exact_mod_cast hp.pos
+  have kl : 0<k := pos_of_mul_pos_right (hk ▸ pos) pp.le
+  have kh : k<4 := by
+    by_contra! bad
+    nlinarith only [mul_le_mul_of_nonneg_left bad pp.le,xb,yb,hk]
+  rcases (show k=1 ∨ k=2 ∨ k=3 by omega) with h|h|h <;> rw [h] at hk
+  · exact ⟨x,y,by simpa using hk.symm⟩
+  · have e := congrArg (fun z : ℤ => (z:ZMod 4)) hk
+    push_cast at e
+    rw [←ZMod.natCast_mod p 4,show p%4=3 by omega] at e
+    exact False.elim ((by decide : ∀ a b : ZMod 4, a^2+3*b^2≠3*2) _ _ e)
+  · have e := congrArg (fun z : ℤ => (z:ZMod 3)) hk
+    push_cast at e
+    have v : ∀ a b c : ZMod 3, a^2+3*b^2=c*3 → a=0 := by decide
+    obtain ⟨w,hw⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 3).mp (v _ _ _ e)
+    change x=3*w at hw
+    exact ⟨y,w,by rw [hw] at hk; linarith only [hk]⟩
+
+end EisensteinNorm
+
+namespace SixFormProjection
+open OMA.S_mo_315313
+
+private theorem regular {p : ℕ} (hp : p.Prime) (large : 11 < p) {m n : ℤ}
+    (repr : (p:ℤ)=2*m^2+3*n^2) (np : 0 < n) (a b c : ℤ)
+    (div : (2*c-3*a)^2+6*b^2 ∣ 2*3^3*5^3*7^3) : a*m^2+b*m*n+c*n^2≠0 := by
+  intro bad
+  have : Fact p.Prime := ⟨hp⟩
+  have small : n<(p:ℤ) := by nlinarith only [repr,sq_nonneg m,sq_nonneg (n-1),np]
+  have nz : (n:ZMod p)≠0 := by
+    rw [Ne,ZMod.intCast_zmod_eq_zero_iff_dvd]
+    exact fun h => (not_le_of_gt small) (Int.le_of_dvd np h)
+  have e₁ : 2*(m:ZMod p)^2+3*(n:ZMod p)^2=0 := by
+    simpa using congrArg (fun i : ℤ => (i:ZMod p)) repr.symm
+  have e₂ : (a:ZMod p)*m^2+b*m*n+c*n^2=0 := by
+    simpa using congrArg (fun i : ℤ => (i:ZMod p)) bad
+  have eq : 2*(b:ZMod p)*m+(2*c-3*(a:ZMod p))*n=0 := by
+    apply (mul_eq_zero.mp (show (n:ZMod p)*(2*(b:ZMod p)*m+(2*c-3*(a:ZMod p))*n)=0 from
+      by linear_combination 2*e₂-(a:ZMod p)*e₁)).resolve_left nz
+  have det : (p:ℤ) ∣ (2*c-3*a)^2+6*b^2 := by
+    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp
+    push_cast
+    apply (mul_eq_zero.mp (show ((2*(c:ZMod p)-3*a)^2+6*(b:ZMod p)^2)*(n:ZMod p)^2=0 from
+      by linear_combination ((2*(c:ZMod p)-3*a)*n-2*b*m)*eq+2*(b:ZMod p)^2*e₁)).resolve_right
+    exact pow_ne_zero _ nz
+  have tot : p ∣ 2*3^3*5^3*7^3 := by exact_mod_cast dvd_trans det div
+  have no (v : ℕ) (h₁ : 0<v) (h₂ : v<p) (k : ℕ) : ¬p∣v^k :=
+    fun dv => Nat.not_dvd_of_pos_of_lt h₁ h₂ (hp.dvd_of_dvd_pow dv)
+  rcases hp.dvd_mul.mp tot with t|t
+  · rcases hp.dvd_mul.mp t with t|t
+    · rcases hp.dvd_mul.mp t with t|t
+      · exact Nat.not_dvd_of_pos_of_lt (by decide) (by omega : 2<p) t
+      · exact no 3 (by decide) (by omega) 3 t
+    · exact no 5 (by decide) (by omega) 3 t
+  · exact no 7 (by decide) (by omega) 3 t
+
+set_option maxHeartbeats 800000 in
+/-- A single strict angular inequality in the positive representation
+p = 2m² + 3n² suffices throughout the class 5 modulo 24. -/
+theorem sector {p : ℕ} (hp : p.Prime) (large : 11 < p) (cl : p%24=5) {m n : ℤ}
+    (repr : (p:ℤ)=2*m^2+3*n^2) (mp : 0 < m) (np : 0 < n)
+    (cone : 13*m^2+9*n^2<28*m*n) :
+    ∃ t z : ℕ × ℕ × ℕ, Admissible p t ∧ Admissible p z ∧ t≠z ∧ f p t=f p z := by
+  have p8 : (p:ZMod 8)=5 := by rw [←ZMod.natCast_mod p 8,show p%8=5 by omega]; rfl
+  have e := congrArg (fun i : ℤ => (i:ZMod 8)) repr
+  push_cast at e
+  rw [p8] at e
+  have parity : ∀ u v : ZMod 8, 5=2*u^2+3*v^2 → 4*(u-1)=0 ∧ 4*(v-1)=0 := by decide
+  have odd (z : ℤ) (h : 4*((z:ZMod 8)-1)=0) : ∃ j : ℤ, z=2*j+1 := by
+    have : (8:ℤ)∣4*(z-1) := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 8).mp (by push_cast; exact h)
+    exact ⟨z/2,by omega⟩
+  obtain ⟨j,hj⟩ := odd m (parity _ _ e).1
+  obtain ⟨k,hk⟩ := odd n (parity _ _ e).2
+  let B := 3*n^2-2*m^2
+  let Y := -2*m*n
+  let v := m^2-4*m*n
+  let x := (-5*m^2+m*n+6*n^2)/2
+  let a := -15*m^2+28*m*n-12*n^2
+  let d := (17*m^2-28*m*n+15*n^2)/2
+  have aa : a= -15*m^2+28*m*n-12*n^2 := rfl
+  have dd : 2*d=17*m^2-28*m*n+15*n^2 := by dsimp only [d]; rw [hj,hk]; ring_nf; omega
+  have xx : 2*x= -5*m^2+m*n+6*n^2 := by dsimp only [x]; rw [hj,hk]; ring_nf; omega
+  have vv : v=m^2-4*m*n := rfl
+  have ad : a+2*d=p := by linarith only [aa,dd,repr]
+  have pp : (0:ℤ)<p := by omega
+  have norm : B^2+6*Y^2=(p:ℤ)^2 := by dsimp only [B,Y]; rw [repr]; ring
+  have first : (p:ℤ)-4*v=B-8*Y := by dsimp only [B,Y]; linarith only [repr,vv]
+  have second : 2*(2*x+v)=4*B+3*Y := by dsimp only [B,Y]; linarith only [xx,vv]
+  have anchor : a= -7*v-4*(p:ℤ) := by linarith only [aa,vv,repr]
+  have firstQ : (p:ℚ)-4*v=B-8*Y := by exact_mod_cast first
+  have secondQ : 2*(2*(x:ℚ)+v)=4*B+3*Y := by exact_mod_cast second
+  have anchorQ : (a:ℚ)= -7*v-4*p := by exact_mod_cast anchor
+  have low : n<3*m := by
+    by_contra! h
+    nlinarith only [cone,sq_nonneg (n-3*m),mul_nonneg mp.le (sub_nonneg.mpr h),sq_pos_of_pos mp]
+  have high : m<2*n := by
+    by_contra! h
+    nlinarith only [cone,sq_nonneg (m-2*n),mul_nonneg np.le (sub_nonneg.mpr h),sq_pos_of_pos np]
+  have alo : -(p:ℤ)<a := by linarith only [repr,aa,cone]
+  have ahi : a<(p:ℤ) := by nlinarith only [aa,repr,sq_nonneg (m-n),sq_pos_of_pos mp,sq_pos_of_pos np]
+  have xlo : -(p:ℤ)<x := by nlinarith only [xx,repr,mul_pos (show 0<4*n-m by omega) (show 0 < m+3*n by omega)]
+  have xhi : x<(p:ℤ) := by nlinarith only [xx,repr,mul_pos mp (show 0<9*m-n by omega)]
+  have vlo : -(p:ℤ)<v := by nlinarith only [vv,repr,sq_nonneg (m-n),sq_pos_of_pos mp,sq_pos_of_pos np]
+  have vhi : v<(p:ℤ) := by nlinarith only [vv,repr,mul_pos (show 0 < m+n by omega) (show 0 < m+3*n by omega)]
+  have slo : -(p:ℤ)<x+v := by nlinarith only [xx,vv,repr,mul_pos (show 0<3*n-m by omega) (show 0<4*n-m by omega)]
+  have shi : x+v<(p:ℤ) := by nlinarith only [xx,vv,repr,mul_pos mp (show 0 < m+n by omega)]
+  have avoid := regular hp large repr np
+  refine OrientedProjection.collision hp (D:=6) (U:=3) (V:=2/3) (K:=1) (L:=4/3)
+    (B:=(B:ℚ)) (Y:=(Y:ℚ)) (a:=a) (d:=d) (x:=x) (v:=v) (by norm_num) (by norm_num) ?_
+    (by norm_num) ?_ ?_ ?_ ad ?_ ?_ ?_ ?_
+  · exact_mod_cast norm
+  · linarith only [firstQ]
+  · linarith only [secondQ]
+  · linarith only [anchorQ]
+  · simp only [abs_lt]
+    refine ⟨⟨?_,?_⟩,⟨alo,ahi⟩,⟨?_,?_⟩,⟨?_,?_⟩,⟨xlo,xhi⟩,⟨vlo,vhi⟩⟩
+      <;> linarith only [pp,ad,alo,ahi,slo,shi]
+  · refine ⟨?_,?_,?_,?_,?_,?_⟩
+    · intro h; exact avoid 13 (-28) 9 (by decide) (by linarith only [h,aa,dd])
+    · intro h; exact avoid (-15) 28 (-12) (by decide) (by linarith only [h,aa])
+    · intro h; exact avoid 17 (-28) 15 (by decide) (by linarith only [h,dd])
+    · intro h; exact avoid 3 7 (-6) (by decide) (by linarith only [h,xx,vv])
+    · intro h; exact avoid (-5) 1 6 (by decide) (by linarith only [h,xx])
+    · intro h; exact avoid 1 (-4) 0 (by decide) (by linarith only [h,vv])
+  · refine ⟨?_,?_,?_,?_,?_,?_⟩
+    · intro h; exact avoid 43 (-84) 33 (by decide) (by linarith only [h,aa,dd])
+    · intro h
+      linarith only [h,ad,pp]
+    · intro h; exact avoid (-47) 84 (-39) (by decide) (by linarith only [h,aa,dd])
+    · intro h; exact avoid 4 3 (-6) (by decide) (by linarith only [h,xx,vv])
+    · intro h; exact avoid 1 15 (-6) (by decide) (by linarith only [h,xx,vv])
+    · intro h; exact avoid (-7) 9 6 (by decide) (by linarith only [h,xx,vv])
+  · refine ⟨?_,?_,?_⟩
+    · intro h; exact avoid 2 (-7) 3 (by decide) (by linarith only [h,aa,dd,xx,vv])
+    · intro h; exact avoid 18 (-29) 3 (by decide) (by linarith only [h,aa,dd,xx])
+    · intro h; exact avoid 11 (-20) 9 (by decide) (by linarith only [h,aa,dd,vv])
+
+end SixFormProjection
+
 namespace OMA.R_mo_315313_R1
 open OMA.S_mo_315313
 
-/-- Class 5 must miss both Gaussian sectors and the real quadratic construction. -/
+/-- Class 5 has a representation by the nonprincipal form of discriminant −24.
+The same coordinates must lie outside the interval cut out by the new construction. -/
 def H1 : Prop := ∀ p : ℕ, p.Prime → 11 < p → p%24=5 →
   (∃ B Y : ℤ, 0<Y ∧ Y<B ∧ B<p ∧ 3*B^2-2*Y^2=(p:ℤ)^2 ∧ B%3=(-(p:ℤ))%3) →
+  (∃ m n : ℤ, (p:ℤ)=2*m^2+3*n^2 ∧ 28 * |m| * |n| ≤ 13*m^2+9*n^2) →
   (∃ m n : ℕ, p=m^2+n^2) →
   (∀ m n : ℕ, p=m^2+n^2 → (p:ℤ)≤3*abs (|(m:ℤ)^2-(n:ℤ)^2| - 2*(m:ℤ)*n)) →
   (∀ m n : ℕ, p=m^2+n^2 → let y := 2*(m:ℤ)*n
@@ -3524,11 +4060,13 @@ def H1 : Prop := ∀ p : ℕ, p.Prime → 11 < p → p%24=5 →
 to a constraint on a representative of the real quadratic norm. -/
 def H2 : Prop := ∀ p : ℕ, p.Prime → 11 < p → p%24=19 →
   (∃ x z : ℤ, 0<z ∧ 17*z<x ∧ (x+z)%6=0 ∧
-    (p:ℤ)=x^2-6*z^2 ∧ 20*x*z≤x^2+39*z^2) →
+    (p:ℤ)=x^2-6*z^2 ∧ 20*x*z≤x^2+39*z^2 ∧ ¬(328∣x-143*z ∨ 328∣x-199*z)) →
   (∃ m n : ℤ, (p:ℤ)=m^2+2*n^2) →
+  (∃ m n : ℤ, (p:ℤ)=m^2+3*n^2) →
   (∀ m n : ℤ, (p:ℤ)=m^2+2*n^2 → (p:ℤ)≤9*|m^2-2*n^2+2*(m*n)|) →
   (∀ m n : ℤ, (p:ℤ)=m^2+3*n^2 → 15 ∣ |m^2-3*n^2+8*(m*n)| →
     (p:ℤ)≤4*|m^2-3*n^2+8*(m*n)|) →
+  (∀ m n : ℤ, (p:ℤ)=m^2+3*n^2 → |n|≤3*|m|) →
   (∀ m n : ℤ, (p:ℤ)=m^2+2*n^2 → m%30=7 → n%30=21 → 0 < n → 4*n ≤ m → 13*n < 3*m) →
   ∃ s t : ℕ × ℕ × ℕ, Admissible p s ∧ Admissible p t ∧ s≠t ∧ f p s=f p t
 
@@ -3538,16 +4076,35 @@ theorem main : H1 → H2 → type_of% @OMA.S_mo_315313.main := by
   · exact solved
   · by_contra miss
     apply miss
-    apply five p hp large cls real repr angular
+    obtain ⟨m,n,form⟩ := ImaginarySix.represent hp large cls
+    have cut : 28 * |m| * |n| ≤ 13*m^2+9*n^2 := by
+      by_contra! hit
+      have m0 : m≠0 := by
+        intro zero
+        rw [zero] at hit
+        simp at hit
+        nlinarith only [hit,sq_nonneg n]
+      have n0 : n≠0 := by
+        intro zero
+        rw [zero] at hit
+        simp at hit
+        nlinarith only [hit,sq_nonneg m]
+      exact miss (SixFormProjection.sector hp large cls (m:=|m|) (n:=|n|)
+        (by simpa only [sq_abs] using form) (abs_pos.mpr m0) (abs_pos.mpr n0)
+        (by simpa only [sq_abs] using hit))
+    apply five p hp large cls real ⟨m,n,form,cut⟩ repr angular
     · intro m n eq
       exact le_of_not_gt (fun h => miss (GaussianProjection.class_five hp large cls eq h))
     · intro o w eq ow oo wp lo
       exact lt_of_not_ge (fun hi => miss (SevenProjection.sector hp (by omega) eq ow oo wp lo hi))
   · by_contra miss
     apply miss
-    apply nineteen p hp large cls real repr angular
+    have strong := (RealSixProjection.class_nineteen hp large cls).resolve_left miss
+    apply nineteen p hp large cls strong repr (EisensteinNorm.represent hp large cls) angular
     · intro m n eq congr
       exact le_of_not_gt (fun h => miss (NineteenRotation.class_nineteen hp large cls eq congr h))
+    · intro m n eq
+      exact EisensteinProjection.remaining hp large cls miss eq
     · intro m n eq mr nr np lo
       exact lt_of_not_ge (fun hi => miss (NineteenPellSector.sector hp eq mr nr np lo hi))
 
