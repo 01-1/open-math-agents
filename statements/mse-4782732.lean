@@ -13,7 +13,7 @@ can all use 3 as one of the three prime summands.
 
 namespace OMA.S_mse_4782732
 
-theorem main (n : ℕ) (hlo : 7 ≤ n) (hhi : n ≤ 99) (hn : n % 2 = 1) :
+theorem main : ∀ (n : ℕ) (hlo : 7 ≤ n) (hhi : n ≤ 99) (hn : n % 2 = 1),
     ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ n = 3 + p + q := by
   sorry
 
