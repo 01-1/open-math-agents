@@ -125,9 +125,8 @@ theorem main : H1 → H2 → OMA.R_oeis_a348033_R1.H2 := by
     have hs_gt := sigma_gt_self hu_sq
     rw [hs] at hs_gt
     by_contra! h
-    have hsq_le := Nat.pow_le_pow_left h 2
-    norm_num at hsq_le
-    omega
+    have hsq_gt : 1 < v ^ 2 := hu_sq.trans_le (by omega)
+    exact (not_le_of_gt hsq_gt) (Nat.pow_le_pow_left h 2)
   have h3v := three_not_dvd_v hu hv hs hperfect
   have hconstraint (a b : ℕ) (ha : a ∣ u ^ 2) (hb : b ∣ v ^ 2) :
       sigma 1 a * (sigma 1 b) ^ 2 ≤ 2 * a * b ^ 2 :=
