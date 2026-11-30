@@ -19,3 +19,4 @@ theorem main : H1 → H2 → H3 → type_of% @OMA.S_oeis_a299439.main := by
   exact ⟨⟨h1, h2⟩, h3⟩
 
 end OMA.R_oeis_a299439_R1
+
