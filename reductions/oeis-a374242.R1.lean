@@ -331,7 +331,7 @@ private theorem four_of_even {n : ℕ} (σ : Equiv.Perm (Fin (n-1))) :
       have hi := i.isLt <;> have hj := j.isLt <;> omega
   have sur : Function.Surjective f := by
     intro j
-    by_cases hj : Nat.lt j.val m
+    by_cases hj : j.val < m
     · exact ⟨.inl ⟨j.val,hj⟩,Fin.ext rfl⟩
     by_cases hr : n-1-j.val < m
     · refine ⟨.inr (.inl ⟨n-1-j.val,hr⟩),Fin.ext ?_⟩
