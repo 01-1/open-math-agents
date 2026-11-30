@@ -13,9 +13,7 @@ If the index divides the divisor sum of q^k and their product is
 
 namespace OMA.S_mse_3626667
 
-theorem main (q k n i : ℕ) (hq : q.Prime) (hqn : q < n)
-    (hprod : i*ArithmeticFunction.sigma 1 (q^k)=2*n^2)
-    (hdiv : i ∣ ArithmeticFunction.sigma 1 (q^k)) : k ≠ 1 := by
+theorem main : ∀ (q k n i : ℕ) (hq : q.Prime) (hqn : q < n) (hprod : i*ArithmeticFunction.sigma 1 (q^k)=2*n^2) (hdiv : i ∣ ArithmeticFunction.sigma 1 (q^k)), k ≠ 1 := by
   sorry
 
 end OMA.S_mse_3626667
