@@ -16,7 +16,7 @@ namespace OMA.S_mse_3385196
 def similarity (a b : ℕ) : ℚ :=
   ((a:ℚ)+b)*(Nat.gcd a b:ℚ)/(2*(a:ℚ)*b)
 
-theorem main (S : ℕ) (hS : 0 < S) :
+theorem main : ∀ (S : ℕ) (hS : 0 < S),
     ∀ k : ℕ, (S:ℚ)/similarity 1 (2*S) ≠ k := by
   sorry
 
