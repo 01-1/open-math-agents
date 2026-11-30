@@ -132,12 +132,106 @@ theorem eliminate {p q u v s t l m a b c : ℂ}
 
 end DiameterCircles
 
+namespace DiameterPrime
+open Polynomial
+
+/-- In prime order, vanishing at a primitive root and at one implies vanishing
+at every element with nth power one, including the cyclic group algebra generator. -/
+theorem transfer {n : ℕ} (hn : n.Prime) {f : ℚ[X]} (h : cyclotomic n ℚ ∣ f)
+    (one : f.eval 1=0) {R : Type*} [CommRing R] [Algebra ℚ R] (z : R) (hz : z^n=1) :
+    aeval z f=0 := by
+  let _ : Fact n.Prime := ⟨hn⟩
+  obtain ⟨g,rfl⟩ := h
+  rw [eval_mul,eval_one_cyclotomic_prime] at one
+  have nz : (n:ℚ)≠0 := by exact_mod_cast hn.ne_zero
+  have hg := (mul_eq_zero.mp one).resolve_left nz
+  obtain ⟨k,hk⟩ := dvd_iff_isRoot.mpr (show g.IsRoot 1 from hg)
+  have fac : cyclotomic n ℚ*(X-1)=X^n-1 := by
+    simpa using cyclotomic_prime_pow_mul_X_pow_sub_one ℚ n 0
+  rw [hk, C_1, ←mul_assoc,fac,map_mul,map_sub,map_pow,aeval_X,map_one,hz,sub_self, zero_mul]
+
+/-- At the identity the four positive diagonal contributions dominate the only
+two negative terms that can survive distinctness of the endpoints. -/
+theorem coefficient_obstruction {G : Type*} [AddCommGroup G]
+    (i j k s t : G) (ns : s≠i ∧ s≠j ∧ s≠k) (nt : t≠i ∧ t≠j ∧ t≠k) :
+    let e := AddMonoidAlgebra.of' ℚ G
+    let U := e i+e j+e k-e (j+k-i)
+    let V := e (-i)+e (-j)+e (-k)-e (i-j-k)
+    U*V-(e (-s)+e (-t))*U-(e s+e t)*V
+      +(e (s-t)+e (t-s))+(e (s-t)+e (t-s))≠0 := by
+  classical
+  let e := AddMonoidAlgebra.of' ℚ G
+  have em (x y : G) : e x*e y=e (x+y) := by simp [e]
+  let U := e i+e j+e k-e (j+k-i)
+  let V := e (-i)+e (-j)+e (-k)-e (i-j-k)
+  change U*V-(e (-s)+e (-t))*U-(e s+e t)*V
+      +(e (s-t)+e (t-s))+(e (s-t)+e (t-s))≠0
+  intro Z
+  have expansion : U*V-(e (-s)+e (-t))*U-(e s+e t)*V+(e (s-t)+e (t-s))+(e (s-t)+e (t-s))=
+      e 0+e 0+e 0+e 0+e (j-k)+e (k-j)
+      +e (j+k-i-s)+e (j+k-i-t)+e (i-j-k+s)+e (i-j-k+t)+e (s-t)+e (s-t)+e (t-s)+e (t-s)
+      -e (i+i-j-k)-e (j+k-i-i)
+      -e (i-s)-e (i-t)-e (j-s)-e (j-t)-e (k-s)-e (k-t)
+      -e (s-i)-e (t-i)-e (s-j)-e (t-j)-e (s-k)-e (t-k) := by
+    simp only [U,V,add_mul,sub_mul,mul_add,mul_sub,em]
+    abel_nf
+  rw [expansion] at Z
+  let coeff := fun a : AddMonoidAlgebra ℚ G => a.coeff 0
+  have add (x y) : coeff (x+y)=coeff x+coeff y := by simp [coeff]
+  have sub (x y) : coeff (x-y)=coeff x-coeff y := by simp [coeff]
+  have cz : coeff 0=0 := by simp [coeff]
+  have delta (x:G) : coeff (e x) = if x=0 then 1 else 0 := by
+    simp [coeff,e,Finsupp.single_apply]
+  have bounds (x:G) : 0≤coeff (e x) ∧ coeff (e x)≤1 := by
+    rw [delta]; split <;> norm_num
+  have d0 : coeff (e 0)=1 := by simp [delta]
+  have zero (x y : G) (ne : x≠y) : coeff (e (x-y))=0 := by simp [delta,sub_ne_zero.mpr ne]
+  have C := congrArg coeff Z
+  simp only [add,sub,cz,d0, zero s i ns.1, zero i s ns.1.symm, zero t i nt.1, zero i t nt.1.symm, zero s j ns.2.1, zero j s ns.2.1.symm,
+    zero t j nt.2.1, zero j t nt.2.1.symm,
+    zero s k ns.2.2, zero k s ns.2.2.symm, zero t k nt.2.2, zero k t nt.2.2.symm] at C
+  linarith only [C,(bounds (j-k)).1,(bounds (k-j)).1,(bounds (j+k-i-s)).1,(bounds (j+k-i-t)).1,
+    (bounds (i-j-k+s)).1,(bounds (i-j-k+t)).1,(bounds (s-t)).1,
+    (bounds (t-s)).1,(bounds (i+i-j-k)).2,(bounds (j+k-i-i)).2]
+
+theorem prime_projection {n : ℕ} (hp : n.Prime) (i j k s t : ℕ)
+    (hi : i<n) (hj : j<n) (hk : k<n) (hs : s<n) (ht : t<n)
+    (ns : s≠i ∧ s≠j ∧ s≠k) (nt : t≠i ∧ t≠j ∧ t≠k) :
+    let z := fun h : ℕ => (X : ℚ[X])^h
+    let w := fun h : ℕ => (X : ℚ[X])^(n-h)
+    let U := z i+z j+z k-z j*z k*w i
+    let V := w i+w j+w k-w j*w k*z i
+    ¬ cyclotomic n ℚ ∣ U*V-(w s+w t)*U-(z s+z t)*V+2*(z s*w t+z t*w s) := by
+  classical
+  let e := AddMonoidAlgebra.of' ℚ (ZMod n)
+  have ep (r : ℕ) : e 1^r=e (r : ZMod n) := by simp [e,AddMonoidAlgebra.single_pow]
+  have unity : e 1^n=1 := by rw [ep,ZMod.natCast_self]; rfl
+  dsimp only
+  intro dvd
+  have H := transfer hp dvd (by norm_num) (e 1) unity
+  have neg (r : ℕ) (hr : r<n) : ((n-r : ℕ) : ZMod n) = -(r:ZMod n) := by
+    simp [Nat.cast_sub hr.le]
+  have em (x y : ZMod n) : e x*e y=e (x+y) := by simp [e]
+  simp only [map_add,map_sub,map_mul,map_pow,aeval_X,map_ofNat,ep,
+    neg i hi,neg j hj,neg k hk,neg s hs,neg t ht] at H
+  change _ = (0 : AddMonoidAlgebra ℚ (ZMod n)) at H
+  have inj {a b : ℕ} (ha : a<n) (hb : b<n) (hne : a≠b) :
+      (a:ZMod n) ≠ (b:ZMod n) := fun h => hne (((ZMod.natCast_eq_natCast_iff ..).mp h).eq_of_lt_of_lt ha hb)
+  apply coefficient_obstruction (i:ZMod n) j k s t
+    ⟨inj hs hi ns.1, inj hs hj ns.2.1, inj hs hk ns.2.2⟩
+    ⟨inj ht hi nt.1, inj ht hj nt.2.1, inj ht hk nt.2.2⟩
+  have swapI : (i:ZMod n)-j-k = -(j:ZMod n) + -(k:ZMod n) + i := by abel
+  rw [swapI]
+  simpa only [em,two_mul,sub_eq_add_neg,add_assoc] using H
+
+end DiameterPrime
+
 namespace OMA.R_oeis_a358746_R1
 open Polynomial ComplexConjugate DiameterCircles OMA.S_oeis_a358746
 
 /-- Project the common endpoint of two chords onto the line through their other ends.
-For five distinct endpoints the projected point must avoid the third chord circle. -/
-def H1 : Prop := ∀ n : ℕ, Odd n → 3≤n → ∀ i j k s t : ℕ,
+For five distinct endpoints at composite order the projection must avoid the third circle. -/
+def H1 : Prop := ∀ n : ℕ, Odd n → 3≤n → ¬ n.Prime → ∀ i j k s t : ℕ,
   i<n → j<n → k<n → s<t → t<n → i≠j → i≠k → j≠k →
   (s≠i ∧ s≠j ∧ s≠k) → (t≠i ∧ t≠j ∧ t≠k) →
   let z := fun h : ℕ => (X : ℚ[X])^h
@@ -196,7 +290,10 @@ theorem shared (arith : H1) {n i j k s t : ℕ} (ho : Odd n) (hn : 3≤n)
     (thales ab) (thales ac)
   have Q := congrArg (fun x : ℂ => conj x) P
   simp only [map_mul,map_ofNat,map_sub,map_add,starRingEnd_self_apply] at Q
-  apply arith n ho hn i j k s t hi hj hk hst ht hij hik hjk ns nt
+  have reduced := fun h => arith n ho hn h i j k s t hi hj hk hst ht hij hik hjk ns nt
+  apply (Classical.em n.Prime).elim
+    (fun prime => DiameterPrime.prime_projection prime i j k s t hi hj hk (hst.trans ht) ht ns nt)
+    reduced
   apply (dvd_iff_eval pos _).2
   simp only [map_add,map_sub,map_mul,map_pow,aeval_X,map_ofNat]
   simp only [conjugate_pow pos hi.le,conjugate_pow pos hj.le,conjugate_pow pos hk.le,
