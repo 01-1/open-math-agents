@@ -206,7 +206,6 @@ private lemma nat_bound_of_ge_seven {n : ℕ} (hn : 7 ≤ n) :
       _ ≤ 27 * k ^ 3 := by omega
   omega
 
-
 end E813Ramsey
 
 theorem OMA.solution : OMA.R_Erdos813_erdos_813_variants_erdos_hajnal_R1.H2 := by
