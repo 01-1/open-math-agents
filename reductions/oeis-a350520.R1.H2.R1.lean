@@ -3926,7 +3926,7 @@ theorem low_tail_of_collision {b : ℕ} {f g : (ZMod 2)[X]}
       have hh := Nat.mul_le_mul_left (2^s) (show 1≤2*u+1 by omega)
       simpa only [mul_one,←hs] using hh
     by_contra! h
-    have hh := Nat.pow_le_pow_right (by decide : 0 < 2) (show 8≤s by omega)
+    have hh := Nat.pow_le_pow_right (by decide : 0 < 2) (show Nat.le 8 s from h)
     norm_num at hh
     omega
   rw [degree_at_index (s:=s) (u:=u) (by norm_num; omega) hs] at hD
