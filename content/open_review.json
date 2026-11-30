@@ -39187,6 +39187,10 @@
   "wp-thomson-problem": {
    "date": "2026-11-30",
    "reason": "Night audit of 29-30 Nov (AI reviewers; open to challenge, a maintainer can lift it): the statement deliberately formalizes only the long-solved cases N = 2, 3, 4 (\"This file states those three solved values\"); the open Thomson problem (general N) is not stated. The proof (sum of squared distances + tangent-line bound) is the classical argument. Must not count as a solve of the Thomson problem."
+  },
+  "mo-368608": {
+   "date": "2026-11-30",
+   "reason": "Vacuous: inside main the existential metric d is a local instance, so NullBallFrontiers compares d's topology with itself (inferInstance resolves to d) and measures frontiers in d's own topology; any metric with null ball frontiers (e.g. a discrete one) satisfies it, with no compatibility with the original topology. Reported in #154637 (ariseintelligence), who gives a corrected statement."
   }
  },
  "known": {
