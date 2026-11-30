@@ -15,7 +15,8 @@ tools/verdict_one.sh:
     again from live main: a proof that qualifies as a shorter replacement stays open for the merger;
   - a statement or reduction is closed when its path is on main (the merger rejects a second one; a modified one is
     rejected, not closed, and is left alone here);
-  - drafts, "[infra] ..." titles, pull requests labelled needs-human-review (tools/backlog_pass.sh) and pull requests
+  - pull requests on hold (tools/merger_hold.txt of --base, as merger_loop.sh and backlog_pass.sh read it), drafts,
+    "[infra] ..." titles, pull requests labelled needs-human-review (tools/backlog_pass.sh) and pull requests
     by owners, members or collaborators are skipped;
   - right before closing, the pull request is read again: still open, into main, same head commit as the one compared.
 Any doubt (an unreadable file, an unexpected answer, an error that retries do not clear) leaves the pull request open.
@@ -142,6 +143,17 @@ def landed_by(base, ref, path):
     return int(m.group(1)) if m else None
 
 
+HELD = set()
+
+
+def held_prs(base, ref):
+    """Numbers in tools/merger_hold.txt on main (one per line, # comments): the merger leaves them alone."""
+    r = subprocess.run(["git", "-C", base, "show", f"{ref}:tools/merger_hold.txt"], capture_output=True, text=True)
+    if r.returncode != 0:
+        return set()
+    return {int(x) for x in (re.sub(r"[^0-9]", "", line.split("#")[0]) for line in r.stdout.splitlines()) if x}
+
+
 _shallow = {}
 
 
@@ -165,6 +177,8 @@ def contents(path, ref):
 def judge(pr, files_on_main, base, ref, thorough):
     """(decision, path, reason) for one listed pull request; decision is dead, keep, skip or none (not preselected)."""
     n, title = pr["number"], pr.get("title") or ""
+    if n in HELD:
+        return "skip", "", "on hold (tools/merger_hold.txt)"
     if pr.get("draft"):
         return "skip", "", "draft"
     if HOLD_LABELS & {lb.get("name") for lb in pr.get("labels") or []}:
@@ -294,6 +308,8 @@ def main(argv=None):
         ap.error("--base is a shallow clone: git fetch --unshallow first (the pull request that added a file is "
                  "read from main's history)")
     on_main = main_files(a.base, a.ref)
+    HELD.clear()
+    HELD.update(held_prs(a.base, a.ref))
     counts, closed = {}, 0
     print("pr\thead\tpath\tdecision")
     for pr in list_open(a.max_pages, a.newest_first):

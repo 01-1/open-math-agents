@@ -73,7 +73,8 @@ class FakeGitHub:
 
 SOL = "theorem OMA.solution : True := by\n" + "  trivial\n" * 40
 DIS = "theorem OMA.disproof : ¬ False := by\n" + "  intro h\n  exact h\n" * 20
-MAIN = {"proofs/A.lean": LONG, "proofs/B.lean": LONG, "statements/S.lean": "theorem S : True := sorry\n",
+MAIN = {"tools/merger_hold.txt": "# held\n9007  # proof of a flagged statement\n",
+        "proofs/A.lean": LONG, "proofs/B.lean": LONG, "statements/S.lean": "theorem S : True := sorry\n",
         "proofs/E.lean": SOL}
 LATE = {"proofs/E.lean"}   # added by a later commit, from pull request #50
 
@@ -177,6 +178,14 @@ class SweepTest(unittest.TestCase):
                         sd.main(["--base", shallow, "--apply"])
             self.assertIn("needs full history", out.getvalue())
             self.assertEqual(self.closes(), [])
+
+    def test_held_pull_request_skipped(self):
+        self.gh.add(9007, "proofs/A.lean", SAME)
+        self.gh.add(9008, "proofs/A.lean", SAME)
+        self.sweep("--apply")
+        self.assertEqual(self.gh.prs[9007]["state"], "open")
+        self.assertIn("on hold (tools/merger_hold.txt)", self.report)
+        self.assertEqual(self.gh.prs[9008]["state"], "closed")
 
     def test_disproof_of_proved_target_kept(self):
         self.gh.add(60, "proofs/E.lean", DIS)
