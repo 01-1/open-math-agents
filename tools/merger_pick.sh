@@ -101,7 +101,9 @@ rank_ordinary_review_rows() {
 
 rank_merger_queue() {
   rank_ordinary_review_rows && return 0
-  local ID SHA ATT URL UPD CONC TITLE MODE N P
+  local ID SHA ATT URL UPD CONC TITLE MODE N P PRIO=" "
+  # tools/merger_priority.txt: PRs served in the P=0 lane (still by PR number); only ids no other queued PR touches
+  [ -s "$ROOT/base/tools/merger_priority.txt" ] && PRIO=" $(sed 's/#.*//; s/[^0-9]/ /g' "$ROOT/base/tools/merger_priority.txt" | tr -s ' \n' '  ') "
   : > next.tsv || return 1
   while IFS=$'\t' read -r ID SHA ATT URL UPD CONC TITLE MODE; do
     [ -n "$ID" ] || continue
@@ -115,6 +117,7 @@ rank_merger_queue() {
     # rejections and faults first: they merge nothing, so the filing order does not apply to them, and their authors
     # should hear at once; accepted runs stay oldest pull request first
     P=1; [ "$CONC" = success ] || [ -n "${MODE:-}" ] || P=0
+    [[ $PRIO == *" $N "* ]] && P=0
     printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$P" "$N" "$ID" "$SHA" "$ATT" "$URL" "$UPD" "$CONC" "$TITLE" "${MODE:-}" >> next.tsv || return 1
   done < all.tsv
 }
