@@ -4,7 +4,8 @@ import OMAReductions.R_Hadamard_HadamardConjecture_R1_H3_R1
 # Construction families and the remaining balanced-block problem
 
 The first step collects the Spence tower, the projective sign-pair and
-twin-field constructions, periodic T substitution into Paley blocks, and
+twin-field constructions, periodic T substitution into Paley blocks,
+the cubic Seberry–Whiteman tower, and
 Hall four-row completion. The second asks for the remaining partial block
 systems. The block-to-matrix calculation below supplies the interface to
 the merged odd-order target.
@@ -23,7 +24,8 @@ def H1 : Prop := ∀ k : ℕ, Odd k → 2 ≤ k →
         ∃ rows : Fin 4 → ZMod (u+1) → ℝ,
           (∀ x, ∃ i, (rows i x=1 ∨ rows i x = -1) ∧ ∀ j, j ≠ i → rows j x=0) ∧
           ∀ h, (∑ i, ∑ x, rows i x * rows i (x+h)) =
-            if h=0 then ((u+1 : ℕ) : ℝ) else 0)) ∨
+            if h=0 then ((u+1 : ℕ) : ℝ) else 0) ∨
+      (∃ n : ℕ, 4*k = 2*(5*9^(3^n)+1))) ∨
     (∃ A : Matrix (Fin (4*k-4)) (Fin ((4*k-4)+4)) ℝ,
       (∀ i j, A i j = 1 ∨ A i j = -1) ∧ A*A.transpose = ↑((4*k-4)+4 : ℕ))) →
     ∃ M, Hadamard.IsHadamard' (n := 4*k) M
@@ -38,7 +40,8 @@ def H2 : Prop := ∀ k : ℕ, Odd k → 2 ≤ k → k ≠ 23 → k ≠ 29 →
         ∃ rows : Fin 4 → ZMod (u+1) → ℝ,
           (∀ x, ∃ i, (rows i x=1 ∨ rows i x = -1) ∧ ∀ j, j ≠ i → rows j x=0) ∧
           ∀ h, (∑ i, ∑ x, rows i x * rows i (x+h)) =
-            if h=0 then ((u+1 : ℕ) : ℝ) else 0)) →
+            if h=0 then ((u+1 : ℕ) : ℝ) else 0) ∨
+      (∃ n : ℕ, 4*k = 2*(5*9^(3^n)+1))) →
     ∃ B : Fin (4*k-5) → Finset (Fin (4*k)),
       (∀ i, (B i).card = 2*k) ∧
       (∀ i j, i ≠ j → ((B i) ∩ (B j)).card = k)
@@ -119,7 +122,8 @@ theorem main : H1 → H2 → OMA.R_Hadamard_HadamardConjecture_R1_H3_R1.H3 := by
         ∃ rows : Fin 4 → ZMod (u+1) → ℝ,
           (∀ x, ∃ i, (rows i x=1 ∨ rows i x = -1) ∧ ∀ j, j ≠ i → rows j x=0) ∧
           ∀ h, (∑ i, ∑ x, rows i x * rows i (x+h)) =
-            if h=0 then ((u+1 : ℕ) : ℝ) else 0))
+            if h=0 then ((u+1 : ℕ) : ℝ) else 0) ∨
+      (∃ n : ℕ, 4*k = 2*(5*9^(3^n)+1)))
   · exact Or.inl family
   · obtain ⟨B,hs,hi⟩ := rest k odd hk h23 h29 h4 h2 family
     exact Or.inr (partial_of_balanced_blocks k hk B hs hi)
