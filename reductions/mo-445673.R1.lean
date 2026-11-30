@@ -7,10 +7,12 @@ import Mathlib
 The source asks whether its characteristic polynomial, with a factor X removed
 when singular, is irreducible and has full symmetric Galois group. H1 and H2
 ask for witnesses over finite fields, without computing a splitting field.
-H3 is the classical Frobenius factorization theorem (J. S. Milne, Fields and
-Galois Theory, Theorem 4.28, https://www.jmilne.org/math/CourseNotes/FT.pdf).
-In a squarefree reduction the distinct modular factors give the cycle lengths
-of a Galois element. Lean's cycleType omits the fixed points.
+The proof formalizes Dedekind's theorem for every monic integer polynomial
+with a squarefree factorization modulo a prime. It uses arithmetic Frobenius on the
+ring of integers of the splitting field. Reduction identifies its roots with the
+residue roots, and the Frobenius orbits have the degrees of the modular factors.
+Lean's cycleType omits fixed points. See J. S. Milne, Fields and Galois Theory,
+Theorem 4.28, https://www.jmilne.org/math/CourseNotes/FT.pdf#page=55.
 
 For example, n = 51 has degree 52. The degrees at primes 11, 13, 23 are
 [5,7,40], [1,4,22,25], [1,13,38], excluding every proper rational factor
@@ -20,6 +22,344 @@ The numerical illustration is independent of the proof below.
 Source: https://mathoverflow.net/questions/445673 (Mare).
 -/
 -- Credit: @masmt555
+
+open Polynomial Function
+namespace PascalDedekind
+
+theorem period_iff_degree {F K : Type*} [Field F] [Finite F] [Field K] [Algebra F K]
+    {f : F[X]} (hf : Irreducible f) {x : K} (hx : aeval x f = 0) (m : ℕ) :
+    x^(Nat.card F ^ m) = x ↔ f.natDegree ∣ m := by
+  rw [hf.natDegree_dvd_iff_dvd_X_pow_card_pow_sub_X, ←hf.dvd_iff_aeval_eq_zero hx]
+  simp [sub_eq_zero]
+
+theorem frobenius_degree {F K : Type*} [Field F] [Finite F] [Field K] [Algebra F K]
+    {f : F[X]} (hf : Irreducible f) {x : K} (hx : aeval x f = 0) :
+    minimalPeriod (fun y : K => y^(Nat.card F)) x = f.natDegree := by
+  have periods (m : ℕ) : IsPeriodicPt (fun y : K => y^(Nat.card F)) m x ↔ f.natDegree ∣ m := by
+    have it (n : ℕ) (y : K) : (fun y : K => y^(Nat.card F))^[n] y = y^(Nat.card F ^n) := by
+      induction n generalizing y with
+      | zero => simp
+      | succ n ih => rw [iterate_succ_apply,ih,←pow_mul,pow_succ']
+    simpa only [IsPeriodicPt,IsFixedPt,it] using period_iff_degree hf hx m
+  exact Nat.dvd_antisymm (isPeriodicPt_iff_minimalPeriod_dvd.mp ((periods _).2 dvd_rfl))
+    ((periods _).1 (isPeriodicPt_minimalPeriod ..))
+
+end PascalDedekind
+
+namespace PascalDedekind
+open Equiv.Perm
+open scoped Classical
+theorem cycleType_of_labels {A B : Type*} [Fintype A] [Fintype B] [DecidableEq A]
+    (s : Equiv.Perm A) (label : A → B) (d : B → ℕ)
+    (hit : Function.Surjective label)
+    (cyc : ∀ x y, s.SameCycle x y ↔ label x = label y)
+    (card : ∀ b, Nat.card {x : A // label x = b} = d b)
+    (moves : ∀ x, s x ≠ x ↔ 1 < d (label x)) :
+    s.cycleType = (Finset.univ.val.map d).filter (fun n => 1 < n) := by
+  classical
+  let rep := fun b => (hit b).choose
+  have hr (b) : label (rep b) = b := (hit b).choose_spec
+  let c := fun b => s.cycleOf (rep b)
+  let T := (Finset.univ : Finset B).filter (fun b => 1 < d b)
+  have ht {b} : b ∈ T ↔ 1 < d b := by simp [T]
+  have moved {b} (h : b ∈ T) : s (rep b) ≠ rep b := (moves _).2 (by rw [hr]; exact ht.mp h)
+  have hsup (b) (hb : b ∈ T) : (c b).support = Finset.univ.filter (fun x => label x = b) := by
+    ext x
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, c,
+      mem_support_cycleOf_iff' (moved hb), cyc, hr, eq_comm]
+  have hinj : Set.InjOn c T := by
+    intro b hb b' hb' e
+    have h := (sameCycle_iff_cycleOf_eq_of_mem_support (mem_support.2 (moved hb))
+      (mem_support.2 (moved hb'))).2 e
+    simpa only [hr] using (cyc _ _).1 h
+  have image : T.image c = s.cycleFactorsFinset := by
+    ext z
+    constructor
+    · rintro hz
+      obtain ⟨b,hb,rfl⟩ := Finset.mem_image.1 hz
+      exact cycleOf_mem_cycleFactorsFinset_iff.2 (mem_support.2 (moved hb))
+    · intro hz
+      obtain ⟨x,hx⟩ := (mem_cycleFactorsFinset_iff.1 hz).1.nonempty_support
+      have hz' := cycle_is_cycleOf hx hz
+      have hx' : s x ≠ x := by
+        intro e
+        have : z = 1 := hz'.trans ((cycleOf_eq_one_iff s).2 e)
+        simp [this] at hx
+      refine Finset.mem_image.2 ⟨label x, ht.2 ((moves x).1 hx'), ?_⟩
+      exact ((cyc _ _).2 (hr (label x))).cycleOf_eq.trans hz'.symm
+  rw [cycleType_def, ←image, Finset.image_val_of_injOn hinj, Multiset.map_map, Multiset.filter_map]
+  apply Multiset.map_congr rfl
+  intro b hb
+  rw [Function.comp_apply, Function.comp_apply, hsup b hb, ←card b, Nat.card_eq_fintype_card, Fintype.card_subtype]
+
+end PascalDedekind
+
+open Polynomial Function
+open scoped Classical
+namespace PascalDedekind
+
+theorem finite_pattern {p : ℕ} [Fact p.Prime]
+    {K A : Type*} [Field K] [Finite K] [Algebra (ZMod p) K] [Fintype A] [DecidableEq A]
+    (s : Equiv.Perm A) (red : A → K) (inj : Injective red) (frob : ∀ x, red (s x) = red x ^ p)
+    (L : Finset (ZMod p)[X])
+    (good : ∀ q ∈ L, q.Monic ∧ Irreducible q ∧ (q.map (algebraMap (ZMod p) K)).Splits)
+    (loc : ∀ x, ∃ q ∈ L, aeval (red x) q = 0)
+    (onto : ∀ q ∈ L, ∀ y : K, aeval y q = 0 → ∃ x, red x = y) :
+    s.cycleType = (L.val.map natDegree).filter (fun n => 1 < n) := by
+  classical
+  let F := ZMod p
+  let label (x : A) : L := ⟨minpoly F (red x), by
+    obtain ⟨q,hq,h⟩ := loc x
+    rwa [←minpoly.eq_of_irreducible_of_monic (good _ hq).2.1 h (good _ hq).1]⟩
+  have lab (x : A) (q : L) : label x = q ↔ aeval (red x) q.val = 0 := by
+    constructor
+    · intro e
+      rw [← congrArg Subtype.val e]
+      exact minpoly.aeval F (red x)
+    · intro h
+      exact Subtype.ext (minpoly.eq_of_irreducible_of_monic (good q q.2).2.1 h (good q q.2).1).symm
+  have root_card (q : L) : Fintype.card (q.val.rootSet K) = q.val.natDegree :=
+    card_rootSet_eq_natDegree (PerfectField.separable_of_irreducible (good q q.2).2.1) (good q q.2).2.2
+  have iter (x : A) (m : ℕ) : red ((s^m) x) = red x ^ (p ^ m) := by
+    induction m with
+    | zero => simp
+    | succ m h => rw [pow_succ',Equiv.Perm.mul_apply,frob,h,←pow_mul,pow_succ]
+  have permLab (x : A) : label (s x) = label x := by
+    apply Subtype.ext
+    change minpoly F (red (s x)) = minpoly F (red x)
+    have H := minpoly.algHom_eq (FiniteField.frobeniusAlgHom (ZMod p) K) (RingHom.injective _) (red x)
+    simpa [F,frob, FiniteField.frobeniusAlgHom_apply] using H
+  have orbit (x y : A) : s.SameCycle x y ↔ label x = label y := by
+    constructor
+    · intro e
+      obtain ⟨i,rfl⟩ := e.exists_nat_pow_eq
+      clear e
+      induction i with
+      | zero => simp
+      | succ i ih => simpa [pow_succ', permLab] using ih
+    · intro e
+      have con : IsConjRoot F (red y) (red x) := (congrArg Subtype.val e).symm
+      obtain ⟨t,ht⟩ := con.exists_algEquiv
+      obtain ⟨i,hi⟩ := FiniteField.exists_forall_apply_eq_pow (ZMod p) p K t
+      refine ⟨(i : ℤ), ?_⟩
+      rw [zpow_natCast]
+      apply inj
+      rw [iter,←ht, hi, Nat.card_zmod]
+  have ontoLab : Surjective label := by
+    intro q
+    have pos := (good q q.2).2.1.natDegree_pos
+    rw [←root_card] at pos
+    obtain ⟨y⟩ := Fintype.card_pos_iff.mp pos
+    obtain ⟨x,hx⟩ := onto q q.2 y (mem_rootSet.1 y.2).2
+    refine ⟨x,(lab x q).2 ?_⟩
+    rw [hx]
+    exact (mem_rootSet.1 y.2).2
+  have cardLab (q : L) : Nat.card {x : A // label x = q} = q.val.natDegree := by
+    rw [←root_card, Nat.card_eq_fintype_card]
+    apply Fintype.card_congr <| Equiv.ofBijective (fun x => (⟨red x.val,mem_rootSet.2
+      ⟨(good q q.2).1.ne_zero,(lab x.val q).1 x.2⟩⟩ : q.val.rootSet K)) ?_
+    refine ⟨fun x y h => Subtype.ext (inj (congrArg Subtype.val h)),?_⟩
+    intro y
+    obtain ⟨x,hx⟩ := onto q q.2 y (mem_rootSet.1 y.2).2
+    exact ⟨⟨x,(lab _ _).2 (hx ▸ (mem_rootSet.1 y.2).2)⟩,
+      Subtype.ext hx⟩
+  have move (x : A) : s x ≠ x ↔ 1 < (label x).val.natDegree := by
+    have d := ((good _ (label x).2).2.1).natDegree_pos
+    have E := period_iff_degree (good _ (label x).2).2.1 ((lab x (label x)).1 rfl) 1
+    rw [Nat.card_zmod, pow_one, Nat.dvd_one] at E
+    change s x ≠ x ↔ _
+    have eq : s x = x ↔ (label x).val.natDegree = 1 := by rw [←inj.eq_iff (a:=s x) (b:=x), frob]; exact E
+    exact (not_congr eq).trans (by omega)
+  have R := cycleType_of_labels s label (fun q => q.val.natDegree) ontoLab orbit cardLab move
+  rw [R]
+  change ((L.val.attach.map (natDegree ∘ Subtype.val))).filter _ = _
+  rw [←Multiset.map_map, Multiset.attach_map_val]
+
+end PascalDedekind
+
+open NumberField
+open scoped NumberField
+namespace PascalDedekind
+
+theorem exists_integral_frobenius (K : Type*) [Field K] [NumberField K] [IsGalois ℚ K]
+    (p : ℕ) (hp : p.Prime) :
+    ∃ (P : Ideal (𝓞 K)) (_ : P.IsMaximal) (_ : P.LiesOver (Ideal.span {(p : ℤ)})) (s : K ≃ₐ[ℚ] K),
+      ∀ x : 𝓞 K, Ideal.Quotient.mk P (s • x) = (Ideal.Quotient.mk P x)^p := by
+  let : Fact p.Prime := ⟨hp⟩
+  let J : Ideal ℤ := Ideal.span {(p:ℤ)}
+  have : J.IsMaximal := Int.ideal_span_isMaximal_of_prime p
+  obtain ⟨P,hP,hOver⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S:=𝓞 K) J
+  let := hP
+  let := hOver
+  have : Finite (𝓞 K ⧸ P) := Ideal.finiteQuotientOfFreeOfNeBot P (P.bot_lt_of_maximal (RingOfIntegers.not_isField K)).ne'
+  obtain ⟨s,H⟩ := IsArithFrobAt.exists_of_isInvariant ℤ (K ≃ₐ[ℚ] K) P
+  refine ⟨P,hP,hOver,s,fun x => ?_⟩
+  have e : Nat.card (ℤ ⧸ P.under ℤ) = p := by
+    rw [←hOver.over]
+    exact (Nat.card_congr (Int.quotientSpanNatEquivZMod p).toEquiv).trans (Nat.card_zmod p)
+  simpa [e] using H.mk_apply x
+
+end PascalDedekind
+
+open Polynomial
+open scoped NumberField Classical
+namespace PascalDedekind
+
+theorem factor_product_separable {F : Type*} [Field F] [PerfectField F] (L : List F[X])
+    (nod : L.Nodup) (good : ∀ q ∈ L, q.Monic ∧ Irreducible q) : L.prod.Separable := by
+  classical
+  have prod : ∏ q ∈ L.toFinset, q = L.prod := by simpa using L.prod_toFinset id nod
+  rw [←prod]
+  apply separable_prod'
+  · intro x hx y hy h
+    have hx := good x (List.mem_toFinset.1 hx)
+    have hy := good y (List.mem_toFinset.1 hy)
+    apply IsRelPrime.isCoprime
+    apply hx.2.isRelPrime_iff_not_dvd.2
+    intro dv
+    exact h (eq_of_monic_of_associated hx.1 hy.1 ((hx.2.dvd_irreducible_iff_associated hy.2).1 dv))
+  · intro q h
+    exact PerfectField.separable_of_irreducible (good q (List.mem_toFinset.1 h)).2
+
+theorem reduction_of_roots {O k : Type*} [CommRing O] [IsDomain O] [Field k]
+    (h : O →+* k) (q : O[X]) (hq : q.Monic) (sp : q.Splits) (sep : (q.map h).Separable) :
+    (∀ x ∈ q.roots, ∀ y ∈ q.roots, h x = h y → x=y) ∧
+      (∀ y, (q.map h).IsRoot y ↔ ∃ x ∈ q.roots, h x=y) := by
+  have M := sp.roots_map_of_ne_zero (hq.map h).ne_zero
+  have N := nodup_roots sep
+  rw [M] at N
+  exact ⟨Multiset.inj_on_of_nodup_map N, by
+    intro y
+    rw [←mem_roots (hq.map h).ne_zero, M, Multiset.mem_map]⟩
+
+theorem integral_split {K : Type*} [Field K] [NumberField K] (Q : ℤ[X]) (hQ : Q.Monic)
+    (splits : (Q.map (algebraMap ℤ K)).Splits) :
+    (Q.map (algebraMap ℤ (𝓞 K))).Splits := by
+  let i := algebraMap (𝓞 K) K
+  have H : (Q.map (algebraMap ℤ (𝓞 K))).map i = Q.map (algebraMap ℤ K) := by
+    rw [map_map]
+    exact congrArg (fun t => Q.map t) (Subsingleton.elim _ _)
+  apply Polynomial.Splits.of_splits_map_of_injective (i:=i) NumberField.RingOfIntegers.coe_injective
+    (H.symm ▸ splits)
+  intro x hx
+  rw [H] at hx
+  have hv := (mem_roots (hQ.map _).ne_zero).1 hx
+  refine ⟨⟨x,Q,hQ,?_⟩,rfl⟩
+  exact (eval_map_algebraMap Q x).symm.trans hv
+
+end PascalDedekind
+
+open Polynomial NumberField
+open scoped NumberField Classical
+namespace PascalDedekind
+set_option maxHeartbeats 1000000 in
+theorem dedekind (Q : ℤ[X]) (mon : Q.Monic) (p : ℕ) (hp : p.Prime)
+    (L : List ((ZMod p)[X])) (nod : L.Nodup) (good : ∀ q ∈ L, q.Monic ∧ Irreducible q)
+    (prod : Q.map (Int.castRingHom (ZMod p)) = L.prod) :
+    let g := Q.map (Int.castRingHom ℚ)
+    letI : Fact ((g.map (algebraMap ℚ (AlgebraicClosure ℚ))).Splits) := ⟨IsAlgClosed.splits _⟩
+    ∃ s : g.Gal, (Gal.galActionHom g (AlgebraicClosure ℚ) s).cycleType =
+      ((L.map natDegree : Multiset ℕ).filter (fun n => 1<n)) := by
+  classical
+  let : Fact p.Prime := ⟨hp⟩
+  let g := Q.map (Int.castRingHom ℚ)
+  let K := g.SplittingField
+  let C := AlgebraicClosure ℚ
+  let : Normal ℚ K := Polynomial.SplittingField.instNormal g
+  let : IsGalois ℚ K := IsGalois.mk (F:=ℚ) (E:=K)
+  let : NumberField K := { }
+  let : Fact ((g.map (algebraMap ℚ C)).Splits) := ⟨IsAlgClosed.splits _⟩
+  let O := 𝓞 K
+  let qO := Q.map (Int.castRingHom O)
+  let qK := Q.map (Int.castRingHom K)
+  have maps {B D : Type} [CommRing B] [CommRing D] (h : B →+* D) :
+      (Q.map (Int.castRingHom B)).map h = Q.map (Int.castRingHom D) := by
+    rw [map_map]
+    exact congrArg (fun x => Q.map x) (Subsingleton.elim _ _)
+  have gK : g.map (algebraMap ℚ K) = qK := maps _
+  have oK : qO.map (algebraMap O K) = qK := maps _
+  have qkSp : qK.Splits := gK ▸ (SplittingField.splits g)
+  have qoSp : qO.Splits := integral_split Q mon qkSp
+  obtain ⟨P,hP,hOver,s,hσ⟩ := exists_integral_frobenius K p hp
+  let := hP
+  let := hOver
+  let k := O ⧸ P
+  let : Field k := Ideal.Quotient.field P
+  have : Finite k := Ideal.finiteQuotientOfFreeOfNeBot P (P.bot_lt_of_maximal (RingOfIntegers.not_isField K)).ne'
+  let J : Ideal ℤ := Ideal.span {(p:ℤ)}
+  let hpk : ZMod p →+* k := (algebraMap (ℤ ⧸ J) k).comp (Int.quotientSpanNatEquivZMod p).symm.toRingHom
+  let : Algebra (ZMod p) k := hpk.toAlgebra
+  let r := Ideal.Quotient.mk P
+  let qR := qO.map r
+  have modmap : L.prod.map (algebraMap (ZMod p) k) = qR :=
+    (congrArg (fun q => q.map (algebraMap (ZMod p) k)) prod.symm).trans
+      ((maps _).trans (maps r).symm)
+  have sep : qR.Separable := modmap ▸ (factor_product_separable L nod good).map
+  have rsp : qR.Splits := qoSp.map r
+  obtain ⟨injroots,ontoroots⟩ := reduction_of_roots r qO (mon.map _) qoSp sep
+  let A := g.rootSet C
+  let e := Gal.rootsEquivRoots g C
+  let u (x : A) : K := (e.symm x).val
+  have hku (x : A) : qK.IsRoot (u x) := by
+    have h := (mem_rootSet.1 (e.symm x).2).2
+    rw [←gK]
+    exact (eval_map_algebraMap g _).trans h
+  let lift (x : A) : O := ⟨u x, Q, mon, (eval_map_algebraMap Q _).symm.trans (hku x)⟩
+  have root (x : A) : lift x ∈ qO.roots := by
+    apply (mem_roots (mon.map _).ne_zero).2
+    apply NumberField.RingOfIntegers.coe_injective (K:=K)
+    have hh := (hku x).eq_zero
+    rw [←oK] at hh
+    change (qO.map (algebraMap O K)).eval ((algebraMap O K) (lift x)) = 0 at hh
+    simpa only [eval_map_apply,map_zero] using hh
+  let red (x : A) : k := r (lift x)
+  have inj : Function.Injective red := by
+    intro x y h
+    have H := injroots _ (root x) _ (root y) h
+    exact e.symm.injective (Subtype.ext (congrArg (algebraMap O K) H))
+  have onto (y : k) (hy : qR.IsRoot y) : ∃ x : A, red x = y := by
+    obtain ⟨w,hw,rfl⟩ := (ontoroots _).1 hy
+    have hk : g.aeval ((algebraMap O K) w) = 0 := by
+      rw [←eval_map_algebraMap,gK,←oK]
+      simpa [eval_map_apply] using congrArg (algebraMap O K) ((mem_roots (mon.map _).ne_zero).1 hw).eq_zero
+    let v : g.rootSet K := ⟨_, mem_rootSet.2 ⟨(mon.map _).ne_zero,hk⟩⟩
+    refine ⟨e v, congrArg r ?_⟩
+    apply NumberField.RingOfIntegers.coe_injective (K:=K)
+    exact congrArg Subtype.val (e.symm_apply_apply v)
+  let π := Gal.galActionHom g C s
+  have hact (x : A) : lift (π x) = s • lift x := by
+    apply NumberField.RingOfIntegers.coe_injective (K:=K)
+    change (e.symm (e _)).val = _
+    rw [e.symm_apply_apply]
+    rfl
+  have hF x : red (π x) = red x ^ p := by
+    change r (lift (π x)) = _
+    rw [hact]
+    exact hσ _
+  have divides (q) (hq : q ∈ L) : q.map (algebraMap (ZMod p) k) ∣ qR := by
+    rw [←modmap]
+    exact Polynomial.map_dvd _ (List.dvd_prod hq)
+  have fac (q) (hq : q ∈ L.toFinset) :
+      q.Monic ∧ Irreducible q ∧ (q.map (algebraMap (ZMod p) k)).Splits := by
+    have h := List.mem_toFinset.1 hq
+    exact ⟨(good q h).1, (good q h).2, rsp.of_dvd ((mon.map _).map _).ne_zero (divides q h)⟩
+  have E := finite_pattern (p:=p) π red inj hF L.toFinset fac (by
+    intro x
+    have H := (ontoroots _).2 ⟨lift x,root x,rfl⟩
+    change (qR.eval (red x))=0 at H
+    rw [←modmap,eval_map_algebraMap,map_list_prod] at H
+    obtain ⟨q,hq,hq'⟩ := List.mem_map.1 (List.prod_eq_zero_iff.1 H)
+    exact ⟨q,List.mem_toFinset.2 hq,hq'⟩) (by
+    intro q hq y hy
+    apply onto y
+    obtain ⟨v,hv⟩ := divides q (List.mem_toFinset.1 hq)
+    change qR.eval y = 0
+    rw [hv,eval_mul,eval_map_algebraMap,hy,zero_mul])
+  refine ⟨s,?_⟩
+  change π.cycleType = _
+  rw [E]
+  simp [List.toFinset_val, List.dedup_eq_self.mpr nod]
+end PascalDedekind
 
 namespace OMA.R_mo_445673_R1
 open Equiv MulAction Polynomial
@@ -229,7 +569,7 @@ def H2 : Prop := ∀ n : ℕ, 2 ≤ n →
       r ∈ ts ∧ pat Q ts) ∧ (∃ t, (∀ j ∈ t, Odd j) ∧ pat Q (2 ::ₘ t))
 
 /-- Frobenius realizes a squarefree modular factorization pattern on the characteristic-zero roots. -/
-def H3 : Prop := ∀ Q : ℤ[X], Q.Monic →
+theorem frobenius_patterns : ∀ Q : ℤ[X], Q.Monic →
   let pat := fun (A : ℤ[X]) (ds : Multiset ℕ) =>
     ∃ p : ℕ, p.Prime ∧ ∃ L : List ((ZMod p)[X]), L.Nodup ∧
       (∀ a ∈ L, a.Monic ∧ Irreducible a) ∧ A.map (Int.castRingHom (ZMod p)) = L.prod ∧
@@ -237,10 +577,15 @@ def H3 : Prop := ∀ Q : ℤ[X], Q.Monic →
   ∀ ds, pat Q ds →
     let g := Q.map (Int.castRingHom ℚ)
     letI : Fact ((g.map (algebraMap ℚ (AlgebraicClosure ℚ))).Splits) := ⟨IsAlgClosed.splits _⟩
-    ∃ s : g.Gal, (Gal.galActionHom g (AlgebraicClosure ℚ) s).cycleType = ds
+    ∃ s : g.Gal, (Gal.galActionHom g (AlgebraicClosure ℚ) s).cycleType = ds := by
+  intro Q mon
+  dsimp only
+  intro ds pat
+  obtain ⟨p,hp,L,nod,good,prod,rfl⟩ := pat
+  exact PascalDedekind.dedekind Q mon p hp L nod good prod
 
-theorem main : H1 → H2 → H3 → type_of% @OMA.S_mo_445673.main := by
-  intro localH shapeH liftH n hn
+theorem main : H1 → H2 → type_of% @OMA.S_mo_445673.main := by
+  intro localH shapeH n hn
   let A : Matrix (Fin (n+1)) (Fin (n+1)) ℤ := (fun i j : Fin (n+1) => (i.val.choose j.val : ℤ) + (j.val.choose i.val : ℤ))
   let P := A.charpoly
   let Q := if P.coeff 0 = 0 then P /ₘ X else P
@@ -265,7 +610,7 @@ theorem main : H1 → H2 → H3 → type_of% @OMA.S_mo_445673.main := by
     change ((Int.castRingHom ℚ) ((i.val.choose j.val : ℤ) + (j.val.choose i.val : ℤ))) = _
     simp [OMA.S_mo_445673.U]
   rw [← E]
-  exact reduce_one P Q rfl pat mon deg (localH n hn) (shapeH n hn) (liftH Q mQ)
+  exact reduce_one P Q rfl pat mon deg (localH n hn) (shapeH n hn) (frobenius_patterns Q mQ)
 
 end
 end OMA.R_mo_445673_R1
