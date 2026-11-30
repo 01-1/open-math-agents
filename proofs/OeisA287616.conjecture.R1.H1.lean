@@ -3153,3 +3153,5 @@ theorem subH2 : OMA.R_OeisA287616_conjecture_R1_H1_R1.H2 := by
   exact OMA.main (120 * (n : ℤ) + 23) hN3 k x y0 z0 hg hgcd hnd
 
 theorem OMA.solution : OMA.R_OeisA287616_conjecture_R1.H1 := OMA.R_OeisA287616_conjecture_R1_H1_R1.main subH1 subH2
+
+-- ci: re-request check-proof (the empty re-attempt commits do not match the proofs/** path filter)
