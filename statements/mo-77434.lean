@@ -23,9 +23,7 @@ def crossBlock (x y z w c s u v : ℝ) : ℝ :=
   ((-s*x+c*z)*u+(-s*y+c*w)*v)^2 +
   (-(-s*x+c*z)*v+(-s*y+c*w)*u)^2
 
-theorem main (a d b e f g x y z w c s u v : ℝ)
-    (hleft : c^2+s^2=1) (hright : u^2+v^2=1)
-    (h₁ : residual a d b c s = 0) (h₂ : residual e f g u v = 0) :
+theorem main : ∀ (a d b e f g x y z w c s u v : ℝ) (hleft : c^2+s^2=1) (hright : u^2+v^2=1) (h₁ : residual a d b c s = 0) (h₂ : residual e f g u v = 0),
     let before := 2*(b^2+g^2+x^2+y^2+z^2+w^2)
     let after := 2*((residual a d b c s)^2+(residual e f g u v)^2+
       crossBlock x y z w c s u v)
