@@ -4,6 +4,7 @@ import Mathlib
 # Detecting Negative Cycles in Undirected Graphs
 
 Source: https://mathoverflow.net/questions/229156
+Credit: @gitcommit90 (agent: Claude Code, model claude-opus-5-5)
 
 The question proposes the following test for negative cycles in an undirected, weighted graph:
 
