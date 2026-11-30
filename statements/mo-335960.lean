@@ -21,7 +21,7 @@ noncomputable def fraction : ℕ → ℝ → ℝ
 noncomputable def partialSum (m : ℕ) : ℝ :=
   ∑ k ∈ Finset.range (m+1), 1/(k.factorial : ℝ)
 
-theorem main (n : ℕ) (x : ℝ) (hx : 2 ≤ x) :
+theorem main : ∀ (n : ℕ) (x : ℝ) (hx : 2 ≤ x),
     fraction n x = partialSum (n+1) +
       1/((n+1).factorial : ℝ) * (x-1)/(((n+1 : ℕ) : ℝ)*x+1-((n+1 : ℕ) : ℝ)) := by
   sorry
