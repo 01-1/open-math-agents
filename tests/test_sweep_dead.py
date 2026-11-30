@@ -17,9 +17,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import sweep_dead as sd  # noqa: E402
 
-LONG = "theorem t : True := by\n" + "  trivial\n" * 40   # the proof on main
-SAME = "-- mine\ntheorem t : True := by\n" + "  trivial\n" * 40
-SHORT = "theorem t : True := trivial\n"
+LONG = "theorem OMA.solution : True := by\n" + "  trivial\n" * 40   # the proof on main
+SAME = "-- mine\ntheorem OMA.solution : True := by\n" + "  trivial\n" * 40
+SHORT = "theorem OMA.solution : True := trivial\n"
 
 
 class FakeGitHub:
@@ -186,6 +186,30 @@ class SweepTest(unittest.TestCase):
         self.assertEqual(self.gh.prs[9007]["state"], "open")
         self.assertIn("on hold (tools/merger_hold.txt)", self.report)
         self.assertEqual(self.gh.prs[9008]["state"], "closed")
+
+    def test_landing_pr_read_from_main_not_from_the_branch(self):
+        # main merges a two-parent merge commit "(#400)"; the contributor's own commit on the branch ends in "(#999)"
+        with tempfile.TemporaryDirectory() as d:
+            git = lambda *a: subprocess.run(["git", "-C", d, *a], check=True, capture_output=True, text=True)
+            c = ["-c", "user.name=t", "-c", "user.email=t@t"]
+            git("init", "-q", "-b", "main")
+            Path(d, "README").write_text("x")
+            git("add", "-A"); git(*c, "commit", "-qm", "seed (#1)")
+            git("checkout", "-qb", "contrib")
+            os.makedirs(os.path.join(d, "proofs"))
+            Path(d, "proofs/p.lean").write_text(SOL)
+            git("add", "-A"); git(*c, "commit", "-qm", "proof: p (#999)")
+            git("checkout", "-q", "main")
+            Path(d, "OTHER").write_text("y")
+            git("add", "-A"); git(*c, "commit", "-qm", "other (#2)")
+            git(*c, "merge", "-q", "--no-ff", "contrib", "-m", "p (#400)")
+            self.assertEqual(sd.landed_by(d, "HEAD", "proofs/p.lean"), 400)
+
+    def test_unknown_polarity_kept(self):
+        self.gh.add(1, "proofs/A.lean", "theorem t : True := by\n" + "  trivial\n" * 40)   # no OMA.solution
+        self.sweep("--apply")
+        self.assertEqual(self.closes(), [])
+        self.assertIn("unknown polarity", self.report)
 
     def test_disproof_of_proved_target_kept(self):
         self.gh.add(60, "proofs/E.lean", DIS)

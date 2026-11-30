@@ -30,6 +30,9 @@ state=closed, then the comment once the close is confirmed), at most --limit per
 writes (GitHub's secondary limit on content-creating requests is about 80 per minute and 500 per hour, shared with
 everything else using the token). --no-comment closes without the comment (one write per pull request instead of two).
 
+Not checked: comments and reviews on the pull request (reading them costs an API call per candidate); a person who
+wants one kept can reopen it, and the report lists every closed pull request with its head.
+
 Load on GitHub: every closed proof pull request starts a (skipped) run of verdict.yml (pull_request_target: closed),
 so prefer small --limit runs, --no-comment with a pinned notice, and quiet hours. Run it with a token of its own
 (GH_TOKEN) so the sweep does not spend the merger's API budget.
@@ -137,7 +140,9 @@ STAFF = {"OWNER", "MEMBER", "COLLABORATOR"}
 
 def landed_by(base, ref, path):
     """Number of the pull request whose commit last added path on main ("... (#N)"), or None."""
-    r = subprocess.run(["git", "-C", base, "log", "-1", "--diff-filter=A", "--format=%s", ref, "--", path],
+    # --first-parent: main's own commits (a merge, a squash or a group commit), not the contributor's branch commits
+    r = subprocess.run(["git", "-C", base, "log", "-1", "--first-parent", "--diff-filter=A", "--format=%s", ref, "--",
+                        path],
                        capture_output=True, text=True)
     m = LANDED_RE.search(r.stdout.strip()) if r.returncode == 0 else None
     return int(m.group(1)) if m else None
@@ -216,7 +221,8 @@ def judge(pr, files_on_main, base, ref, thorough):
         local = subprocess.run(["git", "-C", base, "show", f"{ref}:{path}"], capture_output=True, text=True)
         if local.returncode != 0 or not local.stdout.strip() or not submitted.strip():
             return "keep", path, "empty or unreadable file"
-        if polarity(local.stdout) != polarity(submitted):
+        mine, theirs = polarity(submitted), polarity(local.stdout)
+        if mine is None or theirs is None or mine != theirs:
             return "keep", path, "proof and disproof (or unknown polarity): the statement may need a look"
         res = prooflen(local.stdout, submitted)
         if not res.startswith("not_shorter "):
