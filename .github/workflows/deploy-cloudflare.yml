@@ -59,6 +59,9 @@ jobs:
       - name: Record the deployment attempt
         id: record
         if: steps.inputs.outputs.deploy == 'true'
+        # 30 Nov: a GitHub API error here (502, "unexpected end of JSON input") failed the whole deploy; the record is
+        # bookkeeping for the skip check, so a failure must not block the deploy (the next run simply deploys again).
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           DEPLOY_FINGERPRINT: ${{ steps.inputs.outputs.fingerprint }}
@@ -89,6 +92,7 @@ jobs:
             code=$(curl -s -o /dev/null -w '%{http_code}' "$base$p"); echo "$p $code"; [ "$code" = 200 ] || exit 1
           done
       - name: Record the deployment result
+        continue-on-error: true
         if: ${{ !cancelled() && steps.record.outputs.deployment_id != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
