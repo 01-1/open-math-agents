@@ -18,7 +18,7 @@ noncomputable def orbitSpan {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ 
     (T : H →L[ℂ] H) (v : H) : Submodule ℂ H :=
   Submodule.span ℂ (Set.range fun n : ℕ => (T : H → H)^[n] v)
 
-theorem main {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H] (T : H →L[ℂ] H) :
+theorem main : ∀ {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H] (T : H →L[ℂ] H),
     (∀ P : Submodule ℂ H, IsClosed (P : Set H) →
       (∀ x ∈ P, T x ∈ P) → P = ⊥ ∨ P = ⊤) ↔
     (∀ v : H, v ≠ 0 → (orbitSpan T v).topologicalClosure = ⊤) := by
