@@ -13,7 +13,7 @@ The obstruction for X^3 + 2Y^3 + 4Z^3 is descent at two.
 
 namespace OMA.S_mo_11349
 
-theorem main (x y z : ℚ) (h : x^3+2*y^3+4*z^3=0) :
+theorem main : ∀ (x y z : ℚ) (h : x^3+2*y^3+4*z^3=0),
     x = 0 ∧ y = 0 ∧ z = 0 := by
   sorry
 
