@@ -1867,6 +1867,47 @@ theorem strict {B : ℕ} {q u : Row} (len : q.length=u.length) (agree : agrees B
 
 end PartitionSummedEnvelope
 
+namespace PartitionPackedCover
+open PartitionPackedRows PartitionFiniteRows PartitionLinearCheck
+def run : ℕ → ℕ → ℕ → Row → Option ℕ
+  | 0,_,b,_ => some b
+  | t+1,k,b,prev =>
+    let c := PartitionPackedRows.advance 1 k b
+    let xs := row c
+    if links (k+1) prev xs && triples (xs.drop (firstIndex k)) then run t (k+1) c xs else none
+
+theorem next_eq (k : ℕ) (prev xs : Row) (base : agrees k prev) (h : links (k+1) prev xs=true) :
+    xs=PartitionScan.next (k+1) prev := by
+  have accept := links_sound k prev xs base h
+  have other := PartitionScan.correct k prev base
+  have len := of_decide_eq_true (Bool.and_eq_true_iff.mp h).1
+  apply List.ext_getElem
+  · exact len.trans (PartitionScan.length_scan _ _ _).symm
+  · intro i hi hi'; exact (accept i hi).trans (other i hi').symm
+
+theorem extend {k b : ℕ} {xs : Row} (t c : ℕ) (v : PartitionFastBox.Valid k xs)
+    (init : xs=row b) (proof : run t k b xs=some c) : PartitionFastBox.Valid (k+t) (row c) := by
+  induction t generalizing k b xs with
+  | zero =>
+    have eq : b=c := Option.some.inj proof
+    simpa only [Nat.add_zero,←eq,←init] using v
+  | succ t ih =>
+    let d := PartitionPackedRows.advance 1 k b
+    let ys := row d
+    change (if links (k+1) xs ys && triples (ys.drop (firstIndex k)) then run t (k+1) d ys else none)=some c at proof
+    split at proof
+    · rename_i pass
+      obtain ⟨l,g⟩ := Bool.and_eq_true_iff.mp pass
+      have e := next_eq k xs ys v.agree l
+      have step : PartitionLinearCheck.run 1 k xs=some ys := by
+        rw [e] at g ⊢
+        simp only [PartitionLinearCheck.run,g,if_true]
+      have new := PartitionLinearCheck.extend 1 ys v step
+      rw [show k+(t+1)=k+1+t by omega]
+      exact ih new rfl proof
+    · contradiction
+end PartitionPackedCover
+
 namespace PartitionFastBox
 open PartitionMassTransfer PartitionCheckpoint PartitionFiniteRows
 
@@ -1882,187 +1923,187 @@ private theorem v39 : Valid 39 (PartitionPackedRows.row b39) := by
 def b55 := PartitionPackedRows.advance 16 39 b39
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v55 : Valid 55 (PartitionPackedRows.row b55) := PartitionLinearCheck.extend 16 _ v39 (by decide +kernel)
+private theorem v55 : Valid 55 (PartitionPackedRows.row b55) := PartitionPackedCover.extend 16 _ v39 rfl (by decide +kernel)
 
 def b71 := PartitionPackedRows.advance 16 55 b55
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v71 : Valid 71 (PartitionPackedRows.row b71) := PartitionLinearCheck.extend 16 _ v55 (by decide +kernel)
+private theorem v71 : Valid 71 (PartitionPackedRows.row b71) := PartitionPackedCover.extend 16 _ v55 rfl (by decide +kernel)
 
 def b87 := PartitionPackedRows.advance 16 71 b71
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v87 : Valid 87 (PartitionPackedRows.row b87) := PartitionLinearCheck.extend 16 _ v71 (by decide +kernel)
+private theorem v87 : Valid 87 (PartitionPackedRows.row b87) := PartitionPackedCover.extend 16 _ v71 rfl (by decide +kernel)
 
 def b103 := PartitionPackedRows.advance 16 87 b87
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v103 : Valid 103 (PartitionPackedRows.row b103) := PartitionLinearCheck.extend 16 _ v87 (by decide +kernel)
+private theorem v103 : Valid 103 (PartitionPackedRows.row b103) := PartitionPackedCover.extend 16 _ v87 rfl (by decide +kernel)
 
 def b119 := PartitionPackedRows.advance 16 103 b103
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v119 : Valid 119 (PartitionPackedRows.row b119) := PartitionLinearCheck.extend 16 _ v103 (by decide +kernel)
+private theorem v119 : Valid 119 (PartitionPackedRows.row b119) := PartitionPackedCover.extend 16 _ v103 rfl (by decide +kernel)
 
 def b135 := PartitionPackedRows.advance 16 119 b119
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v135 : Valid 135 (PartitionPackedRows.row b135) := PartitionLinearCheck.extend 16 _ v119 (by decide +kernel)
+private theorem v135 : Valid 135 (PartitionPackedRows.row b135) := PartitionPackedCover.extend 16 _ v119 rfl (by decide +kernel)
 
 def b151 := PartitionPackedRows.advance 16 135 b135
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v151 : Valid 151 (PartitionPackedRows.row b151) := PartitionLinearCheck.extend 16 _ v135 (by decide +kernel)
+private theorem v151 : Valid 151 (PartitionPackedRows.row b151) := PartitionPackedCover.extend 16 _ v135 rfl (by decide +kernel)
 
 def b167 := PartitionPackedRows.advance 16 151 b151
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v167 : Valid 167 (PartitionPackedRows.row b167) := PartitionLinearCheck.extend 16 _ v151 (by decide +kernel)
+private theorem v167 : Valid 167 (PartitionPackedRows.row b167) := PartitionPackedCover.extend 16 _ v151 rfl (by decide +kernel)
 
 def b183 := PartitionPackedRows.advance 16 167 b167
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v183 : Valid 183 (PartitionPackedRows.row b183) := PartitionLinearCheck.extend 16 _ v167 (by decide +kernel)
+private theorem v183 : Valid 183 (PartitionPackedRows.row b183) := PartitionPackedCover.extend 16 _ v167 rfl (by decide +kernel)
 
 def b199 := PartitionPackedRows.advance 16 183 b183
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v199 : Valid 199 (PartitionPackedRows.row b199) := PartitionLinearCheck.extend 16 _ v183 (by decide +kernel)
+private theorem v199 : Valid 199 (PartitionPackedRows.row b199) := PartitionPackedCover.extend 16 _ v183 rfl (by decide +kernel)
 
 def b215 := PartitionPackedRows.advance 16 199 b199
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v215 : Valid 215 (PartitionPackedRows.row b215) := PartitionLinearCheck.extend 16 _ v199 (by decide +kernel)
+private theorem v215 : Valid 215 (PartitionPackedRows.row b215) := PartitionPackedCover.extend 16 _ v199 rfl (by decide +kernel)
 
 def b231 := PartitionPackedRows.advance 16 215 b215
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v231 : Valid 231 (PartitionPackedRows.row b231) := PartitionLinearCheck.extend 16 _ v215 (by decide +kernel)
+private theorem v231 : Valid 231 (PartitionPackedRows.row b231) := PartitionPackedCover.extend 16 _ v215 rfl (by decide +kernel)
 
 def b247 := PartitionPackedRows.advance 16 231 b231
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v247 : Valid 247 (PartitionPackedRows.row b247) := PartitionLinearCheck.extend 16 _ v231 (by decide +kernel)
+private theorem v247 : Valid 247 (PartitionPackedRows.row b247) := PartitionPackedCover.extend 16 _ v231 rfl (by decide +kernel)
 
 def b263 := PartitionPackedRows.advance 16 247 b247
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v263 : Valid 263 (PartitionPackedRows.row b263) := PartitionLinearCheck.extend 16 _ v247 (by decide +kernel)
+private theorem v263 : Valid 263 (PartitionPackedRows.row b263) := PartitionPackedCover.extend 16 _ v247 rfl (by decide +kernel)
 
 def b279 := PartitionPackedRows.advance 16 263 b263
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v279 : Valid 279 (PartitionPackedRows.row b279) := PartitionLinearCheck.extend 16 _ v263 (by decide +kernel)
+private theorem v279 : Valid 279 (PartitionPackedRows.row b279) := PartitionPackedCover.extend 16 _ v263 rfl (by decide +kernel)
 
 def b295 := PartitionPackedRows.advance 16 279 b279
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v295 : Valid 295 (PartitionPackedRows.row b295) := PartitionLinearCheck.extend 16 _ v279 (by decide +kernel)
+private theorem v295 : Valid 295 (PartitionPackedRows.row b295) := PartitionPackedCover.extend 16 _ v279 rfl (by decide +kernel)
 
 def b311 := PartitionPackedRows.advance 16 295 b295
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v311 : Valid 311 (PartitionPackedRows.row b311) := PartitionLinearCheck.extend 16 _ v295 (by decide +kernel)
+private theorem v311 : Valid 311 (PartitionPackedRows.row b311) := PartitionPackedCover.extend 16 _ v295 rfl (by decide +kernel)
 
 def b327 := PartitionPackedRows.advance 16 311 b311
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v327 : Valid 327 (PartitionPackedRows.row b327) := PartitionLinearCheck.extend 16 _ v311 (by decide +kernel)
+private theorem v327 : Valid 327 (PartitionPackedRows.row b327) := PartitionPackedCover.extend 16 _ v311 rfl (by decide +kernel)
 
 def b343 := PartitionPackedRows.advance 16 327 b327
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v343 : Valid 343 (PartitionPackedRows.row b343) := PartitionLinearCheck.extend 16 _ v327 (by decide +kernel)
+private theorem v343 : Valid 343 (PartitionPackedRows.row b343) := PartitionPackedCover.extend 16 _ v327 rfl (by decide +kernel)
 
 def b359 := PartitionPackedRows.advance 16 343 b343
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v359 : Valid 359 (PartitionPackedRows.row b359) := PartitionLinearCheck.extend 16 _ v343 (by decide +kernel)
+private theorem v359 : Valid 359 (PartitionPackedRows.row b359) := PartitionPackedCover.extend 16 _ v343 rfl (by decide +kernel)
 
 def b375 := PartitionPackedRows.advance 16 359 b359
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v375 : Valid 375 (PartitionPackedRows.row b375) := PartitionLinearCheck.extend 16 _ v359 (by decide +kernel)
+private theorem v375 : Valid 375 (PartitionPackedRows.row b375) := PartitionPackedCover.extend 16 _ v359 rfl (by decide +kernel)
 
 def b391 := PartitionPackedRows.advance 16 375 b375
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v391 : Valid 391 (PartitionPackedRows.row b391) := PartitionLinearCheck.extend 16 _ v375 (by decide +kernel)
+private theorem v391 : Valid 391 (PartitionPackedRows.row b391) := PartitionPackedCover.extend 16 _ v375 rfl (by decide +kernel)
 
 def b407 := PartitionPackedRows.advance 16 391 b391
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v407 : Valid 407 (PartitionPackedRows.row b407) := PartitionLinearCheck.extend 16 _ v391 (by decide +kernel)
+private theorem v407 : Valid 407 (PartitionPackedRows.row b407) := PartitionPackedCover.extend 16 _ v391 rfl (by decide +kernel)
 
 def b423 := PartitionPackedRows.advance 16 407 b407
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v423 : Valid 423 (PartitionPackedRows.row b423) := PartitionLinearCheck.extend 16 _ v407 (by decide +kernel)
+private theorem v423 : Valid 423 (PartitionPackedRows.row b423) := PartitionPackedCover.extend 16 _ v407 rfl (by decide +kernel)
 
 def b439 := PartitionPackedRows.advance 16 423 b423
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v439 : Valid 439 (PartitionPackedRows.row b439) := PartitionLinearCheck.extend 16 _ v423 (by decide +kernel)
+private theorem v439 : Valid 439 (PartitionPackedRows.row b439) := PartitionPackedCover.extend 16 _ v423 rfl (by decide +kernel)
 
 def b455 := PartitionPackedRows.advance 16 439 b439
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v455 : Valid 455 (PartitionPackedRows.row b455) := PartitionLinearCheck.extend 16 _ v439 (by decide +kernel)
+private theorem v455 : Valid 455 (PartitionPackedRows.row b455) := PartitionPackedCover.extend 16 _ v439 rfl (by decide +kernel)
 
 def b471 := PartitionPackedRows.advance 16 455 b455
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v471 : Valid 471 (PartitionPackedRows.row b471) := PartitionLinearCheck.extend 16 _ v455 (by decide +kernel)
+private theorem v471 : Valid 471 (PartitionPackedRows.row b471) := PartitionPackedCover.extend 16 _ v455 rfl (by decide +kernel)
 
 def b487 := PartitionPackedRows.advance 16 471 b471
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v487 : Valid 487 (PartitionPackedRows.row b487) := PartitionLinearCheck.extend 16 _ v471 (by decide +kernel)
+private theorem v487 : Valid 487 (PartitionPackedRows.row b487) := PartitionPackedCover.extend 16 _ v471 rfl (by decide +kernel)
 
 def b503 := PartitionPackedRows.advance 16 487 b487
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v503 : Valid 503 (PartitionPackedRows.row b503) := PartitionLinearCheck.extend 16 _ v487 (by decide +kernel)
+private theorem v503 : Valid 503 (PartitionPackedRows.row b503) := PartitionPackedCover.extend 16 _ v487 rfl (by decide +kernel)
 
 def b519 := PartitionPackedRows.advance 16 503 b503
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v519 : Valid 519 (PartitionPackedRows.row b519) := PartitionLinearCheck.extend 16 _ v503 (by decide +kernel)
+private theorem v519 : Valid 519 (PartitionPackedRows.row b519) := PartitionPackedCover.extend 16 _ v503 rfl (by decide +kernel)
 
 def b535 := PartitionPackedRows.advance 16 519 b519
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v535 : Valid 535 (PartitionPackedRows.row b535) := PartitionLinearCheck.extend 16 _ v519 (by decide +kernel)
+private theorem v535 : Valid 535 (PartitionPackedRows.row b535) := PartitionPackedCover.extend 16 _ v519 rfl (by decide +kernel)
 
 def b551 := PartitionPackedRows.advance 16 535 b535
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v551 : Valid 551 (PartitionPackedRows.row b551) := PartitionLinearCheck.extend 16 _ v535 (by decide +kernel)
+private theorem v551 : Valid 551 (PartitionPackedRows.row b551) := PartitionPackedCover.extend 16 _ v535 rfl (by decide +kernel)
 
 def b567 := PartitionPackedRows.advance 16 551 b551
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v567 : Valid 567 (PartitionPackedRows.row b567) := PartitionLinearCheck.extend 16 _ v551 (by decide +kernel)
+private theorem v567 : Valid 567 (PartitionPackedRows.row b567) := PartitionPackedCover.extend 16 _ v551 rfl (by decide +kernel)
 
 def b583 := PartitionPackedRows.advance 16 567 b567
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v583 : Valid 583 (PartitionPackedRows.row b583) := PartitionLinearCheck.extend 16 _ v567 (by decide +kernel)
+private theorem v583 : Valid 583 (PartitionPackedRows.row b583) := PartitionPackedCover.extend 16 _ v567 rfl (by decide +kernel)
 
 def b599 := PartitionPackedRows.advance 16 583 b583
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v599 : Valid 599 (PartitionPackedRows.row b599) := PartitionLinearCheck.extend 16 _ v583 (by decide +kernel)
+private theorem v599 : Valid 599 (PartitionPackedRows.row b599) := PartitionPackedCover.extend 16 _ v583 rfl (by decide +kernel)
 
 def b615 := PartitionPackedRows.advance 16 599 b599
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-private theorem v615 : Valid 615 (PartitionPackedRows.row b615) := PartitionLinearCheck.extend 16 _ v599 (by decide +kernel)
+private theorem v615 : Valid 615 (PartitionPackedRows.row b615) := PartitionPackedCover.extend 16 _ v599 rfl (by decide +kernel)
 
 def b631 := PartitionPackedRows.advance 16 615 b615
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 8000000 in
-theorem v631 : Valid 631 (PartitionPackedRows.row b631) := PartitionLinearCheck.extend 16 _ v615 (by decide +kernel)
+theorem v631 : Valid 631 (PartitionPackedRows.row b631) := PartitionPackedCover.extend 16 _ v615 rfl (by decide +kernel)
 
 end PartitionFastBox
 
@@ -2855,17 +2896,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 33=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 7 30 33=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 7 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 30 ≤ m) : Q 7 (m-1)*Q 7 (m+1)<Q 7 m^2 := by
-  by_cases h : 33 ≤ m
-  · exact PartitionWave.above 6 33 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 7 30 33 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 7 (m-1)*Q 7 (m+1)<Q 7 m^2 := by
+  exact PartitionWave.above 6 33 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap7
 
@@ -2948,17 +2980,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 31=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 9 26 31=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 9 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 9 (m-1)*Q 9 (m+1)<Q 9 m^2 := by
-  by_cases h : 31 ≤ m
-  · exact PartitionWave.above 8 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 9 26 31 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 9 (m-1)*Q 9 (m+1)<Q 9 m^2 := by
+  exact PartitionWave.above 8 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap9
 
@@ -2996,17 +3019,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 35=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 10 32 35=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 10 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 32 ≤ m) : Q 10 (m-1)*Q 10 (m+1)<Q 10 m^2 := by
-  by_cases h : 35 ≤ m
-  · exact PartitionWave.above 9 35 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 10 32 35 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 10 (m-1)*Q 10 (m+1)<Q 10 m^2 := by
+  exact PartitionWave.above 9 35 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap10
 
@@ -3045,17 +3059,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 28=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 11 24 28=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 11 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 24 ≤ m) : Q 11 (m-1)*Q 11 (m+1)<Q 11 m^2 := by
-  by_cases h : 28 ≤ m
-  · exact PartitionWave.above 10 28 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 11 24 28 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 11 (m-1)*Q 11 (m+1)<Q 11 m^2 := by
+  exact PartitionWave.above 10 28 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap11
 
@@ -3095,17 +3100,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 33=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 12 30 33=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 12 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 30 ≤ m) : Q 12 (m-1)*Q 12 (m+1)<Q 12 m^2 := by
-  by_cases h : 33 ≤ m
-  · exact PartitionWave.above 11 33 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 12 30 33 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 12 (m-1)*Q 12 (m+1)<Q 12 m^2 := by
+  exact PartitionWave.above 11 33 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap12
 
@@ -3146,17 +3142,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 29=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 13 24 29=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 13 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 24 ≤ m) : Q 13 (m-1)*Q 13 (m+1)<Q 13 m^2 := by
-  by_cases h : 29 ≤ m
-  · exact PartitionWave.above 12 29 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 13 24 29 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 13 (m-1)*Q 13 (m+1)<Q 13 m^2 := by
+  exact PartitionWave.above 12 29 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap13
 
@@ -3198,17 +3185,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 31=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 14 26 31=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 14 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 14 (m-1)*Q 14 (m+1)<Q 14 m^2 := by
-  by_cases h : 31 ≤ m
-  · exact PartitionWave.above 13 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 14 26 31 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 14 (m-1)*Q 14 (m+1)<Q 14 m^2 := by
+  exact PartitionWave.above 13 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap14
 
@@ -3251,17 +3229,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 30=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 15 26 30=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 15 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 15 (m-1)*Q 15 (m+1)<Q 15 m^2 := by
-  by_cases h : 30 ≤ m
-  · exact PartitionWave.above 14 30 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 15 26 30 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 15 (m-1)*Q 15 (m+1)<Q 15 m^2 := by
+  exact PartitionWave.above 14 30 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap15
 
@@ -3305,17 +3274,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 31=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 16 26 31=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 16 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 16 (m-1)*Q 16 (m+1)<Q 16 m^2 := by
-  by_cases h : 31 ≤ m
-  · exact PartitionWave.above 15 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 16 26 31 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 16 (m-1)*Q 16 (m+1)<Q 16 m^2 := by
+  exact PartitionWave.above 15 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap16
 
@@ -3360,17 +3320,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 29=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 17 26 29=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 17 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 17 (m-1)*Q 17 (m+1)<Q 17 m^2 := by
-  by_cases h : 29 ≤ m
-  · exact PartitionWave.above 16 29 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 17 26 29 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 17 (m-1)*Q 17 (m+1)<Q 17 m^2 := by
+  exact PartitionWave.above 16 29 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap17
 
@@ -3416,17 +3367,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 31=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 18 26 31=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 18 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 18 (m-1)*Q 18 (m+1)<Q 18 m^2 := by
-  by_cases h : 31 ≤ m
-  · exact PartitionWave.above 17 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 18 26 31 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 18 (m-1)*Q 18 (m+1)<Q 18 m^2 := by
+  exact PartitionWave.above 17 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap18
 
@@ -3473,17 +3415,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 30=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 19 26 30=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 19 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 19 (m-1)*Q 19 (m+1)<Q 19 m^2 := by
-  by_cases h : 30 ≤ m
-  · exact PartitionWave.above 18 30 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 19 26 30 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 19 (m-1)*Q 19 (m+1)<Q 19 m^2 := by
+  exact PartitionWave.above 18 30 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap19
 
@@ -3531,17 +3464,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 31=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 20 26 31=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 20 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 20 (m-1)*Q 20 (m+1)<Q 20 m^2 := by
-  by_cases h : 31 ≤ m
-  · exact PartitionWave.above 19 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 20 26 31 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 20 (m-1)*Q 20 (m+1)<Q 20 m^2 := by
+  exact PartitionWave.above 19 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap20
 
@@ -3590,17 +3514,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 31=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 21 26 31=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 21 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 21 (m-1)*Q 21 (m+1)<Q 21 m^2 := by
-  by_cases h : 31 ≤ m
-  · exact PartitionWave.above 20 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 21 26 31 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 21 (m-1)*Q 21 (m+1)<Q 21 m^2 := by
+  exact PartitionWave.above 20 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap21
 
@@ -3650,17 +3565,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 31=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 22 26 31=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 22 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 22 (m-1)*Q 22 (m+1)<Q 22 m^2 := by
-  by_cases h : 31 ≤ m
-  · exact PartitionWave.above 21 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 22 26 31 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 22 (m-1)*Q 22 (m+1)<Q 22 m^2 := by
+  exact PartitionWave.above 21 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap22
 
@@ -3711,17 +3617,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 30=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 23 26 30=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 23 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 23 (m-1)*Q 23 (m+1)<Q 23 m^2 := by
-  by_cases h : 30 ≤ m
-  · exact PartitionWave.above 22 30 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 23 26 30 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 23 (m-1)*Q 23 (m+1)<Q 23 m^2 := by
+  exact PartitionWave.above 22 30 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap23
 
@@ -3773,17 +3670,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 31=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 24 26 31=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 24 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 24 (m-1)*Q 24 (m+1)<Q 24 m^2 := by
-  by_cases h : 31 ≤ m
-  · exact PartitionWave.above 23 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 24 26 31 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 24 (m-1)*Q 24 (m+1)<Q 24 m^2 := by
+  exact PartitionWave.above 23 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap24
 
@@ -3836,17 +3724,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 31=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 25 26 31=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 25 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 25 (m-1)*Q 25 (m+1)<Q 25 m^2 := by
-  by_cases h : 31 ≤ m
-  · exact PartitionWave.above 24 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 25 26 31 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 25 (m-1)*Q 25 (m+1)<Q 25 m^2 := by
+  exact PartitionWave.above 24 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap25
 
@@ -3900,17 +3779,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 31=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 26 26 31=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 26 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 26 (m-1)*Q 26 (m+1)<Q 26 m^2 := by
-  by_cases h : 31 ≤ m
-  · exact PartitionWave.above 25 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 26 26 31 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 26 (m-1)*Q 26 (m+1)<Q 26 m^2 := by
+  exact PartitionWave.above 25 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap26
 
@@ -3965,17 +3835,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 31=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 27 26 31=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 27 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 27 (m-1)*Q 27 (m+1)<Q 27 m^2 := by
-  by_cases h : 31 ≤ m
-  · exact PartitionWave.above 26 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 27 26 31 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 27 (m-1)*Q 27 (m+1)<Q 27 m^2 := by
+  exact PartitionWave.above 26 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap27
 
@@ -4031,17 +3892,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 31=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 28 26 31=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 28 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 28 (m-1)*Q 28 (m+1)<Q 28 m^2 := by
-  by_cases h : 31 ≤ m
-  · exact PartitionWave.above 27 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 28 26 31 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 28 (m-1)*Q 28 (m+1)<Q 28 m^2 := by
+  exact PartitionWave.above 27 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap28
 
@@ -4098,17 +3950,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 31=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 29 26 31=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 29 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 29 (m-1)*Q 29 (m+1)<Q 29 m^2 := by
-  by_cases h : 31 ≤ m
-  · exact PartitionWave.above 28 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 29 26 31 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 29 (m-1)*Q 29 (m+1)<Q 29 m^2 := by
+  exact PartitionWave.above 28 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap29
 
@@ -4166,17 +4009,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 32=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 30 26 32=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 30 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 30 (m-1)*Q 30 (m+1)<Q 30 m^2 := by
-  by_cases h : 32 ≤ m
-  · exact PartitionWave.above 29 32 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 30 26 32 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 30 (m-1)*Q 30 (m+1)<Q 30 m^2 := by
+  exact PartitionWave.above 29 32 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap30
 
@@ -4235,17 +4069,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 31=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 31 26 31=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 31 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 31 (m-1)*Q 31 (m+1)<Q 31 m^2 := by
-  by_cases h : 31 ≤ m
-  · exact PartitionWave.above 30 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 31 26 31 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 31 (m-1)*Q 31 (m+1)<Q 31 m^2 := by
+  exact PartitionWave.above 30 31 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap31
 
@@ -4305,17 +4130,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 32=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 32 26 32=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 32 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 32 (m-1)*Q 32 (m+1)<Q 32 m^2 := by
-  by_cases h : 32 ≤ m
-  · exact PartitionWave.above 31 32 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 32 26 32 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 32 (m-1)*Q 32 (m+1)<Q 32 m^2 := by
+  exact PartitionWave.above 31 32 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap32
 
@@ -4376,17 +4192,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 32=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 33 26 32=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 33 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 33 (m-1)*Q 33 (m+1)<Q 33 m^2 := by
-  by_cases h : 32 ≤ m
-  · exact PartitionWave.above 32 32 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 33 26 32 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 33 (m-1)*Q 33 (m+1)<Q 33 m^2 := by
+  exact PartitionWave.above 32 32 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap33
 
@@ -4448,17 +4255,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 32=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 34 26 32=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 34 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 34 (m-1)*Q 34 (m+1)<Q 34 m^2 := by
-  by_cases h : 32 ≤ m
-  · exact PartitionWave.above 33 32 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 34 26 32 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 34 (m-1)*Q 34 (m+1)<Q 34 m^2 := by
+  exact PartitionWave.above 33 32 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap34
 
@@ -4521,17 +4319,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 32=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 35 26 32=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 35 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 35 (m-1)*Q 35 (m+1)<Q 35 m^2 := by
-  by_cases h : 32 ≤ m
-  · exact PartitionWave.above 34 32 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 35 26 32 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 35 (m-1)*Q 35 (m+1)<Q 35 m^2 := by
+  exact PartitionWave.above 34 32 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap35
 
@@ -4595,17 +4384,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 32=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 36 26 32=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 36 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 36 (m-1)*Q 36 (m+1)<Q 36 m^2 := by
-  by_cases h : 32 ≤ m
-  · exact PartitionWave.above 35 32 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 36 26 32 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 36 (m-1)*Q 36 (m+1)<Q 36 m^2 := by
+  exact PartitionWave.above 35 32 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap36
 
@@ -4670,17 +4450,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 32=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 37 26 32=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 37 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 37 (m-1)*Q 37 (m+1)<Q 37 m^2 := by
-  by_cases h : 32 ≤ m
-  · exact PartitionWave.above 36 32 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 37 26 32 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 37 (m-1)*Q 37 (m+1)<Q 37 m^2 := by
+  exact PartitionWave.above 36 32 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap37
 
@@ -4746,17 +4517,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 32=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 38 26 32=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 38 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 38 (m-1)*Q 38 (m+1)<Q 38 m^2 := by
-  by_cases h : 32 ≤ m
-  · exact PartitionWave.above 37 32 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 38 26 32 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 38 (m-1)*Q 38 (m+1)<Q 38 m^2 := by
+  exact PartitionWave.above 37 32 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap38
 
@@ -4823,17 +4585,8 @@ private theorem bounded : ws.all Wave.bounded=true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem sign_certificate : signs p (envelopes ws) 32=true := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem small_certificate : small 39 26 32=true := by decide +kernel
-
-/- Sharp threshold for strict log-concavity in mass with a cap of 39 on part size. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-theorem above (m : ℕ) (hm : 26 ≤ m) : Q 39 (m-1)*Q 39 (m+1)<Q 39 m^2 := by
-  by_cases h : 32 ≤ m
-  · exact PartitionWave.above 38 32 C p ws (by decide) (by decide) valid values bounded sign_certificate m h
-  · exact from_small 39 26 32 m (by decide) hm (by omega) small_certificate
+theorem above (m : ℕ) (hm : 38 ≤ m) : Q 39 (m-1)*Q 39 (m+1)<Q 39 m^2 := by
+  exact PartitionWave.above 38 32 C p ws (by decide) (by decide) valid values bounded sign_certificate m (by omega)
 
 end PartitionWaveCap39
 
