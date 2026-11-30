@@ -971,7 +971,7 @@ variable {R : Type*} [CommRing R]
 
 /-- Two applications of the middle recurrence restore the original entry. -/
 theorem middle_period {m : ℕ} (M : ℕ → R) (w : R)
-    (rec : ∀ j<m, M (j+2)=w-M j) (j : ℕ) (hj : j+2<m) : M (j+4)=M j := by
+    (rec : ∀ j< m, M (j+2)=w-M j) (j : ℕ) (hj : j+2< m) : M (j+4)=M j := by
   have h₁ := rec j (by omega)
   have h₂ := rec (j+2) hj
   change M (j+4)=w-M (j+2) at h₂
@@ -980,7 +980,7 @@ theorem middle_period {m : ℕ} (M : ℕ → R) (w : R)
 
 /-- A block of four middle entries has sum 2w. -/
 theorem middle_four {m : ℕ} (M : ℕ → R) (w : R)
-    (rec : ∀ j<m, M (j+2)=w-M j) (j : ℕ) (hj : j+1<m) :
+    (rec : ∀ j< m, M (j+2)=w-M j) (j : ℕ) (hj : j+1< m) :
     M j+M (j+1)+M (j+2)+M (j+3)=2*w := by
   rw [rec j (by omega),show M (j+3)=w-M (j+1) from rec (j+1) hj]
   ring
@@ -1005,7 +1005,7 @@ private theorem middle_quarters (M : ℕ → R) (w : R) (n : ℕ)
 /-- For d=6r+3 the middle interval has length divisible by four. Its endpoints
 determine the opposite boundary entries and its interior sum. -/
 theorem middle_segment {r d m : ℕ} (hd : d=6*r+3) (hm : m=2*d-2)
-    (M : ℕ → R) (w Ld Y1 : R) (rec : ∀ j<m, M (j+2)=w-M j)
+    (M : ℕ → R) (w Ld Y1 : R) (rec : ∀ j< m, M (j+2)=w-M j)
     (hL : M 0=Ld) (hR : M (m+1)=Y1) :
     M 1=Y1 ∧ M m=Ld ∧ (∑ j ∈ Finset.range m, M (j+1)) = ((d-1:ℕ):R)*w := by
   have hlen : m=4*(3*r+1) := by omega
@@ -1015,9 +1015,9 @@ theorem middle_segment {r d m : ℕ} (hd : d=6*r+3) (hm : m=2*d-2)
 
 /-- Zero middle forcing and zero endpoint data force every middle entry to vanish. -/
 theorem middle_zero {r d m : ℕ} (hd : d=6*r+3) (hm : m=2*d-2)
-    (M : ℕ → R) (w Ld Y1 : R) (rec : ∀ j<m, M (j+2)=w-M j)
+    (M : ℕ → R) (w Ld Y1 : R) (rec : ∀ j< m, M (j+2)=w-M j)
     (hL : M 0=Ld) (hR : M (m+1)=Y1) (hw : w=0) (hLd : Ld=0) (hY : Y1=0) :
-    ∀ j, j≤m+1 → M j=0 := by
+    ∀ j, j≤ m+1 → M j=0 := by
   have h₀ := hL.trans hLd
   have h₁ := (middle_segment hd hm M w Ld Y1 rec hL hR).1.trans hY
   intro j
