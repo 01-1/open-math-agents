@@ -122,7 +122,7 @@ theorem digit_exponent_lt {prime : â„•} (isPrime : prime.Prime) (value index : â
   induction value using Nat.strong_induction_on generalizing index with
   | h value inductionHyp =>
     cases value with
-    | zero => simp [go] using isPrime.pos
+    | zero => simpa [go] using isPrime.pos
     | succ value =>
       let radix := Nat.nth Nat.Prime index
       have radixPrime : radix.Prime := Nat.prime_nth_prime index
