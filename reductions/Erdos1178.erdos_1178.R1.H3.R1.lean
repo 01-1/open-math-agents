@@ -22,7 +22,7 @@ def H2 : Prop :=
     ∀ G : Finset (Finset (Fin n)), G.IsUniform 3 → G.IsLinearHypergraph →
     ¬ G.ContainsSubgraph (e+3) e →
     (∃ B : Finset (Finset (Finset (Fin n))), B.biUnion id = G ∧
-      (B : Set _).Pairwise Disjoint ∧ ∀ t ∈ B, t.card = 4 ∧ t.ContainsSubgraph 7 4) →
+      (B : Set (Finset (Finset (Fin n)))).Pairwise Disjoint ∧ ∀ t ∈ B, t.card = 4 ∧ t.ContainsSubgraph 7 4) →
     (G.card : ℝ) ≤ ε*(n : ℝ)^2
 
 /-- If any e members of A would have a small common cover, then A has fewer than e members. -/
@@ -123,14 +123,16 @@ theorem thin {n e : ℕ} (H : Finset (Finset (Fin n))) (hU : H.IsUniform 3)
       intro x hx y hy hxy
       change x ∈ insert a G at hx
       change y ∈ insert a G at hy
-      rcases mem_insert.mp hx with rfl | hx
-      · rcases mem_insert.mp hy with rfl | hy
-        · exact False.elim (hxy rfl)
-        · exact Nat.le_of_lt_succ (hbad y hy)
-      · rcases mem_insert.mp hy with rfl | hy
-        · rw [inter_comm]
-          exact Nat.le_of_lt_succ (hbad x hx)
-        · exact hlin hx hy hxy
+      rcases mem_insert.mp hx with hxa | hxG
+      · subst x
+        rcases mem_insert.mp hy with hya | hyG
+        · exact False.elim (hxy hya.symm)
+        · exact Nat.le_of_lt_succ (hbad y hyG)
+      · rcases mem_insert.mp hy with hya | hyG
+        · subst y
+          rw [inter_comm]
+          exact Nat.le_of_lt_succ (hbad x hxG)
+        · exact hlin hxG hyG hxy
     have hm := hmax (insert a G) (mem_filter.mpr
       ⟨mem_powerset.mpr (insert_subset ha hGH),hi⟩)
     rw [card_insert_of_notMem h] at hm
@@ -156,7 +158,7 @@ theorem thin {n e : ℕ} (H : Finset (Finset (Fin n))) (hU : H.IsUniform 3)
   exact (card_le_card hcover).trans (by
     simpa only [Nat.mul_comm G.card] using card_biUnion_le_card_mul G B (3*(e-1)) hsize)
 
-lemma restrict_linear {n e : ℕ} (he : 4 ≤ e) (hn : e+3 ≤ n) :
+lemma restrict_linear {n e : ℕ} (hn : e+3 ≤ n) :
     Hypergraph.configurationExtremalNumber n 3 (e+3) e ≤ (3*e)*(Hypergraph.extremalNumber n 3 (fun H => H.IsLinearHypergraph ∧ ¬ H.ContainsSubgraph (e+3) e)) := by
   classical
   unfold Hypergraph.configurationExtremalNumber Hypergraph.extremalNumber
@@ -170,7 +172,7 @@ lemma restrict_linear {n e : ℕ} (he : 4 ≤ e) (hn : e+3 ≤ n) :
     · omega
     · intro a ha
       obtain ⟨ha, hs⟩ := mem_filter.mp ha
-      rw [card_sdiff_of_subset hs, hU a ha, hp] <;> decide
+      rw [card_sdiff_of_subset hs, hU a ha, hp]
   obtain ⟨G,hGH,hlin,hcard'⟩ := thin H hU hdeg
   have hcard := hcard'.trans (Nat.mul_le_mul_right G.card (Nat.mul_le_mul_left 3 (Nat.sub_le e 1)))
   apply hcard.trans (Nat.mul_le_mul_left _ ?_)
@@ -184,11 +186,11 @@ lemma restrict_linear {n e : ℕ} (he : 4 ≤ e) (hn : e+3 ≤ n) :
 The remaining triples contain no further four-edge configuration. -/
 lemma pack_four {n : ℕ} (H : Finset (Finset (Fin n))) :
     ∃ B : Finset (Finset (Finset (Fin n))), B.biUnion id ⊆ H ∧
-      (B : Set _).Pairwise Disjoint ∧ (∀ t ∈ B, t.card = 4 ∧ t.ContainsSubgraph 7 4) ∧
+      (B : Set (Finset (Finset (Fin n)))).Pairwise Disjoint ∧ (∀ t ∈ B, t.card = 4 ∧ t.ContainsSubgraph 7 4) ∧
       ¬ (H \ B.biUnion id).ContainsSubgraph 7 4 := by
   classical
   let C := H.powerset.filter (fun t => t.card = 4 ∧ t.ContainsSubgraph 7 4)
-  let D := C.powerset.filter (fun B => (B : Set _).Pairwise Disjoint)
+  let D := C.powerset.filter (fun B => (B : Set (Finset (Finset (Fin n)))).Pairwise Disjoint)
   have h0 : ∅ ∈ D := mem_filter.mpr ⟨mem_powerset.mpr (empty_subset _),by simp⟩
   obtain ⟨B,hB,hmax⟩ := exists_max_image D Finset.card ⟨_,h0⟩
   obtain ⟨hBC,hdis⟩ := mem_filter.mp hB
@@ -271,7 +273,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1178_erdos_1178_R1.H3 := by
   have hs := (isLittleO_iff.mp (linear_bound base packed e he)) (c := ε / (K : ℝ)) (div_pos hε hK)
   filter_upwards [eventually_ge_atTop (max ((r-2)*e+3) (e+3)), hs] with n hn hm
   have hg := project_triples hr (by omega : 1 ≤ e) ((le_max_left _ _).trans hn)
-  have hl := restrict_linear he ((le_max_right _ _).trans hn)
+  have hl := restrict_linear ((le_max_right _ _).trans hn)
   have hnat : Hypergraph.configurationExtremalNumber n r ((r-2)*e+3) e ≤ K*(Hypergraph.extremalNumber n 3 (fun H => H.IsLinearHypergraph ∧ ¬ H.ContainsSubgraph (e+3) e)) := by
     simpa only [K, Nat.mul_assoc] using hg.trans (Nat.mul_le_mul_left (e-1) hl)
   have hreal : (Hypergraph.configurationExtremalNumber n r ((r-2)*e+3) e : ℝ) ≤
