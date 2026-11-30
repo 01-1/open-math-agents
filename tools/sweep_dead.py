@@ -7,7 +7,7 @@ in its queue. This sweeper closes them ahead of the queue, by the same rules as 
 tools/verdict_one.sh:
   - exactly one changed file, proofs/<id>.lean (added or modified), statements/<id>.lean or reductions/<id>.lean
     (added), and that path is on main;
-  - the pull request is newer than the one that added the file (its "(#N)" on main): an older one lost no race, so it
+  - the pull request is newer than (not the same as) the one that added the file (its "(#N)" on main): an older one lost no race, so it
     was skipped or held by the merger and is left for a person;
   - a proof is added, not modified (a modified proof may repair one broken by a corrected statement), has the same
     polarity as the file on main (OMA.solution or OMA.disproof: a disproof of a proved target may mean the statement
@@ -229,6 +229,10 @@ def judge(pr, files_on_main, base, ref, thorough):
     landed = landed_by(base, ref, path)
     if landed is None:
         return "keep", path, "no pull request number on the commit that added the file"
+    if n == landed:
+        # this pull request's own commit is on main: GitHub has not marked it merged yet (its events lag at times);
+        # closing it now would record a merged proof as closed
+        return "keep", path, "landed by this pull request itself (not yet marked merged)"
     if n < landed:
         return "keep", path, f"filed before #{landed}, which added the file: left for a person"
     if path.startswith("proofs/"):

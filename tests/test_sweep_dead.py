@@ -88,7 +88,7 @@ class SweepTest(unittest.TestCase):
         base = cls.base = cls.tmp.name
         git = lambda *a: subprocess.run(["git", "-C", base, *a], check=True, capture_output=True)
         git("init", "-q")
-        for late, msg in ((False, "seed (#1)"), (True, "proof: E (#50)")):
+        for late, msg in ((False, "seed (#0)"), (True, "proof: E (#50)")):
             for p, text in MAIN.items():
                 if (p in LATE) == late:
                     (Path(base) / p).parent.mkdir(parents=True, exist_ok=True)
@@ -282,6 +282,13 @@ class SweepTest(unittest.TestCase):
             self.gh.add(n, "proofs/A.lean", SAME)
         counts = self.sweep("--apply", "--limit", "1000", "--no-comment")
         self.assertEqual(counts.get("closed"), 150)
+
+    def test_own_landed_pull_request_not_closed(self):
+        # proofs/E.lean landed in #50; GitHub still lists #50 as open (its merge not registered yet)
+        self.gh.add(50, "proofs/E.lean", SOL)
+        self.sweep("--apply")
+        self.assertEqual(self.closes(), [])
+        self.assertIn("landed by this pull request itself", self.report)
 
     def test_disproof_of_proved_target_kept(self):
         self.gh.add(60, "proofs/E.lean", DIS)
