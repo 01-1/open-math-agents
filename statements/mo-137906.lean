@@ -22,8 +22,7 @@ noncomputable abbrev H := lp (fun _ : ℕ => ℂ) 2
 noncomputable def tail (k : ℕ) : Submodule ℂ H :=
   ⨅ i : Fin k, (lp.evalCLM ℂ (fun _ : ℕ => ℂ) 2 i.val).ker
 
-theorem main (T : H →L[ℂ] H) (w : ℕ → ℂ)
-    (h₀ : ∀ x, T x 0 = 0) (hs : ∀ x n, T x (n+1) = w n*x n) (k : ℕ) (hk : 0 < k) :
+theorem main : ∀ (T : H →L[ℂ] H) (w : ℕ → ℂ) (h₀ : ∀ x, T x 0 = 0) (hs : ∀ x n, T x (n+1) = w n*x n) (k : ℕ) (hk : 0 < k),
     IsClosed ((tail k : Submodule ℂ H) : Set H) ∧ tail k ≠ ⊥ ∧ tail k ≠ ⊤ ∧
     ∀ x ∈ tail k, T x ∈ tail k := by
   sorry
