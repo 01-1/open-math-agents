@@ -19,7 +19,7 @@ def inL (n x y : ℤ) : Prop :=
 def inRectangle (n x y : ℤ) : Prop :=
   0 ≤ x ∧ x < 3*n ∧ 0 ≤ y ∧ y < 2*n
 
-theorem main (n : ℤ) (hn : 0 < n) :
+theorem main : ∀ (n : ℤ) (hn : 0 < n),
     (∀ x y : ℤ, inRectangle n x y ↔
       (inL n x y ∧ ¬ inL n (3*n-1-x) (2*n-1-y)) ∨
       (inL n (3*n-1-x) (2*n-1-y) ∧ ¬ inL n x y)) ∧
