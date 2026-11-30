@@ -19,8 +19,7 @@ open Filter
 noncomputable def term (n : ℕ) : ℝ :=
   1 / ((n : ℝ)^3 * (Real.sin n)^2)
 
-theorem main (C s : ℝ) (hC : 0 < C)
-    (h : ∀ n : ℕ, 0 < n → C * (n : ℝ)^s ≤ |Real.sin n|) :
+theorem main : ∀ (C s : ℝ) (hC : 0 < C) (h : ∀ n : ℕ, 0 < n → C * (n : ℝ)^s ≤ |Real.sin n|),
     ((-3 / 2 : ℝ) < s → Tendsto term atTop (nhds 0)) ∧
     ((-1 : ℝ) < s → Summable term) := by
   sorry
