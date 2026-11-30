@@ -1,67 +1,50 @@
 import OMAReductions.R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H3_R1_H3_R4
 
 /-!
-# Finite vanishing order of a modular elliptic L-function at s = 1
+# Finite vanishing order at 1 of the Hecke L-function of a rational elliptic curve
 
-Proves `WeierstrassCurve.Affine.Rat.weakBSD.R1.H3.R1.H3.R4.H1`: if a weight-2 cusp form
-`f` for `Γ₀(N)` has Fourier coefficients matching `E.LFunction`, then `ModularForm.L _ f`
-is entire and not identically zero (its Dirichlet series converges absolutely in a right
-half-plane by Hecke's bound and has first coefficient `E.LFunction 1 = 1 ≠ 0`), so its
-analytic order at `1` is finite.
+Direct proof of `WeierstrassCurve.Affine.Rat.weakBSD.R1.H3.R1.H3.R4.H1`:
+1. `ModularForm.L _ f` is entire (`CuspForm.differentiable_L`).
+2. If its analytic order at `1` were `⊤`, the identity theorem makes it identically `0`, so
+   `LSeries (E.LFunction ·)` is eventually `0` on `ℝ` via `hecke_eq_dirichlet_of_two_lt`.
+3. By `LSeries_eventually_eq_zero_iff'`, either `E.LFunction 1 = 0` (impossible since `E.LFunction`
+   is an Euler product of multiplicative local Euler factors, giving `E.LFunction 1 = 1`) or its
+   abscissa of absolute convergence is `⊤` (contradicting `CuspForm.hasSum_L` at `3`).
 -/
 
-open Filter
+open Filter ArithmeticFunction WeierstrassCurve
 
 theorem OMA.solution : OMA.R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H3_R1_H3_R4.H1 := by
   intro E _ N _ f hc
-  let M : ℂ → ℂ := ModularForm.L (two_pos : (0 : ℤ) < 2) f
-  have hdiff : Differentiable ℂ M := CuspForm.differentiable_L _ f
-  have hne : M ≠ 0 := by
-    intro h0
+  let L := ModularForm.L (two_pos : (0 : ℤ) < 2) f
+  have hdiff : Differentiable ℂ L := CuspForm.differentiable_L _ f
+  match ha : analyticOrderAt L 1 with
+  | (a : ℕ) => exact ⟨a, (analyticOrderAt_eq_nat_iff_iteratedDeriv_eq_zero (hdiff.analyticAt 1)).mp ha⟩
+  | ⊤ =>
+    exfalso
     let c : ℕ → ℂ := fun n ↦ (E.LFunction n : ℂ)
-    have h1 : E.LFunction 1 = 1 := by
-      have hmul : E.LFunction.IsMultiplicative := by
-        unfold WeierstrassCurve.LFunction
-        refine ArithmeticFunction.isMultiplicative_eulerProduct _ fun p ↦ ?_
-        unfold WeierstrassCurve.localEulerFactor
-        by_cases hfin : Finite (IsLocalRing.ResidueField (p.adicCompletionIntegers ℚ))
-        · have : Fintype (IsLocalRing.ResidueField (p.adicCompletionIntegers ℚ)) :=
-            Fintype.ofFinite _
-          refine ArithmeticFunction.isMultiplicative_ofPowerSeries_of_isPrimePow _ ?_ _
-            (by simp [WeierstrassCurve.localPowerSeries])
-          rw [Nat.card_eq_fintype_card]
-          exact FiniteField.isPrimePow_card _
-        · have : Infinite (IsLocalRing.ResidueField (p.adicCompletionIntegers ℚ)) :=
-            not_finite_iff_infinite.mp hfin
-          rw [Nat.card_eq_zero_of_infinite]
-          have hfun : ArithmeticFunction.ofPowerSeries 0
-              ((E.baseChange (p.adicCompletion ℚ)).localPowerSeries
-                (p.adicCompletionIntegers ℚ)) = 1 := by
-            ext n
-            simp [ArithmeticFunction.ofPowerSeries, WeierstrassCurve.localPowerSeries]
-          rw [hfun]
-          exact ArithmeticFunction.isMultiplicative_one
-      exact hmul.map_one
-    have habs : LSeries.abscissaOfAbsConv c < ⊤ := by
-      have hw : ((CongruenceSubgroup.Gamma0 N).map
-          (Matrix.SpecialLinearGroup.mapGL ℝ)).strictWidthInfty = 1 :=
-        CongruenceSubgroup.strictWidthInfty_Gamma0 N
-      have hO := CuspFormClass.qExpansion_isBigO f
-      rw [hw] at hO
-      have hc_eq : LSeries.abscissaOfAbsConv c =
-          LSeries.abscissaOfAbsConv (fun n ↦ (UpperHalfPlane.qExpansion 1 f).coeff n) :=
-        LSeries.abscissaOfAbsConv_congr fun {n} hn ↦ (hc n (Nat.pos_of_ne_zero hn)).symm
-      rw [hc_eq]
-      exact (LSeries.abscissaOfAbsConv_le_of_isBigO_rpow hO).trans_lt
-        (EReal.add_lt_top (EReal.coe_ne_top _) (EReal.coe_ne_top 1))
-    have hev : (fun x : ℝ ↦ LSeries c x) =ᶠ[atTop] 0 := by
+    have h0 : (fun x : ℝ ↦ LSeries c x) =ᶠ[atTop] 0 := by
       filter_upwards [eventually_gt_atTop (2 : ℝ)] with x hx
-      have heq := OMA.R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H3_R1.hecke_eq_dirichlet_of_two_lt
-        (CongruenceSubgroup.strictWidthInfty_Gamma0 N) f c hc (s := (x : ℂ)) (by simpa using hx)
-      exact heq.symm.trans (congrFun h0 (x : ℂ))
-    have hc1 := (LSeries_eventually_eq_zero_iff'.mp hev).resolve_right habs.ne 1 one_ne_zero
-    simp [c, h1] at hc1
-  have htop : analyticOrderAt M 1 ≠ ⊤ :=
-    mt (AnalyticOnNhd.analyticOrderAt_eq_top_iff_eq_zero (1 : ℂ) fun z ↦ hdiff.analyticAt z).mp hne
-  obtain ⟨a, ha⟩ := ENat.ne_top_iff_exists.mp htop
-  exact ⟨a, (analyticOrderAt_eq_nat_iff_iteratedDeriv_eq_zero (hdiff.analyticAt 1)).mp ha.symm⟩
+      rw [← OMA.R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H3_R1.hecke_eq_dirichlet_of_two_lt
+        (CongruenceSubgroup.strictWidthInfty_Gamma0 N) f c hc (by simpa using hx)]
+      exact AnalyticOnNhd.eqOn_zero_of_preconnected_of_eventuallyEq_zero
+        (fun w _ ↦ hdiff.analyticAt w) isPreconnected_univ (Set.mem_univ 1)
+        (analyticOrderAt_eq_top.mp ha) (Set.mem_univ (x : ℂ))
+    rcases LSeries_eventually_eq_zero_iff'.mp h0 with h | h
+    · have h1 : E.LFunction 1 = 1 := (isMultiplicative_eulerProduct _ fun p ↦ by
+        unfold localEulerFactor
+        let R := IsLocalRing.ResidueField (p.adicCompletionIntegers ℚ)
+        by_cases hq : 1 < Nat.card R
+        · have := Nat.finite_of_card_ne_zero (Nat.ne_zero_of_lt hq)
+          have := Fintype.ofFinite R
+          exact isMultiplicative_ofPowerSeries_of_isPrimePow _
+            ((Nat.card_eq_fintype_card (α := R)).symm ▸ FiniteField.isPrimePow_card R) _
+            (by simp [localPowerSeries])
+        · convert isMultiplicative_one
+          ext n; simp [ofPowerSeries, hq, localPowerSeries, R]).map_one
+      simpa [c, h1] using h 1 one_ne_zero
+    · have hsum : LSeriesSummable c 3 := by
+        have hs := (CuspForm.hasSum_L (two_pos : (0 : ℤ) < 2) f (s := 3) (by norm_num)).summable
+        rw [CongruenceSubgroup.strictWidthInfty_Gamma0] at hs
+        exact hs.congr fun n ↦ by cases n <;> simp [LSeries.term, hc, c]
+      exact (h ▸ hsum.abscissaOfAbsConv_le).not_gt (by simp)
