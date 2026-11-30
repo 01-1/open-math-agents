@@ -19,7 +19,7 @@ noncomputable def abundance (p : ℝ) (k : ℕ) : ℝ :=
 noncomputable def bound (p : ℝ) (k n : ℕ) : ℝ :=
   (2*p/(p+1))*(abundance p k*(p/(p+1)))^n
 
-theorem main (p : ℝ) (hp : 0 < p) (k : ℕ) (hk : 1 ≤ k) :
+theorem main : ∀ (p : ℝ) (hp : 0 < p) (k : ℕ) (hk : 1 ≤ k),
     Monotone (bound p k) ∧ bound p k 0 = 2*p/(p+1) := by
   sorry
 
