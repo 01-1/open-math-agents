@@ -156,7 +156,12 @@ theorem main : H1 → H2 → OMA.R_Erdos104_erdos_104_R1_H1_R1.H2 := by
   have hswap : (∑ s ∈ heavy, ((Q.filter (fun z => LocalPair s z)).card : ℝ)) =
       ∑ z ∈ Q, ((heavy.filter (fun s => LocalPair s z)).card : ℝ) := by
     have hnat := count_swap heavy Q (fun s z => LocalPair s z)
-    simpa only [Nat.cast_sum] using congrArg (fun x : ℕ => (x : ℝ)) hnat
+    have hreal := congrArg (fun x : ℕ => (x : ℝ)) hnat
+    simp only [Nat.cast_sum] at hreal
+    convert hreal using 1 <;>
+      apply Finset.sum_congr rfl <;> intro i hi <;>
+      apply congrArg (fun U : Finset _ => (U.card : ℝ)) <;>
+      ext x <;> simp only [Finset.mem_filter]
   have hmass : α * n * (heavy.card : ℝ) ≤ n * ((α * (c / 12)) * n ^ 2) := by
     calc
       _ = ∑ _s ∈ heavy, α * n := by simp only [Finset.sum_const, nsmul_eq_mul]; ring
