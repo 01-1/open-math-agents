@@ -18,9 +18,10 @@ natural density zero.
 The two-zero classification below uses the exponent bound in the
 Ramanujan–Nagell theorem. Barinder S. Banwait formalized this theorem, and
 @DomTheDeveloper identified its exact application in desk note #465465.
-For exactly three zeros, an unconditional certificate covers all roots
-below 2^64. It checks each position of the missing digit by modular
-arithmetic and exact inequalities between consecutive squares.
+For exactly three zeros, unconditional certificates cover every root below
+2^2048. At each square length the smaller missing powers leave at most one
+candidate root, and the larger powers leave at most eight. These candidates
+are checked by exact integer arithmetic.
 
 The parent reduction is due to @BetAdmin237. @SantaDemolisher observed in
 desk note #487623 that fixed offsets from a power of two force zeros in the
@@ -641,6 +642,140 @@ theorem three_zero_below (n : ℕ) (hn : n < 2 ^ 64) :
     · rw [h₂] at h
       contradiction
     · exact candidate_root h
+  · intro hm
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
+    rcases hm with rfl | rfl | rfl <;> decide
+
+theorem six_le_of_shape {n j k : ℕ} (hj : 3 ≤ j) (hk : j+1 < k)
+    (hs : n^2+7+2^j = 2^k) : 6 ≤ k := by
+  by_contra! h
+  have hj3 : j = 3 := by omega
+  have hk5 : k = 5 := by omega
+  rw [hj3, hk5] at hs
+  norm_num at hs
+  by_cases hn : n ≤ 4
+  · have hb : n^2 ≤ 16 := Nat.pow_le_pow_left hn 2
+    omega
+  · have hb : 25 ≤ n^2 := Nat.pow_le_pow_left (show 5 ≤ n by omega) 2
+    omega
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 10000000 in
+/-- A block certificate checks every square length through 4096. Each row supplies
+a modular square root and an integer bracket for its smallest deficit. -/
+theorem three_zero_below_2048 (n : ℕ) (hn : n < 2^2048) :
+    OeisA214560.a n = 3 ↔ n ∈ ([7,21,45] : List ℕ) := by
+  -- A genuine third missing bit leaves one power of two in the indicated range.
+  let admissible (k r : ℕ) : Prop :=
+    let d := 2 ^ k - 7 - r ^ 2
+    d < 8 ∨ 2 ^ (k-1) ≤ d ∨ d &&& (d-1) ≠ 0 ∨ r ∈ ([7,21,45] : List ℕ)
+  let row (k h a w : ℕ) : Prop :=
+    let D := 2^h
+    let T := 2^k
+    2 * D^2 ≤ T ∧ T ≤ (4*D)^2 ∧ h+1 ≤ k ∧ a%2 = 1 ∧ a < D ∧
+    (a^2+7) % (2*D) = 0 ∧ w^2 ≤ T-15 ∧ T-15 < (w+1)^2 ∧ admissible k w ∧
+    ∀ t : Fin 4, admissible k (a+t.val*D) ∧ admissible k ((D-a)%D+t.val*D)
+  let instAd (k r : ℕ) : Decidable (admissible k r) := by dsimp only [admissible]; infer_instance
+  let instRow (k h a w : ℕ) : Decidable (row k h a w) := by dsimp only [row]; infer_instance
+  -- Integer Newton iteration supplies a modular root of -7 and a square-root bracket.
+  -- Each row checks the resulting congruence and inequalities directly.
+  let witness (k : ℕ) : ℕ × ℕ × ℕ :=
+    let h := k/2 - 1
+    let D := 2^h
+    let T := 2^k - 15
+    let inverse := (fun z : ℕ => (z * (3 + 7*z^2) / 2) % (2*D))^[12] 1
+    let root := (7*inverse) % D
+    let w := (fun z : ℕ => min z ((z + T/z)/2))^[15] (2^(k/2+1))
+    (h, root, w)
+  let verified (k : ℕ) : Bool :=
+    if k < 6 then true else
+      let (h,a,w) := witness k
+      decide (row k h a w)
+  have eligible_root {n k j : ℕ} (hj : 3 ≤ j) (hjk : j+1 < k)
+      (hs : n^2+7+2^j = 2^k) (hc : admissible k n) :
+      n ∈ ([7,21,45] : List ℕ) := by
+    have hh : (2:ℕ)^k-7-n^2 = 2^j := by
+      rw [← hs, show n^2+7+2^j = 2^j+n^2+7 by omega, Nat.add_sub_cancel, Nat.add_sub_cancel]
+    have hlo : 8 ≤ (2:ℕ)^j := Nat.pow_le_pow_right (by decide : 0 < 2) hj
+    have hhi : (2:ℕ)^j < 2^(k-1) := Nat.pow_lt_pow_right (by decide) (by omega)
+    unfold admissible at hc
+    dsimp only at hc
+    rw [hh, Nat.and_two_pow_sub_one_eq_mod, Nat.mod_self] at hc
+    rcases hc with h | h | h | h
+    · omega
+    · omega
+    · contradiction
+    · exact h
+  have row_complete {n k j h a w : ℕ} (hn : Odd n) (hj : 3 ≤ j)
+      (hjk : j+1 < k) (hs : n^2+7+2^j = 2^k) (check : row k h a w) :
+      n ∈ ([7,21,45] : List ℕ) := by
+    obtain ⟨hdlo, hdhi, hh, ha, had, hr, hw₁, hw₂, hw, ht⟩ := check
+    have hf : 4 * 2^j ≤ (2 : ℕ)^k := by
+      have hpow := Nat.pow_le_pow_right (by decide : 0 < 2) (show j+2 ≤ k by omega)
+      simpa only [pow_add, show (2:ℕ)^2 = 4 by decide, Nat.mul_comm 4] using hpow
+    have hlo : 8 ≤ (2:ℕ)^j := Nat.pow_le_pow_right (by decide : 0 < 2) hj
+    have hns : (2^h)^2 ≤ n^2 := by omega
+    have hns' : 2^h ≤ n := by
+      by_contra! hl
+      exact (not_lt_of_ge hns) (Nat.pow_lt_pow_left hl (by decide))
+    have hbound : n < 4*2^h := by
+      by_contra! hl
+      have he := Nat.pow_le_pow_left hl 2
+      omega
+    apply eligible_root hj hjk hs
+    by_cases hm : j ≤ h+1
+    · have he := small_missing_candidate hj hm
+        (show 2^(h+1) ≤ 2*n by rw [pow_succ']; omega) hs
+      have he' := Nat.eq_sqrt'.2 ⟨hw₁,hw₂⟩
+      rwa [he, ← he']
+    · have hroot : 2^(h+1) ∣ a^2+7 := by
+        rw [pow_succ', Nat.dvd_iff_mod_eq_zero]
+        exact hr
+      obtain ⟨t, hT, he | he⟩ := large_missing_candidates hn
+        (Nat.odd_iff.mpr ha) had hbound (by omega) hh hroot hs
+      · exact he ▸ (ht ⟨t,hT⟩).1
+      · exact he ▸ (ht ⟨t,hT⟩).2
+  have verified_root {n k j : ℕ} (hn : Odd n) (hj : 3 ≤ j) (hjk : j+1 < k)
+      (hk : 6 ≤ k) (hs : n^2+7+2^j = 2^k) (hv : verified k = true) :
+      n ∈ ([7,21,45] : List ℕ) := by
+    unfold verified at hv
+    rw [if_neg (by omega)] at hv
+    generalize wh : witness k = v at hv
+    rcases v with ⟨h,a,w⟩
+    exact row_complete hn hj hjk hs (of_decide_eq_true hv : row k h a w)
+  -- The 128 consecutive blocks cover square lengths 1 through 4096.
+  have checked_blocks (b : Fin 128) :
+      (List.range' (32*b.val+1) 32).all verified = true := by
+    dsimp only [verified, witness, instRow, instAd, row, admissible]
+    fin_cases b <;> decide +kernel
+  constructor
+  · intro hz
+    obtain ⟨e, he, hs⟩ := three_zero_shape hz
+    let k := (Nat.digits 2 (n^2/8)).length + 3
+    let j := e + 3
+    have hj : 3 ≤ j := by dsimp [j]; omega
+    have hjk : j+1 < k := by dsimp [j,k]; omega
+    have hs' : n^2+7+2^j = 2^k := hs
+    have hdiv : n^2/8 < 2^4093 := by
+      apply (Nat.div_lt_iff_lt_mul (by decide : 0 < 8)).2
+      have heq : ((2:ℕ)^2048)^2 = 2^4093 * 8 := by
+        rw [← pow_mul, show 2048*2 = 4093+3 by decide, pow_add, show (2:ℕ)^3=8 by decide]
+      exact (Nat.pow_lt_pow_left hn (by decide : (2:ℕ) ≠ 0)).trans_eq heq
+    have hlen := (Nat.digits_length_le_iff (by decide : 1 < 2) (n^2/8)).2 hdiv
+    have hk : k ≤ 4096 := by dsimp [k]; omega
+    clear hn hdiv
+    have hk6 : 6 ≤ k := six_le_of_shape hj hjk hs'
+    have hodd : Odd n := by
+      rw [Nat.odd_iff]
+      by_contra h
+      have heven : n^2 % 2 = 0 := by rw [Nat.pow_mod, show n%2 = 0 by omega]
+      have hJ : 2 ∣ 2^j := dvd_pow_self _ (by omega)
+      have hK : 2 ∣ 2^k := dvd_pow_self _ (by omega)
+      omega
+    have hb : (k-1)/32 < 128 := by omega
+    have hm : k ∈ List.range' (32*((k-1)/32)+1) 32 := List.mem_range'_1.mpr (by omega)
+    have hv := List.all_eq_true.mp (checked_blocks ⟨(k-1)/32,hb⟩) k hm
+    exact verified_root hodd hj hjk hk6 hs' hv
   · intro hm
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
     rcases hm with rfl | rfl | rfl <;> decide
