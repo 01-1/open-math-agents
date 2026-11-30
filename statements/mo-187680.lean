@@ -14,7 +14,7 @@ coordinates of the template vector determine its two parameters.
 
 namespace OMA.S_mo_187680
 
-theorem main {K : Type*} [Field K] (a b : K) (hab : a ≠ b) :
+theorem main : ∀ {K : Type*} [Field K] (a b : K) (hab : a ≠ b),
     (!![1,a;1,b] : Matrix (Fin 2) (Fin 2) K).det ≠ 0 ∧
     Function.Injective (fun p : K × K => (p.1+a*p.2,p.1+b*p.2)) := by
   sorry
