@@ -389,7 +389,8 @@ scan_window() {
   if [[ "$first" == *$'\n'* ]]; then printf '%s\n' "${first#*$'\n'}"; fi
   if (( count > 100 )); then
     [[ ! -e "$ROOT/budget_low" ]] || return 1
-    gh api --paginate "$url&page=2" --jq "$rows" || return 1
+    first=$(gh api --paginate "$url&page=2" --jq "$rows") || return 1   # no error body on the spool
+    if [[ -n $first ]]; then printf '%s\n' "$first"; fi
   fi
   if (( count > 1000 )); then
     echo "merger: more than 1,000 completed checks created in second $lo; batch recovery also needed" >&2
@@ -707,8 +708,25 @@ poll_finished_runs() {
     if [[ -n ${listed[$id]:-} ]]; then
       printf '%s\n' "${listed[$id]}"
     else
-      gh api "repos/$REPO/actions/runs/$id" --jq "select(.status == \"completed\" and .conclusion != \"cancelled\") | $JQ_RUN" 2>/dev/null \
-        || echo "$id" >> watch.txt
+      # A failed read prints GitHub's error body on stdout (--jq does not apply to it): only a good answer is passed on.
+      if row=$(gh api "repos/$REPO/actions/runs/$id" --jq "select(.status == \"completed\" and .conclusion != \"cancelled\") | $JQ_RUN" 2>/dev/null); then
+        [[ -z $row ]] || printf '%s\n' "$row"
+      else
+        echo "$id" >> watch.txt
+      fi
+    fi
+  done
+}
+# The watched runs (watch.txt): only a check-proof run id names a run. A batch row id (b<n>-<head>, put there when a
+# rejection comment was refused) answers 404, and the error body, printed on stdout without a newline, was glued to the
+# next spooled row: on 30 Nov three such bodies took the row of run 46441276222 (#157494) with them.
+poll_watched_runs() {
+  local WID WROW
+  for WID in $(sort -u watch.cur); do
+    [[ $WID =~ ^[1-9][0-9]*$ ]] || continue
+    if WROW=$(gh api "repos/$REPO/actions/runs/$WID" --jq "select(.status == \"completed\" and .conclusion != \"cancelled\") | $JQ_RUN" 2>/dev/null) &&
+        [[ -n $WROW ]]; then
+      printf '%s\n' "$WROW"
     fi
   done
 }
@@ -721,9 +739,7 @@ fast_poll() {
       poll_finished_runs
       mv inprog.tsv prev_inprog.tsv
       mv watch.txt watch.cur 2>/dev/null || : > watch.cur; touch watch.txt
-      for WID in $(sort -u watch.cur); do
-        gh api "repos/$REPO/actions/runs/$WID" --jq "select(.status == \"completed\" and .conclusion != \"cancelled\") | $JQ_RUN" 2>/dev/null || true
-      done
+      poll_watched_runs
     } | spool
     local L=$(( 15 - $(date -u +%s) + T )); [ "$L" -gt 0 ] && sleep "$L"
   done
@@ -893,7 +909,7 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
   # what the pollers found joins the queue, oldest pull request first (every 5 s at most: the sort reads the whole queue)
   if [ $(( NOW - LAST_MERGE )) -ge 5 ] && ls "$SPOOL"/c.* >/dev/null 2>&1; then
     LAST_MERGE=$NOW; ls "$SPOOL"/c.* > spool.list || continue
-    { printf '%s\n' "${QL[@]:$QI}" && xargs -r cat < spool.list; } | awk -F'\t' 'NF >= 6 && !seen[$1]++' > all.tsv || continue
+    queue_input spool.list | awk -F'\t' 'NF >= 6 && !seen[$1]++' > all.tsv || continue
     # A paginated list of open PRs can omit an open head while other PRs
     # merge between pages. The verdict worker reads its PR directly.
     DROPPED=0
