@@ -9,7 +9,10 @@ Here 59548897 divides 21031^16+1 and its successor is divisible by 389.
 Also 7681 divides 21031^256+1 and its successor is divisible by 23.
 Together with the intervening valuations this gives divisibility by 512.
 At 23011 a Lucas certificate proves that (23011^16+1)/2 is prime.
-Its successor supplies the forbidden prime 157, giving divisibility by 32.
+Its successor supplies the forbidden prime 157. The prime witnesses
+1810997109776899100494657 and 2356097281 at powers 32 and 64
+have successors divisible by the forbidden prime 11. At power 128
+the prime 257 from PR 112735 completes divisibility by 256.
 The two residual bounds separate these strengthened cases from the other
 three candidates inherited from the preceding reduction.
 -/
@@ -143,6 +146,78 @@ private theorem prime_3089853460689664037700454460711396012913475423080302283453
     reduce_mod_char
     decide
 
+private theorem prime_20074268814119147 : Nat.Prime 20074268814119147 := by
+  refine lucas_primality 20074268814119147 (2 : ZMod 20074268814119147) (by reduce_mod_char) (fun q hq hd => ?_)
+  have fac : 20074268814119147 - 1 = [2^1, 11^1, 89^1, 1049^1, 54503^1, 179321^1].prod := by norm_num
+  rw [fac] at hd
+  obtain ⟨z,hz,hqz⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
+  rcases hz with rfl | rfl | rfl | rfl | rfl | rfl
+  · rw [(Nat.prime_dvd_prime_iff_eq hq (by norm_num1)).mp (hq.dvd_of_dvd_pow hqz)]
+    reduce_mod_char
+    decide
+  · rw [(Nat.prime_dvd_prime_iff_eq hq (by norm_num1)).mp (hq.dvd_of_dvd_pow hqz)]
+    reduce_mod_char
+    decide
+  · rw [(Nat.prime_dvd_prime_iff_eq hq (by norm_num1)).mp (hq.dvd_of_dvd_pow hqz)]
+    reduce_mod_char
+    decide
+  · rw [(Nat.prime_dvd_prime_iff_eq hq (by norm_num1)).mp (hq.dvd_of_dvd_pow hqz)]
+    reduce_mod_char
+    decide
+  · rw [(Nat.prime_dvd_prime_iff_eq hq (by norm_num1)).mp (hq.dvd_of_dvd_pow hqz)]
+    reduce_mod_char
+    decide
+  · rw [(Nat.prime_dvd_prime_iff_eq hq (by norm_num1)).mp (hq.dvd_of_dvd_pow hqz)]
+    reduce_mod_char
+    decide
+
+private theorem prime_1810997109776899100494657 : Nat.Prime 1810997109776899100494657 := by
+  refine lucas_primality 1810997109776899100494657 (5 : ZMod 1810997109776899100494657) (by reduce_mod_char) (fun q hq hd => ?_)
+  have fac : 1810997109776899100494657 - 1 = [2^6, 3^2, 156623^1, 20074268814119147^1].prod := by norm_num
+  rw [fac] at hd
+  obtain ⟨z,hz,hqz⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
+  rcases hz with rfl | rfl | rfl | rfl
+  · rw [(Nat.prime_dvd_prime_iff_eq hq (by norm_num1)).mp (hq.dvd_of_dvd_pow hqz)]
+    reduce_mod_char
+    decide
+  · rw [(Nat.prime_dvd_prime_iff_eq hq (by norm_num1)).mp (hq.dvd_of_dvd_pow hqz)]
+    reduce_mod_char
+    decide
+  · rw [(Nat.prime_dvd_prime_iff_eq hq (by norm_num1)).mp (hq.dvd_of_dvd_pow hqz)]
+    reduce_mod_char
+    decide
+  · rw [(Nat.prime_dvd_prime_iff_eq hq prime_20074268814119147).mp (hq.dvd_of_dvd_pow hqz)]
+    reduce_mod_char
+    decide
+
+private theorem prime_2356097281 : Nat.Prime 2356097281 := by
+  refine lucas_primality 2356097281 (7 : ZMod 2356097281) (by reduce_mod_char) (fun q hq hd => ?_)
+  have fac : 2356097281 - 1 = [2^8, 3^1, 5^1, 19^1, 43^1, 751^1].prod := by norm_num
+  rw [fac] at hd
+  obtain ⟨z,hz,hqz⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
+  rcases hz with rfl | rfl | rfl | rfl | rfl | rfl
+  · rw [(Nat.prime_dvd_prime_iff_eq hq (by norm_num1)).mp (hq.dvd_of_dvd_pow hqz)]
+    reduce_mod_char
+    decide
+  · rw [(Nat.prime_dvd_prime_iff_eq hq (by norm_num1)).mp (hq.dvd_of_dvd_pow hqz)]
+    reduce_mod_char
+    decide
+  · rw [(Nat.prime_dvd_prime_iff_eq hq (by norm_num1)).mp (hq.dvd_of_dvd_pow hqz)]
+    reduce_mod_char
+    decide
+  · rw [(Nat.prime_dvd_prime_iff_eq hq (by norm_num1)).mp (hq.dvd_of_dvd_pow hqz)]
+    reduce_mod_char
+    decide
+  · rw [(Nat.prime_dvd_prime_iff_eq hq (by norm_num1)).mp (hq.dvd_of_dvd_pow hqz)]
+    reduce_mod_char
+    decide
+  · rw [(Nat.prime_dvd_prime_iff_eq hq (by norm_num1)).mp (hq.dvd_of_dvd_pow hqz)]
+    reduce_mod_char
+    decide
+
 private theorem force_prime {n p q : ℕ} (hu : Erdos1052.IsUnitaryPerfect n)
     (hp : p ∈ n.primeFactors) (hq : q.Prime) (h2 : ¬ q ∣ 2)
     (hd : q ∣ p ^ n.factorization p + 1) : q ∣ n := by
@@ -176,8 +251,8 @@ theorem forced_power {n w : ℕ} (hu : Erdos1052.IsUnitaryPerfect n)
       p ∈ ({2,3,5,7,19,31,223,607} : Finset ℕ))
     (hmod : ∀ p : ℕ, p.Prime → p ≠ 2 → p ≠ 5 → p % 3 = 2 → p ∣ n →
       p ∈ ({3967,65537,w} : Finset ℕ)) :
-    (if w = 21031 then 512 else if w = 20809 then 64
-     else if w = 22531 ∨ w = 23011 then 32 else 16) ∣
+    (if w = 21031 then 512 else if w = 23011 then 256
+     else if w = 20809 then 64 else if w = 22531 then 32 else 16) ∣
       n.factorization w := by
   have hn := (OMA.R_Erdos1052_erdos_1052_R1.sum_udiv_of_isUnitaryPerfect hu).1
   have wf := (hS w).mp (by simp)
@@ -280,7 +355,16 @@ theorem forced_power {n w : ℕ} (hu : Erdos1052.IsUnitaryPerfect n)
     have h32 : 32 ∣ n.factorization 23011 :=
       lift_power (d:=16) hu wmem (q:=3089853460689664037700454460711396012913475423080302283453666751570081) prime_3089853460689664037700454460711396012913475423080302283453666751570081 (by decide) (by decide)
         (backward 3089853460689664037700454460711396012913475423080302283453666751570081 157 prime_3089853460689664037700454460711396012913475423080302283453666751570081 (by decide) (by decide) (by norm_num1) (by decide) (by decide) (small 157 (by norm_num1) (by decide) (by decide))) h16
-    exact h32
+    have h64 : 64 ∣ n.factorization 23011 :=
+      lift_power (d:=32) hu wmem (q:=1810997109776899100494657) prime_1810997109776899100494657 (by decide) (by decide)
+        (backward 1810997109776899100494657 11 prime_1810997109776899100494657 (by decide) (by decide) (by norm_num1) (by decide) (by decide) (small 11 (by norm_num1) (by decide) (by decide))) h32
+    have h128 : 128 ∣ n.factorization 23011 :=
+      lift_power (d:=64) hu wmem (q:=2356097281) prime_2356097281 (by decide) (by decide)
+        (backward 2356097281 11 prime_2356097281 (by decide) (by decide) (by norm_num1) (by decide) (by decide) (small 11 (by norm_num1) (by decide) (by decide))) h64
+    have h256 : 256 ∣ n.factorization 23011 :=
+      lift_power (d:=128) hu wmem (q:=257) (by norm_num1) (by decide) (by decide)
+        (small 257 (by norm_num1) (by decide) (by decide)) h128
+    exact h256
   · have h2 : 2 ∣ n.factorization 24391 :=
       lift_power (d:=1) hu wmem (q:=3049) (by norm_num1) (by decide) (by decide)
         (backward 3049 61 (by norm_num1) (by decide) (by decide) (by norm_num1) (by decide) (by decide) (small 61 (by norm_num1) (by decide) (by decide))) (one_dvd _)
@@ -317,7 +401,7 @@ def H1 : Prop :=
     n.factorization 7933 = 1 → n.factorization 8191 = 1 → n.factorization 16381 = 1 →
     n.factorization 19423 = 1 → n.factorization 63463 = 1 →
     (∃ w ∈ S, S = {3967, 65537, w} ∧ ((w = 21031 ∧ 512 ∣ n.factorization w) ∨
-      (w = 23011 ∧ 32 ∣ n.factorization w))) →
+      (w = 23011 ∧ 256 ∣ n.factorization w))) →
     padicValNat 2 n ≤ A
 
 def H2 : Prop :=
