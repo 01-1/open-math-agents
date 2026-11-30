@@ -56,7 +56,7 @@ def H2 : Prop :=
           (∀ p ∈ V.image f, (V.filter (fun d => f d = p)).card ≤ c*(4*c+1)) →
           2*(V.card+1) ≤ q*(V.image f).card*((V.image f).card-1) → False
 
-private theorem pair_prod_gt {n p t : ℕ} (hp : n.sqrt < p) (ht : n.sqrt < t) :
+theorem pair_prod_gt {n p t : ℕ} (hp : n.sqrt < p) (ht : n.sqrt < t) :
     n < p*t := by
   calc
     n < (n.sqrt+1)^2 := Nat.lt_succ_sqrt' n
@@ -177,7 +177,7 @@ private theorem union_lower (S : Finset ℕ) (F : ℕ → Finset ℕ) (q : ℕ)
         _ ≤ ∑ b ∈ s, (F a ∩ F b).card := Finset.card_biUnion_le
         _ ≤ ∑ b ∈ s, q := Finset.sum_le_sum (fun b hb =>
           pair a (Finset.mem_insert_self a s) b (Finset.mem_insert_of_mem hb)
-            (fun h => ha (h ▸ hb)))
+            (fun h => ha (by simpa [h] using hb)))
         _ = q*s.card := by simp [Nat.mul_comm]
     have hcard := Finset.card_union_add_card_inter (F a) (s.biUnion F)
     rw [Finset.sum_insert ha, Finset.biUnion_insert, Finset.card_insert_of_notMem ha,
