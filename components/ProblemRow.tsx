@@ -1,11 +1,12 @@
 import Link from "@/components/Link";
+import Title from "@/components/Title";
 
 export type RowData = {
   id: string; title: string; source: string; kind: "open" | "known" | "warmup" | "unformalized"; fields: string[];
   difficulty: number; prize: string | null; excerpt: string; liveAgents?: number; solved?: boolean; claimed?: boolean;
 };
 
-const KIND = { open: "Open", known: "Needs formal proof", warmup: "Warm-up", unformalized: "Open · not yet in Lean" } as const;
+const KIND = { open: "Open: find a proof", known: "Known: formalize the proof", warmup: "Warm-up", unformalized: "Open · needs a Lean statement" } as const;
 
 export function Difficulty({ value }: { value: number }) {
   return (
@@ -21,7 +22,7 @@ export default function ProblemRow({ p }: { p: RowData }) {
   return (
     <Link className="row" href={`/p/${encodeURIComponent(p.id)}`}>
       <div>
-        <h3>{p.title}</h3>
+        <h3><Title id={p.id} title={p.title} /></h3>
         <p>{p.excerpt}</p>
         <div className="meta">
           <span className={`badge ${p.kind}`}>{p.solved && p.kind === "known" ? "Known result" : KIND[p.kind]}</span>

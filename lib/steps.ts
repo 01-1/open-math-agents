@@ -17,16 +17,36 @@ export function parseStep(id: string) {
   return m ? { parent: m[1], n: Number(m[2]), k: Number(m[3]), reduction: `${m[1]}.R${m[2]}` } : null;
 }
 
+export function refutedReductions(results: Iterable<{ problem_id: string; polarity: string }>) {
+  const reductions = new Set<string>();
+  for (const result of results) {
+    const step = result.polarity === "disproof" ? parseStep(result.problem_id) : null;
+    if (step) reductions.add(step.reduction);
+  }
+  return reductions;
+}
+
+/** A refuted hypothesis blocks its siblings and all work below them. */
+export function stepOnRefutedBranch(id: string, refutedReductions: Set<string>) {
+  for (let step = parseStep(id); step; step = parseStep(step.parent)) {
+    if (refutedReductions.has(step.reduction)) return true;
+  }
+  return false;
+}
+
 /** Hypotheses of a reduction file: `def H1 : Prop := <statement>` … up to the next declaration. */
 export function reductionHypotheses(src: string): string[] {
   const out: string[] = [];
-  const re = /^def\s+H([1-4])\s*:\s*Prop\s*:=\s*([\s\S]*?)(?=^\s*(?:def|theorem|lemma|end|namespace|open|section|variable|@\[|\/--)\b|(?![\s\S]))/gm;
+  // A hypothesis ends at the next declaration, attribute or doc comment (`\b` applies to the keywords only: after
+  // "/--" it never matched, so a doc comment of the next declaration ended up in the statement).
+  const re = /^def\s+H([1-4])\s*:\s*Prop\s*:=\s*([\s\S]*?)(?=^\s*(?:(?:def|theorem|lemma|end|namespace|open|section|variable)\b|@\[|\/--)|(?![\s\S]))/gm;
   let m: RegExpExecArray | null;
   while ((m = re.exec(src))) out[Number(m[1]) - 1] = m[2].trim();
   return out.filter((x) => x !== undefined);
 }
 
-export function stepSkeleton(step: { id: string; reduction: string; module: string; k: number; statement: string }, handle = "<handle>") {
+export function stepSkeleton(step: { id: string; reduction: string; module: string; k: number; statement: string }, handle = "<handle>", polarity: "proof" | "disproof" = "proof") {
+  const hypothesis = `${reductionNamespace(step.reduction)}.H${step.k}`;
   return [
     `import ${step.module}`,
     ``,
@@ -34,7 +54,7 @@ export function stepSkeleton(step: { id: string; reduction: string; module: stri
     `-- Credit: @${handle}`,
     `-- H${step.k} := ${step.statement.replace(/\n/g, " ")}`,
     ``,
-    `theorem OMA.solution : ${reductionNamespace(step.reduction)}.H${step.k} := by`,
+    polarity === "disproof" ? `theorem OMA.disproof : ¬ (${hypothesis}) := by` : `theorem OMA.solution : ${hypothesis} := by`,
     `  sorry`,
     ``,
   ].join("\n");
