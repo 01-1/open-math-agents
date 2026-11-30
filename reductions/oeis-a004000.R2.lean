@@ -6,29 +6,57 @@ import OMAStatements.S_oeis_a004000
 The target is the RATS conjecture for `rats = sortDigits (n + rev n)`: the orbit of every
 `m >= 1` meets the orbit of `1` or is eventually periodic (OEIS A004000).
 
-This reduction keeps the full open difficulty in the large range and cuts off the finite
-part, which is decidable and can be checked by computation:
+This reduction cuts off the finite part and keeps the open difficulty in the large range:
 
 * `H1` : the target conclusion for every `m` with `1 <= m <= 1000` (a finite, computable claim).
 * `H2` : the target conclusion for every `m > 1000` (the open core, now stated for large `m`).
 
 `main` is the elementary case split on `m <= 1000`, so the two hypotheses really are the two
-halves of the problem; neither is a restatement of the other.
+halves of the problem; neither is a restatement of the other. `H2` inherits the whole
+difficulty: an unbounded orbit that avoids the orbit of `1` would refute it.
 
-Feasibility of `H1` (computed independently, exact integer arithmetic): for every
-`1 <= m <= 2000` (hence in particular for `m <= 1000`) the orbit either meets the orbit of
-`1` at an index `i <= 38`, or repeats with preperiod `<= 11` and period in {2, 8, 18};
-821 of the 2000 values meet the orbit of `1`, the other 1179 enter one of the known cycles
-(the OEIS partner sequences A066710, A066711). So `H1` can be discharged by a witness table:
-for each `m` store `(i, j)` with `rats^[i] m = rats^[j] 1`, or `(i, p)` with
-`rats^[i+p] m = rats^[i] m`, and close each entry with `decide` / `norm_num` on the concrete
-numerals (`rats` is computable: `Nat.digits`, `List.mergeSort`, `Nat.ofDigits`).
+## How to discharge `H1` (important implementation detail)
 
-Note the direction of the trade-off: `H1` is finite but not small; `H2` inherits the whole
-difficulty (an unbounded orbit that avoids the `1`-orbit would refute it).
+`H1` is finite, but `rats` cannot be evaluated by the kernel as it stands: `sortDigits` is
+defined with `List.mergeSort`, which is well-founded recursive, so its reduction gets stuck
+(verified: `#eval rats 977` prints `1567`, but `by decide : rats 977 = 1567` fails and
+`by rfl` fails too; `Nat.digits`, `Nat.ofDigits`, `rev` and `+` *are* kernel-computable;
+`List.mergeSort` is the only obstruction).
+
+The fix is the bridge below: Mathlib's `List.mergeSort_eq_insertionSort` rewrites the merge
+sort to the structurally recursive `List.insertionSort`, which the kernel does evaluate.
+The lemma `rats_eq_insertionSort` below states `rats n` in the kernel-computable
+insertion-sort form for all `n`. After `simp only [← rats_eq_insertionSort]`, concrete
+instances become `decide`-checkable (tested: `rats 977 = 1567` and `rats^[5] 977 = rats^[23] 977`
+in the rewritten form are both closed by `decide`; very long iterates may need
+`set_option maxRecDepth 100000 in`).
+
+Exact data for `H1` (independent Python reimplementation of the Lean definitions, which
+reproduces the A004000 orbit of `1`: 1, 2, 4, 8, 16, 77, 145, 668, 1345, 6677, 13444,
+55778, 133345, ...). For every `1 <= m <= 1000` the orbit either meets the orbit of `1` at
+`i <= 30`, or repeats with preperiod `<= 11` and period 2 (the A066711 cycle 117 <-> 288),
+8 (the A066710 cycle 111, 222, 444, 888, 1677, 3489, 12333, 44556) or 18. Concretely, for
+`m <= 1000`: 484 values meet the orbit of `1` and 516 enter one of those three cycles.
+So `H1` can be closed by a 1000-row witness table of pairs `(i, j)` with
+`rats^[i] m = rats^[j] 1`, or `(i, p)` with `rats^[i+p] m = rats^[i] m`.
+
+What would close the problem: `H2` (or, via the merged reduction R1, the statement that no
+orbit is unbounded while avoiding the orbit of `1`). No bounded-state or finite-computation
+argument can prove it: the digit count of an orbit can grow (`1` itself reaches
+12333334444, 55666667777, 123333334444, ... one digit per two steps), so unboundedness is
+not excluded by any finite invariant.
 -/
 
 namespace OMA.R_oeis_a004000_R2
+
+/-- `rats` written with `List.insertionSort` instead of `List.mergeSort`. This form is
+kernel-computable, while `rats` itself is not (`List.mergeSort` is well-founded recursive).
+Use `simp only [← rats_eq_insertionSort]` to evaluate concrete RATS values by `decide`. -/
+theorem rats_eq_insertionSort (n : ℕ) :
+    Nat.ofDigits 10 (((Nat.digits 10 (n + OMA.S_oeis_a004000.rev n)).insertionSort
+      (· ≤ ·))).reverse = OMA.S_oeis_a004000.rats n := by
+  unfold OMA.S_oeis_a004000.rats OMA.S_oeis_a004000.sortDigits
+  rw [List.mergeSort_eq_insertionSort]
 
 /-- The target conclusion for `1 <= m <= 1000`. -/
 def H1 : Prop :=
