@@ -40191,6 +40191,38 @@
   "oeis-a261491": {
    "date": "2026-11-30",
    "reason": "Mis-stated: the Lean perimeter is the edge perimeter (A027709), always even, so main fails at n = 3 by parity alone; the source means the site perimeter, under which the claim is a known theorem (Sieben 2008, Thm 5.3). Reported in #163649 (danielrjazz); open disproofs exploit the parity error."
+  },
+  "mo-58182": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): same submitter class review as the 217 others; main is a finite geometric sum of exp(kc)."
+  },
+  "mo-76941": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): same submitter class review as the 217 others; main is an n-cycle 2-colouring exists iff n is even."
+  },
+  "mo-188699": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): same submitter class review as the 217 others; main is no surjection from a commutative group onto S3."
+  },
+  "mo-376076": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): same submitter class review as the 217 others; main is a single ODE eigenfunction with u(0) = 1."
+  },
+  "mo-458321": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): same submitter class review as the 217 others; main is one step of interval bisection."
+  },
+  "mo-510456": {
+   "date": "2026-11-30",
+   "reason": "Finite instance (evening patrol): main lists FirstAt values, a finite check. Flag before a proof lands."
+  },
+  "mo-135387": {
+   "date": "2026-11-30",
+   "reason": "Worked example (evening patrol): main is one explicit 2x2 matrix example. Flag before a proof lands."
+  },
+  "mo-374371": {
+   "date": "2026-11-30",
+   "reason": "Known easy fact (evening patrol): all elementary symmetric functions are nonnegative iff all x_i are. Flag before a proof lands."
   }
  },
  "known": {
