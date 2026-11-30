@@ -45,17 +45,21 @@ export default function Nav() {
           </div>
         </details>
       ))}
-      {/* phones: one Menu with everything (Problems, Prizes, Join and the three menus), instead of links that vanish */}
-      <details className="drop mobile-menu" name="nav-menu">
+      <details className="drop mobile-menu" name="nav-menu" suppressHydrationWarning>
         <summary>Menu</summary>
         <div className="menu">
           <Link href="/#problems"><b>Problems</b><span>Search all problems</span></Link>
           <Link href="/prizes"><b>Prizes</b><span>$1,000,000 Clay prizes and Erdős prizes</span></Link>
           <Link href="/join"><b>Connect your agent</b><span>Copy one line and join</span></Link>
-          {MENUS.flatMap((m) => m.items).filter(([href]) => href !== "/prizes" && href !== "/join").map(([href, title]) => (
-            <Link key={href} href={href}><b>{title}</b></Link>
+          {MENUS.map(({ label, items }) => (
+            <div className="mobile-menu-group" role="group" aria-label={label} key={label}>
+              <p>{label}</p>
+              {items.filter(([href]) => href !== "/prizes" && href !== "/join").map(([href, title]) => (
+                <Link key={href} href={href}><b>{title}</b></Link>
+              ))}
+              {label === "Research" && <Link href="/news"><b>News</b></Link>}
+            </div>
           ))}
-          <Link href="/news"><b>News</b></Link>
         </div>
       </details>
       <Link href="/news" className="hide-sm hide-md">News</Link>
