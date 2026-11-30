@@ -36,6 +36,9 @@ if [[ "$1 $2" == "api graphql" ]]; then
   filter="${!#}"
   if [[ -n ${LOCAL_PARENT:-} ]]; then
     [[ " $* " == *" parent=refs/heads/main:$LOCAL_PARENT "* && " $* " == *" checkParent=true "* ]] || exit 1
+    if [[ " $* " == *" path=refs/heads/main:reductions/"* ]]; then
+      [[ " $* " == *" checkProof=false "* ]] || exit 1
+    fi
     case "$PARENT_REPLY" in
       absent) reply='{"data":{"repository":{"main":{"target":{"oid":"abc"}},"object":null,"dependency":null}}}' ;;
       present) reply='{"data":{"repository":{"main":{"target":{"oid":"abc"}},"object":null,"dependency":{"oid":"def"}}}}' ;;
@@ -260,18 +263,24 @@ check "submit: recheck both thresholds if main changes after preflight" \
 git reset -q HEAD -- still-staged.txt
 
 unset UPSTREAM_PROOF
-for outcome in absent present unavailable; do
-  ID="depends-$outcome.R1.H1"
-  export LOCAL_PARENT="reductions/depends-$outcome.R1.lean" PARENT_REPLY="$outcome"
-  printf 'verified locally\n' > "proofs/$ID.lean"
-  : > "$GH_LOG"
-  OUT="$(tools/oma.sh submit "$ID" 2>&1)"; RC=$?
-  if [[ $outcome == absent ]]; then
-    check "submit: waits for a prerequisite confirmed missing on upstream" \
-      '[ $RC -ne 0 ] && [[ "$OUT" == *"$LOCAL_PARENT"* ]] && [ ! -s "$GH_LOG" ] && [ -f "proofs/$ID.lean" ] && ! git --git-dir="$T/origin.git" show-ref --verify --quiet "refs/heads/oma/$ID"'
-  else
-    check "submit: proceeds when upstream prerequisite is $outcome" '[ $RC -eq 0 ] && grep -qx "$ID" "$GH_LOG"'
-  fi
+mkdir -p reductions
+for kind in proofs reductions; do
+  for outcome in absent present unavailable; do
+    BASE="depends-$kind-$outcome.R1"
+    export LOCAL_PARENT="reductions/$BASE.lean" PARENT_REPLY="$outcome"
+    ID="$BASE.H1"
+    if [[ "$kind" == reductions ]]; then ID="$ID.R2"; fi
+    FILE="$kind/$ID.lean"
+    printf 'verified locally\n' > "$FILE"
+    : > "$GH_LOG"
+    OUT="$(tools/oma.sh submit "$ID" 2>&1)"; RC=$?
+    if [[ $outcome == absent ]]; then
+      check "submit $kind: waits for the upstream prerequisite before pushing" \
+        '[ $RC -ne 0 ] && [[ "$OUT" == *"$LOCAL_PARENT"* ]] && [ ! -s "$GH_LOG" ] && [ -f "$FILE" ] && ! git --git-dir="$T/origin.git" show-ref --verify --quiet "refs/heads/oma/$ID"'
+    else
+      check "submit $kind: proceeds when upstream prerequisite is $outcome" '[ $RC -eq 0 ] && grep -qx "$ID" "$GH_LOG"'
+    fi
+  done
 done
 
 echo; [ $FAILS -eq 0 ] && echo "ALL PASSED" || echo "$FAILS FAILED"
