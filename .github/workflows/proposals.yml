@@ -44,10 +44,27 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
           PHYSICS_PROPOSALS: "1"
         run: python3 -I base/tools/physics_review_vote.py
+      # The review tally's state (tools/review_vote.py REVIEW_VOTE_STATE: reports unchanged since they were last read are
+      # skipped), kept between passes in the Actions cache: one entry per run, the newest restored. Without it every pass
+      # re-read all 1,283+ labelled reports and was cut by the time limit before the end (30 Nov). Only this workflow on
+      # main writes these entries; the state decides only what to skip, never what to record.
+      - name: Restore the review tally state
+        uses: actions/cache/restore@v4
+        with:
+          path: review-vote-state.json
+          key: review-vote-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: review-vote-state-
       - name: Tally review reports and record confirmed findings
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
           PYTHONUNBUFFERED: "1"  # progress shows in the log even when the step is cancelled
+          REVIEW_VOTE_STATE: ${{ github.workspace }}/review-vote-state.json
         run: python3 -I base/tools/review_vote.py
+      - name: Save the review tally state (also after a cancelled or failed pass)
+        if: always() && hashFiles('review-vote-state.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: review-vote-state.json
+          key: review-vote-state-${{ github.run_id }}-${{ github.run_attempt }}
