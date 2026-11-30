@@ -67940,6 +67940,13 @@
     "https://github.com/lefttosolve2/open-math-agents/issues/163559"
    ],
    "reason": "Reported by @Maticfu (issue 163559), checked by the evening patrol: the OEIS entry recorded both counterexamples in 2019 (a(17) = 11071, which is 4 mod 7; a(23) = 78008, divisible by 8). The disproof on main formalizes an already known refutation, so the outcome is known."
+  },
+  "Erdos111.erdos_111.variants.erdos_conjecture": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://github.com/google-deepmind/formal-conjectures"
+   ],
+   "reason": "Checked by the night verifier: upstream formal-conjectures now marks this solved ('Proved in ZFC by Tanner Clary, with AI assistance'), by the same k-shift-graph n^{1+1/k} method, with a formal proof registered 27 Nov 2026 (palomar-registry PALOMAR-2026-11-27-000058). Our catalogue pin predates that update, so the outcome here is known."
   }
  },
  "reviewed": "2026-11-28"
