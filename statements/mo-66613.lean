@@ -16,7 +16,7 @@ bound. The geometric derivation of the bound is outside the scope.
 
 namespace OMA.S_mo_66613
 
-theorem main (ε : ℝ) (hε : 0 < ε) (m : ℕ) :
+theorem main : ∀ (ε : ℝ) (hε : 0 < ε) (m : ℕ),
     ∃ H : ℝ → ℝ, ContDiff ℝ ⊤ H ∧
       (∀ x ∈ Set.Icc (0 : ℝ) 1, 0 ≤ H x ∧ H x ≤ ε) ∧
       (∃ F : ℝ → ℝ, ContDiff ℝ ⊤ F ∧ ∀ x, H x = (4*x*(1-x))^m * F x) ∧
