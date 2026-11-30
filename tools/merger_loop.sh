@@ -810,12 +810,12 @@ slow_poll() {
     # Review reports run first, with their own time limit (30 Nov: one `timeout 900` for all three cut review_vote.py
     # every pass, and its block-buffered output was lost with it). review_vote stops by itself after MAX_SECONDS and
     # reads reports that can be decided now first. `-u` because -I ignores PYTHONUNBUFFERED; `sed -u` for live lines.
-    # 900 + 600 s stays under the 30-minute interval; flock -n skips a pass while the previous one still runs.
+    # 1260 + 300 s stays under the 30-minute interval (review_vote is time-bound: ~60 recordings per 840 s); flock -n skips a pass while the previous one still runs.
     if [ -n "${GITHUB_RUN_ID:-}" ] && [ -f "$ROOT/base/tools/proposal_vote.py" ] && [ $(( NOW - LAST_PROP )) -ge 1800 ]; then
       LAST_PROP=$NOW
       ( GH_TOKEN="$GH_TOKEN_BASE" REPO="$REPO" PYTHONUNBUFFERED=1 timeout 1560 flock -n "$ROOT/proposals.lock" sh -c '
-          [ -f "$0/base/tools/review_vote.py" ] && REVIEW_VOTE_STATE="$0/review_vote_state.json" MAX_SECONDS=840 timeout 900 python3 -I -u "$0/base/tools/review_vote.py" 2>&1 | sed -u "s/^/reviews: /"
-          timeout 600 sh -c '"'"'
+          [ -f "$0/base/tools/review_vote.py" ] && REVIEW_VOTE_STATE="$0/review_vote_state.json" MAX_SECONDS=1200 timeout 1260 python3 -I -u "$0/base/tools/review_vote.py" 2>&1 | sed -u "s/^/reviews: /"
+          timeout 300 sh -c '"'"'
             python3 -I -u "$0/base/tools/proposal_vote.py" 2>&1 | sed -u "s/^/proposals: /"
             [ "${PHYSICS_PROPOSALS:-}" = 1 ] && [ -f "$0/base/tools/physics_review_vote.py" ] && python3 -I -u "$0/base/tools/physics_review_vote.py" 2>&1 | sed -u "s/^/physics reviews: /"'"'"' "$0"' "$ROOT" ) &
     fi
