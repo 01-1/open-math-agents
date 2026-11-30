@@ -16,7 +16,7 @@ on:
   # Fallback (29 Nov): GitHub stopped starting push-triggered runs for hours under the merger's volume. The job deploys
   # the latest main, so a periodic run catches up whatever a lost push event skipped.
   schedule:
-    - cron: "7,37 * * * *"
+    - cron: "7 * * * *"
 permissions:
   contents: read
 concurrency:
