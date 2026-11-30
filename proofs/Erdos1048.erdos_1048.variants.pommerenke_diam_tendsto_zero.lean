@@ -10,9 +10,7 @@ theorem OMA.solution : type_of% @Erdos1048.erdos_1048.variants.pommerenke_diam_t
   set δ : ℝ := min (ε / 6) (r / 2)
   have hδ_pos : 0 < δ := lt_min (by linarith) (by linarith)
   have hδ_lt_r : δ < r := lt_of_le_of_lt (min_le_right _ _) (by linarith)
-  have h2δ : 2 * δ ≤ ε / 3 := by
-    have : δ ≤ ε / 6 := min_le_left _ _
-    linarith
+  have h2δ : 2 * δ ≤ ε / 3 := by grind
   have hr_pos : 0 < r := by linarith
   have h1 : ∀ᶠ n : ℕ in Filter.atTop, 3 ≤ n := Filter.eventually_ge_atTop 3
   have h2 : ∀ᶠ n : ℕ in Filter.atTop, (2 : ℝ) ≤ r ^ n :=
@@ -41,24 +39,17 @@ theorem OMA.solution : type_of% @Erdos1048.erdos_1048.variants.pommerenke_diam_t
   filter_upwards [h1, h2, h3, h4, h5] with n hn3 hn_r2 hn_sub hn_add hn_tan
   intro f hf z hz
   have hn_pos : 0 < n := by omega
-  have hrn_ge2 : (2 : ℝ) ≤ r ^ n := hn_r2
   have h_eval : ∀ w : ℂ, w ∈ Erdos1043.levelSet f → ‖w ^ n - (r : ℂ) ^ n‖ ≤ 1 := by
     intro w hw
     simpa [Erdos1043.levelSet, hf] using hw
   have h_sub_pow : (r - δ) ^ n ≤ r ^ n - 1 := by
     have h_eq : (r - δ) ^ n = ((r - δ) / r) ^ n * r ^ n := by
       rw [div_pow, div_mul_cancel₀ _ (pow_ne_zero n hr_pos.ne')]
-    have h_rn_nonneg : 0 ≤ r ^ n := pow_nonneg hr_pos.le n
-    calc (r - δ) ^ n = ((r - δ) / r) ^ n * r ^ n := h_eq
-      _ ≤ (1 / 2) * r ^ n := mul_le_mul_of_nonneg_right hn_sub h_rn_nonneg
-      _ ≤ r ^ n - 1 := by linarith
+    nlinarith
   have h_add_pow : r ^ n + 1 ≤ (r + δ) ^ n := by
     have h_eq : (r + δ) ^ n = ((r + δ) / r) ^ n * r ^ n := by
       rw [div_pow, div_mul_cancel₀ _ (pow_ne_zero n hr_pos.ne')]
-    have h_rn_nonneg : 0 ≤ r ^ n := pow_nonneg hr_pos.le n
-    calc r ^ n + 1 ≤ 2 * r ^ n := by linarith
-      _ ≤ ((r + δ) / r) ^ n * r ^ n := mul_le_mul_of_nonneg_right hn_add h_rn_nonneg
-      _ = (r + δ) ^ n := h_eq.symm
+    nlinarith
   have h_norm_bounds : ∀ w : ℂ, w ∈ Erdos1043.levelSet f → r - δ ≤ ‖w‖ ∧ ‖w‖ ≤ r + δ := by
     intro w hw
     have hwn := h_eval w hw
@@ -76,20 +67,17 @@ theorem OMA.solution : type_of% @Erdos1048.erdos_1048.variants.pommerenke_diam_t
           _ = ‖(r : ℂ) ^ n - w ^ n + w ^ n‖ := by ring_nf
           _ ≤ ‖(r : ℂ) ^ n - w ^ n‖ + ‖w ^ n‖ := norm_add_le _ _
           _ = ‖w ^ n - (r : ℂ) ^ n‖ + ‖w‖ ^ n := by rw [norm_sub_rev, norm_pow]
-      linarith
+      grind
     refine ⟨le_of_pow_le_pow_left₀ hn_pos.ne' (norm_nonneg w) h_lo,
       le_of_pow_le_pow_left₀ hn_pos.ne' (by linarith) h_up⟩
   have h_re_pos : ∀ w : ℂ, w ∈ Erdos1043.levelSet f → 0 < (w ^ n).re := by
     intro w hw
-    have hwn := h_eval w hw
     have h_abs_re : |((r : ℂ) ^ n - w ^ n).re| ≤ ‖(r : ℂ) ^ n - w ^ n‖ :=
       Complex.abs_re_le_norm _
     have h_re_eq : ((r : ℂ) ^ n - w ^ n).re = r ^ n - (w ^ n).re := by
       simp [Complex.sub_re, ← Complex.ofReal_pow]
     rw [norm_sub_rev] at h_abs_re
-    have : r ^ n - (w ^ n).re ≤ 1 := by
-      linarith [le_abs_self ((r : ℂ) ^ n - w ^ n).re]
-    linarith
+    grind
   have hz_norm := h_norm_bounds z hz
   have hz_ne : z ≠ 0 := by
     intro h0
@@ -116,13 +104,8 @@ theorem OMA.solution : type_of% @Erdos1048.erdos_1048.variants.pommerenke_diam_t
     simpa [U₂, sub_lt_zero] using isOpen_lt hc continuous_zero
   have hU_disj : U₁ ∩ U₂ = ∅ := by
     ext w
-    simp only [Set.mem_inter_iff, Set.mem_empty_iff_false, iff_false, not_and]
-    intro h1' h2'
-    change |(w / z).im| < Real.tan θ₀ * (w / z).re at h1'
-    change Real.tan θ₀ * (w / z).re < |(w / z).im| at h2'
-    linarith
-  have hz_U₁ : z ∈ U₁ := by
-    simp [U₁, div_self hz_ne, htan_pos]
+    grind
+  have hz_U₁ : z ∈ U₁ := by aesop
   let C := connectedComponentIn (Erdos1043.levelSet f) z
   have hC_sub_level : C ⊆ Erdos1043.levelSet f := connectedComponentIn_subset _ _
   have hlevel_sub_union : Erdos1043.levelSet f ⊆ U₁ ∪ U₂ := by
@@ -160,7 +143,7 @@ theorem OMA.solution : type_of% @Erdos1048.erdos_1048.variants.pommerenke_diam_t
           Complex.add_re, Complex.mul_re, Complex.I_re, mul_zero, Complex.I_im, mul_one,
           sub_self, add_zero]
         by_cases him : 0 ≤ u.im
-        · simp [θ, him, c, div_mul_cancel₀ _ hcos_pos.ne']
+        · grind
         · simp [θ, him, c, Real.cos_neg, div_mul_cancel₀ _ hcos_pos.ne']
       · simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero,
           zero_add, Complex.add_im, Complex.mul_im, Complex.I_re, Complex.I_im, mul_one, mul_zero]
@@ -188,8 +171,7 @@ theorem OMA.solution : type_of% @Erdos1048.erdos_1048.variants.pommerenke_diam_t
             field_simp [hn_ne]
           rw [harg, Complex.exp_neg, Complex.exp_pi_mul_I]
           norm_num
-      rw [hexp]
-      ring
+      grind
     have hwn_eq : w ^ n = -((c : ℂ) ^ n) * z ^ n := by
       have hw_eq : w = u * z := (div_mul_cancel₀ w hz_ne).symm
       rw [hw_eq, mul_pow, hu_pow]
@@ -259,43 +241,25 @@ theorem OMA.solution : type_of% @Erdos1048.erdos_1048.variants.pommerenke_diam_t
       rw [hsplit]
       have hA : |u₁.re - ‖u₁‖| = ‖u₁‖ - u₁.re := by
         rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr hu₁_re_le)]
-      have hB : |‖u₂‖ - u₂.re| = ‖u₂‖ - u₂.re := abs_of_nonneg (sub_nonneg.mpr hu₂_re_le)
-      have h_tri1 := abs_add_le ((u₁.re - ‖u₁‖) + (‖u₁‖ - ‖u₂‖)) (‖u₂‖ - u₂.re)
-      have h_tri2 := abs_add_le (u₁.re - ‖u₁‖) (‖u₁‖ - ‖u₂‖)
-      linarith [hnorm_le u₁ hu₁_re_pos, hnorm_le u₂ hu₂_re_pos]
+      grind
     have him_diff : |u₁.im - u₂.im| ≤ |u₁.im| + |u₂.im| := abs_sub u₁.im u₂.im
-    have hu₁_bound : |u₁.im| ≤ Real.tan θ₀ * ‖u₁‖ :=
-      hu₁_im.le.trans (mul_le_mul_of_nonneg_left hu₁_re_le htan_pos.le)
-    have hu₂_bound : |u₂.im| ≤ Real.tan θ₀ * ‖u₂‖ :=
-      hu₂_im.le.trans (mul_le_mul_of_nonneg_left hu₂_re_le htan_pos.le)
-    linarith
+    nlinarith
   have hdist_w : dist w₁ w₂ ≤ 4 * Real.tan θ₀ * (r + δ) + 2 * δ := by
     rw [dist_eq_norm]
     have hw_eq : w₁ - w₂ = z * (u₁ - u₂) := by
       simp only [u₁, u₂]
-      field_simp [hz_ne]
+      grind
     rw [hw_eq, norm_mul]
     have hz_u₁ : ‖z‖ * ‖u₁‖ = ‖w₁‖ := by
       simp only [u₁, norm_div]
-      exact mul_div_cancel₀ _ (norm_ne_zero_iff.mpr hz_ne)
+      grind
     have hz_u₂ : ‖z‖ * ‖u₂‖ = ‖w₂‖ := by
       simp only [u₂, norm_div]
-      exact mul_div_cancel₀ _ (norm_ne_zero_iff.mpr hz_ne)
+      grind
     have hz_diff : ‖z‖ * |‖u₁‖ - ‖u₂‖| = |‖w₁‖ - ‖w₂‖| := by
       rw [← abs_of_nonneg (norm_nonneg z), ← abs_mul, mul_sub, hz_u₁, hz_u₂]
     have hnorm_diff_w : |‖w₁‖ - ‖w₂‖| ≤ 2 * δ := by
       rw [abs_le]
-      constructor <;> linarith
-    have hmul := mul_le_mul_of_nonneg_left hdiff_u (norm_nonneg z)
-    have h_alg : ‖z‖ * (2 * Real.tan θ₀ * ‖u₁‖ + 2 * Real.tan θ₀ * ‖u₂‖ + |‖u₁‖ - ‖u₂‖|) =
-        2 * Real.tan θ₀ * (‖z‖ * ‖u₁‖) + 2 * Real.tan θ₀ * (‖z‖ * ‖u₂‖) + ‖z‖ * |‖u₁‖ - ‖u₂‖| := by
-      ring
-    rw [h_alg, hz_u₁, hz_u₂, hz_diff] at hmul
-    have hsum_w : 2 * Real.tan θ₀ * ‖w₁‖ + 2 * Real.tan θ₀ * ‖w₂‖ ≤ 4 * Real.tan θ₀ * (r + δ) := by
-      have h1' : 2 * Real.tan θ₀ * ‖w₁‖ ≤ 2 * Real.tan θ₀ * (r + δ) :=
-        mul_le_mul_of_nonneg_left hw₁_norm.2 (by linarith [htan_pos])
-      have h2' : 2 * Real.tan θ₀ * ‖w₂‖ ≤ 2 * Real.tan θ₀ * (r + δ) :=
-        mul_le_mul_of_nonneg_left hw₂_norm.2 (by linarith [htan_pos])
-      linarith
-    linarith
+      grind
+    nlinarith
   linarith
