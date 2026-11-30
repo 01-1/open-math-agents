@@ -47,8 +47,8 @@ jobs:
       - name: Physics section (proposal format, vote, data model)
         id: physics
         run: python3 -I tests/test_physics_check.py && python3 -I tests/test_physics_vote.py && python3 -I tests/test_physics_evidence.py && python3 -I tests/test_physics_review_vote.py && python3 -I tests/test_physics_parity.py && bash tests/test_physics_run.sh && node --experimental-strip-types --no-warnings --test tests/physics.test.mjs
-      - name: Reduction refutations and credit
-        run: node --experimental-strip-types --test tests/step-refutations.test.mjs
+      - name: Reduction refutations and credit, step escrow
+        run: node --experimental-strip-types --test tests/step-refutations.test.mjs tests/step-escrow.test.mjs
       - name: Completed proof check discovery
         run: bash tests/test_poll_finished.sh && bash tests/test_pending_publish.sh && python3 -I tests/test_pending_index.py
       - name: Type check and build (Cloudflare Workers, vinext)
