@@ -7,21 +7,21 @@ import Mathlib
 The two remaining questions concern only finite sets of primes. The product k
 ranges over subsets, with no repeated prime. The generating rules are the
 Carmichael--Klee substitutions used in Ford, The distribution of totients,
-section 7.3, with the additional common multiplier 2. Each new prime is
+section 7.3. Every generated prime belongs to the class 1 modulo 6 and is
 forced to divide a hypothetical unique preimage at least twice.
 -/
 
 namespace OMA.R_oeis_a014573_R1_H2_R2
 
-def H1 : Prop := ∀ S : Finset ℕ, (∀ p ∈ S, p.Prime ∧ 3 < p) →
-    7 ∈ S → 43 ∈ S → 13 ∈ S → ∃ t ⊆ S, ∃ b ∈ ([2, 6, 12] : List ℕ),
+def H1 : Prop := ∀ S : Finset ℕ, (∀ p ∈ S, p.Prime ∧ p % 6 = 1) →
+    7 ∈ S → 43 ∈ S → 13 ∈ S → ∃ t ⊆ S, ∃ b ∈ ([6, 12] : List ℕ),
       let q := b * (∏ p ∈ t, p) + 1
-      q.Prime ∧ 3 < q ∧ q ∉ S
+      q.Prime ∧ q ∉ S
 
-def H2 : Prop := ∀ S : Finset ℕ, (∀ p ∈ S, p.Prime ∧ 3 < p) →
-    7 ∈ S → 43 ∈ S → 19 ∈ S → ∃ t ⊆ S, ∃ b ∈ ([2, 6, 18] : List ℕ),
+def H2 : Prop := ∀ S : Finset ℕ, (∀ p ∈ S, p.Prime ∧ p % 6 = 1) →
+    7 ∈ S → 43 ∈ S → 19 ∈ S → ∃ t ⊆ S, ∃ b ∈ ([6, 18] : List ℕ),
       let q := b * (∏ p ∈ t, p) + 1
-      q.Prime ∧ 3 < q ∧ q ∉ S
+      q.Prime ∧ q ∉ S
 
 theorem phi_mul_dvd {a c : ℕ} (ha : 0 < a) (h : a ∣ c) :
     (a*c).totient = a*c.totient := by
@@ -99,7 +99,7 @@ theorem square_extra {x k : ℕ} (hx : 0 < x)
     apply force_square hx U hp he (by omega) hd
     rw [hex, Nat.totient_mul hcop,
       phi_mul_dvd (by positivity) (show 2*k ∣ m from dvd_mul_right _ _)]
-    norm_num
+    rw [show Nat.totient 9 = 6 by decide]
     ring
 
 theorem product_squares {x : ℕ} (t : Finset ℕ)
@@ -118,7 +118,7 @@ theorem product_squares {x : ℕ} (t : Finset ℕ)
 theorem generate {x : ℕ} (hx : 0 < x) (h36 : 36 ∣ x)
     (U : ∀ y : ℕ, 0 < y → y.totient = x.totient → y = x)
     (t : Finset ℕ) (ht : ∀ p ∈ t, p.Prime ∧ 3 < p ∧ p^2 ∣ x)
-    (b : ℕ) (hb : b=2 ∨ b=6 ∨ b=(if 27 ∣ x then 18 else 12)) :
+    (b : ℕ) (hb : b=6 ∨ b=(if 27 ∣ x then 18 else 12)) :
     let q := b*(∏ p ∈ t, p)+1
     q.Prime → q^2 ∣ x := by
   let k := ∏ p ∈ t, p
@@ -132,11 +132,9 @@ theorem generate {x : ℕ} (hx : 0 < x) (h36 : 36 ∣ x)
     (Nat.coprime_primes Nat.prime_three (ht p h).1).mpr (by have := (ht p h).2.1; omega)
   have h36k : 36*k^2 ∣ x :=
     (((hc2.pow 2 2).mul_left (hc3.pow 2 2)) : Nat.Coprime 36 (k^2)).mul_dvd_of_dvd_of_dvd h36 hk2
-  rcases hb with rfl | rfl | rfl
+  rcases hb with rfl | rfl
   · apply square_predecessor hx U hp
-    exact dvd_trans ⟨9, by ring⟩ h36k
-  · apply square_predecessor hx U hp
-    simpa only [mul_pow] using h36k
+    convert h36k using 1 <;> ring
   · apply square_extra hx U hk h36k _ hp
     intro h27
     have h4 := dvd_trans (by decide : 4 ∣ 36) h36
@@ -150,8 +148,8 @@ theorem main : H1 → H2 → OMA.R_oeis_a014573_R1.H2 := by
   have U (y : ℕ) (hy : 0 < y) (hφ : y.totient = x.totient) : y=x := by
     by_contra hne
     exact bad y hy hne hφ
-  let S := x.primeFactors.filter fun p => 3 < p ∧ p^2 ∣ x
-  have mem {p : ℕ} : p ∈ S ↔ p.Prime ∧ 3 < p ∧ p^2 ∣ x := by
+  let S := x.primeFactors.filter fun p => p % 6 = 1 ∧ p^2 ∣ x
+  have mem {p : ℕ} : p ∈ S ↔ p.Prime ∧ p % 6 = 1 ∧ p^2 ∣ x := by
     constructor
     · intro h
       obtain ⟨ha,hb⟩ := Finset.mem_filter.mp h
@@ -165,25 +163,29 @@ theorem main : H1 → H2 → OMA.R_oeis_a014573_R1.H2 := by
   have h7 : 7 ∈ S := mem.mpr ⟨by decide, by decide, dvd_trans (by decide : 7^2 ∣ 1806^2) hd⟩
   have h43 : 43 ∈ S := mem.mpr ⟨by decide, by decide, dvd_trans (by decide : 43^2 ∣ 1806^2) hd⟩
   have closed (t : Finset ℕ) (ht : t ⊆ S) (b : ℕ)
-      (hb : b=2 ∨ b=6 ∨ b=(if 27 ∣ x then 18 else 12))
-      (hp : (b*(∏ p ∈ t, p)+1).Prime) (hgt : 3 < b*(∏ p ∈ t, p)+1) :
-      b*(∏ p ∈ t, p)+1 ∈ S :=
-    mem.mpr ⟨hp,hgt,generate hx h36 U t (fun p h => hS p (ht h)) b hb hp⟩
-  have noEscape (b : ℕ) (t : Finset ℕ) (ht : t ⊆ S)
-      (hb : b=2 ∨ b=6 ∨ b=(if 27 ∣ x then 18 else 12))
-      (hp : (b*(∏ p ∈ t, p)+1).Prime) (hne : b*(∏ p ∈ t, p)+1 ∉ S)
-      (hgt : 3 < b*(∏ p ∈ t, p)+1) : False :=
-    hne (closed t ht b hb hp hgt)
+      (hb : b=6 ∨ b=(if 27 ∣ x then 18 else 12))
+      (hp : (b*(∏ p ∈ t, p)+1).Prime) : b*(∏ p ∈ t, p)+1 ∈ S := by
+    have hb6 : 6 ∣ b := by
+      rcases hb with hb | hb
+      · simp [hb]
+      · rw [hb]
+        split_ifs <;> decide
+    obtain ⟨m, hm⟩ := hb6
+    have hmod : (b*(∏ p ∈ t, p)+1) % 6 = 1 := by rw [hm, Nat.mul_assoc]; omega
+    refine mem.mpr ⟨hp,hmod,generate hx h36 U t ?_ b hb hp⟩
+    intro p h
+    obtain ⟨hpr,hmodp,hsq⟩ := hS p (ht h)
+    exact ⟨hpr,by have := hpr.two_le; omega,hsq⟩
   by_cases h27 : 27 ∣ x
   · have hs : 19 ∈ S := by
-      simpa using closed ∅ (Finset.empty_subset _) 18 (by simp [h27]) (by decide) (by decide)
-    obtain ⟨t,ht,b,hb,hp,hgt,hne⟩ := close18 S hbase h7 h43 hs
+      simpa using closed ∅ (Finset.empty_subset _) 18 (by simp [h27]) (by decide)
+    obtain ⟨t,ht,b,hb,hp,hne⟩ := close18 S hbase h7 h43 hs
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
-    exact noEscape b t ht (by simpa only [if_pos h27] using hb) hp hne hgt
+    exact hne (closed t ht b (by simpa only [if_pos h27] using hb) hp)
   · have hs : 13 ∈ S := by
-      simpa using closed ∅ (Finset.empty_subset _) 12 (by simp [h27]) (by decide) (by decide)
-    obtain ⟨t,ht,b,hb,hp,hgt,hne⟩ := close12 S hbase h7 h43 hs
+      simpa using closed ∅ (Finset.empty_subset _) 12 (by simp [h27]) (by decide)
+    obtain ⟨t,ht,b,hb,hp,hne⟩ := close12 S hbase h7 h43 hs
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
-    exact noEscape b t ht (by simpa only [if_neg h27] using hb) hp hne hgt
+    exact hne (closed t ht b (by simpa only [if_neg h27] using hb) hp)
 
 end OMA.R_oeis_a014573_R1_H2_R2
