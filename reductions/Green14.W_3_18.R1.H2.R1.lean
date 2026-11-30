@@ -47,7 +47,7 @@ def H2 : Prop :=
     ∃ d : Fin 19, 0 < d.val ∧ ∀ t : Fin 17,
       Fin.ofNat 311 (311 - (17 - t.val) * d.val) ∉ S
 
-private theorem extend_red {α : Type*} [Fintype α] [DecidableEq α]
+theorem extend_red {α : Type*} [Fintype α] [DecidableEq α]
     (P : Finset α → Prop) (s : Finset α) (hs : P s) :
     ∃ t : Finset α, s ⊆ t ∧ P t ∧
       ∀ u : Finset α, t ⊆ u → P u → u ⊆ t := by
