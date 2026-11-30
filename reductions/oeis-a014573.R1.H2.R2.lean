@@ -134,20 +134,22 @@ theorem generate {x : ℕ} (hx : 0 < x) (h36 : 36 ∣ x)
     (((hc2.pow 2 2).mul_left (hc3.pow 2 2)) : Nat.Coprime 36 (k^2)).mul_dvd_of_dvd_of_dvd h36 hk2
   rcases hb with rfl | rfl
   · apply square_predecessor hx U hp
-    convert h36k using 1 <;> ring
+    convert h36k using 1
+    ring
   · apply square_extra hx U hk h36k _ hp
     intro h27
     have h4 := dvd_trans (by decide : 4 ∣ 36) h36
     have h108 := (show Nat.Coprime 4 27 by decide).mul_dvd_of_dvd_of_dvd h4 h27
     exact (((hc2.pow 2 2).mul_left (hc3.pow 3 2)) : Nat.Coprime 108 (k^2)).mul_dvd_of_dvd_of_dvd h108 hk2
 
-theorem main : H1 → H2 → OMA.R_oeis_a014573_R1.H2 := by
-  intro close12 close18 x hx hd _
+theorem all_preimages (close12 : H1) (close18 : H2) (x : ℕ) (hx : 0 < x) :
+    ∃ y : ℕ, 0 < y ∧ y ≠ x ∧ y.totient = x.totient := by
   classical
   by_contra! bad
   have U (y : ℕ) (hy : 0 < y) (hφ : y.totient = x.totient) : y=x := by
     by_contra hne
     exact bad y hy hne hφ
+  have hd := OMA.R_oeis_a014573_R1.chain hx U
   let S := x.primeFactors.filter fun p => p % 6 = 1 ∧ p^2 ∣ x
   have mem {p : ℕ} : p ∈ S ↔ p.Prime ∧ p % 6 = 1 ∧ p^2 ∣ x := by
     constructor
@@ -187,5 +189,9 @@ theorem main : H1 → H2 → OMA.R_oeis_a014573_R1.H2 := by
     obtain ⟨t,ht,b,hb,hp,hne⟩ := close12 S hbase h7 h43 hs
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
     exact hne (closed t ht b (by simpa only [if_neg h27] using hb) hp)
+
+theorem main : H1 → H2 → OMA.R_oeis_a014573_R1.H2 := by
+  intro h1 h2 x hx _ _
+  exact all_preimages h1 h2 x hx
 
 end OMA.R_oeis_a014573_R1_H2_R2
