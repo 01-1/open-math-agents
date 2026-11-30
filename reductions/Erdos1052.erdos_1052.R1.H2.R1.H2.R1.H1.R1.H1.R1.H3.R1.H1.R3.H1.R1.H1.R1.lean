@@ -187,6 +187,7 @@ def H4 : Prop :=
     ¬3 ∣ a → ¬7 ∣ a → n.factorization 65537 % 32 = 16 → (65537 ^ 16 + 1) / 2 ∣ n →
     4365089 ∈ S → 256 ∣ n.factorization 4365089 → a ≤ A
 
+set_option maxRecDepth 10000 in
 set_option maxHeartbeats 1000000 in
 theorem main : H1 → H2 → H3 → H4 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1_H1_R3_H1_R1.H1 := by
   intro h1 h2 h3 h4 z
@@ -241,14 +242,16 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H
   have hstrata : e % 4 = 2 ∨ e % 8 = 4 ∨ e % 128 = 64 ∨ 256 ∣ e :=
     strata he_even_mod hb8 hb16 hb32 hb128
   rcases hstrata with hmod2 | hmod4 | hmod64 | hdiv256
-  · have hblk : 4365089 ^ 2 + 1 ∣ 2 * n := (odd_mult_dvd hmod2).trans hcomp43
+  · have hblk : 4365089 ^ 2 + 1 ∣ 2 * n := (odd_mult_dvd (p := 4365089) (k := 2) (e := n.factorization 4365089)
+      (show n.factorization 4365089 % (2 * 2) = 2 from hmod2)).trans hcomp43
     have hhalf : (4365089 ^ 2 + 1) / 2 ∣ n := by
       apply Nat.dvd_of_mul_dvd_mul_left (by decide : 0 < 2)
       exact half_two ▸ hblk
     exact (hA₁ n h sq S hS adm prod h3 h5 h7 h19 h31 univCond sm h223 h991 h1783 ha80 thick
       hk3 res hF no43 m8191 k10 k7 hz ne least no3 no7 low hdiv16 h43S hmod2 hhalf).trans
       (le_max_left _ _)
-  · have hblk : 4365089 ^ 4 + 1 ∣ 2 * n := (odd_mult_dvd hmod4).trans hcomp43
+  · have hblk : 4365089 ^ 4 + 1 ∣ 2 * n := (odd_mult_dvd (p := 4365089) (k := 4) (e := n.factorization 4365089)
+      (show n.factorization 4365089 % (2 * 4) = 4 from hmod4)).trans hcomp43
     have hhalf : (4365089 ^ 4 + 1) / 2 ∣ n := by
       apply Nat.dvd_of_mul_dvd_mul_left (by decide : 0 < 2)
       exact half_four ▸ hblk
