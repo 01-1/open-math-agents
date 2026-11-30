@@ -72,4 +72,58 @@ reserve_merger_turn "$row" 123.1
 ordered_verdict 123 fake 1 & ack=$!
 exec {ORDER_FD}>&-
 wait "$ack"; [[ ! -e "$ORDER_ROWS/123.1" ]]
+# Keep all failed attempts eligible. Each must get a retry even when the
+# earliest run IDs have already failed again by the next sweep.
+rm -f "$ROOT"/spool/c.*
+for n in {101..124}; do
+  printf '%s\t%s\t1\tlink\twhen\tsuccess\tcheck-proof #%s\n' "$n" "$head" "$n" > "$ORDER_ROWS/$n.1"
+  touch -t 202001010000 "$ORDER_ROWS/$n.1"
+done
+for pass in 1 2 3; do
+  python3 -I "$root/tools/merger_turn.py" recover "$ROOT" "$now"
+  retries=("$ROOT"/spool/c.*)
+  [[ ${#retries[@]} -eq 8 ]]
+  for retry in "${retries[@]}"; do
+    n=$(cut -f1 "$retry")
+    echo "$n" >> "$ROOT/rotation"
+    touch -t 202001020000 "$ORDER_ROWS/$n.1"
+    rm "$retry"
+  done
+done
+[[ $(sort -u "$ROOT/rotation" | wc -l) -eq 24 ]]
+
+# Observe the lease at the first PR read in the real worker. A closed PR
+# lets the worker finish through its normal path without touching GitHub.
+(
+  cd "$ROOT"
+  mkdir -p work_2/artifact
+  cd work_2
+  echo 12 > artifact/pr.txt
+  export OMA_ORDER_TICKET="$first" OMA_ORDER_MODE=use GITHUB_WORKSPACE="$ROOT" REPO=owner/repo
+  gh() {
+    [[ $# == 2 && $1 == api && $2 == repos/owner/repo/pulls/12 ]] || return 1
+    if [[ -f $OMA_ORDER_TICKET.path ]]; then cat "$OMA_ORDER_TICKET.path"; else echo waiting; fi > observed
+    echo '{"state":"closed"}'
+  }
+  export -f gh
+  policy="$ROOT/base/.github/merger-early-rejections"
+  check_early() {
+    rm -f "$OMA_ORDER_TICKET.path" observed
+    printf '%s\n' "$1" > artifact/verdict.json
+    bash "$root/tools/verdict_one.sh" >/dev/null
+    [[ $(cat observed) == "$2" ]]
+  }
+  rejection='{"verdict":"rejected"}'
+  check_early "$rejection" waiting
+  echo 'use 2 4102444800' > "$policy"
+  check_early "$rejection" none
+  for artifact in '{"verdict":"accepted"}' '{"verdict":"fault"}' '{}' 'broken' $'{}\n{"verdict":"rejected"}'; do
+    check_early "$artifact" waiting
+  done
+  OMA_ORDER_MODE=observe check_early "$rejection" waiting
+  for setting in 'use 1 4102444800' 'use 2 1000000000' 'use 2 4102444800 extra'; do
+    echo "$setting" > "$policy"
+    check_early "$rejection" waiting
+  done
+)
 echo 'Verified ordering, observation, trial expiry, and recovery of an interrupted review.'
