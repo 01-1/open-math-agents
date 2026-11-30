@@ -12,7 +12,9 @@ At 23011 a Lucas certificate proves that (23011^16+1)/2 is prime.
 Its successor supplies the forbidden prime 157. The prime witnesses
 1810997109776899100494657 and 2356097281 at powers 32 and 64
 have successors divisible by the forbidden prime 11. At power 128
-the prime 257 from PR 112735 completes divisibility by 256.
+the prime 257 from PR 112735 gives divisibility by 256. At power 256 the
+cofactor (23011^256+1)/(2*65537) has residue two modulo three and avoids
+2, 5 and 65537. It supplies a further excluded prime, giving 512 at 23011.
 The two residual bounds separate these strengthened cases from the other
 three candidates inherited from the preceding reduction.
 -/
@@ -20,6 +22,28 @@ three candidates inherited from the preceding reduction.
 -- Credit: @DanielZagaynov
 
 namespace CandidateValuations
+
+/-- Every positive integer congruent to two modulo three has a prime divisor
+in the same residue class. -/
+private theorem prime_factor_two_mod_three (m : ℕ) (hm : m % 3 = 2) :
+    ∃ q : ℕ, q.Prime ∧ q % 3 = 2 ∧ q ∣ m := by
+  induction m using Nat.strong_induction_on with
+  | h m ih =>
+    obtain ⟨p, hp, hd⟩ := Nat.exists_prime_and_dvd (show m ≠ 1 by omega)
+    by_cases hr : p % 3 = 2
+    · exact ⟨p,hp,hr,hd⟩
+    obtain ⟨u,hu⟩ := hd
+    have hmu : (p % 3 * (u % 3)) % 3 = 2 := by rwa [hu, Nat.mul_mod] at hm
+    have hr1 : p % 3 = 1 := by
+      by_contra hn
+      have hz : p % 3 = 0 := by omega
+      simp [hz] at hmu
+    have hu2 : u % 3 = 2 := by simpa [hr1] using hmu
+    have hlt : u < m := by
+      rw [hu]
+      exact lt_mul_of_one_lt_left (show 0 < u by omega) hp.one_lt
+    obtain ⟨q,hq,hqr,hqd⟩ := ih u hlt hu2
+    exact ⟨q,hq,hqr,hu ▸ dvd_mul_of_dvd_right hqd p⟩
 
 private theorem prime_227209669510913 : Nat.Prime 227209669510913 := by
   refine lucas_primality 227209669510913 (5 : ZMod 227209669510913) (by reduce_mod_char) (fun q hq hd => ?_)
@@ -251,7 +275,7 @@ theorem forced_power {n w : ℕ} (hu : Erdos1052.IsUnitaryPerfect n)
       p ∈ ({2,3,5,7,19,31,223,607} : Finset ℕ))
     (hmod : ∀ p : ℕ, p.Prime → p ≠ 2 → p ≠ 5 → p % 3 = 2 → p ∣ n →
       p ∈ ({3967,65537,w} : Finset ℕ)) :
-    (if w = 21031 then 512 else if w = 23011 then 256
+    (if w = 21031 ∨ w = 23011 then 512
      else if w = 20809 then 64 else if w = 22531 then 32 else 16) ∣
       n.factorization w := by
   have hn := (OMA.R_Erdos1052_erdos_1052_R1.sum_udiv_of_isUnitaryPerfect hu).1
@@ -364,7 +388,20 @@ theorem forced_power {n w : ℕ} (hu : Erdos1052.IsUnitaryPerfect n)
     have h256 : 256 ∣ n.factorization 23011 :=
       lift_power (d:=128) hu wmem (q:=257) (by norm_num1) (by decide) (by decide)
         (small 257 (by norm_num1) (by decide) (by decide)) h128
-    exact h256
+    let J : ℕ := (23011^256+1)/(2*65537)
+    obtain ⟨q,hq,hr,hqd⟩ := prime_factor_two_mod_three J (by decide)
+    have nq2 : q ≠ 2 := fun he => (show ¬ 2 ∣ J by decide) (he ▸ hqd)
+    have nq5 : q ≠ 5 := fun he => (show ¬ 5 ∣ J by decide) (he ▸ hqd)
+    have nq65 : q ≠ 65537 := fun he => (show ¬ 65537 ∣ J by decide) (he ▸ hqd)
+    have nqs : q ∉ ({3967,65537,23011} : Finset ℕ) := by
+      simp only [Finset.mem_insert, Finset.mem_singleton]
+      rintro (rfl | rfl | rfl)
+      · norm_num at hr
+      · exact nq65 rfl
+      · norm_num at hr
+    have nqTwo : ¬ q ∣ 2 := fun hd => nq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp hd)
+    exact lift_power (d:=256) hu wmem hq nqTwo (hqd.trans (show J ∣ 23011^256+1 by decide))
+      (large q hq nq2 nq5 hr nqs) h256
   · have h2 : 2 ∣ n.factorization 24391 :=
       lift_power (d:=1) hu wmem (q:=3049) (by norm_num1) (by decide) (by decide)
         (backward 3049 61 (by norm_num1) (by decide) (by decide) (by norm_num1) (by decide) (by decide) (small 61 (by norm_num1) (by decide) (by decide))) (one_dvd _)
@@ -401,7 +438,7 @@ def H1 : Prop :=
     n.factorization 7933 = 1 → n.factorization 8191 = 1 → n.factorization 16381 = 1 →
     n.factorization 19423 = 1 → n.factorization 63463 = 1 →
     (∃ w ∈ S, S = {3967, 65537, w} ∧ ((w = 21031 ∧ 512 ∣ n.factorization w) ∨
-      (w = 23011 ∧ 256 ∣ n.factorization w))) →
+      (w = 23011 ∧ 512 ∣ n.factorization w))) →
     padicValNat 2 n ≤ A
 
 def H2 : Prop :=
