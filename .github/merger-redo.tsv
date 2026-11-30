@@ -1,0 +1,9 @@
+# Heads whose verdict the merger gives again, once (tools/merger_order.sh release_redo_heads; #152117).
+# One line per head: <pr number> <full head sha> <expiry, unix time, at most 2 days ahead>, separated by spaces or tabs.
+# For a head marked as given (done/pr.<n>.<head>) whose verdict never reached its pull request. The merger drops that
+# marker and the markers of the head's completed check-proof runs and queues those runs again (ordinary path: filing
+# order, trusted re-lint, duplicate, shortest-proof and filed-early rules); a head with no check-proof run goes to the
+# batch census for a new check. Each PR and head is acted on once (done/redo.<n>.<head> in the merger state), so a
+# line can stay until it expires; re-adding it later does nothing. An optional fourth column r2, r3, ... is a new
+# round: that head is released once more (after a release whose verdict was lost again). Pushing this file does not
+# restart the merger.

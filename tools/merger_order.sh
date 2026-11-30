@@ -114,3 +114,49 @@ finish_trial_mode() {
     done
   fi
 }
+
+# Heads to give their verdict again: .github/merger-redo.tsv on main, one "<pr> <head sha> <expiry, unix time>" per
+# line (# comments). For a head the merger marked as given (done/pr.<n>.<head>, and <run>.<attempt> for its run) whose
+# verdict never reached the pull request (#152117: accepted PRs of 29 Nov ~12:00-13:15, never merged, never
+# commented; the markers made every later look, a check re-run included, a no-op). Once per PR and head
+# (done/redo.<n>.<head>, saved with the state like every marker), the merger itself drops the head's marker and the
+# run markers of its completed check-proof runs and queues those runs again. The verdict then takes the ordinary path:
+# filing order, trusted re-lint, duplicate, shortest-proof and filed-early rules, and a rejection already reported is
+# not repeated (the old-run comment check in verdict()). A head with no check-proof run (the batch checker answered it)
+# only loses its marker: the next census lists it for a new check (recheck.tsv while its b<n>-<head>.3 marker stays,
+# else as an unanswered head); so does a run whose artifact cannot be read (verdict() leaves it to the batch checker).
+# An entry counts only before its expiry and at most 2 days ahead; a head a worker holds a row for waits for it.
+# An optional fourth column r<k> makes a new round (its own once-marker, done/redo.<n>.<head>.r<k>): for a head that
+# must be released again after a release whose verdict was lost too. One API read per entry, REDO_PER_PASS per pass.
+release_redo_heads() {  # $1 now
+  local control="$ROOT/base/.github/merger-redo.tsv" now=$1 pr head expiry round extra rows id att n acted=0 was key
+  [[ -r $control ]] || return 0
+  while read -r pr head expiry round extra; do
+    [[ $pr =~ ^[1-9][0-9]{0,8}$ && $head =~ ^[0-9a-f]{40}$ && $expiry =~ ^[1-9][0-9]{9}$ && -z $extra ]] || continue
+    [[ -z $round || $round =~ ^r[1-9][0-9]?$ ]] || continue
+    (( now < expiry && expiry <= now + 172800 )) || continue
+    key="redo.$pr.$head${round:+.$round}"
+    [[ -e "$ROOT/done/$key" ]] && continue
+    (( acted < ${REDO_PER_PASS:-20} )) && [[ ! -e "$ROOT/budget_low" ]] || break
+    if [[ -d $ORDER_ROWS ]] && grep -rqsF -- "$head" "$ORDER_ROWS"; then continue; fi
+    rows=$(gh api "repos/$REPO/actions/workflows/check-proof.yml/runs?head_sha=$head&status=completed&per_page=100" \
+      --jq ".workflow_runs[] | select(.conclusion != \"cancelled\" and .head_sha == \"$head\" and .display_title == \"check-proof #$pr\") | $JQ_RUN") || continue
+    acted=$((acted + 1))
+    # The once-marker comes first: an interruption after it leaves the head as it was, never released twice.
+    touch "$ROOT/done/$key" || continue
+    was="not marked given"; [[ -e "$ROOT/done/pr.$pr.$head" ]] && was="marked given"
+    rm -f -- "$ROOT/done/pr.$pr.$head" || continue
+    n=0
+    while IFS=$'\t' read -r id _ att _; do
+      [[ $id =~ ^[1-9][0-9]*$ && $att =~ ^[1-9][0-9]*$ ]] || continue
+      rm -f -- "$ROOT/done/$id.$att" "$ROOT/noart/$id.$att" "$ROOT/noart/c.$id.$att"; n=$((n + 1))
+    done <<< "$rows"
+    if (( n )); then
+      printf '%s\n' "$rows" | spool
+      echo "$(date -u +%H:%M:%S) #$pr head ${head:0:12}: redo${round:+ $round} ($was), $n check-proof run(s) queued again" >> "$ROOT/vlog.txt"
+    else
+      echo "$(date -u +%H:%M:%S) #$pr head ${head:0:12}: redo${round:+ $round} ($was), no check-proof run, left to the batch census" >> "$ROOT/vlog.txt"
+    fi
+  done < <(sed 's/#.*//' "$control")
+  (( acted == 0 )) || echo "merger: redo released $acted head(s) listed in .github/merger-redo.tsv"
+}
