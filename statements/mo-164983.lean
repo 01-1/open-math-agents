@@ -13,7 +13,7 @@ cyclic or a Klein four-group, and the two alternatives are exclusive.
 
 namespace OMA.S_mo_164983
 
-theorem main {G : Type*} [Group G] [Finite G] (h : Nat.card G = 4) :
+theorem main : ∀ {G : Type*} [Group G] [Finite G] (h : Nat.card G = 4),
     (IsCyclic G ∨ IsKleinFour G) ∧ ¬(IsCyclic G ∧ IsKleinFour G) := by
   sorry
 
