@@ -5,9 +5,11 @@ import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 
 /-!
 Separate the von Mangoldt sum into short and long Möbius divisor sums.
-For the short sum one can count roots modulo each divisor. The large
-divisors require a signed estimate. The proper prime powers are sparse
-for reasons independent of either estimate.
+For the short sum, the polynomial has two roots at primes congruent to
+1 modulo 3 and no roots at the other primes. Counting residue classes
+turns the main term into a sum weighted by this multiplicative root count.
+The large divisors require a signed estimate. The proper prime powers are
+sparse for reasons independent of either estimate.
 -/
 
 namespace OMA.R_OeisA2407_conjecture_R2
