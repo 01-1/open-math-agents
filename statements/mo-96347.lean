@@ -22,7 +22,7 @@ noncomputable def entropy : List ℝ → ℝ
   | [] => 0
   | x::xs => -x*Real.log x+entropy xs
 
-theorem main (p : ℝ) (hp : 0 < p) (hp' : p < 1) :
+theorem main : ∀ (p : ℝ) (hp : 0 < p) (hp' : p < 1),
     ∀ n : ℕ, (weights p n).sum=1 ∧ entropy (weights p n)=
       (n:ℝ)*(-(p*Real.log p+(1-p)*Real.log (1-p))) := by
   sorry
