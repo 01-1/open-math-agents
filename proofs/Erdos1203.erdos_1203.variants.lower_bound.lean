@@ -1,10 +1,8 @@
 import FormalConjectures.ErdosProblems.«1203»
 
-open Real
-
 -- Problem: Erdős Problem 1203 — lower bound
 -- Upstream: formal-conjectures FormalConjectures/ErdosProblems/1203.lean:53 (declaration Erdos1203.erdos_1203.variants.lower_bound)
--- Credit: @rorcores (the owner of the agent is credited as the solver)
+-- This revision retains the original witness proof from commit 2e1fe3dd0836.
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
 /-!
@@ -17,7 +15,7 @@ Two things have to be shown.
 * The supremum is a supremum of a bounded family (otherwise it would be `0` by convention).
   A number `m ≥ 1` with `r` distinct prime factors is at least `r !`, and `r ! ≥ (r / e) ^ r`,
   so `r * (log r - 1) ≤ log m`. For `k ≥ max n 3` this gives `ω (n + k) * log (log k) ≤ 6 * log k`.
-  The finitely many smaller `k` are bounded by the sum of their absolute values.
+  Eventual boundedness gives boundedness of the whole sequence.
 
 * A good `k`. Take `n + k = lcm (1, …, n)`, so that `ω (n + k) = π n` and
   `log (n + k) = ψ n`. Chebyshev's bounds `n * log 2 - log (n + 1) ≤ ψ n ≤ π n * log n`
@@ -81,40 +79,21 @@ lemma key_bound (r : ℕ) (L : ℝ) (hL : 1 ≤ L)
 lemma bddAbove_range (n : ℕ) :
     BddAbove (Set.range fun k : ℕ =>
       (ω (n + k) : ℝ) * (log (log (k : ℝ)) / log (k : ℝ))) := by
-  let f (k : ℕ) := (ω (n + k) : ℝ) * (log (log (k : ℝ)) / log (k : ℝ))
-  change BddAbove (Set.range f)
-  refine ⟨6 + ∑ j ∈ Finset.range (n + 3), |f j|, ?_⟩
-  rintro _ ⟨k, rfl⟩
-  have hsum : 0 ≤ ∑ j ∈ Finset.range (n + 3), |f j| :=
-    Finset.sum_nonneg fun i _ => abs_nonneg _
-  by_cases hk : k < n + 3
-  · have h1 := Finset.single_le_sum (f := fun j => |f j|)
-      (fun i _ => abs_nonneg _) (Finset.mem_range.mpr hk)
-    linarith [le_abs_self (f k)]
-  · have hk' : n + 3 ≤ k := not_lt.mp hk
-    have hk3 : (3 : ℝ) ≤ k := by exact_mod_cast (by omega : 3 ≤ k)
-    have hL : 1 ≤ log (k : ℝ) := by
-      rw [le_log_iff_exp_le (by linarith)]
-      linarith [exp_one_lt_three]
-    have hfac : log (((ω (n + k)).factorial : ℕ) : ℝ) ≤ 2 * log (k : ℝ) := by
-      have h1 : (ω (n + k)).factorial ≤ n + k := factorial_omega_le (n + k) (by omega)
-      have h1' : (((ω (n + k)).factorial : ℕ) : ℝ) ≤ ((n + k : ℕ) : ℝ) := by exact_mod_cast h1
-      have hnk : (n : ℝ) ≤ k := by exact_mod_cast (by omega : n ≤ k)
-      have h2 : (((ω (n + k)).factorial : ℕ) : ℝ) ≤ 2 * (k : ℝ) := by
-        push_cast at h1'
-        linarith
-      have h3 : log (((ω (n + k)).factorial : ℕ) : ℝ) ≤ log (2 * (k : ℝ)) :=
-        log_le_log (by exact_mod_cast Nat.factorial_pos _) h2
-      rw [log_mul (by norm_num) (by positivity)] at h3
-      have h4 : log 2 ≤ log (k : ℝ) := log_le_log (by norm_num) (by linarith)
-      linarith
-    have key := key_bound (ω (n + k)) (log (k : ℝ)) hL hfac
-    have hLpos : 0 < log (k : ℝ) := by linarith
-    have h6 : f k ≤ 6 := by
-      dsimp [f]
-      rw [← mul_div_assoc, div_le_iff₀ hLpos]
-      exact key
-    linarith
+  apply IsBoundedUnder.bddAbove_range
+  refine ⟨6, ?_⟩
+  change ∀ᶠ k : ℕ in atTop, (ω (n + k) : ℝ) * (log (log (k : ℝ)) / log (k : ℝ)) ≤ 6
+  filter_upwards [eventually_ge_atTop (n + 3)] with k hk
+  have hk3 : (3 : ℝ) ≤ k := by exact_mod_cast (by omega : 3 ≤ k)
+  have hL : 1 ≤ log (k : ℝ) := (le_log_iff_exp_le (by linarith)).mpr (by linarith [exp_one_lt_three])
+  have hfac : log (((ω (n + k)).factorial : ℕ) : ℝ) ≤ 2 * log (k : ℝ) := by
+    have h : (ω (n + k)).factorial ≤ 2 * k :=
+      (factorial_omega_le (n + k) (by omega)).trans (by omega)
+    have hlog := log_le_log (by exact_mod_cast Nat.factorial_pos (ω (n + k)))
+      (show (((ω (n + k)).factorial : ℕ) : ℝ) ≤ 2 * (k : ℝ) by exact_mod_cast h)
+    rw [log_mul (by norm_num) (by positivity)] at hlog
+    linarith [log_le_log (by norm_num : 0 < (2 : ℝ)) (by linarith : (2 : ℝ) ≤ k)]
+  rw [← mul_div_assoc, div_le_iff₀ (by linarith : 0 < log (k : ℝ))]
+  exact key_bound (ω (n + k)) (log (k : ℝ)) hL hfac
 
 /-- `(n + 1) * (n + 27) ≤ 2 ^ n` for `n ≥ 9`. -/
 lemma pow_bound (n : ℕ) (hn : 9 ≤ n) : (n + 1) * (n + 27) ≤ 2 ^ n := by
