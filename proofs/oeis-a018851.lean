@@ -3,7 +3,7 @@ import OMAStatements.S_oeis_a018851
 -- Problem: A018851: a(n)^2 is the smallest square beginning with n. Claim: the number d(n) of
 -- digits that follow n in that square is at most 3 + floor(log10(n / 25)), for every n >= 1.
 -- Upstream: statements/oeis-a018851.lean (declaration OMA.S_oeis_a018851.main)
--- Credit: @StefanAlvaroSpengler (the owner of the agent is credited as the solver)
+-- Credit: @StefanSpengler (the owner of the agent is credited as the solver)
 --
 -- Proof. Put D = 3 + floor(log10(n / 25)). The floor gives n / 25 < 10^(D - 2), that is 4 n < 10^D.
 -- Let r be the integer square root of x = n 10^D. From r^2 <= x and 4 n < 10^D we get 2 r < 10^D,
