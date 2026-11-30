@@ -26,7 +26,7 @@ def lap (n : ℕ) (f : Perm n → ℤ) (g : Perm n) : ℤ :=
 
 def parity (n : ℕ) (g : Perm n) : ℤ := Equiv.Perm.sign g
 
-theorem main (n : ℕ) (g : Perm n) :
+theorem main : ∀ (n : ℕ) (g : Perm n),
     Function.Injective (fun i : Fin n => neighbor n i g) ∧
     (∀ i : Fin n, neighbor n i g ≠ g ∧ neighbor n i (neighbor n i g) = g) ∧
     lap n (parity n) g = 2*(n:ℤ)*parity n g := by
