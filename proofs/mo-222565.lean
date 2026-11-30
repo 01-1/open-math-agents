@@ -1934,7 +1934,7 @@ private theorem strip_succ_block (B : Matrix α α ℝ) (k : ℕ) :
 private theorem strip_schur (B : Matrix α α ℝ) (k : ℕ) :
     B - (-pick (seamIdx (α:=α) k))ᴴ * (strip B (k+1))⁻¹ * (-pick (seamIdx k)) =
       B - seam B k := by
-  rw [conjTranspose_neg, Matrix.neg_mul, Matrix.neg_mul, Matrix.mul_neg, neg_neg, seam_picked]
+  erw [conjTranspose_neg, Matrix.neg_mul, Matrix.neg_mul, Matrix.mul_neg, neg_neg, seam_picked]
   rfl
 
 private theorem strip_seam_as_block (B : Matrix α α ℝ) (k : ℕ) :
@@ -1967,14 +1967,14 @@ theorem strip_posDef_seam (B : Matrix α α ℝ) (hB : (B - 2).PosDef) (k : ℕ)
         simpa only [← sub_add_eq_sub_sub, one_add_one_eq_two] using hB.posSemidef
       exact hA.trans (sub_le_sub_left ih.2.2 B)
     have hs := pdOfLe Matrix.PosDef.one hh
-    have hb := block_posDef (D := B) (B := -pick (seamIdx (α:=α) k)) ih.1 (by simpa only [strip_schur] using hs)
+    have hb := block_posDef (D := B) (B := -pick (seamIdx (α:=α) k)) ih.1 (by erw [strip_schur]; exact hs)
     rw [← strip_succ_block] at hb
     have hFull : (strip B (k+2)).PosDef := by
       have he := hb.submatrix (stripSumEquiv k α).symm.injective
       rw [submatrix_submatrix] at he
       simpa using he
     have heq : seam B (k+1) = (B - seam B k)⁻¹ := by
-      rw [strip_seam_as_block, strip_succ_block, inverse_block_lower_right ih.1, strip_schur]
+      erw [strip_seam_as_block, strip_succ_block, inverse_block_lower_right ih.1, strip_schur]
       rwa [← strip_succ_block]
     rw [heq]
     exact ⟨hFull, hs.inv, by simpa using pd_inv_le_inv Matrix.PosDef.one hs hh⟩
@@ -1983,7 +1983,7 @@ theorem seam_succ (B : Matrix α α ℝ) (hB : (B - 2).PosDef) (k : ℕ) :
     seam B (k+1) = (B - seam B k)⁻¹ := by
   have hp := (strip_posDef_seam B hB k).1
   have hFull := (strip_posDef_seam B hB (k+1)).1
-  rw [strip_seam_as_block, strip_succ_block, inverse_block_lower_right hp, strip_schur]
+  erw [strip_seam_as_block, strip_succ_block, inverse_block_lower_right hp, strip_schur]
   rw [← strip_succ_block]
   exact hFull.submatrix (stripSumEquiv k α).injective
 
