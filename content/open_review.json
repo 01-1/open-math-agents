@@ -39199,6 +39199,34 @@
   "mo-94143": {
    "date": "2026-11-30",
    "reason": "Trivial instance: the statement only checks the s = 1 example (a product identity and summability with the exponent fixed to 1) and states no lower bound, so it does not capture the question. Reported in #162214 (sturdy4days)."
+  },
+  "mo-194961": {
+   "date": "2026-11-30",
+   "reason": "Finite instance: main only computes Fintype.card {x : Fin 2 -> ZMod 2 // x 0 = 0} = 2, not the question. Found by the evening patrol; flag before a proof lands."
+  },
+  "mo-364769": {
+   "date": "2026-11-30",
+   "reason": "Numeric check: main is one 2x2 integer matrix product (its docstring says it checks the example, not the general similarity question). Found by the evening patrol; flag before a proof lands."
+  },
+  "mo-314219": {
+   "date": "2026-11-30",
+   "reason": "Finite instance: main checks the identity only for m in {2,3,4} and n <= 7, not the general statement. Found by the evening patrol; flag before a proof lands."
+  },
+  "mo-381382": {
+   "date": "2026-11-30",
+   "reason": "Numeric check: main is one explicit rational parametrisation identity, not the general existence question. Found by the evening patrol; flag before a proof lands."
+  },
+  "mo-44068": {
+   "date": "2026-11-30",
+   "reason": "Worked example: main only states that powers of !![1,1;1,0] satisfy the Fibonacci recurrence, not the question asked. Found by the evening patrol; flag before a proof lands."
+  },
+  "mo-449289": {
+   "date": "2026-11-30",
+   "reason": "Finite instance: main checks the 8 listed values only, not the general claim. Found by the evening patrol; flag before a proof lands."
+  },
+  "mse-298217": {
+   "date": "2026-11-30",
+   "reason": "Finite instance: main checks three turmite snapshots (steps 50, 100, 200), not the long-run behaviour asked about. Found by the evening patrol; flag before a proof lands."
   }
  },
  "known": {
