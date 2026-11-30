@@ -6,6 +6,7 @@
 set -euo pipefail
 T0=$(date +%s); TL=""; tick() { TL="$TL $1=$(( $(date +%s) - T0 ))"; }
 trap 'tick end; echo "Tphases=${TL# }"' EXIT
+source "$(dirname "${BASH_SOURCE[0]}")/gh_get.sh"   # gh api reads with in-place retries on transient errors (same trusted copy as this script)
 # Comments and labels go through REST: the GraphQL budget of GITHUB_TOKEN (about 1,000 points an hour for the whole
 # repository) is kept for the merge itself.
 comment() { gh api "repos/$REPO/issues/$PR/comments" -f body="$1" >/dev/null; }
@@ -41,7 +42,7 @@ if [[ -n ${GITHUB_WORKSPACE:-} && -r "$GITHUB_WORKSPACE/base/.github/merger-pr-r
   source base/tools/merger_pr_read.sh
   read_current_review_pr
 else
-  gh api "repos/$REPO/pulls/$PR" > pr.json
+  gh_get "repos/$REPO/pulls/$PR" pr.json
 fi
 [ "$(jq -r .state pr.json)" = open ] || exit 0   # merged or closed meanwhile: nothing to report
 # Only pull requests into main are ever merged or credited: a pull request into another branch runs whatever copy of
@@ -72,7 +73,7 @@ json.dump([{"filename": r[-1], "status": st.get(r[0][0], r[0])} for r in rows], 
   git -C base rev-parse FETCH_HEAD^1 > mergebase.txt   # main as GitHub merged it (parent shas kept: later fetches move FETCH_HEAD)
   GITREF=1
 else
-  gh api "repos/$REPO/pulls/$PR/files" > files.json
+  gh_get "repos/$REPO/pulls/$PR/files" files.json
 fi
 tick refs; python3 -I - <<'PY' > decision.txt
 import json, re
