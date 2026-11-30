@@ -9,6 +9,8 @@ import Mathlib.Tactic.Tauto
 import Mathlib.Data.List.Forall2
 import Mathlib.Data.List.OfFn
 
+/-! Kernel-checked finite Johnson graph obstructions for Erdős #835. -/
+
 namespace OMA.R_Erdos835_johnson_chromaticNumber_R1_H2_R1
 
 open SimpleGraph
@@ -838,8 +840,8 @@ private def stage (i : Fin 3) : Fin 120 := (#[2, 4, 6] : Array (Fin 120))[i.val]
 private def relevant (i : Fin 3) (j : Fin 7) : Prop := 2 * (i.val + 1) ≤ j.val
 private def swapPart (i : Fin 3) (j : Fin 7) : Equiv.Perm (Fin 10) :=
   Equiv.swap ((#[5, 7, 9] : Array (Fin 10))[i.val]!)
-    ((#[#[2, 3, 5, 6, 7, 8, 9], #[2, 3, 4, 5, 7, 8, 9], #[2, 3, 4, 5, 6, 7, 9]]
-      : Array (Array (Fin 10)))[i.val]![j.val]!)
+    (((#[#[2, 3, 5, 6, 7, 8, 9], #[2, 3, 4, 5, 7, 8, 9], #[2, 3, 4, 5, 6, 7, 9]]
+      : Array (Array (Fin 10)))[i.val]!)[j.val]!)
 
 set_option maxRecDepth 24000 in
 set_option maxHeartbeats 15000000 in
@@ -925,9 +927,9 @@ private lemma normalizedTopics :
   decide +kernel
 
 private def dnorm (i : Fin 24) : ℕ := normalDesigns[i.val]!
-private def lbl (i : Fin 24) (p : Fin 10) : Fin 10 := relabel[i.val]![p.val]!
+private def lbl (i : Fin 24) (p : Fin 10) : Fin 10 := (relabel[i.val]!)[p.val]!
 private def blockImage (i : Fin 24) (r : Fin 30) : Fin 210 :=
-  Fin.ofNat 210 relabelBlocks[i.val]![r.val]!
+  Fin.ofNat 210 ((relabelBlocks[i.val]!)[r.val]!)
 private def canonicalIndex (r : Fin 30) : Fin 210 := Fin.ofNat 210 canonicalBlocks[r.val]!
 
 set_option maxRecDepth 24000 in
