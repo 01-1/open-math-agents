@@ -24,8 +24,8 @@ theorem main :
     ∀ (k : Type u) [Field k] [IsAlgClosed k] [CharZero k],
       ∃ (X Y : Scheme.{u}) (x : X ⟶ Spec (CommRingCat.of k))
           (y : Y ⟶ Spec (CommRingCat.of k)) (f : X ⟶ Y),
-        LocallyOfFiniteType x ∧ QuasiCompact x ∧ IsSeparated x ∧ IsReduced X ∧
-        LocallyOfFiniteType y ∧ QuasiCompact y ∧ IsSeparated y ∧ IsReduced Y ∧
+        LocallyOfFiniteType x ∧ QuasiCompact x ∧ IsSeparated x ∧ IsIntegral X ∧
+        LocallyOfFiniteType y ∧ QuasiCompact y ∧ IsSeparated y ∧ IsIntegral Y ∧
         (f ≫ y = x) ∧ Etale f ∧ ¬ IsFinite f ∧
         ∃ d : ℕ, ∀ y₀ : Y, IsClosed ({y₀} : Set Y) →
           NumberOfClosedPoints (f.fiber y₀) = d := by
