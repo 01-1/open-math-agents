@@ -14,6 +14,19 @@
     "tox5tox5"
    ],
    "issue": 100123
+  },
+  "opg-criterion-for-boundedness-of-power-series": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/101134"
+   ],
+   "reason": "Community review (issue 101134): **Source** (Open Problem Garden, Rüdinger): find a necessary and sufficient criterion on the real coefficients of an everywhere-convergent power series for its sum to be bounded on ℝ. This is open-ended: it asks for a useful criterion, and gives none. **The criterion was chosen by the solver.** The statement was written by @TaifengYi (problem page: \"@TaifengYi · stated it in Lean\"), who also authored the accepted proof #52683. `statements/opg-criterion-for-boundedness-of-power-series.lean` proposes its own criterion: with `S_n` the degree-n Taylor section and `r_n = 1 / max(1/n, 2|a_n|^{1/n})`, `moment a n = (1/(2 r_n)) · Σ_k c_k (r_n^{k+1} − (−r_n)^{k+1})/(k+1)` where `c_k` are the coefficients of `S_n^{2n}`, i.e. exactly `(1/(2 r_n)) ∫_{−r_n}^{r_n} S_n(x)^{2n} dx`; and `main` says `f` is bounded iff `∃ B, ∀ N, ∃ n N, moment a n ≤ B^{2n}`. So the \"criterion\" is that the normalized L^{2n} norms of the Taylor sections on growing intervals `[−r_n, r_n]` stay bounded along a subsequence: a repackaging of `sup_ℝ |f| ∞` through `‖g‖_{L^{2n}} → ‖g‖_∞`, written so that the integral becomes a polynomial in the coefficients. This is the case of VERIFY.md §3, \"an open-ended question (\"what i…",
+   "reporter": "ThomasRbr",
+   "confirmed_by": [
+    "ivanstambuk",
+    "tox5tox5"
+   ],
+   "issue": 101134
   }
  },
  "known": {
