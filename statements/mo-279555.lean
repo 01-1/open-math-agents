@@ -18,7 +18,7 @@ namespace OMA.S_mo_279555
 def nilpotent (K : Type*) [Field K] : Matrix (Fin 2) (Fin 2) K :=
   !![0,1;0,0]
 
-theorem main (K : Type*) [Field K] :
+theorem main : ∀ (K : Type*) [Field K],
     (∀ M : Matrix (Fin 2) (Fin 2) K, M*nilpotent K = nilpotent K*M ↔
       ∃! p : K × K, M = !![p.1,p.2;0,p.1]) ∧
     (∀ v : Fin 2 → K, (nilpotent K).mulVec v = 0 ↔ ∃! a : K, v = ![a,0]) ∧
