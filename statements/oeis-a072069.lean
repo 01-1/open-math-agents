@@ -19,7 +19,7 @@ A congruent number is the area of a right triangle with positive rational
 side lengths.
 -/
 
-namespace OMA.S_oeis_a072071
+namespace OMA.S_oeis_a072069
 
 def weakBSD : Prop :=
   ∀ (E : WeierstrassCurve.Affine ℚ) [E.IsElliptic],
@@ -40,4 +40,4 @@ theorem main : weakBSD → ∀ n : ℕ, 1 ≤ n → Squarefree (2 * n - 1) →
       IsCongruentNumber (2 * n - 1) := by
   sorry
 
-end OMA.S_oeis_a072071
+end OMA.S_oeis_a072069
