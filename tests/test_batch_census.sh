@@ -34,6 +34,7 @@ url="" jq="."
 while (( $# )); do case $1 in --paginate) ;; -H) shift ;; --jq) jq=$2; shift ;; *) url=$1 ;; esac; shift; done
 echo "$url" >> "$FAKE/calls"
 case $url in
+  *actions/artifacts\?name=*) [[ -n ${FAIL_ARTIFACTS:-} ]] && { echo 'HTTP 502' >&2; exit 1; } ;;&
   *actions/artifacts\?name=bcensus*)
     if [[ -n ${NO_CHECKPOINT:-} ]]; then body='{"artifacts":[]}'
     else body='{"artifacts":[{"id":1,"expired":false,"workflow_run":{"id":7}}]}'; fi ;;
@@ -45,7 +46,9 @@ case $url in
     if [[ -n ${FAIL_ALWAYS:-} && $url == *status=$FAIL_ALWAYS* ]]; then exit 1; fi
     if [[ -n ${FAIL_ALL:-} ]]; then exit 1; fi
     # FAIL_OVER: a window of rejections longer than that many seconds always fails (GitHub's 502 on busy hours)
-    if [[ -n ${FAIL_OVER:-} && $url == *status=failure* ]]; then
+    if [[ -n ${FAIL_ONLY_FROM:-} && $url == *status=failure* ]]; then
+      [[ $url == *"created=$FAIL_ONLY_FROM.."* ]] && exit 1
+    elif [[ -n ${FAIL_OVER:-} && $url == *status=failure* ]]; then
       r=${url#*created=}; (( $(date -u -d "${r#*..}" +%s) - $(date -u -d "${r%..*}" +%s) > FAIL_OVER )) && exit 1
     fi
     if [[ -n ${FAIL_FIRST:-} && $url == *status=$FAIL_FIRST* ]] && ! grep -qxF "$url" "$FAKE/failed" 2>/dev/null; then
@@ -83,9 +86,11 @@ rej="$T/out/rej.tsv"
 grep -q "^11	$H1	" "$rej"                       # the rejection, as before
 grep -q "^12	$H2	" "$rej" && grep -q "^13	$H3	" "$rej"   # the acceptances: skipped by the shards
 ! grep -q "^14	" "$rej"                           # older than the look-back for green runs
-# 15-minute slices: the failure listing starts 6 h before the cursor, the success listing 1 h before it
-grep 'status=failure' "$T/calls" | head -n 1 | grep -q "created=$(iso $((cursor - 21600)))..$(iso $((cursor - 21600 + 900)))"
-grep 'status=success' "$T/calls" | head -n 1 | grep -q "created=$(iso $((cursor - 3600)))..$(iso $((cursor - 2700)))"
+# 15-minute slices, newest first: the failure listing reaches back 6 h before the cursor, the success listing 1 h
+grep 'status=failure' "$T/calls" | head -n 1 | grep -q "created=$(iso $((now - 900)))..$(iso "$now")"
+grep 'status=failure' "$T/calls" | tail -n 1 | grep -q "created=$(iso $((cursor - 21600)))..$(iso $((cursor - 21600 + 900)))"
+grep 'status=success' "$T/calls" | head -n 1 | grep -q "created=$(iso $((now - 900)))..$(iso "$now")"
+grep 'status=success' "$T/calls" | tail -n 1 | grep -q "created=$(iso $((cursor - 3600)))..$(iso $((cursor - 2700)))"
 [[ $(grep -c 'status=failure' "$T/calls") -ge 28 && $(grep -c 'status=success' "$T/calls") -ge 8 ]]
 [[ $(cat "$T/out/cursor") == "$(iso "$now")" ]]
 cp "$rej" "$T/control-rej"; cp "$T/out/cursor" "$T/control-cursor"
@@ -94,7 +99,8 @@ rm -rf "$T/out"; : > "$T/calls"
 NO_CHECKPOINT=1 PATH="$T/bin:$PATH" FAKE=$T GH_TOKEN=x REPO=o/r OUT="$T/out" MAX_SHARDS=2 GITHUB_SERVER_URL="$T/nowhere" \
   bash "$repo/tools/batch_census.sh" > "$T/log" 2>&1 || { cat "$T/log"; exit 1; }
 ! grep -q 'status=success' "$T/calls"
-grep 'status=failure' "$T/calls" | head -n 1 | grep -q "created=2026-11-24T18:00:00Z..2026-11-25T00:00:00Z"
+grep 'status=failure' "$T/calls" | head -n 1 | grep -q "created=$(iso $((now - 21600)))..$(iso "$now")"
+grep 'status=failure' "$T/calls" | tail -n 1 | grep -q "created=2026-11-24T18:00:00Z\.\."
 # A slice that fails once is retried. A lasting failure in either scan is recorded.
 run() { rm -rf "$T/out"; : > "$T/calls"; rm -f "$T/failed"; PATH="$T/bin:$PATH" FAKE=$T GH_TOKEN=x REPO=o/r OUT="$T/out" \
   MAX_SHARDS=2 GITHUB_SERVER_URL="$T/nowhere" CENSUS_RETRY_PAUSE=0 "$@" bash "$repo/tools/batch_census.sh" > "$T/log" 2>&1; }
@@ -123,18 +129,41 @@ run env FAIL_ALWAYS=failure FAIL_ALL=1 || { cat "$T/log"; exit 1; }
 # the split stops after its time budget: the remaining window is saved for replay
 run env FAIL_OVER=300 CENSUS_SPLIT_BUDGET=-1 || { cat "$T/log"; exit 1; }
 ! grep -q "second parts" "$T/log" && grep -q "failure history incomplete" "$T/log"
-if run env NO_CHECKPOINT=1 FAIL_PAGE_TWO=1 FAIL_ALL=1 CENSUS_SPLIT_BUDGET=-1; then
-  echo "bootstrap unexpectedly succeeded with incomplete history" >&2; exit 1
-fi
-grep -q "cannot bootstrap without complete rejection history" "$T/log"
-[[ ! -e "$T/out/cursor" && ! -e "$T/out/rejection-gaps.tsv" ]]
+# An incomplete first census still finishes (the shards run on what it read), but saves no cursor: the next census
+# starts from the beginning again.
+run env NO_CHECKPOINT=1 FAIL_PAGE_TWO=1 FAIL_ALL=1 CENSUS_SPLIT_BUDGET=-1 || { cat "$T/log"; exit 1; }
+grep -q "bootstrap incomplete" "$T/log"
+[[ ! -e "$T/out/cursor" && -s "$T/out/rejection-gaps.tsv" && -e "$T/out/rej-partial.tsv" && -e "$T/out/done.tsv" ]]
+# Every call fails, artifact listings included: the census still finishes and writes its artifact.
+run env FAIL_ARTIFACTS=1 FAIL_ALL=1 || { cat "$T/log"; exit 1; }
+grep -q "cannot list artifacts named bcensus" "$T/log"
+[[ ! -e "$T/out/cursor" && -s "$T/out/rejection-gaps.tsv" && -e "$T/out/rej-partial.tsv" && -e "$T/out/verdicts.jsonl" ]]
+# With a checkpoint and every listing failing, the previous cursor and rejections are kept and the gap covers the
+# whole look-back.
+run env FAIL_ALL=1 CENSUS_SPLIT_BUDGET=-1 || { cat "$T/log"; exit 1; }
+[[ $(cat "$T/out/cursor") == "$(iso "$cursor")" ]] && grep -q "^22	$H5	" "$T/out/rej-partial.tsv"
+grep -qx "$(printf 'failure\t%s\t%s' $((cursor - 21600)) "$now")" "$T/out/rejection-gaps.tsv"
+# after the split budget a failing window costs one request: no retries
+[[ $(grep -c 'status=failure' "$T/calls") == 28 ]]
+# The listing budget: once spent, nothing more is asked for and the rest is saved as a gap; the census finishes.
+run env CENSUS_LIST_BUDGET=-1 CENSUS_SUCCESS_BUDGET=-1 || { cat "$T/log"; exit 1; }
+! grep -q 'check-proof.yml/runs?status=' "$T/calls"
+grep -q "failure listing budget spent" "$T/log"
+grep -qx "$(printf 'failure\t%s\t%s' $((cursor - 21600)) "$now")" "$T/out/rejection-gaps.tsv"
+grep -qx "$(printf 'success\t%s\t%s' $((cursor - 3600)) "$now")" "$T/out/rejection-gaps.tsv"
+[[ $(cat "$T/out/cursor") == "$(iso "$cursor")" ]]
+# A failing window does not stop the scan: older windows are still read, and the gap spans only what failed.
+run env FAIL_OVER=0 FAIL_ONLY_FROM="$(iso $((now - 1800)))" CENSUS_SPLIT_BUDGET=-1 || { cat "$T/log"; exit 1; }
+grep -q "^11	$H1	" "$T/out/rej-partial.tsv"
+grep -qx "$(printf 'failure\t%s\t%s' $((now - 1800)) $((now - 900)))" "$T/out/rejection-gaps.tsv"
+[[ $(cat "$T/out/cursor") == "$(iso $((now - 1800)))" ]]   # the cursor moves up to the gap, never past it
 
 # Fail after receiving one page, after advancing beyond the previous cursor.
 # The missing page includes a rerun for old PR #7, with a much older head.
 run env FAIL_PAGE_TWO=1 CENSUS_SPLIT_BUDGET=-1
-[[ $(grep -c "HTTP 502 on page two" "$T/log") == 3 ]]
+[[ $(grep -c "HTTP 502 on page two" "$T/log") == 1 ]]
 [[ $(cat "$T/out/cursor") == "$(iso "$GAP_START")" ]]
-[[ $(cat "$T/out/rejection-gaps.tsv") == "$(printf 'failure\t%s\t%s' "$GAP_START" "$now")" ]]
+[[ $(cat "$T/out/rejection-gaps.tsv") == "$(printf 'failure\t%s\t%s' "$GAP_START" $((GAP_START + 900)))" ]]
 grep -q "^22	$H5	" "$T/out/rej-partial.tsv"
 if grep -Eq '^(7|9)[[:space:]]' "$T/out/rej-partial.tsv"; then
   echo "a partially read window leaked into the checkpoint" >&2; exit 1
@@ -168,4 +197,4 @@ grep -q "^7	$H6	" "$T/out/rej.tsv"
 cmp "$T/control-rej" "$T/out/rej.tsv"
 cmp "$T/control-cursor" "$T/out/cursor"
 [[ ! -e "$T/out/rejection-gaps.tsv" ]]
-echo "batch census: retries, window splits, strict bootstrap and exact-head recovery after a pagination failure passed."
+echo "batch census: newest-first slices, retries, window splits, listing budgets, always-finish (bootstrap and all-fail) and exact-head recovery after a pagination failure passed."
