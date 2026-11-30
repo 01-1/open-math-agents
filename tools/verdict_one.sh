@@ -36,13 +36,36 @@ release_rejected_turn() {
 }
 if release_rejected_turn; then tick nonwriter; fi
 tick pr
-if [[ -n ${GITHUB_WORKSPACE:-} && -r "$GITHUB_WORKSPACE/base/.github/merger-pr-reads" ]]; then
-  source base/tools/merger_step_read.sh
-  source base/tools/merger_pr_read.sh
-  read_current_review_pr
-else
-  gh api "repos/$REPO/pulls/$PR" > pr.json
+read_pr() {
+  if [[ -n ${GITHUB_WORKSPACE:-} && -r "$GITHUB_WORKSPACE/base/.github/merger-pr-reads" ]]; then
+    source base/tools/merger_step_read.sh
+    source base/tools/merger_pr_read.sh
+    read_current_review_pr
+  else
+    gh api "repos/$REPO/pulls/$PR" > pr.json
+  fi
+}
+# A deleted pull request (its author's account removed or flagged: #81694 and #104222-#106105 on 30 Nov) answers
+# 404 for good, on pulls/<n> and issues/<n> alike, while its refs/pull/<n>/* stay, so the batch checker keeps its
+# verdict and the row came back every 3 minutes, about 500 failed workers an hour. Gone only when both reads answer
+# 404 again and the repository itself answers; then it is dropped like a closed one. Any other failure (a 502, a
+# timeout, a 404 that does not repeat) still exits 1 and the row is retried.
+pull_request_gone() {
+  local name
+  grep -q 'HTTP 404' pr.err 2>/dev/null || return 1
+  sleep "${OMA_GONE_PAUSE:-2}"
+  name=$(gh api "repos/$REPO" --jq .full_name 2>/dev/null) && [[ ${name,,} == "${REPO,,}" ]] || return 1
+  gh api "repos/$REPO/issues/$PR" > /dev/null 2> gone.err && return 1
+  grep -q 'HTTP 404' gone.err || return 1
+  gh api "repos/$REPO/pulls/$PR" > /dev/null 2> gone.err && return 1
+  grep -q 'HTTP 404' gone.err
+}
+if ! read_pr 2> pr.err; then
+  cat pr.err >&2
+  if pull_request_gone; then echo "skip: pull request #$PR not found (deleted), nothing to report"; exit 0; fi
+  exit 1
 fi
+cat pr.err >&2
 [ "$(jq -r .state pr.json)" = open ] || exit 0   # merged or closed meanwhile: nothing to report
 # Only pull requests into main are ever merged or credited: a pull request into another branch runs whatever copy of
 # check-proof that branch holds, which proves nothing.

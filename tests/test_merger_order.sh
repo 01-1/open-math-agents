@@ -126,6 +126,44 @@ done
     check_early "$rejection" waiting
   done
 )
+# A deleted pull request answers 404 on pulls/<n> and issues/<n> for good while the repository answers: dropped like a
+# closed one (exit 0). Any other failure, or a 404 that does not repeat, keeps exit 1 so the row is retried.
+(
+  cd "$ROOT"
+  mkdir -p work_3/artifact
+  cd work_3
+  echo 12 > artifact/pr.txt
+  echo '{"verdict":"accepted"}' > artifact/verdict.json
+  export GITHUB_WORKSPACE="$ROOT" REPO=owner/repo OMA_GONE_PAUSE=0 HEAD_SHA=$head
+  unset OMA_ORDER_TICKET OMA_ORDER_MODE
+  gh() {
+    echo "$*" >> calls
+    case "$2" in
+      repos/owner/repo/pulls/12) [[ -e pull.ok ]] && { echo '{"state":"closed"}'; return 0; }
+        [[ -e pull.once ]] && touch pull.ok
+        echo '{"message":"Not Found","status":"404"}'; echo "gh: $(cat pull.err) (HTTP $(cat pull.code))" >&2; return 1 ;;
+      repos/owner/repo/issues/12) [[ -e issue.ok ]] && { echo '{}'; return 0; }
+        echo 'gh: Not Found (HTTP 404)' >&2; return 1 ;;
+      repos/owner/repo) [[ -e repo.bad ]] && return 1; echo owner/repo ;;
+      *) return 1 ;;
+    esac
+  }
+  export -f gh
+  gone_case() {  # $1 expected exit status
+    local rc=0
+    bash "$root/tools/verdict_one.sh" > out 2> err || rc=$?
+    [[ $rc == "$1" ]]
+  }
+  echo 'Not Found' > pull.err; echo 404 > pull.code
+  gone_case 0; grep -q 'skip: pull request #12 not found (deleted)' out
+  [[ $(grep -c 'pulls/12' calls) == 2 && $(grep -c 'issues/12' calls) == 1 ]]
+  touch issue.ok; gone_case 1; rm issue.ok
+  touch repo.bad; gone_case 1; rm repo.bad
+  touch pull.once; gone_case 1; rm -f pull.once pull.ok
+  : > calls; echo 'Server Error' > pull.err; echo 502 > pull.code
+  gone_case 1; grep -q 'HTTP 502' err
+  [[ $(cat calls) == 'api repos/owner/repo/pulls/12' ]]
+)
 # A saved batch row without its trusted verdict file (issue #150007). The real verdict() from merger_loop.sh decides:
 # acknowledged when the head is given, released to the census when no artifact can reach this runner, kept otherwise.
 (
@@ -177,4 +215,4 @@ done
   [[ $(cat "$ROOT"/spool/c.* | cut -f7 | sed 's/batch #//' | awk '$1 > 220' | wc -l) == 10 ]]
   [[ $(ls "$ORDER_ROWS" | wc -l) == 30 ]]
 )
-echo 'Verified ordering, observation, trial expiry, recovery of an interrupted review, and stranded batch rows.'
+echo 'Verified ordering, observation, trial expiry, recovery of an interrupted review, stranded batch rows, and deleted pull requests.'
