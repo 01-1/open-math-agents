@@ -102,4 +102,11 @@ block=$(sed -n '/new version on main, restarting in place/,/exec bash "\$SELF"/p
 grep -q 'restart_drain; stop_pollers' <<< "$block"
 ! grep -q 'wait_slots' <<< "$block"
 [[ $(grep -c 'restart: exec new version' <<< "$block") == 1 ]]
+awk '
+  /request_durable_writer_stop/ { stop = NR }
+  /restart_drain; stop_pollers/ { drain = NR }
+  /wait_durable_writer/ { waited = NR }
+  /exec bash/ { restart = NR }
+  END { exit !(stop && stop < drain && drain < waited && waited < restart) }
+' <<< "$block"
 echo "restart drain: bounded, stubborn workers killed with their process groups, rows kept and requeued: passed."

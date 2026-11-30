@@ -20,6 +20,14 @@
 set -uo pipefail
 G="git -C base"
 fail() { echo "$1" >&2; exit "${2:-1}"; }
+if [[ -r base/tools/merger_spacing.sh ]]; then
+  source base/tools/merger_spacing.sh
+elif [[ ${OMA_WRITER_SPACING:-} == 1 ]]; then
+  exit 3
+else
+  writer_transport() { "$@"; }
+  writer_pacing_ready() { return 0; }
+fi
 [[ "$PR" =~ ^[0-9]+$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || fail "bad arguments"
 [[ "$MODE" = new || "$MODE" = replace ]] || fail "bad mode"
 printf '%s' "$FPATH" | grep -Eq "^(proofs|reductions|statements)/[A-Za-z0-9_.'-]+\.lean$" || fail "bad path"
@@ -68,6 +76,7 @@ merge_alone() {
   local TRY C OUT MAIN CHANGES TREE RES
   for TRY in 1 2 3 4 5 6 7 8 9 10; do
     flock -w 900 8 || fail "main locked"
+    writer_pacing_ready || fail "writer cooldown" 3
     $G fetch -q --no-tags --depth 1 origin main || { flock -u 8; sleep 5; continue; }
     MAIN=$($G rev-parse FETCH_HEAD)
     if $G cat-file -e "$MAIN:$FPATH" 2>/dev/null; then
@@ -82,13 +91,14 @@ merge_alone() {
     CHANGES=$($G diff-tree -r --name-status "$MAIN" "$TREE")
     [ "$CHANGES" = "$(printf 'A\t%s' "$FPATH")" ] || [ "$CHANGES" = "$(printf 'M\t%s' "$FPATH")" ] || fail "unexpected change: $CHANGES"
     C=$($G "${ID[@]}" commit-tree "$TREE" -p "$MAIN" -p "$HEAD_SHA" -m "$MSG") || fail "cannot commit"
-    if OUT=$($G -c push.negotiate=true push -q origin "$C:refs/heads/main" 2>&1); then echo "$C"; exit 0; fi
+    if OUT=$(writer_transport $G -c push.negotiate=true push -q origin "$C:refs/heads/main" 2>&1); then echo "$C"; exit 0; fi
     if printf '%s' "$OUT" | grep -qiE "$RACE"; then
       flock -u 8; sleep 1; continue
     fi
     echo "two-parent push refused: ${OUT:0:200}" >&2
     C=$($G "${ID[@]}" commit-tree "$TREE" -p "$MAIN" -m "$MSG") || fail "cannot commit"
-    if OUT=$($G push -q origin "$C:refs/heads/main" 2>&1); then
+    writer_pacing_ready || fail "writer cooldown" 3
+    if OUT=$(writer_transport $G push -q origin "$C:refs/heads/main" 2>&1); then
       gh api -X PATCH "repos/$REPO/pulls/$PR" -f state=closed >/dev/null 2>&1 || true
       echo "$C"; exit 0
     fi
@@ -421,8 +431,8 @@ publish_group_receipt() {
   # exact base on the server, so the update can only be a fast-forward.
   # Record the attempt before opening transport. A lost response or timeout
   # must not let the next leader immediately start another push.
-  date +%s > /tmp/oma-last-group-push || return 1
-  if OUT=$(timeout -k 5 35 $G -c push.negotiate=true push -q --atomic "--force-with-lease=refs/heads/main:$MAIN" origin \
+  [[ ${OMA_WRITER_SPACING:-} == 1 ]] || date +%s > /tmp/oma-last-group-push || return 1
+  if OUT=$(writer_transport timeout -k 5 35 $G -c push.negotiate=true push -q --atomic "--force-with-lease=refs/heads/main:$MAIN" origin \
         "$TIP:refs/heads/main" "$receipt:$ref" 2>&1); then
     transfer_note=" journaled"
     return 0
@@ -431,7 +441,7 @@ publish_group_receipt() {
     transfer_note=" journal-confirmed"
     return 0
   fi
-  date +%s > /tmp/oma-last-group-push
+  [[ ${OMA_WRITER_SPACING:-} == 1 ]] || date +%s > /tmp/oma-last-group-push
   return 1
 }
 
@@ -468,16 +478,26 @@ lead() {
       if (( handoff_request && ${#REQS[@]} == 32 )); then break; fi
     done
     [ "${#REQS[@]}" -gt 0 ] || return 0
-    # Push spacing (29 Nov): ~3,200 merge commits in two hours swamped GitHub's event pipeline for this repository
-    # (no push-triggered workflow ran, dispatches answered 502). At most one group push every PUSH_GAP seconds; the
-    # requests that arrive meanwhile join the same chain. base/.github/merger-push-gap overrides it (0 disables).
-    gap=$(tr -cd '0-9' < base/.github/merger-push-gap 2>/dev/null); gap=${gap:-${OMA_PUSH_GAP:-60}}
-    last=$(cat /tmp/oma-last-group-push 2>/dev/null | tr -cd '0-9'); last=${last:-0}
-    if (( handoff_request && gap < 90 )); then gap=90; fi
-    wait_s=$(( last + gap - $(date +%s) ))
-    if (( wait_s > 0 )); then
-      sleep "$wait_s"
-      continue   # re-read the spool: the chain has grown while we waited
+    if [[ ${OMA_WRITER_SPACING:-} == 1 ]]; then
+      if [[ -e $GITHUB_WORKSPACE/writer-block-main ]]; then
+        finish_group DEFER
+        return 0
+      fi
+      # The dedicated publisher may build while the clock runs. Never sleep
+      # across that clock with the sole writer lock held.
+      writer_pacing_ready || return 0
+    else
+      # Push spacing (29 Nov): ~3,200 merge commits in two hours swamped GitHub's event pipeline for this repository
+      # (no push-triggered workflow ran, dispatches answered 502). At most one group push every PUSH_GAP seconds; the
+      # requests that arrive meanwhile join the same chain. base/.github/merger-push-gap overrides it (0 disables).
+      gap=$(tr -cd '0-9' < base/.github/merger-push-gap 2>/dev/null); gap=${gap:-${OMA_PUSH_GAP:-60}}
+      last=$(cat /tmp/oma-last-group-push 2>/dev/null | tr -cd '0-9'); last=${last:-0}
+      if (( handoff_request && gap < 90 )); then gap=90; fi
+      wait_s=$(( last + gap - $(date +%s) ))
+      if (( wait_s > 0 )); then
+        sleep "$wait_s"
+        continue   # re-read the spool: the chain has grown while we waited
+      fi
     fi
     # main and every head not here yet, in one fetch
     T0=$(date +%s.%N)
@@ -507,6 +527,13 @@ lead() {
           # Retain each original attempt. A later worker may retry after the
           # review and recovery paths have refreshed their state.
           echo "durable group publication not confirmed" >&2
+          finish_group DEFER
+          return 0
+        fi
+      elif [[ ${OMA_WRITER_SPACING:-} == 1 ]]; then
+        # An ambiguous response has consumed this window. Leave the original
+        # rows for review instead of opening a second transport.
+        if ! OUT=$(writer_transport env "${push_env[@]}" $G "${push_context[@]}" -c push.negotiate=true push -q origin "$TIP:refs/heads/main" 2>&1); then
           finish_group DEFER
           return 0
         fi
@@ -563,7 +590,7 @@ finish_group() {
   done
 }
 
-for ROUND in 1 2 3 4 5 6 7 8 9 10 11 12; do
+for (( ROUND=1; ROUND<=12; ROUND++ )); do
   if ! flock -w 900 8; then
     [[ $RID != *.handoff ]] || fail "handed-off review is still waiting for the writer" 3
     rm -f "$Q/req/$RID"; fail "main locked"
@@ -585,6 +612,11 @@ for ROUND in 1 2 3 4 5 6 7 8 9 10 11 12; do
     esac
   fi
   flock -u 8
+  if [[ ${OMA_WRITER_SPACING:-} == 1 ]]; then
+    # The outer verdict timeout bounds a wait. Keep the registered request
+    # while another publisher owns this window, without occupying its lock.
+    if ! writer_pacing_ready; then ROUND=0; sleep 2; fi
+  fi
 done
 if [[ $RID == *.handoff ]]; then
   fail "handed-off review is still waiting for the writer" 3
