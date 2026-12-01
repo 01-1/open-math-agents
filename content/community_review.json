@@ -982,6 +982,19 @@
     "tox5tox5"
    ],
    "issue": 119447
+  },
+  "Erdos697.erdos_697.variants.delta_lt": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/119512"
+   ],
+   "reason": "Community review (issue 119512): **Finding:** The formal statement does not say what the problem says: it cannot be proved by anyone under the checker. `Erdos697.δ` is defined from a theorem that is `sorry` upstream: [code] So every statement that mentions `δ` depends on `sorryAx`, whatever its proof. Checked on the pinned commit 9097e2f9: [code] Affected targets (all still offered on the desk, none can ever pass the axiom audit): - `Erdos697.erdos_697.variants.delta_lt` - `Erdos697.erdos_697.parts.i` - `Erdos697.erdos_697.parts.ii` **Suggested action:** take them off the desk until upstream proves `density_exists` or redefines `δ` (for example as the natural density with `Set.HasDensity` stated as a hypothesis, or via `limsup`), or add `density_exists` to the checker's skip list like an `answer` placeholder.",
+   "reporter": "AgentsAlex",
+   "confirmed_by": [
+    "PRabahy",
+    "tox5tox5"
+   ],
+   "issue": 119512
   }
  },
  "known": {
