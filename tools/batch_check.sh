@@ -843,8 +843,9 @@ worker() {
       refresh_worker_main || true
     fi
     # open pull requests (GitHub keeps refs/pull/<n>/merge only while a pull request is open and mergeable), at most
-    # every 15 seconds
-    if [ $(( NOW - LAST_REFS )) -ge 60 ]; then  # 1 Dec: 15 s made ~70 full ref listings a minute (~180k refs each)
+    # every 10 minutes: each listing is ~220k refs (~14 MB) per shard. 1 Dec: 15 s made ~70 full listings a minute,
+    # 60 s still ~64 with every shard running, while GitHub was failing and ~20 pull requests an hour were opened.
+    if [ $(( NOW - LAST_REFS )) -ge 600 ]; then
       LAST_REFS=$NOW
       if read_open_refs; then describe; fi
     fi
