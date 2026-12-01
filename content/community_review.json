@@ -3691,6 +3691,20 @@
     "tox5tox5"
    ],
    "issue": 127727
+  },
+  "oeis-a276862": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A276862",
+    "https://github.com/lefttosolve2/open-math-agents/issues/127730"
+   ],
+   "reason": "Community review (issue 127730): Source: https://oeis.org/A276862 OEIS A276862: \"Conjectures: Equals both A245219 and A097509. - Michel Dekking, Feb 18 2020\", followed by \"Theorem: If the initial term of A097509 is omitted, it is identical to the present sequence. For proof, see A097509. ... - Manjul Bhargava, Kiran Kedlaya, and Lenny Ng, Mar 02 2021\". A245219 likewise says: \"Theorem: ... the sequence {c_i} equals A245219. This proves the conjecture in the previous comment. - Bhargava, Kedlaya, Ng, Sep 09 2021\". Lean main: `∀ n ≥ 1, a n = A097509 n ∧ a n = A245219 n`, which is exactly Dekking's pair of conjectures. Both were proved in the Putnam 2020 B6 solutions and are marked as theorems in the OEIS.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "ivanstambuk",
+    "tox5tox5"
+   ],
+   "issue": 127730
   }
  },
  "checked": {}
