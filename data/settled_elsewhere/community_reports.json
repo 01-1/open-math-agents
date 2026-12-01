@@ -64,6 +64,17 @@
     "jswiergo",
     "tox5tox5"
    ]
+  },
+  "oeis-a390319": {
+   "reason": "Community review (issue 111116): `main` (`∀ k, coincident k = 5 ↔ k ∈ known`) is the claim that the level D(k) = 5 of the fraction-collision count consists exactly of the listed integers (A390319). Lien-Hung Su, \"Fraction Collisions, Divisibility, and Prime-Power Formulas for Integer Triple Counts\", Zenodo doi:10.5281/zenodo.23283015 (published 2026-10-10), proves it. Abstract: \"consider the fractions f_k(m) = (2k mod m)/m and the number D(k) of distinct rational values occurring at least twice. We establish a divisor-pair characterization of their coincidences and classify the range D(k) ≤ 5, obtaining uniform descriptions of five related OEIS entries A387426, A389863, A390100, A389221, and **A390319**. In particular, the level D(k) = 5 consists of exactly eleven integers.\" The merged proof follows it: \"Fraction-collision classification for OEIS A390319. After Lien-Hung Su, [...] Theorem 3.1 and Corollary 3.2.\" The solve here was recorded on 2026-11-29. Suggested outcome: **known**.",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/111116",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/111116",
+   "date": "2026-12-01",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ]
   }
  }
 }
