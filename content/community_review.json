@@ -3634,6 +3634,20 @@
     "tox5tox5"
    ],
    "issue": 126816
+  },
+  "mo-47601": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/47601",
+    "https://github.com/lefttosolve2/open-math-agents/issues/126831"
+   ],
+   "reason": "Community review (issue 126831): **The negative answer is given several times in the comments on the source page.** https://mathoverflow.net/questions/47601 (2010) asks whether an infinite-dimensional Fréchet space can carry a locally finite, strictly positive, translation-invariant measure (question 1), or a separable one a locally finite, non-zero, translation-invariant measure (question 2). Comment by Ryan Budney: No. The proof on the Wikipedia page you cite can be adapted to the Frechet setting. Comment by Michael Greinecker: \"No, see references in\" a 1992 Bulletin of the AMS article (link in the comment). Comment by KConrad: cites the appendix of Weil's book on integration on topological groups (a group with a Haar-like measure is locally compact) together with Riesz's theorem that a locally compact Hausdorff topological vector space is finite-dimensional. Comment by Pietro Majer, with the argument written out: The same argument works for any infinite dimensional separable TVS X. A non-negative and non-zero measure μ on X vanishes on no non-empty open set, because countably many translates of the latter cover X. On the other hand, any non-empty open set of X does contains infinitely many disjoint translates o…",
+   "reporter": "ArneBewersdorff",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 126831
   }
  },
  "checked": {}
