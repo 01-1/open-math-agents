@@ -1142,6 +1142,21 @@
     "tox5tox5"
    ],
    "issue": 136286
+  },
+  "mo-297733": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/297733",
+    "https://github.com/lefttosolve2/open-math-agents/issues/136490"
+   ],
+   "reason": "Community review (issue 136490): Source: https://mathoverflow.net/questions/297733 The docstring: \"Only this explicit example is formalized (the closure of {1}); the open question about the closure of the multiset {2, 2} is NOT formalized.\" The question itself states that starting from {1} one adds 2, 3, 7, 43 \"and that is all\". So `main : ∀ n, Reach n ↔ n ∈ {1, 2, 3, 7, 43}` is the asker's own example, not the open question.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "ivanstambuk",
+    "tox5tox5"
+   ],
+   "issue": 136490
   }
  },
  "known": {
