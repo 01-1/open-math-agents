@@ -3983,6 +3983,21 @@
     "tox5tox5"
    ],
    "issue": 115247
+  },
+  "oeis-a322070": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://arxiv.org/abs/2610.18431.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/121667"
+   ],
+   "reason": "Community review (issue 121667): The conjecture formalized in `main` was already proved in a paper that predates the PR (2026-11-29): arXiv 2610.18431 (2026-10-13), 'On Permutations Whose Adjacent-Sum Reciprocals Sum to One', https://arxiv.org/abs/2610.18431. Theorem 1.1(i): \"For any integer n 6, there exists a permutation τ ∈ S_n such that Σ_{i=1}^{n−1} 1/(τ(i)+τ(i+1)) = 1\" (\"originally posed by Zhi-Wei Sun\"). `main` adds f 1 f n, which comes for free by reversing the permutation. The paper also proves Sun's circular version for n 7. The accepted proof is a formal verification of a published result. It should be recorded as settled elsewhere.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "ivanstambuk",
+    "tox5tox5"
+   ],
+   "issue": 121667
   }
  },
  "checked": {}
