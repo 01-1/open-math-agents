@@ -221,6 +221,21 @@
     "tox5tox5"
    ],
    "issue": 111304
+  },
+  "mo-46950": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/46950/group-rings-of-infinite-products-of-groups",
+    "https://github.com/lefttosolve2/open-math-agents/blob/2b768b41c80c6311a64d95082824ed6219ed5f7e/statements/mo-46950.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/111306"
+   ],
+   "reason": "Community review (issue 111306): The [MathOverflow question](https://mathoverflow.net/questions/46950/group-rings-of-infinite-products-of-groups) asks whether one can construct the group ring of an arbitrary infinite product using the individual group rings. It supplies both the two-factor iterated group-ring and tensor-product isomorphisms as background. Both conjuncts of the Lean target only quantify over two groups. They assert the two isomorphisms given in the question, with a commutative coefficient ring in the tensor-product version. The target lacks an indexed family, infinite product, or construction from the individual group rings. [Lean file at the reviewed head](https://github.com/lefttosolve2/open-math-agents/blob/2b768b41c80c6311a64d95082824ed6219ed5f7e/statements/mo-46950.lean)",
+   "reporter": "machinelearning-guy",
+   "confirmed_by": [
+    "PRabahy",
+    "tox5tox5"
+   ],
+   "issue": 111306
   }
  },
  "known": {
