@@ -731,6 +731,17 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
     fi
     rm -f "$ROOT/flaghold/$PR.$SHA"
   fi
+  # A pull request that answered 404 (tools/verdict_one.sh, pull_request_gone: first sighting saved in gone-prs/<n>) is
+  # read again only once OMA_GONE_AFTER has passed: no worker and no pull request read before then (a batch row costs
+  # no API read; a check-proof row still reads its run's jobs or downloads its artifact first). Kept for a retry like a
+  # failed worker, so a 404 that was transient costs a short delay, never the verdict.
+  local GS GA=${OMA_GONE_AFTER:-600}; [[ $GA =~ ^[0-9]{1,6}$ ]] || GA=600
+  GS=$( { head -c 12 "$ROOT/gone-prs/$PR" 2>/dev/null || true; } | tr -cd '0-9')
+  if [[ $GS =~ ^[1-9][0-9]{9}$ ]] && (( $(date -u +%s) - GS >= 0 && $(date -u +%s) - GS < GA )); then
+    ORDER_RETRY=1
+    echo "$(date -u +%H:%M:%S) #$PR run $ID.$ATT: answered 404 $(( $(date -u +%s) - GS ))s ago, read again after ${GA}s, no verdict yet" >> "$ROOT/vlog.txt"
+    return 0
+  fi
   local RM; RM=$(cat "$ROOT/remerge/$PR" 2>/dev/null || echo 0)
   [ "$MODE" = remerge ] && [ "$RM" = 0 ] && RM=1               # requeued: accepted and reported before, merge again
   if [ "$OLD" = 1 ] && [ "$CONC" != success ] && gh api "repos/$REPO/issues/$PR/comments?per_page=100" --jq '.[].body' 2>/dev/null | grep -qF "$URL"; then
@@ -756,7 +767,7 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
     esac
   fi
   local VT0; VT0=$(date +%s)
-  ( cd "$W" && VERDICT_MODE="$MODE" RELINT="$W/relint.json" RUN_ID="$ID" RUN_ATTEMPT="$ATT" HEAD_SHA="$SHA" RUN_URL="$URL" REMERGE="$RM" \
+  ( cd "$W" && VERDICT_MODE="$MODE" OMA_GONE_DIR="$ROOT/gone-prs" RELINT="$W/relint.json" RUN_ID="$ID" RUN_ATTEMPT="$ATT" HEAD_SHA="$SHA" RUN_URL="$URL" REMERGE="$RM" \
       timeout 900 bash "$B/tools/verdict_one.sh" ) > "$W/log.txt" 2>&1
   local RC=$? SUM VT; VT=$(( $(date +%s) - VT0 ))
   # GitHub health for the dispatcher's back-off (tools/merger_backoff.sh)

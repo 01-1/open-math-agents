@@ -62,24 +62,41 @@ read_pr() {
 }
 # A deleted pull request (its author's account removed or flagged: #81694 and #104222-#106105 on 30 Nov) answers
 # 404 for good, on pulls/<n> and issues/<n> alike, while its refs/pull/<n>/* stay, so the batch checker keeps its
-# verdict and the row came back every 3 minutes, about 500 failed workers an hour. Gone only when both reads answer
-# 404 again and the repository itself answers; then it is dropped like a closed one. Any other failure (a 502, a
-# timeout, a 404 that does not repeat) still exits 1 and the row is retried.
+# verdict and the row came back every 3 minutes, about 500 failed workers an hour. A gone pull request is dropped like a
+# closed one: its head is marked done and gets no verdict, so a live one taken for gone would lose its verdict. While
+# GitHub is degraded a 404 can be transient for minutes on end (the same read, repeated seconds later, answers 404 again),
+# so one burst of 404s is not enough. Gone only on two sightings at least OMA_GONE_AFTER seconds apart (default 10
+# minutes; the first is noted in $OMA_GONE_DIR/<n> and the merger does not start a worker for that number until then,
+# so the wait costs no pull request reads), and at the second the repository answers and issues/<n> answers 404 too. A sighting
+# older than 6 hours starts over. Any other failure (a 502, a timeout, a 404 that does not repeat) still exits 1 and the
+# row is retried; a successful read forgets the sighting.
+GONE_DIR=${OMA_GONE_DIR:-${GITHUB_WORKSPACE:-$PWD}/gone-prs}
 pull_request_gone() {
-  local name
+  local name seen now after=${OMA_GONE_AFTER:-600}
   grep -q 'HTTP 404' pr.err 2>/dev/null || return 1
-  sleep "${OMA_GONE_PAUSE:-2}"
+  [[ $after =~ ^[0-9]{1,6}$ ]] || after=600
+  now=${EPOCHSECONDS:-$(date -u +%s)}
+  seen=$(head -c 12 "$GONE_DIR/$PR" 2>/dev/null | tr -cd '0-9') || seen=""
+  if ! [[ $seen =~ ^[1-9][0-9]{9}$ ]] || (( seen > now || now - seen > 21600 )); then
+    mkdir -p "$GONE_DIR" && printf '%s\n' "$now" > "$GONE_DIR/.$PR.tmp" && mv -f -- "$GONE_DIR/.$PR.tmp" "$GONE_DIR/$PR" || true
+    echo "pull request #$PR answered 404: first sighting, confirmed again in ${after}s at the earliest" >&2
+    return 1
+  fi
+  if (( now - seen < after )); then
+    echo "pull request #$PR answered 404 again $(( now - seen ))s after the first sighting: too soon to confirm" >&2
+    return 1
+  fi
   name=$(gh api "repos/$REPO" --jq .full_name 2>/dev/null) && [[ ${name,,} == "${REPO,,}" ]] || return 1
   gh api "repos/$REPO/issues/$PR" > /dev/null 2> gone.err && return 1
   grep -q 'HTTP 404' gone.err || return 1
-  gh api "repos/$REPO/pulls/$PR" > /dev/null 2> gone.err && return 1
-  grep -q 'HTTP 404' gone.err
+  rm -f -- "$GONE_DIR/$PR"
 }
 if ! read_pr 2> pr.err; then
   cat pr.err >&2
   if pull_request_gone; then echo "skip: pull request #$PR not found (deleted), nothing to report"; exit 0; fi
   exit 1
 fi
+rm -f -- "$GONE_DIR/$PR" 2>/dev/null || true
 cat pr.err >&2
 [ "$(jq -r .state pr.json)" = open ] || exit 0   # merged or closed meanwhile: nothing to report
 # Only pull requests into main are ever merged or credited: a pull request into another branch runs whatever copy of
