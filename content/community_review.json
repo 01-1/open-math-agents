@@ -1245,6 +1245,21 @@
     "tox5tox5"
    ],
    "issue": 141851
+  },
+  "oeis-a324154": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A324154",
+    "https://github.com/lefttosolve2/open-math-agents/issues/141858"
+   ],
+   "reason": "Community review (issue 141858): **Summary.** The accepted disproof uses the first term a(2) = 2. The conjectured representation a(n) = k*n^m + j with m 1 fails for the two trivial terms a(2) = 2 and a(3) = 3 only because they are smaller than n^2; for the two non-trivial listed terms a(4) and a(5) it holds. This is the degenerate-case loophole of VERIFY.md, section 3. **Source.** https://oeis.org/A324154 (least N such that the number of primes = N is at least the number of base-n-zerofree numbers = N), offset 2, DATA: 2, 3, 344251, 33182655683. Comment: \"Conjecture: a(n) can be represented in the form a(n) = k*n^m + j, where j (n^(m+1)-1)/(n-1) - n^m, and m 1, 0 k n.\" The bound on j says that a(n) lies between k*n^m and the next zerofree number, that is, the base-n expansion of a(n) is one digit k followed by a block that starts with 0. **Check on the data.** | n | a(n) | k, m, j with m 1 | |---|---|---| | 2 | 2 = \"10\" in base 2 | none (k*2^m = 4 2); with m = 1: k = 1, j = 0 | | 3 | 3 = \"10\" in base 3 | none (k*3^m = 9 3); with m = 1: k = 1, j = 0 | | 4 | 344251 | k = 1, m = 9, j = 82107 87381 | | 5 | 33182655683 | k = 1, m = 15, j = 2665077558 7629394531 | So the two tiny terms have exactly the conjectured shape…",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 141858
   }
  },
  "known": {
