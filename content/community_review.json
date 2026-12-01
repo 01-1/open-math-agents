@@ -3517,6 +3517,24 @@
     "tox5tox5"
    ],
    "issue": 122090
+  },
+  "oeis-a002062": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A002062",
+    "https://oeis.org/A006355",
+    "https://oeis.org/A066982",
+    "https://en.wikipedia.org/wiki/Lucas_number#Relationship_to_Fibonacci_numbers",
+    "https://oeis.org/A000032:",
+    "https://github.com/lefttosolve2/open-math-agents/issues/122176"
+   ],
+   "reason": "Community review (issue 122176): **Statement: faithful.** The \"conjecture\" is Creighton Dement's comment on https://oeis.org/A002062 (Nov 2004): \"a(n+2)_0 = A006355(n+4)_0 - A066982(n+1)_1\". - Lean uses A002062(n) = F(n) + n (offset 0). - A006355 is given by its entry's closed form a(0) = 1, a(n) = 2·F(n-1) (Mircea Merca, Jun 2012; offset 0, https://oeis.org/A006355). - A066982(n) = L(n+1) - (n+1) (offset 1, https://oeis.org/A066982). - The offsets match the subscripts in the comment. **Why it is not new: it is a one-line rewriting of a classical Fibonacci–Lucas identity.** Substituting the definitions: F(n+2) + (n+2) = 2·F(n+3) - (L(n+2) - (n+2)) ⟺ L(n+2) = 2·F(n+3) - F(n+2) = F(n+3) + F(n+1), and L(m) = F(m-1) + F(m+1) is the classical relation between Lucas and Fibonacci numbers (Lucas 1878; e.g. https://en.wikipedia.org/wiki/Lucas_number#Relationship_to_Fibonacci_numbers). It is also in https://oeis.org/A000032: the formula \"L(i+j+1) = L(i)*F(j) + L(i+1)*F(j+1)\" (J. M. Bergot, Feb 2016) with i = 0 gives L(j+1) = 2F(j) + F(j+1) = F(j) + F(j+2). I also checked the identity numerically for n ≤ 50. The accepted proof (PR #33599 by @PrimordialAA, opened 2026-11-28 15:08 UTC, merged 2026-11-29 00:21 UTC) is a correc…",
+   "reporter": "dereksix",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 122176
   }
  },
  "checked": {}
