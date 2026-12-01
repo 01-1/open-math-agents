@@ -1171,6 +1171,20 @@
     "tox5tox5"
    ],
    "issue": 115220
+  },
+  "oeis-a326251": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A326251",
+    "https://github.com/lefttosolve2/open-math-agents/issues/121483"
+   ],
+   "reason": "Community review (issue 121483): **Summary.** The statement reads the comment as \"the digraphs with no crossing are as many as the digraphs with no crossing and no nesting\". The second family is a subfamily of the first, so this reading is false for a trivial reason as soon as one non-crossing digraph has a nesting (n = 4), and it contradicts the DATA of the entry, which the author computed himself. The reading under which the comment is a conjecture at all is the classical symmetry between crossings and nestings: the entry counts digraphs whose increasing edges are not crossing, and the comment says the same numbers count digraphs whose increasing edges are not nesting. That holds for n = 0, ..., 7 (all listed terms I could enumerate). The accepted disproof refutes the trivially false reading. **Source.** https://oeis.org/A326251 (\"Number of digraphs with vertices {1..n} whose increasing edges are not crossing\": 1, 2, 16, 512, 49152, 11534336, 6039797760, 6768868458496, ...), comments: A directed edge (a,b) is increasing if a b. Two edges (a,b), (c,d) are crossing if a c b d or c a d b. Conjecture: Also the number of non-nesting digraphs with vertices {1..n} whose increasing edges are not crossing, where two edge…",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 121483
   }
  },
  "known": {
