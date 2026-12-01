@@ -19,8 +19,7 @@ tools/verdict_one.sh:
     again from live main: a proof that qualifies as a shorter replacement stays open for the merger;
   - a statement or reduction is closed when its path is on main (the merger rejects a second one; a modified one is
     rejected, not closed, and is left alone here);
-  - pull requests on hold (tools/merger_hold.txt of --base and of live main, as merger_loop.sh and backlog_pass.sh
-    read it; --apply stops if the live list cannot be read), drafts,
+  - pull requests on hold (tools/merger_hold.txt at --ref; the live comparison guards changes to it), drafts,
     "[infra] ..." titles, pull requests labelled needs-human-review (tools/backlog_pass.sh) and pull requests
     by owners, members or collaborators are skipped;
   - right before closing, the pull request is read again and main must still agree with the snapshot on all
@@ -241,23 +240,14 @@ HELD = set()
 
 def held_prs(base, ref):
     """Numbers in tools/merger_hold.txt on main (one per line, # comments): the merger leaves them alone."""
-    r = subprocess.run(["git", "-C", base, "show", f"{ref}:tools/merger_hold.txt"], capture_output=True, text=True, encoding="utf-8", errors="replace")
-    return parse_hold(r.stdout) if r.returncode == 0 else set()
+    text = git_out(base, "show", f"{ref}:{HOLD_FILE}")
+    if text is None:
+        raise Doubt(f"cannot read {HOLD_FILE} at the selected main snapshot")
+    return parse_hold(text)
 
 
 def parse_hold(text):
     return {int(x) for x in (re.sub(r"[^0-9]", "", line.split("#")[0]) for line in text.splitlines()) if x}
-
-
-HOLD_REFRESH = 60.0
-_holds = {"read": 0.0}
-
-
-def refresh_holds():
-    """Add the holds on live main (one call); again before a close once HOLD_REFRESH seconds have passed."""
-    if time.monotonic() - _holds["read"] >= HOLD_REFRESH or not _holds["read"]:
-        HELD.update(parse_hold(contents(HOLD_FILE, "main")))
-        _holds["read"] = time.monotonic()
 
 
 _shallow = {}
@@ -280,27 +270,36 @@ def contents(path, ref):
     return gh(f"repos/{REPO}/contents/{urllib.parse.quote(path)}?ref={ref}", raw=True)
 
 
-def compare_main(ref, live="main"):
+def compare_main(ref, live):
     return gh(f"repos/{REPO}/compare/{ref}...{live}", expect=dict)
 
 
 _main_delta = {}
 
 
-def main_still_agrees(ref, n, path):
-    """Check a complete bounded comparison. GitHub caps the first page at 250 commits and 300 files."""
+def live_main():
     obj = gh(f"repos/{REPO}/git/ref/heads/main", expect=dict).get("object")
     live = obj.get("sha") if isinstance(obj, dict) and obj.get("type") == "commit" else None
     if not isinstance(live, str) or not re.fullmatch(r"[a-f0-9]{40}", live):
-        return False
-    if live == ref:
-        return True
+        raise Doubt("unexpected GitHub response for the main ref")
+    return live
+
+
+def main_delta(ref, live):
     key = (ref, live)
     if key not in _main_delta:
         delta = compare_main(ref, live)
         _main_delta.clear()
         _main_delta[key] = delta
-    delta = _main_delta[key]
+    return _main_delta[key]
+
+
+def main_still_agrees(ref, n, path):
+    """Check a complete bounded comparison. GitHub caps the first page at 250 commits and 300 files."""
+    live = live_main()
+    if live == ref:
+        return True
+    delta = main_delta(ref, live)
     merge_base = delta.get("merge_base_commit")
     if not isinstance(merge_base, dict) or merge_base.get("sha") != ref or delta.get("behind_by") != 0:
         return False
@@ -483,9 +482,6 @@ def close(n, sha, path, comment, ref):
     """Return (closed, reason, observed head), with closed=None when the close is unconfirmed."""
     endpoint = f"repos/{REPO}/pulls/{n}"
     wait_write_slot()
-    refresh_holds()
-    if n in HELD:
-        return False, "on hold since the run started", sha
     if not main_still_agrees(ref, n, path):
         return False, "main changed or comparison incomplete: refresh --base", sha
     cur = gh(endpoint, expect=dict)
@@ -579,11 +575,12 @@ def main(argv=None):
                  "read from main's history)")
     refsha = (git_out(a.base, "rev-parse", "--verify", a.ref + "^{commit}") or "").strip()
     try:  # files, holds and "(#N)" come from --ref: it must be main or behind it, never a branch beside it
-        cmp = compare_main(refsha) if refsha else {}
-        ok_ref = cmp.get("status") in ("ahead", "identical")
+        live = live_main()
+        cmp = main_delta(refsha, live) if refsha and refsha != live else {}
+        ok_ref = refsha == live or cmp.get("status") == "ahead"
     except (Doubt, RateLimited) as e:
-        ok_ref = False
-        print(f"cannot compare --ref with main: {e.args[0]}", file=sys.stderr)
+        print(f"cannot verify --ref against main: {e.args[0]}", file=sys.stderr)
+        return {"stopped: main could not be verified": 1}
     if not ok_ref:
         print(f"--ref {a.ref} ({refsha or 'unknown'}) is not main or an ancestor of it", file=sys.stderr)
         return {"stopped: --ref not on main": 1}
@@ -597,12 +594,10 @@ def main(argv=None):
     PROOFLEN["source"] = git_out(a.base, "show", f"{refsha}:{PROOFLEN_FILE}")
     on_main = main_files(a.base, refsha)
     HELD.clear()
-    HELD.update(held_prs(a.base, refsha))
-    _holds["read"] = 0.0
-    try:  # maintainers add holds all day: the list on live main counts too, and a sweep that cannot read it stops
-        refresh_holds()
-    except (Doubt, RateLimited) as e:
-        print(f"cannot read tools/merger_hold.txt on main: {e.args[0]}", file=sys.stderr)
+    try:
+        HELD.update(held_prs(a.base, refsha))
+    except Doubt as e:
+        print(e, file=sys.stderr)
         return {"stopped: hold list unreadable": 1}
     counts, closed = {}, 0
     STOP.clear()

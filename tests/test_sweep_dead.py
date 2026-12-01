@@ -70,9 +70,7 @@ class FakeGitHub:
         if q[3] == "pulls":
             return 0, json.dumps(self.prs[int(q[4])]), ""
         if q[3] == "compare":
-            anchor, live = q[4].split("...")
-            if live == "main":
-                self.anchor = anchor
+            anchor = q[4].split("...")[0]
             ahead = len(self.compare_messages) if self.compare_ahead is None else self.compare_ahead
             status = "ahead" if ahead and self.compare_status == "identical" else self.compare_status
             return 0, json.dumps({
@@ -82,8 +80,8 @@ class FakeGitHub:
             }), ""
         if q[3] == "git" and q[4:] == ["ref", "heads", "main"]:
             sha = self.anchor
-            if self.compare_messages or self.compare_ahead:
-                delta = json.dumps([self.compare_files, self.compare_messages, self.compare_ahead])
+            if self.compare_messages or self.compare_ahead or self.compare_status != "identical":
+                delta = json.dumps([self.compare_files, self.compare_messages, self.compare_ahead, self.compare_status])
                 sha = hashlib.sha1(delta.encode()).hexdigest()
             return 0, json.dumps({"object": {"type": "commit", "sha": sha}}), ""
         if q[3] == "contents":
@@ -144,6 +142,7 @@ class SweepTest(unittest.TestCase):
 
     def setUp(self):
         self.gh = FakeGitHub()
+        self.gh.anchor = sd.git_out(self.base, "rev-parse", "HEAD").strip()
         for p in (mock.patch.object(sd, "_run", self.gh), mock.patch.object(sd.time, "sleep"),
                   mock.patch.object(sd, "WRITE_GAP", 0), mock.patch.object(sd, "REPO", "o/r")):
             p.start()
@@ -203,8 +202,10 @@ class SweepTest(unittest.TestCase):
             full, shallow = os.path.join(d, "full"), os.path.join(d, "shallow")
             git = lambda *a: subprocess.run(["git", "-C", full, *a], check=True, capture_output=True)
             os.makedirs(os.path.join(full, "proofs"))
+            os.makedirs(os.path.join(full, "tools"))
             git("init", "-q")
             Path(full, "proofs/example.lean").write_text(SOL)
+            Path(full, sd.HOLD_FILE).write_text("")
             git("add", "-A"); git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "Add proof (#300)")
             Path(full, "README").write_text("x")
             git("add", "-A"); git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "Unrelated change (#100)")
@@ -214,6 +215,7 @@ class SweepTest(unittest.TestCase):
             self.assertFalse(sd.is_shallow(full))
             self.assertTrue(sd.is_shallow(shallow))
             self.gh.add(200, "proofs/example.lean", "-- mine\n" + SOL)
+            self.gh.anchor = sd.git_out(shallow, "rev-parse", "HEAD").strip()
             with mock.patch.dict(MAIN, {"proofs/example.lean": SOL}):
                 out, err = io.StringIO(), io.StringIO()
                 with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
@@ -298,15 +300,20 @@ class SweepTest(unittest.TestCase):
 
     def test_hold_added_on_live_main_respected(self):
         self.gh.add(9100, "proofs/A.lean", SAME)
-        with mock.patch.dict(MAIN, {"tools/merger_hold.txt": "9007\n9100  # held after --base was fetched\n"}):
-            self.sweep("--apply")
+        self.gh.compare_messages = ["Hold #9100"]
+        self.gh.compare_files = [{"filename": sd.HOLD_FILE}]
+        self.sweep("--apply")
         self.assertEqual(self.closes(), [])
-        self.assertIn("on hold", self.report)
+        self.assertIn("main changed", self.report)
 
-    def test_unreadable_live_hold_list_stops_apply(self):
+    def test_unreadable_local_hold_list_stops_apply(self):
         self.gh.add(1, "proofs/A.lean", SAME)
-        self.gh.errors["contents/tools/merger_hold.txt"] = ["gh: Server Error (HTTP 502)"] * 10
-        counts = self.sweep("--apply")
+        git_out = sd.git_out
+
+        def missing(base, *args):
+            return None if args[-1].endswith(":" + sd.HOLD_FILE) else git_out(base, *args)
+        with mock.patch.object(sd, "git_out", missing):
+            counts = self.sweep("--apply")
         self.assertEqual(counts, {"stopped: hold list unreadable": 1})
         self.assertEqual(self.gh.writes, [])
 
@@ -354,14 +361,16 @@ class SweepTest(unittest.TestCase):
     def test_hold_added_during_the_run_respected(self):
         self.gh.add(1, "proofs/A.lean", SAME)
         self.gh.add(2, "proofs/B.lean", SAME)
-        with mock.patch.dict(MAIN), mock.patch.object(sd, "HOLD_REFRESH", 0):
-            def hold_two(pr):
-                MAIN["tools/merger_hold.txt"] += "2\n"
-            self.gh.on_close = hold_two
-            self.sweep("--apply")
-        self.assertEqual(self.gh.prs[1]["state"], "closed")
+
+        def hold_two(_pr):
+            self.gh.compare_messages = ["Hold #2"]
+            self.gh.compare_files = [{"filename": sd.HOLD_FILE}]
+        self.gh.on_close = hold_two
+        self.sweep("--apply")
+        self.assertEqual(self.gh.prs[1]["state"], "open")
         self.assertEqual(self.gh.prs[2]["state"], "open")
-        self.assertIn("on hold since the run started", self.report)
+        self.assertIn("reopened", self.report)
+        self.assertEqual(len(self.closes()), 1)
 
     def test_polarity_compared_with_live_main(self):
         self.gh.add(1, "proofs/A.lean", SAME)       # a proof; the checkout has a proof, live main now a disproof
