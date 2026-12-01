@@ -1925,6 +1925,20 @@
     "tox5tox5"
    ],
    "issue": 114542
+  },
+  "mo-490089": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/114547"
+   ],
+   "reason": "Community review (issue 114547): The question already had a MathOverflow answer that settles the Lean `main` in the same direction as the accepted result, posted well before the PR (2026-11-28/29): **mo-490089**, #58315, proof: Qiaochu Yuan, 2025-03-29: \"Yes, this is true, and we can give a proof …\" This is split out of the multi-problem report #111044 so that the tally bot can check it; that report lists only one id per issue. The accepted result formalizes an existing answer and should be recorded as settled elsewhere.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 114547
   }
  },
  "checked": {}
