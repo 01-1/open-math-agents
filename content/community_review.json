@@ -1492,6 +1492,19 @@
     "tox5tox5"
    ],
    "issue": 158551
+  },
+  "oeis-a059686": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/159359"
+   ],
+   "reason": "Community review (issue 159359): **Source.** OEIS A059686 (Grimm numbers) and the conjecture of Grimm (1969) it discusses (Guy, *Unsolved Problems in Number Theory*, B32): if `n+1, …, n+k` are all **composite**, then distinct primes `p_i` can be chosen with `p_i ∣ n+i`. The statement file's own docstring says the same: \"whenever `n+1, ..., n+k` are consecutive composite integers, each of them can be assigned a different prime factor\". **Lean statement** (`statements/oeis-a059686.lean` on main): [code] where `Assigns n m f` asks `Nat.Prime (f i) ∧ f i ∣ (n + i)` for `1 ≤ i ≤ m`, with `f` injective on that range. **Accepted disproof** (`proofs/oeis-a059686.lean`): it applies `main` to `n = 0, m = 1`. The hypothesis holds because `1` is not prime (`Nat.not_prime_one`). Then `f 1 ∣ 1` forces `f 1 = 1`, which is not prime. **Comparison.** - \"Composite\" was encoded as `¬ Nat.Prime (n + i)`. The two differ only at `n + i = 1`, i.e. `n = 0, i = 1`. - The disproof uses exactly that case: the \"run\" `{1}` contains no composite number at all. - For every `n ≥ 1` the Lean statement is exactly Grimm's conjecture, which remains open (Guy B32). So an open conjecture is counted as refuted because a `1 n + i` (or `1 ≤ n`) hypothesi…",
+   "reporter": "stepsii",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 159359
   }
  },
  "known": {
