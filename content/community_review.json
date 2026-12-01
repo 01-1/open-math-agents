@@ -4320,6 +4320,20 @@
     "tox5tox5"
    ],
    "issue": 151779
+  },
+  "oeis-a073046": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A073046",
+    "https://github.com/lefttosolve2/open-math-agents/issues/151810"
+   ],
+   "reason": "Community review (issue 151810): **Statement check (faithful).** `statements/oeis-a073046.lean` defines `candidateProducts n = {p*q | p, q prime, p + q = 2n}` and `IsTerm n m := IsLeast (candidateProducts n) m`, which matches the name of [A073046](https://oeis.org/A073046), \"Write 2*n = p + q (p, q prime), p*q minimal; then a(n) = p*q\", with offset 2. `Goldbach` is the strong binary form for even m 2, and p = q is allowed, which matches a(2) = 4 = 2·2. `main : Goldbach → ∀ n ≥ 2, ∃ m, IsTerm n m` is exactly the entry's comment \"Assuming Goldbach's conjecture, a(n) exists for all n = 2\" (Sycamore, Jan 08 2019). **Novelty: this is not an open problem.** The quoted comment is an immediate observation, not a conjecture. Goldbach makes `candidateProducts n` nonempty, and every nonempty set of naturals has a least element. The merged proof in #69565 does exactly this in six lines: it takes a Goldbach pair, then uses `Nat.find` with `Nat.find_spec` and `Nat.find_min'`. No mathematical input beyond the hypothesis and well-ordering is used, and the entry never calls the remark a conjecture. **Suggested outcome:** the statement is faithful. The result is a trivial consequence of its hypothesis, so it should be classed as kn…",
+   "reporter": "guiwi",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 151810
   }
  },
  "checked": {
