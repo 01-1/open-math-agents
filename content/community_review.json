@@ -264,6 +264,22 @@
     "tox5tox5"
    ],
    "issue": 111373
+  },
+  "mo-357708": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/357708",
+    "https://mathoverflow.net/questions/357708#comment899490_357708",
+    "https://github.com/lefttosolve2/open-math-agents/blob/e7c71196b61a4b260e52d33c67eb212108100393/statements/mo-357708.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/114080"
+   ],
+   "reason": "Community review (issue 114080): The question describes the product form as the sum of the two corresponding factor forms. The Lean theorem only assumes that each factor admits some compatible form, then asserts that any two compatible product forms I and J are equal. It never fixes their restrictions to the factors. [Original question](https://mathoverflow.net/questions/357708) Take both algebras to be ℝ with ordinary multiplication. On ℝ × ℝ, the dot product and twice the dot product both satisfy IsEuclideanJordanInner. They take the values 1 and 2 on the pair ((1, 0), (1, 0)). I checked the counterexample in Lean 4.33.1 against the submitted theorem type. The same scaling obstruction was identified in a source comment. To pose uniqueness with given forms, bind those forms and require each candidate product form to restrict to them on the two factors. [Source comment](https://mathoverflow.net/questions/357708#comment899490_357708) [Lean statement at the checked revision](https://github.com/lefttosolve2/open-math-agents/blob/e7c71196b61a4b260e52d33c67eb212108100393/statements/mo-357708.lean)",
+   "reporter": "machinelearning-guy",
+   "confirmed_by": [
+    "PRabahy",
+    "tox5tox5"
+   ],
+   "issue": 114080
   }
  },
  "known": {
