@@ -806,6 +806,20 @@
     "tox5tox5"
    ],
    "issue": 117071
+  },
+  "oeis-a203399": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A203399",
+    "https://github.com/lefttosolve2/open-math-agents/issues/117086"
+   ],
+   "reason": "Community review (issue 117086): OEIS A203399 (https://oeis.org/A203399) records the conjecture \"For 1 = k = n, we conjecture that T(n, k) = Sum_{d|k} mu(d)*b(k/d) for k|n, and = 0 otherwise\", and then (Hadjicostas): \"I ran the author's Mathematica program for n = 1..21 and I saw that the conjecture is OK except for n = 18 and n = 21. The program gives T(n=18, k=12) = 1 … while my conjecture implies that T(n=18, k=12) = 0 (since k = 12 does not divide n = 18)\". The accepted disproof (PR #69705) shows exactly T(18, 12) ≠ 0, via the word (BBWBWW)³. That is the failure already recorded in the entry. Suggested outcome: known.",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 117086
   }
  },
  "checked": {}
