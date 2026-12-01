@@ -653,6 +653,19 @@
     "jswiergo"
    ],
    "issue": 145524
+  },
+  "mo-59956": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/111272"
+   ],
+   "reason": "Community review (issue 111272): The question: for P ∈ ℤ[X] of degree d, every window of C(d,l) consecutive integers contains l consecutive a with P − a irreducible. It opens with \"If P ∈ ℤ[X] is a polynomial of degree 2, then it is easy to see that for any integer m, at least one of P−(m+1), …, P−(m+4) is irreducible\". `main` uses Mathlib's `Irreducible (P - C a)` in ℤ[X], where a non-unit constant factor makes a polynomial reducible. The accepted disproof takes **P = 2X²**. Every even a gives `P - C a = C 2 * (X^2 - C (a/2))`, which is reducible only because of the content 2, so no two consecutive a work. The same P also falsifies the asker's own \"easy\" degree-2 remark, whenever two of the four values P − a are even and the other two factor. That shows the asker means irreducibility of the polynomial over ℚ, or primitive P. The question as intended is not addressed. A faithful statement would require `P.IsPrimitive`, or use irreducibility in ℚ[X].",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "ivanstambuk",
+    "jwiedeman"
+   ],
+   "issue": 111272
   }
  },
  "known": {
