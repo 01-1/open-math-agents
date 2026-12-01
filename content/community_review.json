@@ -1054,6 +1054,21 @@
     "tox5tox5"
    ],
    "issue": 122239
+  },
+  "oeis-a124598": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A124598",
+    "https://github.com/lefttosolve2/open-math-agents/issues/128407"
+   ],
+   "reason": "Community review (issue 128407): Source: https://oeis.org/A124598 The entry defines A124598 and only remarks that its terms \"illustrate a special case of the conjecture from A126769\". It states no conjecture of its own. The statement defines `isTerm p` as p prime with p = k²+s, k 1, 1 ≤ s, k⁴+s prime and p k⁴+s. `main` then asserts that for such p the list k :: replicate s 1 has square sum p and fourth-power sum a prime p. That is the same data repackaged (s ones contribute s to both sums). The accepted proof just destructures `isTerm` and applies `List.map_replicate`. Neither A126769's conjecture nor any open claim is formalized.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 128407
   }
  },
  "known": {
