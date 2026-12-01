@@ -3205,6 +3205,21 @@
     "tox5tox5"
    ],
    "issue": 120148
+  },
+  "mo-452847": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/452847,",
+    "https://github.com/MikhailLevit1987/icosahedron-rational-faces",
+    "https://github.com/lefttosolve2/open-math-agents/issues/120781"
+   ],
+   "reason": "Community review (issue 120781): **The statement is faithful.** Source (https://mathoverflow.net/questions/452847, I. Bogdanov, 2023): \"Is there a (regular) icosahedron containing a rational point on each of its faces?\" `statements/mo-452847.lean` says: for every scale 0, every linear isometry of R^3 (reflections included) and every translation, some closed face (three vertices at mutual distance 2 of the icosahedron (0, ±1, ±φ) and cyclic) has no point with three rational coordinates in its convex hull. That is the answer \"no\" in its strongest form. **It was proved before.** M. Levit, \"No regular icosahedron has a rational point on every face: a proof checked in Lean\", arXiv:2611.11577, v1 submitted 8 Nov 2026. Abstract: \"no regular icosahedron in R^3 has a point with rational coordinates on each of its twenty closed faces\"; \"The whole argument, including the 48 certificates, is formalized in the Lean 4 proof assistant with Mathlib\"; \"This answers a question of I. Bogdanov on MathOverflow.\" Code: https://github.com/MikhailLevit1987/icosahedron-rational-faces (created 8 Nov 2026, Apache-2.0; Zenodo 10.5281/zenodo.24059256). **The accepted reduction says so itself.** Header of `reductions/mo-452847.R1.lean` (#46136…",
+   "reporter": "ivanstambuk",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 120781
   }
  },
  "checked": {}
