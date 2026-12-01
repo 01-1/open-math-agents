@@ -52,6 +52,18 @@
     "jswiergo",
     "tox5tox5"
    ]
+  },
+  "oeis-a112726": {
+   "reason": "Community review (issue 123066): **Summary.** The statement is Jud McCranie's conjecture a(n) = 10^(3^(n-2)) - 1 for n 1. The entry A062567, where the conjecture was made, says since 2005 that it is incorrect and gives the counterexample a(3^5) = 4899999987; this value is also the term a(5) in the DATA of A112726. The accepted disproof is that value. **Source.** https://oeis.org/A112726 (\"First positive multiple of 3^n whose reverse is also a multiple of 3^n\"), DATA: 1, 3, 9, 999, 999999999, 4899999987, ... The comment says that McCranie's conjecture fails: \"we see that for n4, a(n) is much smaller than 10^3^(n-2)-1\". https://oeis.org/A062567, comment: \"a(3^5)=489999998710^27-1 so Jud McCranie's conjecture \"for n1, a(3^n)=10^3^(n-2)-1\" is incorrect. ... - Farideh Firoozbakht, Nov 13 2005\" **The statement and the accepted disproof.** The header of `statements/oeis-a112726.lean`: \"The entry itself says that this conjecture is rejected for n 4 ... The statement below is the conjecture as written.\" `proofs/oeis-a112726.lean` shows `a 5 ≤ 4899999987` and compares with 10^27 - 1. The Lean proof is correct, and a formal check of a known fact has its value. But the refutation is not new: it is recorded in the OEIS entry i…",
+   "source": "https://oeis.org/A112726",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/123066",
+   "date": "2026-12-01",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ]
   }
  }
 }
