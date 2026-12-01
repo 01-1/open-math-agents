@@ -2778,6 +2778,19 @@
     "tox5tox5"
    ],
    "issue": 116992
+  },
+  "oeis-a057083": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/116999"
+   ],
+   "reason": "Community review (issue 116999): OEIS: \"Sykora's conjecture in the Comments section follows easily from this. – Bala\". `main : (1 − M)^n = A057681 n • 1 − A057682 n • M + z n • M^2` is the consequence of the stated identity. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "tox5tox5"
+   ],
+   "issue": 116999
   }
  },
  "checked": {}
