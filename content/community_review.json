@@ -339,6 +339,21 @@
     "jswiergo"
    ],
    "issue": 151492
+  },
+  "mo-444233": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/444233",
+    "https://github.com/lefttosolve2/open-math-agents/blob/66926baa80836585dd88ff73d91a67e34242de1e/statements/mo-444233.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/114172"
+   ],
+   "reason": "Community review (issue 114172): The submitted type demands integers u and v with −q 2u q, −a 2v a, and au + qv = 1 for every positive coprime a and q. At a = 1 and q = 2 the inequalities force u = v = 0, contradicting the equation. Lean 4.33.1 verifies this directly by specializing the submitted type to 1 and 2 and using omega. The source asks for a method of computing the inverse without the extended Euclidean algorithm and also raises a complexity question. Its displayed strict integer program has the endpoint issue above. The existential statement leaves the algorithmic question out. [Original question](https://mathoverflow.net/questions/444233) [Lean statement at the checked revision](https://github.com/lefttosolve2/open-math-agents/blob/66926baa80836585dd88ff73d91a67e34242de1e/statements/mo-444233.lean)",
+   "reporter": "machinelearning-guy",
+   "confirmed_by": [
+    "PRabahy",
+    "tox5tox5"
+   ],
+   "issue": 114172
   }
  },
  "known": {
