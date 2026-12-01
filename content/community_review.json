@@ -545,6 +545,19 @@
     "tox5tox5"
    ],
    "issue": 125005
+  },
+  "mo-508539": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/110968"
+   ],
+   "reason": "Community review (issue 110968): The statement file says so itself: \"Show that for any set A ⊂ {0,1}^n of half size 2^{n−1} we have E V ≥ 4^{n−1} [...] (The inequality follows from a corollary in a recent paper; the asker looks for a direct proof.)\" `main` states only the inequality, not the request for a direct proof. The corollary is (1.2) in P. Durcik, P. Ivanisvili, J. Roos, X. Xie, \"Sharp isoperimetric inequalities on the Hamming cube II: The critical exponent\", arXiv:2602.20462 (dated February 25, 2026). In normalized measure: E h_A ≥ (|A|/|∂A|)·|A| log₂(1/|A|) for |A| ≤ 1/2, where h_A counts the outside neighbours of points of A and ∂A = supp h_A is the inner vertex boundary. At |A| = 1/2 this reads (E/2^n)·(V/2^n) ≥ 1/4, i.e. E·V ≥ 4^{n−1}, with E and V exactly as defined in `statements/mo-508539.lean` (pairs x ∈ A, y ∉ A adjacent; points of A with a neighbour outside A). The merged proof also uses that paper's method: \"The two-point method is due to Durcik, Ivanisvili, Roos and Xie [...] arXiv:2602.20462.\" Suggested outcome: **known** (the stated inequality was published nine months earlier, and the formalization does not capture the \"direct proof\" request, which Lean cannot express anyway).",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 110968
   }
  },
  "checked": {}
