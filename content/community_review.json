@@ -939,6 +939,20 @@
     "tox5tox5"
    ],
    "issue": 119203
+  },
+  "oeis-a197170": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A197170",
+    "https://github.com/lefttosolve2/open-math-agents/issues/119213"
+   ],
+   "reason": "Community review (issue 119213): **Summary.** The statement requires k to be squarefree. The entry does not: its terms include 248, 1016, 603, 3432, ..., and its example for n = 4 is k = 248 = 8 * 31. With the extra hypothesis the claim is false for n = 4 for a trivial reason (a squarefree k is not divisible by 4), and that is all the accepted disproof shows. The entry itself exhibits the witness for n = 4. **Source.** https://oeis.org/A197170 (offset 2): \"Smallest k such that the fundamental unit (x+y*w) or (x+y*w)/2 of the real quadratic field Q(sqrt(k)) obeys gcd(k,y)=n.\" DATA: 6, 69, 248, 115, 78, 511, 1016, 603, 70, 385, 3432, 793, ... Examples: \"For n=2 the unit is 2*w-5 with k=6. For n=3 the unit is (3*w+25)/2 with k=69. For n=4 the unit is (4*w-63) with k=248. ...\" Comment: Conjecture: For every n such a quadratic field with minimum k exists. So a(4) = 248, a(8) = 1016 = 8 * 127, a(9) = 603 = 9 * 67: k is the radicand as written, not required to be squarefree (indeed gcd(k, y) = n with n not squarefree forces k not squarefree). **The statement and the accepted disproof.** `statements/oeis-a197170.lean`: [code] `proofs/oeis-a197170.lean` instantiates n = 4 and uses only `Squarefree k`: from gcd(k, ·) = 4 it…",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 119213
   }
  },
  "known": {
