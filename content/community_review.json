@@ -1997,6 +1997,20 @@
     "tox5tox5"
    ],
    "issue": 116006
+  },
+  "mo-202981": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/202981",
+    "https://github.com/lefttosolve2/open-math-agents/issues/116117"
+   ],
+   "reason": "Community review (issue 116117): The question (https://mathoverflow.net/questions/202981) asks whether exterior powers of a primitive matrix are primitive. Answer 203042 (2015-04-15) explains that this \"hardly ever happens\". For Λ²M to be primitive, M must have a unique eigenvalue of second-largest modulus, positive and simple (Perron–Frobenius applied to the eigenvalues λ_iλ_j). The answer also excludes the case where the exterior product is zero. The accepted disproof (PR #71490) takes the 3×3 all-ones matrix. It is primitive, but it has rank 1, so Λ²M = 0, which is trivially not primitive. The general answer (no) was already on the page, and the witness is the degenerate case the answer sets aside. Suggested outcome: known.",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 116117
   }
  },
  "checked": {}
