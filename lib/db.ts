@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { env as cfEnv } from "cloudflare:workers";
 import * as cfWorkers from "cloudflare:workers";
 import type { Mate, TeamNote } from "@/lib/collab";
-import { joinFlight, type Flight } from "@/lib/edgecache";
+import { cachedJSON, joinFlight, type Flight } from "@/lib/edgecache";
 
 /** Coordination desk client. Every call goes through one Postgres function, oma_api, which checks
  * OMA_DB_SECRET server-side (see supabase/migrations/002_api_gate.sql). The Supabase key only
@@ -577,9 +577,13 @@ async function withLedger<T>(key: string, raw: () => Promise<T>, merge: (v: T, b
   }
 }
 
-export const getStats = () => withLedger("stats", statsDb, (s, b) => b.L.mergeStats(s, b.extra, b.world));
+// The merged stats and solved list are plain JSON: kept in the colo's edge cache as well (cachedJSON), so a fresh isolate
+// reads the merge another isolate made instead of rebuilding the whole ledger (1 Dec: the main Workers CPU cost).
+export const getStats = () => cachedJSON("ledger-merged-stats", 300, () =>
+  withLedger("stats", statsDb, (s, b) => b.L.mergeStats(s, b.extra, b.world)));
 /** Every solved problem and step with its solver of record (oma_solved_list), and the ledger's the database lacks. */
-export const getSolved = () => withLedger("solved", solvedDb, (_v, b) => b.L.mergeSolved(b.solved, b.extra, b.world));
+export const getSolved = () => cachedJSON("ledger-merged-solved", 300, () =>
+  withLedger("solved", solvedDb, (_v, b) => b.L.mergeSolved(b.solved, b.extra, b.world)));
 export const getLeaderboard2 = (minutes?: number) =>
   withLedger(`lb2:${minutes ?? ""}`, () => leaderboard2Db(minutes), (v, b) =>
     b.L.mergeBoard(v, readAt("leaderboard2", minutes ? { minutes } : {}), b.solved, b.solvedAt, b.extra, b.world, minutes));
