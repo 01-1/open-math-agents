@@ -419,6 +419,24 @@
     "tox5tox5"
    ],
    "issue": 144404
+  },
+  "oeis-a001405": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://doi.org/10.5281/zenodo.23173123,",
+    "https://oeis.org/A001405",
+    "https://zenodo.org/records/23173123",
+    "https://github.com/lefttosolve2/open-math-agents/issues/111123"
+   ],
+   "reason": "Community review (issue 111123): **The statement is faithful.** I compared `statements/oeis-a001405.lean` with the OEIS comment (John M. Campbell, Mar 30 2018): \"Let C_n(R, H) denote the transition matrix from the ribbon basis to the homogeneous basis of the graded component of the algebra of noncommutative symmetric functions of order n. [...] the dimension of the kernel of C_n(R, H) - I(2^(n-1)) is always equal to a(n-1).\" - `a n = Nat.choose n (n / 2)` is A001405 with offset 0. - `C n I J = if J.boundaries ⊆ I.boundaries then (-1) ^ (I.length - J.length) else 0` is the expansion R_I = Σ over J coarser than I of (-1)^(l(I) - l(J)) H_J (Gelfand, Krob, Lascoux, Leclerc, Retakh and Thibon, Prop. 3.13). Check for n = 3: R_(1,2) = H_(1,2) - H_(3). - `main : ∀ n, 1 ≤ n → finrank ℚ (ker (toLin' (C n - 1))) = a (n - 1)` has the source's quantifier and range (n ≥ 1, identity of order 2^(n-1)). The kernel dimension does not depend on the convention chosen for the matrix (transpose, or inverse, since M⁻¹ - 1 = M⁻¹(1 - M)), and the statement's header says so. - I found no degenerate case or loophole. The proof (`OMA.solution`, 362 lines) is a direct argument: C - 1 is conjugate by a diagonal sign matrix to the strict-contai…",
+   "reporter": "tanmaxit",
+   "confirmed_by": [
+    "cole-dexter",
+    "ivanstambuk",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 111123
   }
  },
  "checked": {}
