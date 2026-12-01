@@ -16,11 +16,13 @@ cat > "$fx/bin/gh" <<EOF
 #!/usr/bin/env bash
 args=" \$* "
 if [[ \$args == *" -X POST "*"/comments "* ]]; then
-  for (( i=1; i<=\$#; i++ )); do [[ \${!i} == --input ]] && { j=\$((i+1)); cp "\${!j}" "$fx/comment.json"; }; done; echo '{}'; exit 0
+  dest="$fx/comment.json"; [[ \$args == *"/issues/8/comments "* ]] && dest="$fx/comment.8.json"
+  for (( i=1; i<=\$#; i++ )); do [[ \${!i} == --input ]] && { j=\$((i+1)); cp "\${!j}" "\$dest"; }; done; echo '{}'; exit 0
 fi
 if [[ \$args == *" -X PATCH "* ]]; then echo closed >> "$fx/closed"; echo '{}'; exit 0; fi
-if [[ \$args == *"search/issues"* ]]; then echo 7; exit 0; fi
+if [[ \$args == *"search/issues"* ]]; then cat "$fx/search.txt" 2>/dev/null || echo 7; exit 0; fi
 if [[ \$args == *"repos/o/r/pulls/7 "* ]]; then cat "$fx/pr.json"; exit 0; fi
+if [[ \$args == *"repos/o/r/pulls/8 "* ]]; then cat "$fx/pr8.json"; exit 0; fi
 echo "unexpected gh \$*" >&2; exit 1
 EOF
 chmod +x "$fx/bin/gh"
@@ -211,6 +213,47 @@ setup
 WS="$fx/ws" BC="$fx/bc" BATCH_PUSH_GAP=12 BATCH_PUSH_STAMP="$fx/bc.stamp" bash "$fx/repo/tools/batch_pr.sh" 7 > "$fx/out" 2> "$fx/err" ||
   fail "push gap: $(tail -5 "$fx/err")"
 (( $(date +%s) - t0 >= 2 )) && grep -q 'push gap: landing in' "$fx/err" || fail "the push gap was not kept"
+# 12c. The loop lands the batches it checked together: ONE push, each batch's commit on the one before (its head as
+# second parent); a file both carry lands from the first only; each is credited and reported as alone.
+setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main); rm -f "$fx/comment.8.json"
+git -C "$fx/seed" checkout -q -b batch8 main
+mkdir -p "$fx/seed/proofs"; echo "eight" > "$fx/seed/statements/eight.lean"; echo "another proof of s2" > "$fx/seed/proofs/s2.lean"
+git -C "$fx/seed" add -A && git -C "$fx/seed" commit -qm batch8 && git -C "$fx/seed" push -q "file://$fx/origin.git" "HEAD:refs/pull/8/head"
+head8=$(git -C "$fx/seed" rev-parse HEAD)
+jq -n --arg h "$head8" '{number: 8, state: "open", title: "[batch] eight", user: {login: "Bob"}, base: {ref: "main"}, head: {sha: $h}, html_url: "https://github.com/o/r/pull/8", created_at: "2026-12-01T00:00:00Z", body: ""}' > "$fx/pr8.json"
+printf '7\n8\n' > "$fx/search.txt"
+printf '#!/bin/sh\nn=$(cat "%s/pushes" 2>/dev/null || echo 0); echo $((n + 1)) > "%s/pushes"\n' "$fx" "$fx" > "$fx/origin.git/hooks/pre-receive"
+chmod +x "$fx/origin.git/hooks/pre-receive"; rm -f "$fx/pushes"
+WS="$fx/ws" BC="$fx/bc" BATCH_LOOP_SECONDS=3 BATCH_IDLE_SLEEP=1 \
+  bash "$fx/repo/tools/batch_pr.sh" --loop > "$fx/out" 2> "$fx/err" || fail "group loop: $(tail -5 "$fx/err")"
+rm -f "$fx/origin.git/hooks/pre-receive" "$fx/search.txt"
+tip=$(git --git-dir="$fx/origin.git" rev-parse main)
+[[ $(cat "$fx/pushes" 2>/dev/null) == 1 ]] || fail "the group took $(cat "$fx/pushes" 2>/dev/null) pushes: $(tail -5 "$fx/err")"
+[[ $(git --git-dir="$fx/origin.git" rev-parse "$tip^2") == "$head8" && $(git --git-dir="$fx/origin.git" rev-parse "$tip^1^2") == "$head" &&
+   $(git --git-dir="$fx/origin.git" rev-parse "$tip^1^1") == "$main0" ]] || fail "group chain: $(git --git-dir="$fx/origin.git" log --format='%h %p %s' -3 main) // $(cat "$fx/bc.group.log" 2>/dev/null | tail -5)"
+[[ $(git --git-dir="$fx/origin.git" show "$tip:proofs/s2.lean") == "proof of s2" ]] || fail "the second batch's copy of a file replaced the first's"
+git --git-dir="$fx/origin.git" cat-file -e "$tip:statements/eight.lean" || fail "the second batch's own file did not land"
+jq -r .body "$fx/comment.json" | grep -qF '3 merged in' || fail "group: report of #7"
+jq -r .body "$fx/comment.8.json" | grep -qF '`proofs/s2.lean` | rejected | another batch landing in the same push has this file' || fail "group: report of #8: $(jq -r .body "$fx/comment.8.json" 2>/dev/null | head -8)"
+grep -qF "8 statements/eight.lean https://github.com/o/r/pull/8#statements/eight.lean $tip" "$fx/credits.log" || fail "group: credit of #8: $(cat "$fx/credits.log")"
+git -C "$fx/seed" checkout -q batch
+# 12d. The group's push fails every time: nothing lands, and neither pull request is closed (not even #8, whose shared
+# file was left to #7's copy in the chain that never landed).
+setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main); rm -f "$fx/comment.8.json"
+git -C "$fx/seed" checkout -q -b batch8b main
+mkdir -p "$fx/seed/proofs"; echo "another proof of s2" > "$fx/seed/proofs/s2.lean"
+git -C "$fx/seed" add -A && git -C "$fx/seed" commit -qm batch8b && git -C "$fx/seed" push -q "file://$fx/origin.git" "HEAD:refs/pull/8/head"
+head8=$(git -C "$fx/seed" rev-parse HEAD)
+jq -n --arg h "$head8" '{number: 8, state: "open", title: "[batch] eight", user: {login: "Bob"}, base: {ref: "main"}, head: {sha: $h}, html_url: "https://github.com/o/r/pull/8", created_at: "2026-12-01T00:00:00Z", body: ""}' > "$fx/pr8.json"
+printf '7\n8\n' > "$fx/search.txt"
+printf '#!/bin/sh\necho "remote: internal error" >&2; exit 1\n' > "$fx/origin.git/hooks/pre-receive"; chmod +x "$fx/origin.git/hooks/pre-receive"
+sleep() { :; }; export -f sleep
+WS="$fx/ws" BC="$fx/bc" BATCH_LOOP_SECONDS=2 BATCH_IDLE_SLEEP=1 \
+  bash "$fx/repo/tools/batch_pr.sh" --loop > "$fx/out" 2> "$fx/err" || fail "failed group loop: $(tail -5 "$fx/err")"
+unset -f sleep; rm -f "$fx/origin.git/hooks/pre-receive" "$fx/search.txt"
+[[ $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" ]] || fail "a failed group changed main"
+[[ ! -e $fx/closed ]] || fail "a failed group closed a pull request: $(cat "$fx/closed")"
+git -C "$fx/seed" checkout -q batch
 # 13. A proof of a statement already flagged on main is not merged (as the merger holds it).
 setup
 d=$(mktemp -d); git clone -q "file://$fx/origin.git" "$d/c"; mkdir -p "$d/c/content"

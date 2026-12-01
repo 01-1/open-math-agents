@@ -29,6 +29,16 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 REPO="${REPO:?}"; WS="${WS:?}"; BC="${BC:?}"
 LANES="${LANES:-2}"; BATCH_MAX="${BATCH_MAX:-200}"; DRY_RUN="${DRY_RUN:-0}"; CREDIT_ONLY="${CREDIT_ONLY:-0}"
 HOLD_HOURS="${HOLD_HOURS:-48}"; SWEEP="${SWEEP:-0}"
+gap_wait_for() {  # $1 main as fetched: seconds before a landing may push (BATCH_PUSH_GAP after the last batch landing,
+                  # this job's or another's: the last batch commit on main)
+  local last on w
+  [[ ${BATCH_PUSH_GAP:-0} =~ ^[1-9][0-9]*$ ]] || { echo 0; return; }
+  last=$(head -c 20 "${BATCH_PUSH_STAMP:-/dev/null}" 2>/dev/null); [[ $last =~ ^[0-9]+$ ]] || last=0
+  on=$(git -C "$WS" log -1 --first-parent --since=1.hour.ago --format=%ct --grep='^\[batch\] ' "$1" 2>/dev/null)
+  [[ $on =~ ^[0-9]+$ ]] && (( on > last )) && last=$on
+  w=$(( last + BATCH_PUSH_GAP - $(date +%s) )); (( w <= BATCH_PUSH_GAP )) || w=$BATCH_PUSH_GAP; (( w > 0 )) || w=0
+  echo "$w"
+}
 case "${1:-}" in
   --queue)  # every open [batch] pull request, oldest first (one search call), each in its own run of this script
     timeout 60 gh api -X GET search/issues -f q="repo:$REPO is:pr is:open base:main in:title \"[batch]\"" -f sort=created \
@@ -53,6 +63,14 @@ case "${1:-}" in
       SWEEP_DUE_SINCE=$(( last_sweep - 86400 )) SWEEP_DEADLINE=$end bash "$0" --sweep || true
     }
     declare -A tried=()
+    # Checked batches land together: one push for up to BATCH_GROUP_MAX of them, at the latest BATCH_GROUP_WAIT seconds
+    # after the first was checked, and at the end of every pass.
+    group=(); group_since=0
+    land_group() {
+      (( ${#group[@]} )) || return 0
+      bash "$0" --land-group "${group[@]}" || true
+      group=(); group_since=0
+    }
     shards=${BATCH_SHARDS:-1} shard=${BATCH_SHARD:-0}
     [[ $shards =~ ^[1-9][0-9]*$ && $shard =~ ^[0-9]+$ ]] && (( shard < shards )) || { echo "bad BATCH_SHARD/BATCH_SHARDS" >&2; exit 2; }
     while (( $(date +%s) < end )); do
@@ -67,9 +85,63 @@ case "${1:-}" in
         (( $(date +%s) < end )) || break
         maybe_sweep   # between batches too: a busy shard 0 still sweeps
         tried[$n]=$(date +%s); did=1
-        rm -rf "$BC.$n"; BC="$BC.$n" bash "$0" "$n" || true
+        rm -rf "$BC.$n"; rc=0; BC="$BC.$n" BATCH_DEFER=1 bash "$0" "$n" || rc=$?
+        if (( rc == 10 )); then group+=("$n"); (( group_since )) || group_since=$(date +%s); fi   # checked: lands with the group
+        if (( ${#group[@]} >= ${BATCH_GROUP_MAX:-8} )) || { (( ${#group[@]} )) && (( $(date +%s) - group_since >= ${BATCH_GROUP_WAIT:-300} )); }; then
+          land_group
+        fi
       done < "$BC.queue"
+      land_group
       (( did )) || sleep "${BATCH_IDLE_SLEEP:-120}"
+    done
+    land_group
+    exit 0 ;;
+  --land-group)  # batches the loop checked (their saved state in $BC.<n>) land in ONE push: each one's commit (the head
+                 # as second parent, as alone) on top of the one before; then each is credited and reported as alone
+    shift; (( $# )) || exit 0
+    members=(); merged=0; attempts=0; gap_waits=0; tried_tip=""; nothing=0
+    : > "$BC.group.log"
+    while (( attempts < 20 )); do
+      attempts=$(( attempts + 1 ))
+      git -C "$WS" fetch -q --no-tags origin "+refs/heads/main:refs/batch/main" || { sleep 5; continue; }
+      live=$(git -C "$WS" rev-parse refs/batch/main)
+      # a push GitHub took without answering: the last attempt's chain is on main already
+      if [[ -n $tried_tip ]] && git -C "$WS" merge-base --is-ancestor "$tried_tip" "$live"; then merged=1; break; fi
+      w=$(gap_wait_for "$live")
+      if (( w > 0 && gap_waits < 40 )); then
+        echo "$(date -u +%H:%M:%S) push gap: the group lands in ${w}s" >&2; gap_waits=$(( gap_waits + 1 )); attempts=$(( attempts - 1 )); sleep "$w"; continue
+      fi
+      tip=$live; members=(); chainf="$BC.group.paths"; : > "$chainf"
+      for n in "$@"; do
+        out=$(BATCH_LAND_ONE="$live $tip $chainf" BC="$BC.$n" bash "$0" "$n" 2>> "$BC.group.log") || { echo "#$n: not planned" >&2; continue; }
+        if [[ $out =~ ^[0-9a-f]{40}$ ]]; then tip=$out; members+=("$n:$out"); else echo "#$n: nothing lands (${out:0:80})" >&2; fi
+      done
+      (( ${#members[@]} )) || { nothing=1; break; }   # nothing of the group lands (no chain: every reason is the member's own)
+      tried_tip=$tip
+      auth=()
+      [[ -n ${GH_TOKEN:-} ]] && auth=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)")
+      if out=$(timeout -k 5 150 git -C "$WS" "${auth[@]}" push -q origin "$tip:refs/heads/main" 2>&1) ||
+         [[ $(timeout 15 git -C "$WS" ls-remote --refs origin refs/heads/main 2>/dev/null | cut -f1) == "$tip" ]]; then
+        merged=1; break
+      fi
+      echo "$(date -u +%H:%M:%S) group push $attempts refused: $(printf '%s' "$out" | grep -E 'rejected|error|remote:' | head -2 | tr '\n' ' ' | cut -c1-200)" >&2
+      if printf '%s' "$out" | grep -qiE 'fetch first|non-fast-forward|cannot lock ref|incorrect old value|failed to update ref'; then
+        sleep $(( 1 + RANDOM % 3 ))   # another push landed first: again at once on the new main
+      else
+        sleep $(( 5 + 5 * (attempts % 4) ))   # GitHub failing: a little longer
+      fi
+    done
+    (( merged )) && [[ -n ${BATCH_PUSH_STAMP:-} ]] && date +%s > "$BATCH_PUSH_STAMP"
+    echo "$(date -u +%H:%M:%S) group of ${#@}: ${#members[@]} landed in one push (merged=$merged)" >&2
+    for n in "$@"; do
+      d="$BC.$n"; c=""
+      for m in "${members[@]}"; do [[ ${m%%:*} == "$n" ]] && c=${m#*:}; done
+      if [[ -s $d/land.try.sh ]]; then cp "$d/land.try.sh" "$d/land.sh"; else : > "$d/land.sh"; fi
+      if (( merged )) && [[ -n $c ]]; then echo "MERGED=$c" >> "$d/land.sh"
+      elif grep -qx 'HEAD_MOVED=1' "$d/land.sh"; then :   # left open: its head moved, or it was closed
+      elif (( nothing )) && grep -qx 'NOTHING_LEFT=1' "$d/land.sh"; then :   # nothing of it can land: reported, closed
+      else echo "PUSH_FAILED=1" >> "$d/land.sh"; fi   # not landed (the push failed): left open, tried again later
+      BC="$d" BATCH_RESUME=1 bash "$0" "$n" || true
     done
     exit 0 ;;
   --sweep)  # recent batch commits on main: send the held credit that is due (only batches whose credit became due
@@ -96,9 +168,16 @@ mkdir -p "$BC" || exit 1
 log() { echo "$(date -u +%H:%M:%S) $*" >&2; }
 die() { log "$1"; exit "${2:-1}"; }
 SUB_RE="^(proofs|reductions|statements)/[A-Za-z0-9_.'-]+\.lean$"
+# In the loop a batch is checked and its state saved (BATCH_DEFER: exit 10), planned onto its group's chain
+# (BATCH_LAND_ONE="<main> <parent> <paths file>": prints its commit), then credited and reported (BATCH_RESUME).
+DEFER=${BATCH_DEFER:-0}; LAND_ONE=${BATCH_LAND_ONE:-}; RESUME=${BATCH_RESUME:-0}
+SAVED=0; [[ -z $LAND_ONE && $RESUME == 0 ]] || SAVED=1
 
 # --- who and what ----------------------------------------------------------------------------------------------------
 source "$ROOT/tools/gh_get.sh" || die "cannot load gh_get.sh"
+if (( SAVED )); then
+  source "$BC/state.sh" || die "no saved checks for #$PR"
+else
 gh_get "repos/$REPO/pulls/$PR" "$BC/pr.json" '
   type == "object" and (.state | type == "string") and (.title | type == "string") and
   (.user.login | type == "string") and (.base.ref | type == "string") and
@@ -135,6 +214,7 @@ else
     fi
   done
 fi
+fi   # (not SAVED)
 
 # --- checks, one phase per kind --------------------------------------------------------------------------------------
 # A commit of $1 plus the files whose indexes follow (their blobs at the paths they have in the pull request).
@@ -161,7 +241,7 @@ check_one() {  # $1 index, $2 phase tip; writes $BC/v.<index>.json
   rm -rf "$BC/w.$i"
 }
 TIP=$START
-if (( ! TOO_MANY && ! CREDIT_ONLY )); then
+if (( ! TOO_MANY && ! CREDIT_ONLY && ! SAVED )); then
   for kind in statements reductions proofs; do
     todo=()
     for (( i = 0; i < N; i++ )); do [[ ${KIND[$i]} == "$kind" && -z ${VERDICT[$i]} ]] && todo+=("$i"); done
@@ -240,7 +320,74 @@ head_still_checked() {
   done
   return 2   # unreadable: not landed without seeing the head
 }
-if (( accepted_any && ! DRY_RUN && ! CREDIT_ONLY )); then
+# Which accepted files land on main as fetched ($1), in phase order: a file lands only if its statement or reduction is
+# on main unchanged since the checks, or lands with it in this batch (so leaving out a reduction leaves out the proofs
+# of its steps too); with $2, a file listing what earlier batches of the same push land, those paths are left out.
+declare -A LAND=()
+plan_landing() {
+  local live=$1 chain=${2:-/dev/null} changed kind i p pre j
+  changed=$("${G[@]}" diff --name-only "$START" "$live")
+  LANDED=(); NEWPRE=(); LAND=()
+  for kind in statements reductions proofs; do
+    for (( i = 0; i < N; i++ )); do
+      [[ ${KIND[$i]} == "$kind" && ${VERDICT[$i]} == accepted ]] || continue
+      p=${PATHS[$i]}
+      if grep -qxF -- "$p" <<< "$changed"; then
+        VERDICT[$i]=rejected; REASON[$i]="landed on main from another pull request while this batch was checked"; continue
+      fi
+      if grep -qxF -- "$p" "$chain" 2>/dev/null; then
+        VERDICT[$i]=rejected; REASON[$i]="another batch landing in the same push has this file"; continue
+      fi
+      # As the merger: a new proof of a statement flagged in review is not merged while the flag stands.
+      if [[ $p == proofs/* && ${STATUS[$i]} == A ]] && flagged_on "$live" "$(basename "$p" .lean)"; then
+        VERDICT[$i]=rejected; REASON[$i]="its statement is flagged in review (content/open_review.json or community_review.json): send it again once the flag is resolved"; continue
+      fi
+      if pre=$(prerequisite_of "$p"); then
+        if [[ -n ${LAND[$pre]:-} ]]; then NEWPRE[$i]=1
+        elif j=$(index_of "$pre"); then
+          VERDICT[$i]=rejected; REASON[$i]="its prerequisite $pre in this batch was not merged"; continue
+        elif "${G[@]}" cat-file -e "$START:$pre" 2>/dev/null; then
+          if grep -qxF -- "$pre" <<< "$changed" || ! "${G[@]}" cat-file -e "$live:$pre" 2>/dev/null; then
+            VERDICT[$i]=rejected; REASON[$i]="$pre changed on main while this batch was checked: send this file again"; continue
+          fi
+        fi   # no such file: a statement of the imported catalogue (FormalConjectures), which the lint checked
+      fi
+      LANDED+=("$i"); LAND[$p]=1
+    done
+  done
+}
+batch_commit() {  # $1 parent: the commit of the landed files on it, the pull request's head as second parent
+  local tree msg
+  tree=$(with_files "$1" "${LANDED[@]}") || return 1
+  msg=$(printf '[batch] %d files from @%s (#%s)\n\n' "${#LANDED[@]}" "$AUTHOR" "$PR"; for i in "${LANDED[@]}"; do printf '%s\n' "${PATHS[$i]}"; done)
+  "${G[@]}" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+    commit-tree "$tree" -p "$1" -p "$HEAD_SHA" -m "$msg"
+}
+if (( DEFER && accepted_any && ! DRY_RUN && ! CREDIT_ONLY && ! SAVED )); then
+  declare -p PATHS STATUS KIND VERDICT REASON BLOB N TOO_MANY START HEAD_SHA AUTHOR TITLE MB > "$BC/state.sh" || die "cannot save the checks"
+  log "#$PR checked: it lands with the loop's next group"
+  exit 10
+fi
+if [[ -n $LAND_ONE ]]; then   # one member of a group: its commit on the chain so far, for --land-group
+  read -r L_LIVE L_PARENT L_CHAIN <<< "$LAND_ONE"
+  rm -f "$BC/land.try.sh"
+  C=""
+  head_still_checked; hs=$?   # still open, at the head that was checked
+  if (( hs == 2 )); then log "#$PR: could not be read"; echo none; exit 0; fi   # not landed this time: left open
+  if (( hs == 1 )); then log "#$PR: closed, or its head moved since the checks"
+  else
+    plan_landing "$L_LIVE" "$L_CHAIN"
+    if (( ${#LANDED[@]} )); then
+      C=$(batch_commit "$L_PARENT") || die "cannot commit the batch"
+      for i in "${LANDED[@]}"; do printf '%s\n' "${PATHS[$i]}" >> "$L_CHAIN"; done
+    else NOTHING_LEFT=1; fi
+  fi
+  { declare -p VERDICT REASON LANDED NEWPRE; printf 'NOTHING_LEFT=%s\nHEAD_MOVED=%s\n' "$NOTHING_LEFT" "$HEAD_MOVED"; } > "$BC/land.try.sh"
+  echo "${C:-none}"
+  exit 0
+fi
+if (( RESUME )); then source "$BC/land.sh" || die "no landing record for #$PR"; fi
+if (( accepted_any && ! DRY_RUN && ! CREDIT_ONLY && ! SAVED )); then
   head_still_checked; hs=$?
   for (( try = 1; try <= 20 && hs == 0; try++ )); do
     if (( try == 11 )); then head_still_checked || break; fi
@@ -253,49 +400,14 @@ if (( accepted_any && ! DRY_RUN && ! CREDIT_ONLY )); then
     LIVE=$("${G[@]}" rev-parse refs/batch/main)
     # --loop: landings at least BATCH_PUSH_GAP apart, across jobs too (main's last batch commit), checked again before
     # every attempt (a waiting attempt is not counted)
-    if [[ ${BATCH_PUSH_GAP:-0} =~ ^[1-9][0-9]*$ ]] && (( ${gap_waits:-0} < 40 )); then
-      last_push=$(head -c 20 "${BATCH_PUSH_STAMP:-/dev/null}" 2>/dev/null); [[ $last_push =~ ^[0-9]+$ ]] || last_push=0
-      on_main=$("${G[@]}" log -1 --first-parent --since=1.hour.ago --format=%ct --grep='^\[batch\] ' "$LIVE" 2>/dev/null)
-      [[ $on_main =~ ^[0-9]+$ ]] && (( on_main > last_push )) && last_push=$on_main
-      gap_wait=$(( last_push + BATCH_PUSH_GAP - $(date +%s) )); (( gap_wait <= BATCH_PUSH_GAP )) || gap_wait=$BATCH_PUSH_GAP
-      if (( gap_wait > 0 )); then
-        log "push gap: landing in ${gap_wait}s"; gap_waits=$(( ${gap_waits:-0} + 1 )); try=$(( try - 1 ))
-        sleep "$gap_wait"; continue
-      fi
+    gap_wait=$(gap_wait_for "$LIVE")
+    if (( gap_wait > 0 && ${gap_waits:-0} < 40 )); then
+      log "push gap: landing in ${gap_wait}s"; gap_waits=$(( ${gap_waits:-0} + 1 )); try=$(( try - 1 ))
+      sleep "$gap_wait"; continue
     fi
-    changed=$("${G[@]}" diff --name-only "$START" "$LIVE")
-    # In phase order: a file lands only if its statement or reduction is on main unchanged since the checks, or lands
-    # with it in this batch (so leaving out a reduction leaves out the proofs of its steps too).
-    LANDED=(); NEWPRE=(); declare -A LAND=()
-    for kind in statements reductions proofs; do
-      for (( i = 0; i < N; i++ )); do
-        [[ ${KIND[$i]} == "$kind" && ${VERDICT[$i]} == accepted ]] || continue
-        p=${PATHS[$i]}
-        if grep -qxF -- "$p" <<< "$changed"; then
-          VERDICT[$i]=rejected; REASON[$i]="landed on main from another pull request while this batch was checked"; continue
-        fi
-        # As the merger: a new proof of a statement flagged in review is not merged while the flag stands.
-        if [[ $p == proofs/* && ${STATUS[$i]} == A ]] && flagged_on "$LIVE" "$(basename "$p" .lean)"; then
-          VERDICT[$i]=rejected; REASON[$i]="its statement is flagged in review (content/open_review.json or community_review.json): send it again once the flag is resolved"; continue
-        fi
-        if pre=$(prerequisite_of "$p"); then
-          if [[ -n ${LAND[$pre]:-} ]]; then NEWPRE[$i]=1
-          elif j=$(index_of "$pre"); then
-            VERDICT[$i]=rejected; REASON[$i]="its prerequisite $pre in this batch was not merged"; continue
-          elif "${G[@]}" cat-file -e "$START:$pre" 2>/dev/null; then
-            if grep -qxF -- "$pre" <<< "$changed" || ! "${G[@]}" cat-file -e "$LIVE:$pre" 2>/dev/null; then
-              VERDICT[$i]=rejected; REASON[$i]="$pre changed on main while this batch was checked: send this file again"; continue
-            fi
-          fi   # no such file: a statement of the imported catalogue (FormalConjectures), which the lint checked
-        fi
-        LANDED+=("$i"); LAND[$p]=1
-      done
-    done
+    plan_landing "$LIVE"
     (( ${#LANDED[@]} )) || { NOTHING_LEFT=1; break; }
-    tree=$(with_files "$LIVE" "${LANDED[@]}") || die "cannot build the batch commit"
-    msg=$(printf '[batch] %d files from @%s (#%s)\n\n' "${#LANDED[@]}" "$AUTHOR" "$PR"; for i in "${LANDED[@]}"; do printf '%s\n' "${PATHS[$i]}"; done)
-    C=$("${G[@]}" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-         commit-tree "$tree" -p "$LIVE" -p "$HEAD_SHA" -m "$msg") || die "cannot commit the batch"
+    C=$(batch_commit "$LIVE") || die "cannot commit the batch"
     auth=()
     [[ -n ${GH_TOKEN:-} ]] && auth=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)")
     if out=$(timeout -k 5 150 "${G[@]}" "${auth[@]}" push -q origin "$C:refs/heads/main" 2>&1); then MERGED=$C; break; fi
