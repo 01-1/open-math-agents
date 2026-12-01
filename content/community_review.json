@@ -607,6 +607,22 @@
     "tox5tox5"
    ],
    "issue": 122286
+  },
+  "mo-408863": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/408863",
+    "https://github.com/lefttosolve2/open-math-agents/issues/137137"
+   ],
+   "reason": "Community review (issue 137137): Source: https://mathoverflow.net/questions/408863 The docstring says the question \"gives the discriminant D(g) = (u^2 - t w)^2 - 4 u^2 (u - t)(u - w) and states that ... one has D(g) = 1 mod 4 or D(g) = 0, 4 mod 16 ... This file formalizes exactly that stated congruence claim ... It does not address the open part of the question (the converse when D(f) = 1 mod 4 or 0, 4 mod 16).\" The main line is `∀ t u w : ℤ, ((u^2 - t*w) % 2 = 1 → D t u w % 4 = 1) ∧ ... ∧ D t u w % 16 ≠ 8 ∧ D t u w % 16 ≠ 12`. PR #86542 (opened 2026-11-29) proves this elementary congruence check. What the question asks is not stated.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "guiwi",
+    "ivanstambuk",
+    "tox5tox5"
+   ],
+   "issue": 137137
   }
  },
  "known": {
