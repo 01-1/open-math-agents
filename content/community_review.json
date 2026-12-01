@@ -4265,6 +4265,19 @@
     "tox5tox5"
    ],
    "issue": 141494
+  },
+  "arxiv-2201.03452": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/144091"
+   ],
+   "reason": "Community review (issue 144091): **Source.** arXiv:2201.03452, \"Most Clicks Problem in Lights Out\". The statement file takes the sentence from the introduction: \"We conjecture that all nullity 2 grids are of size (6k − 1) × (6k − 1)\". **But the same paper proves it.** The abstract of the current version reads: \"We show that all nullity 2 grids are of size (6k − 1) × (6k − 1), which means we solve the MCP for all nullity 2 square grids.\" Section 4 contains the proof: Theorem 4.2 and its corollary show that d(n) = 2 forces n = 2b − 1 with b an odd multiple of 3, hence n = 12k − 7, which is 5 mod 12 and in particular 5 mod 6. What the paper still lists as open (Section 5) is different: Conjecture 5.1, that there are infinitely many n with d(n) = 2. **Fidelity.** The Lean statement (`n ^ 2 - (M n).rank = 2 → n % 6 = 5`, with M the matrix A + I of the n × n grid over ZMod 2) matches the sentence it formalizes; there is no loophole. The accepted proof is a formalization of a result already established in the source. **Verdict.** Should be recorded as a known result formalized in Lean, not as an open problem solved. (The stronger conclusion n % 12 = 5 from the paper would be the natural statement.)",
+   "reporter": "ricakristian11",
+   "confirmed_by": [
+    "K0-3A",
+    "jswiergo"
+   ],
+   "issue": 144091
   }
  },
  "checked": {
