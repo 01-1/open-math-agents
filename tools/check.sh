@@ -15,6 +15,15 @@ LINT="$(python3 -I "$ROOT/tools/lint.py" "$FILE" "$ROOT/data/catalog.json")"; LI
 emit() { local L="${3:-}"; [ "${#L}" -le 6000 ] || L="${L: -6000}"
   python3 -I -c 'import json,sys; d=json.loads(sys.argv[1]); d.update(verdict=sys.argv[2], reason=sys.argv[3], log=sys.argv[4][-6000:]); print(json.dumps(d, ensure_ascii=False))' "$LINT" "$1" "$2" "$L" > "$OUT"; }
 if [ $LINT_OK -ne 0 ]; then emit rejected "lint: $(python3 -I -c 'import json,sys;print("; ".join(json.loads(sys.argv[1])["errors"]))' "$LINT")"; exit 1; fi
+# Batch checks start with an empty private project and read-only mounts for
+# the trusted template and its dependencies. Lint needs neither project copy.
+if [ -n "${OMA_FC_TEMPLATE:-}" ]; then
+  if ! { (cd "$OMA_FC_TEMPLATE" && tar --exclude=./.lake -cf - .) | tar -xf - -C "$FC" &&
+         cp -a "$OMA_FC_TEMPLATE/.lake/build" "$FC/.lake/build"; }; then
+    emit fault "could not prepare the formal-conjectures project"
+    exit 2
+  fi
+fi
 field() { python3 -I -c 'import json,sys;print(json.loads(sys.argv[1])[sys.argv[2]])' "$LINT" "$1"; }
 MODULE="$(field imports)"; THM="$(field theorem)"
 WANT="$(python3 -I -c 'import json;print(json.load(open("'"$ROOT"'/data/catalog.json"))["meta"]["upstreamCommit"])')"

@@ -109,6 +109,7 @@ class CheckTest(unittest.TestCase):
     def check(
         self, log, status, verdict, reason, *,
         submission=None, audit_line="", compiler_exit=0, audit_result="", scan_fails=False, stdout=False,
+        fc=None, template=None,
     ):
         submission = submission or self.proof
         with tempfile.TemporaryDirectory(dir=self.root) as tmp:
@@ -121,7 +122,7 @@ class CheckTest(unittest.TestCase):
                 os.environ,
                 PATH=str(self.bin) + os.pathsep + os.environ["PATH"],
                 LC_ALL="C.UTF-8",
-                OMA_FC=str(self.fc),
+                OMA_FC=str(fc or self.fc),
                 OMA_TEST_COMPILED=str(compiled),
                 OMA_TEST_LOG=str(log_file),
                 OMA_TEST_COMPILER_EXIT=str(compiler_exit),
@@ -131,6 +132,8 @@ class CheckTest(unittest.TestCase):
                 OMA_TEST_PYTHON=sys.executable,
                 OMA_TEST_GREP=shutil.which("grep"),
             )
+            if template is not None:
+                env["OMA_FC_TEMPLATE"] = str(template)
             command = ["bash", "tools/check.sh", submission]
             if not stdout:
                 command.append(str(verdict_file.relative_to(self.root)))
@@ -152,6 +155,39 @@ class CheckTest(unittest.TestCase):
                 self.assertEqual(result.stdout, "")
             data["_flags"] = (work / "compiled.flags").read_text(encoding="utf-8").strip()
             return data
+
+    def test_lint_failure_skips_batch_project_setup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scratch = Path(tmp)
+            output = scratch / "verdict.json"
+            submission = self.root / "proofs" / "Unknown.proof.lean"
+            submission.write_text("import Mathlib\n", encoding="utf-8")
+            self.addCleanup(submission.unlink)
+            result = subprocess.run(
+                ["bash", "tools/check.sh", str(submission.relative_to(self.root)), str(output)],
+                cwd=self.root, env=dict(os.environ, OMA_FC=str(scratch / "private"),
+                                        OMA_FC_TEMPLATE=str(scratch / "missing-template")),
+                capture_output=True, text=True, timeout=20,
+            )
+            data = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertEqual(data["verdict"], "rejected")
+            self.assertTrue(data["reason"].startswith("lint:"), data)
+            self.assertFalse((scratch / "private").exists())
+
+    def test_batch_project_copies_trusted_build_and_writes_privately(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scratch = Path(tmp)
+            template, private = scratch / "template", scratch / "private"
+            shutil.copytree(self.fc, template)
+            (template / "lakefile.toml").write_text("[package]\n", encoding="utf-8")
+            (template / ".lake" / "build").mkdir(parents=True)
+            (template / ".lake" / "build" / "marker").write_bytes(b"pinned build")
+            (private / ".lake" / "packages").mkdir(parents=True)
+            self.check(NO_AXIOMS, 0, "accepted", ACCEPTED, fc=private, template=template)
+            self.assertEqual((private / ".lake" / "build" / "marker").read_bytes(), b"pinned build")
+            self.assertIn("OMAStatements", (private / "lakefile.toml").read_text(encoding="utf-8"))
+            self.assertEqual((template / "lakefile.toml").read_text(encoding="utf-8"), "[package]\n")
 
     def test_long_clean_log(self):
         self.check(LONG_WARNINGS + ALLOWED_AXIOMS, 0, "accepted", ACCEPTED)

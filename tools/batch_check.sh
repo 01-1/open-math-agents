@@ -74,12 +74,22 @@ prepare() {  # $1 work dir, $2 PR, $3 merge commit
   return 1
 }
 
-# sandbox: lint, compile and audit (tools/check.sh) in bubblewrap. formal-conjectures gets a fresh writable copy
-# (sources and prebuilt libraries); Mathlib and the toolchain are bound read-only. Writes $W/verdict.json.
+# Sandbox lint, compilation and axiom audit. The checker copies the read-only
+# formal-conjectures template into its private project only after lint passes.
+# Mathlib and the toolchain are always read-only.
 sandbox() {  # $1 work dir
   local W="$1" F FW RC; F=$(cat "$W/file"); FW="$W/up"; mkdir -p "$FW/.lake/packages"
-  (cd "$OMA_FC" && tar --exclude=./.lake -cf - .) | tar -xf - -C "$FW"
-  cp -a "$OMA_FC/.lake/build" "$FW/.lake/build"
+  local TEMPLATE_ARGS=()
+  # A running worker refreshes its checker from main. Keep the old setup
+  # available if a refresh installs a checker that predates deferred copying.
+  if grep -Fq OMA_FC_TEMPLATE "$W/root/tools/check.sh"; then
+    TEMPLATE_ARGS=(--ro-bind "$OMA_FC" /work/fc-template --setenv OMA_FC_TEMPLATE /work/fc-template)
+  elif ! { (cd "$OMA_FC" && tar --exclude=./.lake -cf - .) | tar -xf - -C "$FW" &&
+           cp -a "$OMA_FC/.lake/build" "$FW/.lake/build"; }; then
+    echo '{"verdict":"fault","reason":"could not prepare the formal-conjectures project"}' > "$W/verdict.json"
+    rm -rf "$FW"
+    return 0
+  fi
   # Memory cap per check (a cgroup through systemd-run, where sudo allows it): one heavy proof is killed alone instead
   # of the whole runner (shards died with "The runner has received a shutdown signal", exit 143). Exit 137 = the cap.
   local CAP=()
@@ -100,6 +110,7 @@ sandbox() {  # $1 work dir
     --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/sbin /sbin --symlink usr/lib /lib --symlink usr/lib64 /lib64 \
     --ro-bind /etc /etc --proc /proc --dev /dev --tmpfs /tmp \
     --ro-bind "$ELAN_HOME" "$ELAN_HOME" \
+    "${TEMPLATE_ARGS[@]}" \
     --bind "$FW" "$OMA_FC" --ro-bind "$OMA_FC/.lake/packages" "$OMA_FC/.lake/packages" \
     --ro-bind "$W/root" /work/root --bind "$W/out" /work/out --chdir /work/root \
     --setenv PATH "$ELAN_HOME/bin:/usr/bin:/bin" --setenv HOME /tmp --setenv LANG C.UTF-8 \
