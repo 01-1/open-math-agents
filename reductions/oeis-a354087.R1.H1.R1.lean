@@ -1,7 +1,7 @@
 import OMAReductions.R_oeis_a354087_R1
 
 /-!
-# A354087 is a permutation if even terms occur arbitrarily late
+# Recurrence criteria for the A354087 permutation conjecture
 
 An even head forces its lowest set bit, regarded as a power of two, into the
 history. If the visited powers of two were bounded, one low bit would recur
@@ -14,6 +14,18 @@ When a large power 2^k appears, the walk also visits 2^k+2. These numbers force
 all even numbers with bit 1 set to appear. Those in turn force all other even
 numbers to appear. An odd target then has infinitely many visited even
 multiples sharing exactly one bit with it.
+
+An eventually odd tail would force its multiples of three to approach -1
+modulo every fixed power of two. Thus recurrence at 9 modulo 12 suffices.
+
+There is also a criterion for arbitrary primes. If arbitrarily late adjacent
+terms have fixed prime factors p and q respectively, the sequence is a
+permutation. On an odd tail the endpoints have no common positive bit.
+An ultrafilter therefore gives one endpoint infinitely many persistent zero
+bits of weight one modulo its prime. The greedy rule forces odd masks built
+from these positions into the history, then forces a missing even mask.
+Equivalently, a counterexample would require the larger of the least prime
+factors of neighboring terms to tend to infinity.
 
 The remaining question is whether an all-odd tail is possible. H1 asks whether
 one odd prime must recur on such a tail. H2 asks whether a repeatedly occurring
@@ -851,21 +863,265 @@ theorem permutation_iff_nine_mod_twelve :
     have hc : ((terms j).headD 0)%4=3 := hK j hj h3
     omega
 
-theorem permutation_iff_three_edges :
-    Set.BijOn a {n : ℕ | 1 ≤ n} {m : ℕ | 1 ≤ m} ↔
-      ∀ B : ℕ, ∃ j ≥ B, 3 ∣ ((terms j).headD 0) ∧ 3 ∣ ((terms (j+1)).headD 0) := by
-  refine ⟨fun perm => prime_edges_of_permutation perm Nat.prime_three, ?_⟩
-  intro edges
+/-- The binary expansion of a sum of distinct powers of two records exactly its summands. -/
+private theorem bit_of_mask (S : Finset ℕ) (k : ℕ) :
+    (∑ i ∈ S, (2:ℕ)^i).testBit k = true ↔ k ∈ S := by
+  rw [← Nat.mem_bitIndices, ← List.mem_toFinset]
+  simp
+
+private theorem mask_one_intersection {S : Finset ℕ} {x a : ℕ}
+    (one : ∀ k : ℕ, (k ∈ S ∧ x.testBit k = true) ↔ k = a) :
+    popcount ((∑ i ∈ S, (2:ℕ)^i) &&& x) = 1 := by
+  have h : (∑ i ∈ S, (2:ℕ)^i) &&& x = 2^a := by
+    apply Nat.eq_of_testBit_eq
+    intro k
+    apply Bool.eq_iff_iff.mpr
+    simp only [Nat.testBit_and, Bool.and_eq_true, bit_of_mask, Nat.testBit_two_pow, decide_eq_true_eq]
+    exact (one k).trans eq_comm
+  rw [h, count_power]
+
+private theorem mask_mod_card {p : ℕ} (S : Finset ℕ)
+    (weights : ∀ i ∈ S, (2:ℕ)^i ≡ 1 [MOD p]) :
+    (∑ i ∈ S, (2:ℕ)^i) ≡ S.card [MOD p] := by
+  induction S using Finset.induction_on with
+  | empty => simp [Nat.ModEq]
+  | @insert k S hk ih =>
+    rw [Finset.sum_insert hk, Finset.card_insert_of_notMem hk, Nat.add_comm S.card]
+    exact (weights k (by simp)).add (ih (fun i hi => weights i (by simp [hi])))
+
+private theorem infinitely_many_unit_positions {p : ℕ} (ho : Odd p) (hp : 0 < p) :
+    {i : ℕ | 0 < i ∧ (2:ℕ)^i ≡ 1 [MOD p]}.Infinite := by
+  let f := fun i : ℕ => p.totient * (i+1)
+  have hpos := Nat.totient_pos.mpr hp
+  have inj : Function.Injective f := by
+    intro i j h
+    change p.totient * (i+1) = p.totient * (j+1) at h
+    have := Nat.eq_of_mul_eq_mul_left hpos h
+    omega
+  apply (Set.infinite_range_of_injective inj).mono
+  rintro _ ⟨i,rfl⟩
+  refine ⟨Nat.mul_pos hpos (by omega),?_⟩
+  change 2^(p.totient*(i+1)) ≡ 1 [MOD p]
+  rw [pow_mul]
+  simpa using (Nat.ModEq.pow_totient (Nat.coprime_two_left.mpr ho)).pow (i+1)
+
+/-- For multiples of an odd integer on an odd tail, the limiting binary expansions
+cannot have infinitely many zero bits at positions of weight one modulo that integer. -/
+private theorem no_infinite_zero_positions {p B M : ℕ} (hp : 2 < p)
+    (odd : ∀ j ≥ B, Odd ((terms j).headD 0))
+    (bound : ∀ v > M, 2 ∣ v → v ∉ Set.range (fun j : ℕ => (terms j).headD 0))
+    (u : Ultrafilter ℕ) (index : ℕ → ℕ)
+    (lateIndex : ∀ n, n ≤ index n) (cofinal : (u : Filter ℕ) ≤ atTop)
+    (divides : ∀ n, p ∣ (terms (index n)).headD 0)
+    (S : Set ℕ) (inf : S.Infinite)
+    (weights : ∀ i ∈ S, 0 < i ∧ (2:ℕ)^i ≡ 1 [MOD p])
+    (zeros : ∀ i ∈ S, ∀ᶠ n in u, ((terms (index n)).headD 0).testBit i = false) : False := by
+  classical
+  let mask := fun A : Finset ℕ => ∑ i ∈ A, (2:ℕ)^i
+  have common {v x : ℕ} (hv : 0 < v) (h1 : p ∣ v) (h2 : p ∣ x) : 1 < v.gcd x :=
+    (show 1 < p by omega).trans_le (Nat.le_of_dvd (Nat.gcd_pos_of_pos_left _ hv) (Nat.dvd_gcd h1 h2))
+  have oddSeen (A : Finset ℕ) (sub : (A : Set ℕ) ⊆ S) (card : A.card = p-1) :
+      let T := insert 0 A
+      p ∣ mask T ∧ mask T ∈ Set.range (fun j : ℕ => (terms j).headD 0) := by
+    let T := insert 0 A
+    have nz : 0 ∉ A := by
+      intro hh
+      exact Nat.lt_irrefl 0 (weights 0 (sub hh)).1
+    have hd : p ∣ mask T := by
+      have h := mask_mod_card (p := p) T (by
+        intro i hi
+        rcases Finset.mem_insert.mp hi with rfl | hi
+        · simp [Nat.ModEq]
+        · exact (weights i (sub hi)).2)
+      have hc : T.card=p := by rw [Finset.card_insert_of_notMem nz,card]; omega
+      exact Nat.modEq_zero_iff_dvd.mp (h.trans (by rw [hc]; simp [Nat.ModEq]))
+    have hn : A.Nonempty := Finset.card_pos.mp (by omega)
+    obtain ⟨i,hi⟩ := hn
+    have hgt : 1 < mask T := by
+      have hle := Finset.lt_geomSum_of_mem (by decide : 2 ≤ 2) (show i ∈ T from Finset.mem_insert_of_mem hi)
+      exact (show 1 ≤ i from (weights i (sub hi)).1).trans_lt hle
+    obtain ⟨K,hK⟩ := escapes (mask T+1)
+    have hz := (eventually_all_finset A).mpr (fun i hi => zeros i (sub hi))
+    have hb := (eventually_ge_atTop (max B K)).filter_mono cofinal
+    obtain ⟨n,hn,hbits⟩ := (hb.and hz).exists
+    have jbig := lateIndex n
+    have hodd := odd (index n) (by omega)
+    have bits : popcount (mask T &&& (terms (index n)).headD 0) = 1 := by
+      apply mask_one_intersection (a := 0)
+      intro k
+      constructor
+      · rintro ⟨hk, hb⟩
+        rcases Finset.mem_insert.mp hk with hk | hk
+        · exact hk
+        · rw [hbits k hk] at hb
+          contradiction
+      · rintro rfl
+        exact ⟨Finset.mem_insert_self _ _,Nat.mod_two_eq_one_iff_testBit_zero.mp (Nat.odd_iff.mp hodd)⟩
+    have hnext := hK (index n+1) (by omega)
+    change p ∣ mask T ∧ mask T ∈ Set.range (fun j : ℕ => (terms j).headD 0)
+    exact ⟨hd, force_at hgt (Nat.lt_of_succ_le hnext) (common (Nat.zero_lt_of_lt hgt) hd (divides n)) bits⟩
+  -- Choose a missing even multiple with p set bits, then force it.
+  have distant := inf.sdiff (Set.finite_Iic (M+1))
+  obtain ⟨E,subE,cardE⟩ := distant.exists_subset_card_eq p
+  obtain ⟨a,ha⟩ := Finset.card_pos.mp (show 0 < E.card by omega)
+  have hlarge : M < mask E ∧ 1 < mask E := by
+    have h1 := (subE ha).2
+    have h2 := Finset.lt_geomSum_of_mem (by decide : 2 ≤ 2) ha
+    change ¬ a ≤ M+1 at h1
+    change a < mask E at h2
+    omega
+  have evenE : 2 ∣ mask E := by
+    exact Finset.dvd_sum (fun i hi => even_power (weights i (subE hi).1).1)
+  have divE : p ∣ mask E := by
+    have h := mask_mod_card (p := p) E (fun i hi => (weights i (subE hi).1).2)
+    exact Nat.modEq_zero_iff_dvd.mp (h.trans (by rw [cardE]; simp [Nat.ModEq]))
+  obtain ⟨K,hK⟩ := escapes (mask E+1)
+  have often : ∀ L : ℕ, ∃ j ≥ L, p ∣ (terms j).headD 0 ∧ popcount (mask E &&& (terms j).headD 0) = 1 := by
+    apply late_of_large (P := fun v => p ∣ v ∧ popcount (mask E &&& v)=1)
+    intro R
+    have outside := inf.sdiff (E.finite_toSet.union (Set.finite_Iic R))
+    obtain ⟨D,subD,cardD⟩ := outside.exists_subset_card_eq (p-2)
+    have disj {k} (hk : k ∈ D) : k ∉ E ∧ R < k := by
+      have h := (subD hk).2
+      change ¬ (k ∈ E ∨ k ≤ R) at h
+      exact ⟨fun hE => h (Or.inl hE), Nat.lt_of_not_ge (fun hle => h (Or.inr hle))⟩
+    let A := insert a D
+    have subA : (A : Set ℕ) ⊆ S := by
+      intro k hk
+      rcases Finset.mem_insert.mp hk with rfl | hk
+      · exact (subE ha).1
+      · exact (subD hk).1
+    have cardA : A.card=p-1 := by
+      rw [Finset.card_insert_of_notMem (fun h => (disj h).1 ha),cardD]
+      omega
+    obtain ⟨hd,hs⟩ := oddSeen A subA cardA
+    obtain ⟨t,ht⟩ := Finset.card_pos.mp (show 0<D.card by omega)
+    let T := insert 0 A
+    have htT : t ∈ T := Finset.mem_insert_of_mem (Finset.mem_insert_of_mem ht)
+    have large : R ≤ mask T := ((disj ht).2.trans (Finset.lt_geomSum_of_mem (by decide : 2 ≤ 2) htT)).le
+    refine ⟨mask T,large,hs,hd,?_⟩
+    apply mask_one_intersection (a := a)
+    intro k
+    rw [show (mask T).testBit k = true ↔ k ∈ T from bit_of_mask T k]
+    constructor
+    · rintro ⟨hkE,hkT⟩
+      rcases Finset.mem_insert.mp hkT with rfl | hkA
+      · exact False.elim ((Nat.lt_irrefl 0) (weights 0 (subE hkE).1).1)
+      · rcases Finset.mem_insert.mp hkA with eq | hkD
+        · exact eq
+        · exact False.elim ((disj hkD).1 hkE)
+    · rintro rfl
+      exact ⟨ha, Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)⟩
+  obtain ⟨j,hj,hd,hbits⟩ := often K
+  have late := hK (j+1) (by omega)
+  exact bound (mask E) hlarge.1 evenE (force_at hlarge.2 (by omega)
+    (common (by omega) divE hd) hbits)
+
+/-- Even if the two primes differ, adjacent terms with these fixed divisors
+arbitrarily late force the entire permutation. -/
+theorem permutation_of_recurrent_neighbor_factors {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (recurrent : ∀ B : ℕ, ∃ j ≥ B, p ∣ (terms j).headD 0 ∧ q ∣ (terms (j+1)).headD 0) :
+    Set.BijOn a {n : ℕ | 1 ≤ n} {m : ℕ | 1 ≤ m} := by
+  classical
   apply permutation_of_even_recurrence
+  by_cases htwo : p=2
+  · subst p
+    exact fun B => (recurrent B).imp fun j hj => ⟨hj.1,hj.2.1⟩
+  by_cases hq2 : q=2
+  · subst q
+    intro B
+    obtain ⟨j,hj,_,he⟩ := recurrent B
+    exact ⟨j+1,by omega,he⟩
   by_contra fail
   push Not at fail
   obtain ⟨B,hB⟩ := fail
-  have odd (j : ℕ) (hj : B ≤ j) : Odd (((terms j).headD 0)) :=
+  have odd (j : ℕ) (hj : B ≤ j) : Odd ((terms j).headD 0) :=
     Nat.not_even_iff_odd.mp fun he => hB j hj he.two_dvd
-  obtain ⟨K,hK⟩ := eventually_atTop.mp (bits_of_three_on_odd_tail ⟨B,odd⟩ (by decide : 0 < 1))
-  obtain ⟨j,hj,ha,hb⟩ := edges (max B K)
-  exact no_shared_high (odd j (by omega)) (odd (j+1) (by omega)) (by decide : 0 < 1)
-    ⟨hK j (by omega) ha, hK (j+1) (by omega) hb⟩
+  let M := ∑ i ∈ Finset.range B, (terms i).headD 0
+  have bound (v : ℕ) (hv : M < v) (he : 2 ∣ v) : v ∉ Set.range (fun j : ℕ => (terms j).headD 0) := by
+    rintro ⟨j,rfl⟩
+    by_cases hj : B ≤ j
+    · exact hB j hj he
+    · exact (Nat.not_lt_of_ge (Finset.single_le_sum (f := fun i => (terms i).headD 0)
+        (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr (Nat.lt_of_not_ge hj)))) hv
+  choose index late left right using recurrent
+  let u := Ultrafilter.of (atTop : Filter ℕ)
+  have cofinal : (u : Filter ℕ) ≤ atTop := Ultrafilter.of_le _
+  let W := {i : ℕ | 0 < i ∧ (2:ℕ)^i ≡ 1 [MOD p*q]}
+  let L := {i ∈ W | ∀ᶠ n in u, ((terms (index n)).headD 0).testBit i = false}
+  let R := {i ∈ W | ∀ᶠ n in u, ((terms (index n+1)).headD 0).testBit i = false}
+  have cover : W ⊆ L ∪ R := by
+    intro i hi
+    have split : ∀ᶠ n in u, ((terms (index n)).headD 0).testBit i = false ∨
+        ((terms (index n+1)).headD 0).testBit i = false := by
+      filter_upwards [(eventually_ge_atTop B).filter_mono cofinal] with n hn
+      have hj : B ≤ index n := hn.trans (late n)
+      have h := no_shared_high (odd _ hj) (odd _ (by omega)) hi.1
+      cases ha : ((terms (index n)).headD 0).testBit i <;>
+        cases hb : ((terms (index n+1)).headD 0).testBit i <;> simp_all
+    rcases Ultrafilter.eventually_or.mp split with hl | hr
+    · exact Or.inl ⟨hi,hl⟩
+    · exact Or.inr ⟨hi,hr⟩
+  have infW : W.Infinite := infinitely_many_unit_positions ((hp.odd_of_ne_two htwo).mul (hq.odd_of_ne_two hq2)) (Nat.mul_pos hp.pos hq.pos)
+  have greater : 2 < p := lt_of_le_of_ne hp.two_le (Ne.symm htwo)
+  have greaterQ : 2 < q := lt_of_le_of_ne hq.two_le (Ne.symm hq2)
+  rcases Set.infinite_union.mp (infW.mono cover) with hl | hr
+  · exact no_infinite_zero_positions greater odd bound u index late cofinal left L hl
+      (fun _ hi => ⟨hi.1.1, hi.1.2.of_dvd (dvd_mul_right p q)⟩) (fun _ hi => hi.2)
+  · exact no_infinite_zero_positions greaterQ odd bound u (fun n => index n+1) (fun n => (late n).trans (by omega))
+      cofinal right R hr (fun _ hi => ⟨hi.1.1, hi.1.2.of_dvd (dvd_mul_left q p)⟩) (fun _ hi => hi.2)
+
+/-- Any prescribed prime can serve as the common divisor in the adjacent-pair criterion. -/
+theorem permutation_iff_prime_edges {p : ℕ} (hp : p.Prime) :
+    Set.BijOn a {n : ℕ | 1 ≤ n} {m : ℕ | 1 ≤ m} ↔
+      ∀ B : ℕ, ∃ j ≥ B, p ∣ (terms j).headD 0 ∧ p ∣ (terms (j+1)).headD 0 :=
+  ⟨fun perm => prime_edges_of_permutation perm hp, permutation_of_recurrent_neighbor_factors hp hp⟩
+
+/-- In a counterexample, for every fixed bound, at least one endpoint of every
+sufficiently late edge has all of its prime divisors above that bound. -/
+theorem not_permutation_iff_neighbor_minFac_escape :
+    (¬ Set.BijOn a {n : ℕ | 1 ≤ n} {m : ℕ | 1 ≤ m}) ↔
+      Tendsto (fun j : ℕ => max ((terms j).headD 0).minFac ((terms (j+1)).headD 0).minFac)
+        atTop atTop := by
+  classical
+  constructor
+  · intro nonperm
+    apply tendsto_atTop.mpr
+    intro C
+    have exclude (p q : ℕ) : ∀ᶠ j : ℕ in atTop,
+        ¬ (((terms j).headD 0).minFac = p ∧ ((terms (j+1)).headD 0).minFac = q) := by
+      by_contra fail
+      have often := frequently_atTop.mp (not_eventually.mp fail)
+      have values (B : ℕ) : ∃ j ≥ B, ((terms j).headD 0).minFac=p ∧ ((terms (j+1)).headD 0).minFac=q := by
+        obtain ⟨j,hj,h⟩ := often B
+        exact ⟨j,hj,Classical.not_not.mp h⟩
+      obtain ⟨j,_,hl,hr⟩ := values 0
+      have hp : p.Prime := hl ▸ Nat.minFac_prime (ne_of_gt (heads j))
+      have hq : q.Prime := hr ▸ Nat.minFac_prime (ne_of_gt (heads (j+1)))
+      apply nonperm (permutation_of_recurrent_neighbor_factors hp hq ?_)
+      intro B
+      obtain ⟨i,hi,hl,hr⟩ := values B
+      exact ⟨i,hi,hl ▸ Nat.minFac_dvd _,hr ▸ Nat.minFac_dvd _⟩
+    have both := (eventually_all_finset (Finset.range C)).mpr (fun p _ =>
+      (eventually_all_finset (Finset.range C)).mpr (fun q _ => exclude p q))
+    filter_upwards [both] with j hj
+    by_contra! h
+    exact hj _ (Finset.mem_range.mpr (lt_of_le_of_lt (le_max_left _ _) h)) _
+      (Finset.mem_range.mpr (lt_of_le_of_lt (le_max_right _ _) h)) ⟨rfl,rfl⟩
+  · intro escape perm
+    obtain ⟨B,hB⟩ := eventually_atTop.mp ((tendsto_atTop.mp escape) 3)
+    obtain ⟨j,hj,h1,h2⟩ := prime_edges_of_permutation perm Nat.prime_two B
+    have left : ((terms j).headD 0).minFac = 2 := (Nat.minFac_eq_two_iff _).mpr h1
+    have right : ((terms (j+1)).headD 0).minFac = 2 := (Nat.minFac_eq_two_iff _).mpr h2
+    have h := hB j hj
+    change 3 ≤ max ((terms j).headD 0).minFac ((terms (j+1)).headD 0).minFac at h
+    rw [left,right] at h
+    exact (by decide : ¬ 3 ≤ max 2 2) h
+
+theorem permutation_iff_three_edges :
+    Set.BijOn a {n : ℕ | 1 ≤ n} {m : ℕ | 1 ≤ m} ↔
+      ∀ B : ℕ, ∃ j ≥ B, 3 ∣ (terms j).headD 0 ∧ 3 ∣ (terms (j+1)).headD 0 :=
+  permutation_iff_prime_edges Nat.prime_three
 
 /-- On an eventually odd trajectory, the prime divisors cannot all escape. -/
 def H1 : Prop :=
