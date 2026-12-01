@@ -2303,6 +2303,20 @@
     "tox5tox5"
    ],
    "issue": 113445
+  },
+  "arxiv-2105.09797": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/114793"
+   ],
+   "reason": "Community review (issue 114793): The source paper's own abstract (arXiv API) announces as proved, exhibited or answered exactly what `main` states, and in most cases the `main` docstring names it as the paper's theorem. This row is therefore the paper's own result, not an open problem of the paper. Format: abstract quote / `main` or docstring: \"We prove that if a strong product…\" / two results on strong products This is split out of the multi-problem report #111377 so that the tally bot can check it; that report lists only one id per issue. It should be recorded as a known result, formally verified.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "ivanstambuk",
+    "tox5tox5"
+   ],
+   "issue": 114793
   }
  },
  "checked": {}
