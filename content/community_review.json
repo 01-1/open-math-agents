@@ -442,6 +442,20 @@
     "tox5tox5"
    ],
    "issue": 113365
+  },
+  "oeis-a392132": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/113438"
+   ],
+   "reason": "Community review (issue 113438): **Checkable core.** For n = 4 the Lean matrix `circ 4` has rows (0,1,2,5), (5,0,1,2), (2,5,0,1), (1,2,5,0) and determinant **-640**. OEIS A392131(4) = **+640**, for the matrix printed in the A392132 example: (5,0,1,2), (2,5,0,1), (1,2,5,0), (0,1,2,5). Same rows, cyclically shifted by one, so the determinant picks up the sign of an n-cycle, (-1)^(n-1). **Line by line.** - Source (A392132 name): \"permanent of the n X n circulant matrix whose rows are formed by successively rotating the vector (A000129(0), ..., A000129(n-1)) right.\" Example a(4) = 772 with first row [5, 0, 1, 2]. Mathematica: `NestList[RotateRight, RotateRight[l], Length[l] - 1]`, i.e. the FIRST row is already rotated once. So OEIS entry (i,j) = P((j - i - 1) mod n). - Lean: `circ n = Matrix.of fun i j = pell ((j + n - i) % n)`, i.e. entry (i,j) = P((j - i) mod n); first row is the unrotated vector. - Source conjecture (%F): \"lim_{n-oo} a(n)/A392131(n) = 1.\" - Lean: `Tendsto (fun n = (a n : ℝ) / (d n : ℝ)) atTop (nhds 1)` with `d n = det (circ n)`. **Recomputed from the Lean definition, n = 1..10** (my own script, exact arithmetic): Lean d(n) = 0, -1, 9, -640, 252100, -597791376, 8252767236301, -665993168101048320, 31…",
+   "reporter": "matthewalbert-tech",
+   "confirmed_by": [
+    "K0-3A",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 113438
   }
  },
  "known": {
