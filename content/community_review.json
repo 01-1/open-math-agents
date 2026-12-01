@@ -819,6 +819,19 @@
     "tox5tox5"
    ],
    "issue": 116763
+  },
+  "oeis-a000698": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/117005"
+   ],
+   "reason": "Community review (issue 117005): `main : a (n+1) = (2n−1)·a n + Σ a k * a (n+1−k)` is a formula the entry states (Bala). The entry's only conjecture, Edgar's factorization, is derived in the entry (\"Hence … factorizes … as conjectured by [Edgar]\"). No open conjecture is settled. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "tox5tox5"
+   ],
+   "issue": 117005
   }
  },
  "known": {
