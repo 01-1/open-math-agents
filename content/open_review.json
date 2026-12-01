@@ -39191,6 +39191,1150 @@
   "mo-368608": {
    "date": "2026-11-30",
    "reason": "Vacuous: inside main the existential metric d is a local instance, so NullBallFrontiers compares d's topology with itself (inferInstance resolves to d) and measures frontiers in d's own topology; any metric with null ball frontiers (e.g. a discrete one) satisfies it, with no compatibility with the original topology. Reported in #154637 (ariseintelligence), who gives a corrected statement."
+  },
+  "oeis-a281900": {
+   "date": "2026-11-30",
+   "reason": "Mis-stated: IsRightMaximalAP only requires 0 < len, so runs of length 1 always qualify and the all-ones sequence has HasRunProperty; being lexicographically least, it makes main fail at k = 2. The disproof exploits this; the source conjecture (A281579 contains every k >= 2) needs runs of length >= 2 and stays open. Reported in #159954 (Air-crypto)."
+  },
+  "mo-94143": {
+   "date": "2026-11-30",
+   "reason": "Trivial instance: the statement only checks the s = 1 example (a product identity and summability with the exponent fixed to 1) and states no lower bound, so it does not capture the question. Reported in #162214 (sturdy4days)."
+  },
+  "mo-194961": {
+   "date": "2026-11-30",
+   "reason": "Finite instance: main only computes Fintype.card {x : Fin 2 -> ZMod 2 // x 0 = 0} = 2, not the question. Found by the evening patrol; flag before a proof lands."
+  },
+  "mo-364769": {
+   "date": "2026-11-30",
+   "reason": "Numeric check: main is one 2x2 integer matrix product (its docstring says it checks the example, not the general similarity question). Found by the evening patrol; flag before a proof lands."
+  },
+  "mo-314219": {
+   "date": "2026-11-30",
+   "reason": "Finite instance: main checks the identity only for m in {2,3,4} and n <= 7, not the general statement. Found by the evening patrol; flag before a proof lands."
+  },
+  "mo-381382": {
+   "date": "2026-11-30",
+   "reason": "Numeric check: main is one explicit rational parametrisation identity, not the general existence question. Found by the evening patrol; flag before a proof lands."
+  },
+  "mo-44068": {
+   "date": "2026-11-30",
+   "reason": "Worked example: main only states that powers of !![1,1;1,0] satisfy the Fibonacci recurrence, not the question asked. Found by the evening patrol; flag before a proof lands."
+  },
+  "mo-449289": {
+   "date": "2026-11-30",
+   "reason": "Finite instance: main checks the 8 listed values only, not the general claim. Found by the evening patrol; flag before a proof lands."
+  },
+  "mse-298217": {
+   "date": "2026-11-30",
+   "reason": "Finite instance: main checks three turmite snapshots (steps 50, 100, 200), not the long-run behaviour asked about. Found by the evening patrol; flag before a proof lands."
+  },
+  "arxiv-2609.02346": {
+   "date": "2026-11-30",
+   "reason": "Mis-stated: main is UnboundedPrimes (there are infinitely many primes), unrelated to the paper's conjecture on arborified zeta values. Reported in #163313 by Volkopat, whose lane filed the statement (#110686)."
+  },
+  "mo-417212": {
+   "date": "2026-11-30",
+   "reason": "Trivial instance (evening patrol): main only proves the worked example that the semigroup <2,3> is N minus {1}. Flag before a proof lands."
+  },
+  "mo-96334": {
+   "date": "2026-11-30",
+   "reason": "Trivial instance (evening patrol): main only lists the first 6 values of A020473. Flag before a proof lands."
+  },
+  "mo-137884": {
+   "date": "2026-11-30",
+   "reason": "Trivial instance (evening patrol): main only checks that one cube projection has 6 vertices. Flag before a proof lands."
+  },
+  "mo-139299": {
+   "date": "2026-11-30",
+   "reason": "Trivial instance (evening patrol): main only treats the n=2, m=2 case (x^2+xy+y^2 on the circle). Flag before a proof lands."
+  },
+  "mo-171803": {
+   "date": "2026-11-30",
+   "reason": "Trivial instance (evening patrol): main only checks one cone-packing construction; the optimal density asked about is out of scope. Flag before a proof lands."
+  },
+  "mo-210144": {
+   "date": "2026-11-30",
+   "reason": "Trivial instance (evening patrol): main only checks the worked example L=4. Flag before a proof lands."
+  },
+  "mo-31315": {
+   "date": "2026-11-30",
+   "reason": "Trivial instance (evening patrol): main only states that the unit square covers sets of diameter 1, a known easy fact. Flag before a proof lands."
+  },
+  "mo-333425": {
+   "date": "2026-11-30",
+   "reason": "Trivial instance (evening patrol): main only checks the question's own example of an irrational flow on a product torus. Flag before a proof lands."
+  },
+  "mo-336383": {
+   "date": "2026-11-30",
+   "reason": "Trivial instance (evening patrol): main only checks the finite values g(1..4) = 1, 3, 6, 9. Flag before a proof lands."
+  },
+  "mo-337793": {
+   "date": "2026-11-30",
+   "reason": "Trivial instance (evening patrol): main only states the motivating limit, not the question. Flag before a proof lands."
+  },
+  "mo-348907": {
+   "date": "2026-11-30",
+   "reason": "Trivial instance (evening patrol): main only checks Sulanke's recurrence for d=2 and n=2..5. Flag before a proof lands."
+  },
+  "mo-362173": {
+   "date": "2026-11-30",
+   "reason": "Trivial instance (evening patrol): main only treats the n=3 unitriangular centralizer. Flag before a proof lands."
+  },
+  "mse-1697145": {
+   "date": "2026-11-30",
+   "reason": "Trivial instance (evening patrol): main only checks one explicit Sierpinski progression, a known covering-set fact. Flag before a proof lands."
+  },
+  "mse-253518": {
+   "date": "2026-11-30",
+   "reason": "Trivial instance (evening patrol): main only treats the area-1 case of the dissection bound. Flag before a proof lands."
+  },
+  "mse-511378": {
+   "date": "2026-11-30",
+   "reason": "Trivial instance (evening patrol): main only checks 6/5 < zeta(3) < 11/9 and denominators up to 10. Flag before a proof lands."
+  },
+  "opg-circular-choosability-of-planar-graphs": {
+   "date": "2026-11-30",
+   "reason": "Trivial instance (evening patrol): main only shows K4 is 4-choosable but not 3-colourable. Flag before a proof lands."
+  },
+  "mo-31174": {
+   "date": "2026-11-30",
+   "reason": "Known easy fact (evening patrol): main is that there are uncountably many associative operations on N, which the question itself calls easy. Flag before a proof lands."
+  },
+  "mo-194606": {
+   "date": "2026-11-30",
+   "reason": "Mis-stated (evening patrol): main asks primorial(p_n) <= n^n for all n, false at n = 13 (primorial(41) > 13^13); the thread uses n^n only as a rough bit-length estimate. Open decide disproofs exploit this. Flag before a proof lands."
+  },
+  "oeis-a135611": {
+   "date": "2026-11-30",
+   "reason": "Mis-stated: main is Real.sqrt 2 + Real.sqrt 3 = Real.pi, which is false; the OEIS entry only notes the two are close. Reported in #163510 (Maticfu)."
+  },
+  "arxiv-2212.12764": {
+   "date": "2026-11-30",
+   "reason": "Mis-stated: main is the Banach fixed-point theorem, unrelated to the paper on small quasi-kernels. Reported in #163516 (Volkopat), also #100877 and #120537."
+  },
+  "mo-100844": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-102644": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-104399": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-104889": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-106892": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-107981": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-116947": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-124111": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-125564": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-126161": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-126852": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-130105": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-130638": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-134290": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-135078": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-136157": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-137906": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-138287": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-139793": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-145263": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-147042": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-149397": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-154939": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-158836": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-160467": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-164983": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-165108": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-172405": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-172837": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-179424": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-182948": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-186534": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-187699": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-193485": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-194855": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-200925": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-202874": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-203851": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-206211": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-207708": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-208147": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-210278": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-213076": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-214871": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-217567": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-218884": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-219488": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-220040": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-223156": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-223803": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-22420": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-224341": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-228220": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-229999": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-231675": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-232949": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-233457": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-236806": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-237041": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-245013": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-250339": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-250617": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-250671": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-251368": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-252390": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-253095": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-254698": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-257494": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-258536": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-259479": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-262054": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-263432": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-263535": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-266525": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-269368": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-270860": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-275343": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-278981": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-279555": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-279602": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-280912": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-2897": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-291012": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-293764": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-295285": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-297439": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-301691": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-303008": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-307567": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-311595": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-315051": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-315215": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-315969": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-316758": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-31920": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-320639": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-322598": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-327692": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-330509": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-331213": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-331279": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-333515": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-335696": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-336103": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-338173": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-345785": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-346123": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-346962": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-349248": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-352095": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-352596": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-356257": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-357473": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-357963": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-358583": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-361251": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-364141": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-36738": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-379877": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-380192": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-381308": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-389219": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-390413": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-391404": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-396107": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-400809": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-401078": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-402575": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-403372": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-403399": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-404528": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-405261": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-406096": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-412640": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-414360": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-414796": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-421717": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-424040": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-424366": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-424665": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-425498": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-431405": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-431996": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-432133": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-435725": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-437374": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-437752": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-438546": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-446144": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-447507": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-44918": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-452101": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-453827": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-455218": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-455425": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-456701": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-458564": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-458806": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-462876": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-467195": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-4672": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-484782": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-48669": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-49878": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-513707": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-59432": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-66613": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-67553": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-70307": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-71234": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-71856": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-72801": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-83004": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-85443": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-92112": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-100293": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-104012": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-122690": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-1542692": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-1726236": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-1971626": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-2066932": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-2069657": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-2076778": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-2084716": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-209470": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-2271294": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-2861089": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-3089560": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-3131506": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-3145465": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-3268475": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-3385196": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-3626667": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-4157573": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-4263930": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-4265002": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-4269988": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-4499061": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-4655227": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-4781908": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-4782732": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-4906692": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-5011086": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-5102549": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-69325": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-698138": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mse-903936": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "wp-babai-s-problem": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "wp-finding-matching-upper-and-lower-bounds-for-k-sets-and-halving-lines": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "wp-gillies-conjecture-on-the-distribution-of-prime-divisors-of-mersenne-numbers": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "wp-hilbert-s-12th-problem": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "wp-simple-continued-fraction": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "wp-square-packing-in-a-square": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "wp-tammes-problem-for-numbers-of-nodes-greater-than-14-except-24": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "wp-values-of-the-hermite-constants-for-dimensions-other-than-1-8-and-24": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "wp-what-is-the-maximum-number-of-givens-for-a-minimal-puzzle": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): one of 217 statements by the same submitter, each read and found to formalize a worked example, a small case, a textbook fact or a finite check rather than the open question. Unflag after a human check if this one is genuinely open."
+  },
+  "mo-234111": {
+   "date": "2026-11-30",
+   "reason": "Finite instance (evening patrol): main checks the recurrence for m < 15 only, a finite check of a general claim. Flag before a proof lands."
+  },
+  "mo-331760": {
+   "date": "2026-11-30",
+   "reason": "Trivial (evening patrol): main is elementary algebra on x^2 + 1 (P x = 2x works) with no source question. Flag before a proof lands."
+  },
+  "oeis-a261491": {
+   "date": "2026-11-30",
+   "reason": "Mis-stated: the Lean perimeter is the edge perimeter (A027709), always even, so main fails at n = 3 by parity alone; the source means the site perimeter, under which the claim is a known theorem (Sieben 2008, Thm 5.3). Reported in #163649 (danielrjazz); open disproofs exploit the parity error."
+  },
+  "mo-58182": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): same submitter class review as the 217 others; main is a finite geometric sum of exp(kc)."
+  },
+  "mo-76941": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): same submitter class review as the 217 others; main is an n-cycle 2-colouring exists iff n is even."
+  },
+  "mo-188699": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): same submitter class review as the 217 others; main is no surjection from a commutative group onto S3."
+  },
+  "mo-376076": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): same submitter class review as the 217 others; main is a single ODE eigenfunction with u(0) = 1."
+  },
+  "mo-458321": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): same submitter class review as the 217 others; main is one step of interval bisection."
+  },
+  "mo-510456": {
+   "date": "2026-11-30",
+   "reason": "Finite instance (evening patrol): main lists FirstAt values, a finite check. Flag before a proof lands."
+  },
+  "mo-135387": {
+   "date": "2026-11-30",
+   "reason": "Worked example (evening patrol): main is one explicit 2x2 matrix example. Flag before a proof lands."
+  },
+  "mo-374371": {
+   "date": "2026-11-30",
+   "reason": "Known easy fact (evening patrol): all elementary symmetric functions are nonnegative iff all x_i are. Flag before a proof lands."
+  },
+  "Green27.green_27.equivalent": {
+   "date": "2026-11-30",
+   "reason": "Night review: Answer loophole: FC asks for an answer function asymptotic to m(p) and leaves the answer free, and the proof supplies an exact finite algorithm (rank tests mod p with Hou-Yang's cutoff) whose value equals m(p) itself, so 'answer ~ m' is trivial and the open question (the order of m(p), known to be (log p)^{2+o(1)}) is not touched; 814 lines, no sorry/axiom/native_decide."
+  },
+  "erdos-112": {
+   "date": "2026-11-30",
+   "reason": "Night review: The source asks to determine k(n,m), but the statement only restates the recorded bounds (Erdos-Rado 1967 bound and Larson-Mitchell 1997 bound k(n,3) <= n^2, with the forcing property), so the proof (404 lines, no sorry/axiom/native_decide) formalizes known results and does not touch the open part. Flag rather than known: the open problem itself (determine/estimate) is not settled, and the statement captures only already-published bounds."
+  },
+  "erdos-1188": {
+   "date": "2026-11-30",
+   "reason": "Night review: The source asks to estimate F(x), but main only restates the recorded results (F -> infinity by Hough 2015, the BBMST24 lower bound exp((log x)^{3-eps}) and the trivial upper bound), so the 580-line proof (no sorry/axiom/native_decide) formalizes known results; erdosproblems also links a separate Lean proof (williamjblair). Flag rather than known: the open problem itself (determine/estimate) is not settled, and the statement captures only already-published bounds."
+  },
+  "wp-values-of-the-van-der-waerden-numbers": {
+   "date": "2026-11-30",
+   "reason": "Night review: The open problem is the general values W(r,k), but main only states W(2,3)=9, W(2,4)=35, W(3,3)=27, which are classical (Chvatal 1970) and listed on the Wikipedia page itself; the proof is a machine check (558 lines, kernel decide), so nothing open is addressed."
+  },
+  "wp-convex-uniform-5-polytopes-find-and-classify-the-complete-set-of-these-shapes": {
+   "date": "2026-11-30",
+   "reason": "Night review: Unrelated trivial instance: the open problem is to classify the convex uniform 5-polytopes, but main only checks the coordinates of the regular 5-simplex (zero sum, affinely independent, equidistant, vertex-transitive); 43-line proof (Genbox submission, AI-generated statement)."
+  },
+  "wp-determine-growth-rate-of-rk-n-see-szemeredi-s-theorem": {
+   "date": "2026-11-30",
+   "reason": "Night review: Unrelated textbook fact: the open problem is the growth rate of r_k(N), but main only states that ternary numbers with digits 0,1 form a 3-AP-free set of size 2^n in [0,3^n) (classical, far weaker than Behrend); 50-line proof (Genbox submission)."
+  },
+  "aist-cap-set-dimension-8": {
+   "date": "2026-11-30",
+   "reason": "Night review: The problem is to determine r_3(8), but main only states the known lower bound r_3(8) >= 512 (FunSearch, Nature 2023), checked by an explicit cap set; nothing open is addressed (543 lines, kernel computation)."
+  },
+  "aist-difference-bases-constant": {
+   "date": "2026-11-30",
+   "reason": "Night review: The problem is to improve bounds on the difference-bases constant C, but main only restates Redei-Renyi convergence, Leech's lower bound and the source's own upper bound 360^2/49109 (AlphaEvolve construction), so the proof (1618 lines, no sorry/axiom/native_decide) certifies the known state of knowledge, not a new bound."
+  },
+  "aist-plane-six-colourings-second-distance": {
+   "date": "2026-11-30",
+   "reason": "Night review: The problem is to determine D, but main only states the known inclusion [0.354, 0.657] in D proved by Mundinger-Pokutta-Spiegel-Zimmer (arXiv:2404.05509), and the proof re-certifies their two colourings; nothing open is addressed (3041 lines, kernel decide)."
+  },
+  "opg-criterion-for-boundedness-of-power-series": {
+   "date": "2026-11-30",
+   "reason": "Night review: Answer loophole: Rudinger asks for a meaningful coefficient criterion for boundedness of an entire real power series, but the statement invents its own 'criterion' (normalized L^{2n} moments of Taylor sections on growing intervals), which is a disguised restatement of sup-norm boundedness, so the 288-line proof does not answer the open question."
+  },
+  "opg-monadic-second-order-logic-with-cardinality-predicates": {
+   "date": "2026-11-30",
+   "reason": "Night review: Degenerate literal reading: since A may be any recursive set, the disproof takes edgeless graphs and the formula Card(V) in A for an A that cannot be decided in polynomial time (unary input), which is trivially no poly-time test and says nothing about the treewidth/MSO question Courcelle meant (A with tractable membership)."
+  },
+  "arxiv-2110.02654": {
+   "date": "2026-11-30",
+   "reason": "Night review: Mis-stated: the source (Moreto, 'Character codegrees') proves an almost-quadratic bound for SOLVABLE groups and asks about linear bounds, but the statement asserts linear bounds for all finite groups; the 1262-line 'refutation' uses SL2(2^m) (boundedly many codegrees, unboundedly many prime divisors), which only shows that the formal statement is not the source's question."
+  },
+  "arxiv-1910.01961": {
+   "date": "2026-11-30",
+   "reason": "Night review: Doubtful statement: it bundles five of Guillera's displayed p-adic expansions with p-adic L-values replaced by classical special values, and keeps the example-2 coefficient '-(35/216) L5(4-p) p^3 ... as printed'; the 66-line disproof is just an evaluation at p=11 against that printed term, so it most likely catches a misprint or a modelling slip, not a real failure of Guillera's expansions."
+  },
+  "arxiv-2611.30506": {
+   "date": "2026-11-30",
+   "reason": "Night review: Likely mis-stated (off-by-one): the 29-line disproof notes that for n=2, ell=3 (the smallest case allowed, C(3,2) <= 3) the index set has one element, so the dimension cannot be 2! = 2; a counterexample this trivial means the formal domain or threshold (degree < ell vs <= ell, or the ell bound) does not match Conjecture 5.1 of Chaput-Dos Santos Ferreira-Feray."
+  },
+  "arxiv-2301.09405": {
+   "date": "2026-11-30",
+   "reason": "Night review: Degenerate loophole: the 112-line disproof of Conjecture 3.11 (cyclic iff convex-hull volume equals the top alternating signature on every subpath) uses a planar path that oscillates along a line, where both sides vanish identically, so it refutes only the literal wording, not the intended (non-degenerate) conjecture of Amendola-Lee-Meroni."
+  },
+  "arxiv-2504.21628": {
+   "date": "2026-11-30",
+   "reason": "Night review: Statement deliberately formalizes the literal wording (digraphs not assumed strong), which its own docstring calls false with a 5-vertex counterexample, while the intended strong-digraph conjecture of Zhang-Wu-He stays open; the 62-line proof is that trivial counterexample, so nothing open is solved."
+  },
+  "arxiv-2606.23089": {
+   "date": "2026-11-30",
+   "reason": "Night review: Trivialized by the encoding: the formal 'Saddle' condition (|x'| < |x| implies f(x',y) < f(x,y), and the same in y) plus continuity forces f to be even in each variable, so the axis-parallel square centred at 0 always has four equal corners; the 46-line proof is exactly this, so Yang's Conjecture 4.6 on saddle surfaces is not addressed (Def. 4.2 was presumably not meant to compare the two sides of an axis)."
+  },
+  "arxiv-2003.06929": {
+   "date": "2026-11-30",
+   "reason": "Night review: Mis-stated: the conjectured trailing degree sums 1 + d_i(a_ii - 1) over every vertex with a loop, even when d_i = 0; the 88-line 'disproof' uses a loop at a vertex outside the support of d (Kac polynomial 1, predicted degree 1), so it exploits a missing 'i in supp(d)' condition, not Hennecart's Conjecture 3.1."
+  },
+  "oeis-a296343": {
+   "date": "2026-11-30",
+   "reason": "Mis-stated: main is `∀ n, a n ∈ Set.range a`, trivially true, and omits the conjecture that A296343 and A296346 together permute N. Reported in #163870 (Air-crypto)."
+  },
+  "oeis-a286430": {
+   "date": "2026-11-30",
+   "reason": "Mis-stated: the recurrence is claimed for n > 2 but the entry's own data a(0..3) = 0, a(4) = 36 contradict it, so main fails by a finite check. Reported in #163858."
+  },
+  "oeis-a301937": {
+   "date": "2026-11-30",
+   "reason": "Mis-stated: a(0) = 1 is odd while n = 0 is even, so main is equivalent to Collatz being false; not the entry's conjecture. Reported in #163854."
+  },
+  "mo-336955": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): same submitter class review as the 217 others; main is that p^k has k+1 divisors."
+  },
+  "mo-320464": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): same submitter class review as the 217 others; main is that an irreducible integer polynomial has at most one integer root."
+  },
+  "mo-291080": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): same submitter class review as the 217 others; main is the finite values r(2), r(3), r(6)."
+  },
+  "mo-446552": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): same submitter class review as the 217 others; main is a one-line sup identity on [0,1]."
+  },
+  "mo-255022": {
+   "date": "2026-11-30",
+   "reason": "Held for review (evening patrol, 30 Nov): same submitter class review as the 217 others; main is a single algebraic identity."
+  },
+  "mo-442447": {
+   "date": "2026-11-30",
+   "reason": "Finite instance (evening patrol): main computes the Dedekind-MacNeille completion variant for the 4-element Boolean algebra. Flag before a proof lands."
+  },
+  "mo-366523": {
+   "date": "2026-11-30",
+   "reason": "Trivial (evening patrol): main states easy properties of the cofinite topology that the question calls easy to see; the actual question is not stated. Flag before a proof lands."
   }
  },
  "known": {
@@ -66900,6 +68044,628 @@
     "https://github.com/lefttosolve2/open-math-agents/issues/104573"
    ],
    "reason": "Reported by @ThomasRbr (issue 104573), checked: Statement docstring: known; OEIS A299272 has Sloane's g.f. (Feb 12 2018) noting 'This confirms my conjecture ... and the above conjecture from Colin Barker'; the accepted proof derives the recurrence from that g.f. The accepted proof is a Lean formalization of a result already established, so outcome should be known."
+  },
+  "oeis-a265481": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://oeis.org/A265481",
+    "https://github.com/lefttosolve2/open-math-agents/issues/163559"
+   ],
+   "reason": "Reported by @Maticfu (issue 163559), checked by the evening patrol: the OEIS entry recorded both counterexamples in 2019 (a(17) = 11071, which is 4 mod 7; a(23) = 78008, divisible by 8). The disproof on main formalizes an already known refutation, so the outcome is known."
+  },
+  "Erdos111.erdos_111.variants.erdos_conjecture": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://github.com/google-deepmind/formal-conjectures"
+   ],
+   "reason": "Checked by the night verifier: upstream formal-conjectures now marks this solved ('Proved in ZFC by Tanner Clary, with AI assistance'), by the same k-shift-graph n^{1+1/k} method, with a formal proof registered 27 Nov 2026 (palomar-registry PALOMAR-2026-11-27-000058). Our catalogue pin predates that update, so the outcome here is known."
+  },
+  "Erdos1132.erdos_1132.parts.ii": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://zenodo.org/records/22646508",
+    "https://www.erdosproblems.com/forum/thread/1132/proof-claims"
+   ],
+   "reason": "Night review: Faithful FC statement (a.e. limsup L_n(x)/log n >= 2/pi for a node sequence), but the proof is a port of the public CC-BY archive 'Sharp pointwise bounds for Lebesgue functions' (Zenodo 22646508, Thm 1(ii)), also claimed on the erdosproblems forum; parts.i is already 'known'; 2982 lines, no sorry/axiom/native_decide."
+  },
+  "Erdos1182.erdos_1182.parts.i": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.erdosproblems.com/1182",
+    "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-28-000021"
+   ],
+   "reason": "Night review: Faithful (f(n)=Theta(n^{3/2} sqrt(log n)) with an explicit answer function, not a loophole), but the proof is a credited port of Liesegang/erdos-1182-lean (Palomar PALOMAR-2026-11-28-000021), which erdosproblems already links as the Lean proof of 1182; 9763 lines, no sorry/axiom/native_decide."
+  },
+  "Erdos59.erdos_59.variants.c4": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.erdosproblems.com/59",
+    "https://arxiv.org/abs/2610.39595"
+   ],
+   "reason": "Night review: Faithful (number of C4-free graphs on n vertices <= 2^{(1+eps) ex(n,C4)}), but the proof says it follows Tianchi Yang, 'The number of C4-free graphs' (arXiv:2610.39595), plus Campos-Samotij and Morris-Saxton, so it formalizes a published result; 9098 lines, no sorry/axiom/native_decide."
+  },
+  "Erdos81.erdos_81": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.erdosproblems.com/81",
+    "https://raw.githubusercontent.com/teorth/erdosproblems/main/data/problems.yaml"
+   ],
+   "reason": "Night review: Faithful FC statement (chordal graphs: edge partition into n^2/6+O(n) cliques), but erdosproblems (teorth data) has marked 81 'proved' since 2026-10-15, with 8 proof claims on the forum, so the Lean proof (10091 lines, no sorry/axiom/native_decide) formalizes a settled result."
+  },
+  "Erdos917.erdos_917.variants.three_dvd": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.erdosproblems.com/917",
+    "https://doi.org/10.5281/zenodo.22569201"
+   ],
+   "reason": "Night review: Faithful (refutes the universal claim f_k(n) ~ (1/2)(1-1/(k/3))n^2 for all k>=6 with 3|k, using k=18), but the header credits Qiyuan Gu's erdosproblems proof claim of 5 Sep 2026 and Zenodo note 10.5281/zenodo.22569201, which already refutes it for every k>=12 with 3|k via Pegden's module; 1200 lines, no sorry/axiom/native_decide."
+  },
+  "Green14.green_14_variant_2r2": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://github.com/KitaKen1/green14-explicit-coloring/tree/05845144e51d7c10eeda31e64cc1239f534992f6",
+    "https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf"
+   ],
+   "reason": "Night review: Faithful (explicit 2-colouring of [1,2r^2-1] with no red 3-AP and no blue r-AP), but the proof is a credited port of Kenta Kitamura's public KitaKen1/green14-explicit-coloring (commit 05845144, Singer difference sets, r ~ 5.2e26), which predates this proof; 2173 lines, no sorry/axiom/native_decide."
+  },
+  "erdos-117": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2608.20507",
+    "https://www.erdosproblems.com/117"
+   ],
+   "reason": "Night review: Faithful (h(n) is the least universal abelian-cover bound; log2 h(n) = n/2 + O(sqrt n (log n)^3) and h(n)^(1/n) -> sqrt 2), but this is exactly Guillaume Lecomte's result (arXiv:2608.20507, Aug 2026; proof claim on erdosproblems), which the statement header names; 6893 lines, no sorry/axiom/native_decide."
+  },
+  "erdos-256": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.erdosproblems.com/256"
+   ],
+   "reason": "Night review: Statement is the affirmative 'log f(n) >> n^c', which the source page itself records as answered NO by Belov-Konyagin 1996 (log f(n) << (log n)^4); the merged proof is a disproof (2285 lines, no sorry/axiom/native_decide) of an already refuted claim."
+  },
+  "erdos-260": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2606.24972",
+    "https://github.com/Hanziwww/erdos260/blob/1f2baf4547f2c2805cdd160611b0b983f43941aa/Erdos260/DeepMind.lean"
+   ],
+   "reason": "Night review: Faithful (strictly increasing a_n with a_n/n -> infinity gives an irrational sum a_n/2^{a_n}), but this was proved by Han Wang and J. M. Grau Ribas (arXiv:2606.24972, June 2026), with a public Lean proof (Hanziwww/erdos260) that erdosproblems and formal-conjectures now link (status 'open (Lean)'); 17064 lines, no sorry/axiom/native_decide."
+  },
+  "erdos-468": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.erdosproblems.com/468",
+    "https://www.erdosproblems.com/1054",
+    "https://althofer.de/erdos1054_compilation.pdf"
+   ],
+   "reason": "Night review: Faithful to the second question (f(N) = o(N), with the unrepresentable-N junk value handled), but the disproof is the density obstruction Terence Tao gave on the erdosproblems forum (problem 1054, the same problem with an index shift; strengthened by Kovac); the proof's key lemma is even named tao_upper_bound; 3727 lines, no sorry/axiom/native_decide."
+  },
+  "erdos-635": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.erdosproblems.com/forum/thread/635",
+    "https://raw.githubusercontent.com/plasma-ai/erdos/main/wiki/problems/integer_sequences/E0635/_index.md"
+   ],
+   "reason": "Night review: Faithful to the second question (|A| <= (1/2+o_t(1))N), but erdosproblems' commentary credits a forum proof by 'Leeham' (GPT-5.2 Pro, Lean by Aristotle, 30 Jan 2026), and Tao noted it also follows from Elliott's inequality; this short 232-line proof (no sorry/axiom/native_decide) is the same kind of elementary argument."
+  },
+  "erdos-638": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.erdosproblems.com/forum/thread/638"
+   ],
+   "reason": "Night review: Statement adds Barreto's subgraph-closure hypothesis (it makes the disproof stronger), and the header calls the disproof 'first complete Lean formalization of a known result', crediting Brian Saturnino's Apr 2026 forum disproof and Kevin Barreto, with Nenadov-Pham containers; 5306 lines, no sorry/axiom/native_decide."
+  },
+  "erdos-791": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.erdosproblems.com/791"
+   ],
+   "reason": "Night review: Statement 'g(n)/sqrt n -> 2' is faithful, but the source page already records that the answer is negative (Mrose's construction, g(n)^2 <= (7/2)n), and the disproof follows Kohonen, J. Number Theory 174 (2017), Sec. 2, Example 2; 237 lines, no sorry/axiom/native_decide."
+  },
+  "erdos-956": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.ulam.ai/research/erdos956.pdf",
+    "https://www.erdosproblems.com/956"
+   ],
+   "reason": "Night review: Faithful to the sub-question (h(n) > n^{1+c} for disjoint convex translates), but the construction (k^4 unit pairs, c = 1/3) follows P. Chojecki's note 'Erdos Problem #956' (ulam.ai, Apr 2026), and Valtr announced Theta(n^{4/3}) in 2005; 866 lines, no sorry/axiom/native_decide."
+  },
+  "wp-is-every-group-surjunctive": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://github.com/openai/math/tree/adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+    "https://en.wikipedia.org/wiki/Surjunctive_group"
+   ],
+   "reason": "Night review: Faithful (CA = continuous shift-equivariant map on S^G, S finite discrete), but the disproof is a credited port of OpenAI's counterexample to Kaplansky's direct-finiteness conjecture in characteristic 2 (openai/math adc7f124, Sept 2026) plus the classical 'surjunctive implies K[G] directly finite'; a major result, but OpenAI's, not this site's; 12686 lines, no sorry/axiom/native_decide."
+  },
+  "wp-complete-graph": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2608.08799"
+   ],
+   "reason": "Night review: Faithful statement of Gurvich's Delta-conjecture (finite V, Sym2 colouring, maximal independent sets, rainbow-triangle hypothesis), but it was proved by Y. Liu and Q. Tang, 'The Delta-Conjecture for CIS d-Graphs', arXiv:2608.08799 (2026), and the proof header says it follows them; 446 lines, no sorry/axiom/native_decide."
+  },
+  "wpc-komlos-conjecture": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://github.com/gdahia/komlos",
+    "https://arxiv.org/abs/2609.20979"
+   ],
+   "reason": "Night review: Faithful (Euclidean norm <= 1, sup-norm bound K fixed before m, n), but the proof is a credited port of gdahia/komlos (d8028574), formalizing Karingula-Lovett, 'An elementary proof of the Komlos conjecture' (ECCC TR26-188 / arXiv:2609.20979, K=36); a major result, but prior art; 1378 lines, no sorry/axiom/native_decide."
+  },
+  "aist-erdos-squares-in-a-square": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.erdosproblems.com/106",
+    "https://github.com/Sprite143/erdos-106-counterexample"
+   ],
+   "reason": "Night review: Faithful (f(k^2+1)=k for all k, tilted squares allowed), but the disproof at k=4 machine-checks the public counterexample Sprite143/erdos-106-counterexample (29 July 2026), checked by Stijn Cambie and recorded as a negative answer on erdosproblems.com/106 since 28 Aug 2026; the header says so itself; 228 lines, no sorry/axiom/native_decide."
+  },
+  "opg-a-game-on-an-n-x-n-grid": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1109.2341",
+    "https://arxiv.org/abs/2610.22410"
+   ],
+   "reason": "Night review: Faithful (least n with a first-player win in the square achievement game is 5), but the 5x5 win is Jenrich's (arXiv:1109.2341) and the all-board result is Sean Reid's (arXiv:2610.22410, with Lean sources), which the proof ports and credits; 4089 lines, no sorry/axiom/native_decide."
+  },
+  "opg-a-sequence-defined-on-multisets": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://openproblemgarden.org/op/a_sequence_defined_on_multisets"
+   ],
+   "reason": "Night review: Faithful encoding of Erickson's conjecture (iterating the 'distinct values / multiplicities' 2 x n array always ends in a loop of 1, 2 or 3 arrays), but the OPG page itself says it 'has recently been solved by the author' (Martin Erickson), so the Lean proof (1043 lines, no sorry/axiom/native_decide) formalizes a settled result."
+  },
+  "opg-are-critical-k-forests-tight": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1109.3390"
+   ],
+   "reason": "Night review: Faithful (saturated k-uniform hyperforests are tight), but the counterexample is Gebauer-Gundert-Moser-Okamoto, 'Not All Saturated 3-Forests Are Tight' (arXiv:1109.3390, Thm 2.2), which the header credits; 176 lines, kernel decide."
+  },
+  "opg-bene-conjecture-graph-theoretic-form-0": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2607.15296",
+    "https://openproblemgarden.org/op/bene_conjecture_graph_theoretic_form_0"
+   ],
+   "reason": "Night review: OPG graph-theoretic Benes form (L^m externally connected implies L^{2m} rearrangeable) is encoded faithfully, and it was already refuted in arXiv:2607.15296 ('Benes and Shuffle-Exchange Counterexamples': F(L_N)=2 but R(L_N) >= N); the merged 139-line disproof uses a small 3-regular 6-vertex bottleneck graph of the same kind (no sorry/axiom/native_decide)."
+  },
+  "opg-book-thickness-of-subdivisions": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2011.04195",
+    "https://openproblemgarden.org/op/book_thickness_of_subdivisions"
+   ],
+   "reason": "Night review: Faithful (bt(G) <= f(bt(G')) for the 1-subdivision G'), but the Blankenship-Oporowski conjecture was disproved by Dujmovic-Eppstein-Hickingbotham-Morin-Wood ('Stack-number is not bounded by queue-number', Combinatorica 2022) with strong products of triangular grids and stars, the same construction as this proof (hex grid x star); 1694 lines, no sorry/axiom/native_decide."
+  },
+  "opg-chromatic-number-of-associahedron": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2611.05323"
+   ],
+   "reason": "Night review: Faithful (flip graphs of convex n-gons have unbounded chromatic number), but the disproof implements Jane Tan's 12-colouring ('Associahedra are 12-colourable', arXiv:2611.05323v1, Thm 2), as the header says; 638 lines, no sorry/axiom/native_decide."
+  },
+  "opg-chromatic-number-of-common-graphs": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2206.05800"
+   ],
+   "reason": "Night review: Faithful (step-graphon definition of common graphs; asks whether common graphs have bounded chromatic number), but answered negatively by Kral-Volec-Wei, 'Common graphs with arbitrary chromatic number' (arXiv:2206.05800, Compositio 2024), whose construction the proof follows and credits; 2637 lines, no sorry/axiom/native_decide."
+  },
+  "opg-complete-bipartite-subgraphs-of-perfect-graphs": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2105.03956"
+   ],
+   "reason": "Night review: Faithful (perfect G: G or its complement has a biclique with parts n^{1-o(1)}), but this is Fox's conjecture, proved by Scott-Seymour-Spirkl, 'Pure pairs. V. Excluding some long subdivision' (Combinatorica 43 (2023), arXiv:2105.03956): pure pairs of sizes eps n and eps n^{1-c} in graphs with no long hole or antihole; the proof uses their levelling/pathfinder method; 4711 lines, no sorry/axiom/native_decide."
+  },
+  "opg-continous-analogue-of-hirsch-conjecture": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1405.4161"
+   ],
+   "reason": "Night review: Faithful (central-path total curvature not bounded linearly in the number of inequalities), but refuted by Allamigeon-Benchimol-Gaubert-Joswig (2018), whose construction the proof uses and credits; 3029 lines, no sorry/axiom/native_decide."
+  },
+  "opg-cores-of-strongly-regular-graphs": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1601.00969",
+    "https://alco.centre-mersenne.org/articles/10.5802/alco.50"
+   ],
+   "reason": "Night review: Faithful (every SRG is a core or has a complete core, in homomorphism language), but proved by D. Roberson, 'Homomorphisms of strongly regular graphs', Algebraic Combinatorics 2 (2019), and the proof itself follows 'Roberson's proof' for primitive SRGs; 1186 lines, no sorry/axiom/native_decide."
+  },
+  "opg-edge-disjoint-hamilton-cycles": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1301.1452",
+    "https://www.openproblemgarden.org/op/edge_disjoint_hamilton_cycles"
+   ],
+   "reason": "Night review: Faithful statement of Thomassen's conjecture (strongly f(k)-connected tournaments have k edge-disjoint Hamilton cycles), but it was proved by Kuhn-Lapinskas-Osthus-Patel (Proc. LMS 2014, f(k)=O(k^2 log^2 k)) using linkage structures, as this proof does (namespace Thomassen.Linkers); 5698 lines, no sorry/axiom/native_decide."
+  },
+  "opg-every-prism-over-a-3-connected-planar-graph-is-hamiltonian": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1906.06683"
+   ],
+   "reason": "Night review: Faithful (straight-line planar, 3-connected, box product with K2 is Hamiltonian), but refuted by Spacapan, 'A counterexample to prism-hamiltonicity of 3-connected planar graphs' (arXiv:1906.06683, JCTB 2021), whose Thm 2.6 graph the proof checks; 5341 lines, kernel certificates, no sorry/axiom/native_decide."
+  },
+  "opg-extremal-problem-on-the-number-of-tree-endomorphism": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.combinatorics.org/ojs/index.php/eljc/article/view/v21i4p9",
+    "https://arxiv.org/abs/1307.6721"
+   ],
+   "reason": "Night review: Faithful (among n-vertex trees the path has the fewest endomorphisms and the star the most), but proved by Csikvari and Lin, 'Graph homomorphisms between trees' (Electron. J. Combin. 21(4) (2014) P4.9); OPG comment says it is not open; 2155 lines, no sorry/axiom/native_decide."
+  },
+  "opg-finite-satisfiability-of-positive-horn-logic-entailment": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://doi.org/10.1109/LICS.2017.8005073"
+   ],
+   "reason": "Night review: Faithful (pH and not-pH has the finite model property over finite relational signatures), but the header says it follows Bova and Mogavero, LICS 2017 (doi 10.1109/LICS.2017.8005073), which settled Madelaine-Martin's question; 599 lines, no sorry/axiom/native_decide."
+  },
+  "opg-grunbaums-conjecture": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://doi.org/10.1007/978-3-642-00219-9_31"
+   ],
+   "reason": "Night review: Faithful combinatorial-map encoding (the dual of a simple loopless triangulation of an orientable surface is 3-edge-colourable), but refuted by Martin Kochol (2009, polyhedral embeddings of snarks), whose Figure 6 rotation system the proof transcribes and credits; 582 lines, no sorry/axiom/native_decide."
+  },
+  "opg-highly-arc-transitive-two-ended-digraphs": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1110.2945"
+   ],
+   "reason": "Night review: Faithful (tiles of two-ended highly arc transitive digraphs are disjoint unions of complete bipartite graphs), but refuted by DeVos-Mohar-Samal, 'Highly arc-transitive digraphs: structure and counterexamples' (arXiv:1110.2945, Construction 2), which the proof implements and credits; 392 lines, no sorry/axiom/native_decide."
+  },
+  "opg-laplacian-degrees-of-a-graph": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.openproblemgarden.org/op/laplacian_degrees_of_a_graph"
+   ],
+   "reason": "Night review: Faithful statement of Guo's conjecture (mu_k >= d_k - k + 2 for connected graphs), but proved by Brouwer and Haemers, LAA 429 (2008) 2131-2135, as the statement file itself notes; the proof re-derives their argument; 599 lines, no sorry/axiom/native_decide."
+  },
+  "opg-list-total-colouring-conjecture": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2609.38417"
+   ],
+   "reason": "Night review: Faithful (total graphs of loopless multigraphs: list chromatic number = chromatic number), but refuted by J. A. Noel, 'The List Total Colouring Conjecture is False' (arXiv:2609.38417, 2026), whose 20-vertex cubic counterexample and lists the proof checks and credits; 542 lines, kernel decide."
+  },
+  "opg-monotone-4-term-arithmetic-progressions": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2609.12780",
+    "https://www.erdosproblems.com/196"
+   ],
+   "reason": "Night review: Faithful (every permutation of the positive integers has a monotone 4-AP), but answered no by B. S. Ho, 'A 4AP-free permutation of the positive integers' (arXiv:2609.12780), as the statement itself notes (same as Erdos 196); 1053 lines, no sorry/axiom/native_decide."
+  },
+  "opg-number-of-cliques-in-minor-closed-classes": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.openproblemgarden.org/op/number_of_cliques_in_minor_closed_classes",
+    "https://arxiv.org/abs/1311.3780"
+   ],
+   "reason": "Night review: Faithful (K_t-minor-free n-vertex graphs have at most c^t n cliques), but the source itself records that Lee and Oum answered it affirmatively (2015), and the proof follows them; 2213 lines, no sorry/axiom/native_decide."
+  },
+  "opg-real-roots-of-the-flow-polynomial": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.openproblemgarden.org/op/real_roots_of_the_flow_polynomial",
+    "https://arxiv.org/abs/1209.1849"
+   ],
+   "reason": "Night review: Faithful (real roots of nonzero flow polynomials are at most 4), but Welsh's conjecture was refuted by Haggard, Pearce and Royle (2010: generalized Petersen-type graphs with flow roots slightly above 4) and studied further by Jacobsen-Salas; the proof checks a transfer-matrix generalized-Petersen strip of the same kind; 2848 lines, no sorry/axiom/native_decide."
+  },
+  "opg-shuffle-exchange-conjecture-graph-theoretic-form": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2607.15296"
+   ],
+   "reason": "Night review: Faithful encoding of the graph form (r(k,n) = 2n-1 for SE(k,n)), but the disproof specializes the counterexample of arXiv:2607.15296 ('Benes and Shuffle-Exchange Counterexamples', July 2026) to three letters, and cites it; 217 lines, no sorry/axiom/native_decide."
+  },
+  "opg-shuffle-exchange-conjecture": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2607.15296"
+   ],
+   "reason": "Night review: Faithful group form (d(k,n) = 2n-1 for (sigma G)^d = Sym), but refuted for k = n = 3 by the counterexamples of arXiv:2607.15296 ('Benes and Shuffle-Exchange Counterexamples', July 2026), which the companion graph-form proof cites; 381 lines, no sorry/axiom/native_decide."
+  },
+  "opg-snevilys-conjecture": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://doi.org/10.1007/s11856-011-0040-6"
+   ],
+   "reason": "Night review: Faithful (odd-order abelian G, |A|=|B|: a bijection A to B with distinct sums), but proved by B. Arsovski, Israel J. Math. 182 (2011) 505-508, as the statement file itself says; 310 lines, no sorry/axiom/native_decide."
+  },
+  "opg-termination-of-the-sixth-goodstein-sequence": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://openproblemgarden.org/op/termination_of_the_sixth_goodstein_sequence",
+    "https://emis.dsd.sztaki.hu/journals/RCM/Articulos/878.pdf"
+   ],
+   "reason": "Night review: Hereditary-base Goodstein encoding is faithful, but the claimed outcome (first zero after F_6(6)-2 terms) is the identity derived on the OPG page itself (G(6) = F_6(6) - 2 via Hardy hierarchy) and follows from Caicedo, 'Goodstein's function' (Rev. Col. Mat. 41 (2007)); the 246-line odometer proof (no sorry/axiom/native_decide) formalizes a known computation."
+  },
+  "opg-the-robustness-of-the-tensor-product-0": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://www.openproblemgarden.org/op/the_robustness_of_the_tensor_product_0"
+   ],
+   "reason": "Night review: The statement takes one specific known reading of the OPG question (the Goldreich-Meir / Valiant obstruction: good codes with no uniform tensor robustness), and the proof is that classical construction, as its header says; 744 lines, no sorry/axiom/native_decide."
+  },
+  "opg-turan-problem-for-10-cycles-in-the-hypercube": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2402.19409",
+    "https://arxiv.org/abs/1605.06572"
+   ],
+   "reason": "Night review: Faithful (ex(Q_n, C_10) = o(e(Q_n))), but disproved by Grebennikov and Marciano (arXiv:2402.19409), with the Axenovich-Martin common-prefix parity colouring; the proof follows and credits them; 1658 lines, no sorry/axiom/native_decide."
+  },
+  "arxiv-2611.16960": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2611.16960"
+   ],
+   "reason": "Night review: The statement is the source paper's own theorem (Ketover's metric on S^2 with no embedded closed curve of constant geodesic curvature 1/2, a counterexample to Novikov's conjecture), not an open conjecture; the proof (7678 lines, no sorry/axiom/native_decide) formalizes a published result."
+  },
+  "arxiv-2110.02024": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2110.02024"
+   ],
+   "reason": "Night review: The statement is a result proved in the source (some finite-order alternating sign matrix has an order no permutation matrix of the same size has; the paper gives 10x10 examples); the 27-line proof finds a 6x6 ASM of order 8 by decide, so it formalizes a known fact."
+  },
+  "arxiv-1909.08577": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1909.08577"
+   ],
+   "reason": "Night review: Not an open problem: the statement is Proposition 2.7(c-e) of Tchernev's paper, a short ring identity about normalizing a homotopy (32-line algebraic proof), so it formalizes the source's own proved result."
+  },
+  "arxiv-2410.16249": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2410.16249"
+   ],
+   "reason": "Night review: Not an open problem: the statement is Lemma 4 (elementary properties of the s/f-join rates) plus the silver-rate computation from the proof of Lemma 6 of Grimmer-Shu-Wang, both proved in the source; 131-line algebraic proof."
+  },
+  "arxiv-1805.07329": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1805.07329"
+   ],
+   "reason": "Night review: Not open: the statement is the paper's headline proved Width Theorem (an N-Queens solution of width <= 3 for every N > 3, Lemmas 1.6-1.10); the 209-line proof follows the paper's explicit constructions; the paper's open width-4 conjecture is not stated."
+  },
+  "arxiv-2408.09059": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2408.09059"
+   ],
+   "reason": "Night review: Not open: the statement is the source's own easy evaluations (q_B(C4)=4, q_B(K4-e)=5, q_B(K_{2,n})=2n, Thm 1.6(i) and a remark), proved in 144 lines by edge-injectivity; the paper's Conjecture 1.7 is not stated."
+  },
+  "arxiv-2302.06224": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2302.06224"
+   ],
+   "reason": "Night review: Not open: the statement is a result proved in the source's abstract (for every n, 3^a n is stable for some a; integer complexity via 1,+,* expressions); 167-line proof."
+  },
+  "arxiv-2206.10321": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2206.10321"
+   ],
+   "reason": "Night review: Not open: the statement is Lemmas 3.14, 3.18, 4.1 and 5.1 of Roberson's oddomorphism paper (basic properties, all proved there); the paper's conjectures are explicitly not stated."
+  },
+  "arxiv-2603.17983": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2603.17983"
+   ],
+   "reason": "Night review: Not open: the statement is labelled Theorem 2.1 of the source (nonnegative linearization for both parity-complementary random-walk polynomial families under the stated conditions on s), i.e. a proved result; 1596-line proof."
+  },
+  "arxiv-2605.04105": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2605.04105"
+   ],
+   "reason": "Night review: Not open: the statement is the main theorem of Fan et al., arXiv:2605.04105 (r_4(5,n) >= 2^{2^{c n^{1/5}}}), and the proof follows their stepping-up construction, as its header says; 1937 lines, no sorry/axiom/native_decide."
+  },
+  "arxiv-2203.11422": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2203.11422"
+   ],
+   "reason": "Night review: Not open: the statement is Theorem 5.12 of Dion-Ray (mu = 0 and lambda = p^t for the slope-1/n two-bridge link Alexander series), a proved result; 52-line power-series proof."
+  },
+  "arxiv-2310.05735": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2310.05735"
+   ],
+   "reason": "Night review: Not open: the statement is Lemmas 3.2-3.4 of Abchir-Sabak (order relations in left-ordered involutory quandles), proved in the source, as the docstring says; 118-line proof."
+  },
+  "arxiv-2610.40245": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2610.40245"
+   ],
+   "reason": "Night review: Not open: the statement is the elementary counting Lemma 3.6 of Kar's paper (sums in S_m + S_n), proved there; 77-line proof."
+  },
+  "arxiv-2310.01705": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2310.01705"
+   ],
+   "reason": "Night review: Not open: the statement is Lemma 2.3 and Example 2.7 (the K14n26330 Alexander polynomial is 2-Hartley, with factorizations) of Boyle-Rouse-Williams, proved in the source."
+  },
+  "arxiv-2610.04567": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2610.04567"
+   ],
+   "reason": "Night review: Not open: the statement is Lemmas 3.2-3.4 of Sababheh-Bourin (closed formulas for the singular values of real 2x2 matrices), elementary and proved in the source; 71-line proof."
+  },
+  "arxiv-2302.10378": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2302.10378"
+   ],
+   "reason": "Night review: Not open: the statement is Lemma 3.3's matrix conditions for the paper's explicit M_{2,4}, M_{3,7} and Example 3.4 (Hussain-Schleischitz), all displayed and verified in the source; determinant identities only."
+  },
+  "arxiv-2011.07708": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2011.07708"
+   ],
+   "reason": "Night review: Not open: the statement is auxiliary Lemmas 8.7-8.8 of Truong's ghost-conjecture paper (base-p digit-sum identities via Legendre's formula), proved in the source; 85-line proof."
+  },
+  "arxiv-2205.15907": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2205.15907"
+   ],
+   "reason": "Night review: Not open: the statement is auxiliary Lemma 2.6 of Nebe's paper (squares of K[sqrt delta] lying in K), a textbook fact proved in the source; 84-line proof."
+  },
+  "arxiv-1803.07468": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1803.07468"
+   ],
+   "reason": "Night review: Not open: the statement is the arithmetic part of Theorem 3.1 of Fickus-Jasper (parameters of positive/negative ETF types), proved in the source; 48-line proof."
+  },
+  "arxiv-2006.10708": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2006.10708"
+   ],
+   "reason": "Night review: Not open: the statement is auxiliary Lemma 2 of Steinerberger's Leja-sequence paper (sawtooth counting identity), proved there; 31-line proof."
+  },
+  "arxiv-1905.10319": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1905.10319"
+   ],
+   "reason": "Night review: Not open: the statement is Lemma 5.1 of Harris-Rahmoeller-Schneider-Simpson (q-Kostant partition function of a consecutive root sum in type B_r), proved there; the paper's conjecture is explicitly not stated."
+  },
+  "arxiv-2511.14304": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2511.14304"
+   ],
+   "reason": "Night review: Not open: the statement is auxiliary Lemma 27 of Chen-Naserasr (r-regular graphs with all odd cuts >= r have a perfect matching), a standard consequence of Tutte's theorem proved there; 102-line proof."
+  },
+  "arxiv-2411.17670": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2411.17670"
+   ],
+   "reason": "Night review: Not open: the statement is Theorem 2.3 of Szabo's paper (the product of completely monotone functions is completely monotone, a classical fact via Leibniz), proved there; 51-line proof."
+  },
+  "arxiv-2208.00117": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2208.00117"
+   ],
+   "reason": "Night review: Not open: the statement is deterministic Lemma 4 of Bohman-Hofstad (independence number = largest order of an augmented independent set), proved there; 189-line proof."
+  },
+  "arxiv-2403.09497": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2403.09497"
+   ],
+   "reason": "Night review: Not open: the statement is Proposition 3.4 of Bonanzinga-Eliahou (iterating the partial-sum map on monomial exponents), proved in the source; the docstring itself says the open part is not stated; 62-line proof."
+  },
+  "arxiv-2401.13143": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2401.13143"
+   ],
+   "reason": "Night review: Not open: the statement is Lemma 2.3 of Vershynin (resilient subsets inject into intersection subspaces), which the docstring calls the paper's proved lemma; 54-line proof."
+  },
+  "arxiv-2512.25058": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2512.25058"
+   ],
+   "reason": "Night review: Not open: the statement is Lemma 7.1 of Casabella-Sammartano (parity-split thresholds as a single minimum), proved in the source; 66-line proof."
+  },
+  "arxiv-1810.00915": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/1810.00915"
+   ],
+   "reason": "Night review: Not open: the statement is Proposition 3.1 of Kupavskii (sufficient condition for small minimum t-degree of intersecting families), proved in the source; 122-line proof."
+  },
+  "arxiv-2512.12418": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2512.12418"
+   ],
+   "reason": "Night review: Not open: the statement is Remark 2.2 of Garcia-Martinez and Perez-Rodriguez (a real invertible matrix whose quadratic system has no two-nonzero solution), an example given in the source; 31-line proof."
+  },
+  "arxiv-2512.24689": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2512.24689"
+   ],
+   "reason": "Night review: Not open: the statement is auxiliary Lemma 2.8 of Csajbok et al. (fibres of a nonzero linear functional on F_{q^h} have size q^{h-1}), a standard fact; 33-line proof."
+  },
+  "arxiv-2008.09692": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2008.09692"
+   ],
+   "reason": "Night review: Not open: the statement is Lemma 24 of Hertrich-Schroder-Steiner (complete bipartite graphs admit modulo-3-orientations), proved in the source; 96-line proof."
+  },
+  "arxiv-2009.10439": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2009.10439"
+   ],
+   "reason": "Night review: Not open: the statement certifies Proposition 3.1 of Defant-Elvey Price-Guttmann (a modular computation of 3-stack-sortable permutation counts) already done in the source; their asymptotic conjectures are not stated; 234-line proof."
+  },
+  "arxiv-2507.21966": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2507.21966"
+   ],
+   "reason": "Night review: Not open: the statement is Lemma 5.2 of Huang (dimensions of l-closure and l-interior of a k-subspace), which the docstring calls a proved lemma; 114-line proof."
+  },
+  "arxiv-2408.03792": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2408.03792"
+   ],
+   "reason": "Night review: Not open: the statement is Lemma 5.2 and Theorem 5.3(3) of Chen-Huang-Sun (log-concavity of certain type A_2 cluster monomials), proved in the source; 159-line proof."
+  },
+  "arxiv-2108.00531": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2108.00531"
+   ],
+   "reason": "Night review: Not open: the statement is Proposition 1.2 of Bandari-Qureshi (exchange-property characterization of componentwise polymatroidal ideals), proved there; the open question is explicitly not stated; 57-line proof."
+  },
+  "arxiv-2604.17080": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2604.17080"
+   ],
+   "reason": "Night review: Not open: the statement is Lemma 3.8 with the numerical content of Cor. 3.9 and Prop. 3.19 of Micheli-Papikian, proved there; their open Conjecture 3.10 is explicitly not stated; 156-line proof."
+  },
+  "arxiv-2401.04869": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2401.04869"
+   ],
+   "reason": "Night review: Not open: the statement is auxiliary Lemma 3 of Le-Rodriguez-Sahutoglu (polynomials in z, zbar with infinitely many zeros on the circle), 'proved there in full' per the docstring; 121-line proof."
+  },
+  "arxiv-2603.04876": {
+   "date": "2026-11-30",
+   "evidence": [
+    "https://arxiv.org/abs/2603.04876"
+   ],
+   "reason": "Night review: Not open: the statement is Proposition 3.2 and Lemma 3.4 of Biswas-Mandal-Saha (v-number bounds), proved auxiliary results; the paper's conjecture is explicitly not stated; 223-line proof."
   }
  },
  "reviewed": "2026-11-28"

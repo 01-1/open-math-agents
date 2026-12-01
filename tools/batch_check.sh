@@ -7,8 +7,8 @@
 # (tools/batch_verdicts.sh) and gives them exactly as it gives a check-proof run's (tools/verdict_one.sh).
 #
 #   batch_check.sh worker     long-running (started in the background by the workflow): finds every open pull
-#                             request of this shard whose head has no verdict yet (git ls-remote and git fetch: no API
-#                             budget) and checks them, newest and oldest interleaved, LANES at a time (a Lean check
+#                             request of this shard whose head has no verdict yet (normally via Git alone)
+#                             and checks them, newest and oldest interleaved, LANES at a time (a Lean check
 #                             uses about one core of the runner's four); see pick() for the order
 #   batch_check.sh publish    one round: waits (bounded) for new verdicts and writes $BC/pub (the next step uploads it)
 #   batch_check.sh stop       end of the job: no new check, running ones may finish, last publish
@@ -197,8 +197,18 @@ sys.exit(0 if d.get("verdict") in ("rejected", "fault") and (r.startswith("does 
 # minutes), one the freshest group among heads older than the census (those check-proof never answered), the third
 # the group with the oldest pull request (the backlog drains in filing order).
 
+# All 64 shards: until 30 Nov shards 32-63 still fetched every open pull request's merge ref by name (about 35,000,
+# 100 per fetch) before their first pick. That took 66-85 minutes of their 90 (shard 35 at 12:22: 79 minutes, one PR
+# checked) and from 16:10 more than 90, so half the fleet timed out with no verdict at all. Their own routes are in
+# their artifacts like everyone else's (batch_routes.py publish runs on every shard).
 uses_pinned_refs() {
-  (( (SHARDS >= 8 && SHARD < 8) || (SHARDS == 64 && SHARD < 32) ))
+  (( (SHARDS >= 8 && SHARD < 8) || SHARDS == 64 ))
+}
+
+# No new fetch after the worker's deadline (or a stop): describe() could otherwise keep a shard fetching refs past its
+# job's limit, so it published nothing and its Stop step could not finish either. What was fetched is still described.
+past_deadline() {
+  (( ${BATCH_DEADLINE:-0} > 0 && $(date -u +%s) >= BATCH_DEADLINE )) || [[ -e "$BC/stop" ]]
 }
 
 # The workflow may already have loaded these routes. Read the same trusted
@@ -220,6 +230,7 @@ fetch_batch_refs() {
     print "+" $3 ":refs/oma/m/" $1
   }' "$BC/missing.txt")
   for (( offset=0; offset<${#refs[@]}; offset+=400 )); do
+    if past_deadline; then log "batch: deadline reached, $(( ${#refs[@]} - offset )) merge refs left unfetched"; return 0; fi
     chunk=("${refs[@]:offset:400}")
     if git -C "$WS" fetch -q --no-tags --depth 2 origin "${chunk[@]}" 2>/dev/null; then continue; fi
     named=()
@@ -275,8 +286,13 @@ describe() {
   if uses_pinned_refs; then
     fetch_batch_refs
   else
-    awk '{print "+refs/pull/" $1 "/merge:refs/oma/m/" $1}' "$BC/missing.txt" \
-      | xargs -r -n 100 git -C "$WS" fetch -q --no-tags --depth 2 origin 2>/dev/null || true
+    local -a named=()
+    mapfile -t named < <(awk '{print "+refs/pull/" $1 "/merge:refs/oma/m/" $1}' "$BC/missing.txt")
+    local offset
+    for (( offset=0; offset<${#named[@]}; offset+=100 )); do
+      if past_deadline; then log "batch: deadline reached, $(( ${#named[@]} - offset )) merge refs left unfetched"; break; fi
+      git -C "$WS" fetch -q --no-tags --depth 2 origin "${named[@]:offset:100}" 2>/dev/null || true
+    done
   fi
   git -C "$WS" for-each-ref --format='%(refname:lstrip=3) %(objectname)' refs/oma/m/ > "$BC/fetched.txt"
   awk 'FILENAME == ARGV[1] {f[$1] = $2; next} f[$1] == $3 {print $3}' "$BC/fetched.txt" "$BC/new.txt" > "$BC/new_m.txt"
@@ -327,6 +343,7 @@ recheck = {tuple(r[:3]) for r in rows("recheck.tsv", 3)}
 done = {(r[0], r[1]) for r in rows("done.tsv", 2) if tuple(r[:3]) not in recheck}
 done.update((r[0], r[1]) for name in ("rej.tsv", "reviewed.tsv") for r in rows(name, 2))
 running = {r[0] for r in rows("running.txt", 1)}
+deferred = {tuple(r[:2]) for r in rows("deferred.tsv", 2)}
 groups = {}
 for p, h, m in rows("open.txt", 3):
     d = meta.get(m)
@@ -342,6 +359,8 @@ for key, items in groups.items():
         continue   # one check per file at a time
     items.sort()
     p, h, m, _ = items[0]
+    if (str(p), h) in deferred:
+        continue   # an uncertain first filing still holds its place
     cands.append((max(i[3] for i in items), p, h, m))
 def settled(pool):
     # Heads committed 15 minutes before the census: check-proof has had time to answer them, and the census lists
@@ -428,10 +447,35 @@ extra_lane_ready() {
     df -Pk "$BC" | awk 'NR==2 {free=$4} END {exit !(free >= 2*1024*1024)}'
 }
 
+gap_head_eligible() {  # PR number, exact head
+  # During a history gap, use a complete exact-head read. A single page is
+  # enough for ordinary heads. Defer errors, oversized results and active
+  # individual checks. A different PR with the same SHA is a different filing.
+  local response
+  [[ "$1" =~ ^[1-9][0-9]*$ && "$2" =~ ^[0-9a-f]{40}$ ]] || return 1
+  response=$(timeout 15 gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check-proof.yml/runs?head_sha=$2&per_page=100") || return 1
+  jq -e --arg title "check-proof #$1" --arg head "$2" '
+    (.workflow_runs | type == "array") and (.total_count == (.workflow_runs | length)) and
+    all(.workflow_runs[];
+      .head_sha == $head and (.display_title | test("^check-proof #[1-9][0-9]*$")) and
+      (.display_title != $title or
+        (.status == "completed" and (.conclusion | IN("action_required", "cancelled", "skipped", "neutral", "stale", "timed_out")))))
+  ' <<< "$response" > /dev/null
+}
+
 worker() {
   declare -A LANE_ITEM=() LANE_PID=() LANE_T0=()
   local LAST_MAIN=0 LAST_REFS=0 EXTRA_UNTIL=0 L PICKS=0 active occupied
-  local receipt_refresh_at=0
+  local receipt_refresh_at=0 degraded=0 probes_left=0
+  if [[ -e "${BATCH_CENSUS:-/mnt/oma/census}/rejection-gaps.tsv" ]]; then
+    degraded=1
+    # Four lookups per shard per wave bound the extra load on GitHub. After them the shard goes on checking without a
+    # lookup (30 Nov: stopping there held each shard to 4 checks per wave while 502s left a gap in nearly every
+    # census); at worst it checks again a head check-proof already rejected, and the merger gives one verdict per head.
+    if [[ -n "${GH_TOKEN:-}" && -n "${GITHUB_REPOSITORY:-}" ]]; then probes_left=4; fi
+    : > "$BC/deferred.tsv"
+    log "batch: incomplete individual history; exact-head lookups for the first $probes_left picks on this shard"
+  fi
   if (( SHARDS == 64 && SHARD >= 40 && SHARD < 48 )); then
     receipt_refresh_at=$(( $(date -u +%s) + 900 ))
   fi
@@ -496,9 +540,23 @@ worker() {
     fi
     local PICK P H M
     PICK=$(pick "$PICKS")
-    if [ -z "$PICK" ]; then sleep 5; continue; fi
+    if [ -z "$PICK" ]; then
+      if (( degraded )) && [ "$(busy)" = 0 ]; then break; fi
+      sleep 5; continue
+    fi
     PICKS=$(( PICKS + 1 ))
     read -r P H M <<< "$PICK"
+    if (( degraded && probes_left == 0 )); then
+      if (( degraded == 1 )); then degraded=2; log "batch: exact-head lookups used up; checking without them"; fi
+    elif (( degraded )); then
+      probes_left=$(( probes_left - 1 ))
+      if ! gap_head_eligible "$P" "$H"; then
+        printf '%s\t%s\n' "$P" "$H" >> "$BC/deferred.tsv"
+        log "#$P ${H:0:10}: eligibility unconfirmed during the census gap"
+        continue
+      fi
+      if past_deadline || [[ -e "$BC/stop" ]]; then continue; fi
+    fi
     # a free lane
     for L in $(seq 1 "$limit"); do [ -z "${LANE_PID[$L]:-}" ] && break; done
     LANE_T0[$L]=$(date -u +%s); LANE_ITEM[$L]="$P $H $M"
