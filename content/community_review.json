@@ -4042,6 +4042,21 @@
     "tox5tox5"
    ],
    "issue": 123446
+  },
+  "oeis-a049473": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/KitaKen1/oeis-a049473-zeta3-beatty/blob/b3a74bf/lean/OeisA49473FC.lean#L667-L673",
+    "https://github.com/KitaKen1/oeis-a049473-zeta3-beatty",
+    "https://github.com/lefttosolve2/open-math-agents/issues/124747"
+   ],
+   "reason": "Community review (issue 124747): `main` (formalized here) is Clark Kimberling's 2014 conjecture in A049473: for n ≥ 1, s(a(n)) 1/n² s(a(n)−1), where s(m) = ζ(3) − Σ_{k≤m} 1/k³ and a(n) is the nearest integer to n/√2; and the difference sequence of a(n) is 0/1, with positions given by the Beatty sequences A001954 / A001953. The **same conjecture is already marked solved, with a formal proof, in google-deepmind/formal-conjectures at the commit this platform pins (9097e2f)**, `FormalConjectures/OEIS/49473.lean`: [code] The linked repository https://github.com/KitaKen1/oeis-a049473-zeta3-beatty was created on 2026-08-21. The solve here (formalized-here statement `oeis-a049473`) was recorded on 2026-11-28. Suggested outcome: **known** (an earlier formal proof, already recorded upstream).",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 124747
   }
  },
  "checked": {
