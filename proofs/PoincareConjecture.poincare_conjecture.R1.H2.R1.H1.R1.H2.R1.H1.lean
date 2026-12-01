@@ -1014,32 +1014,9 @@ theorem affineSubdivisionHomotopyMap_comm (n : ℕ) :
       ((affineSubdivisionHomotopyMap R (n + 1) ≫ ((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 2) (n + 1))) :=
   affineSubdivisionHomotopyMap_comm_aux R (n + 1)
 
-def affineSubdivisionHomotopy : Homotopy ((affineSubdivision (E := E) R)) ((SSet.chainComplexMap (affineStraightening (E := E)) R)) where
-  hom i j := if h : i + 1 = j then
-    ((affineSubdivisionHomotopyMap R i ≫ eqToHom (congrArg ((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).X h))) else 0
-  zero i j hij := by
-    change ¬ i + 1 = j at hij
-    exact dif_neg hij
-  comm n := by
-    cases n with
-    | zero =>
-      rw [Homotopy.dNext_zero_chainComplex, Homotopy.prevD_chainComplex]
-      simp only [dif_pos rfl, eqToHom_refl, Category.comp_id,
-        affineSubdivisionHomotopyMap_zero, zero_comp, zero_add,
-        affineSubdivision_f, affineSubdivisionMap_zero, affineStraightening_f_zero]
-    | succ n =>
-      rw [Homotopy.dNext_succ_chainComplex, Homotopy.prevD_chainComplex]
-      simp only [dif_pos rfl, eqToHom_refl, Category.comp_id]
-      exact sub_eq_iff_eq_add.mp (affineSubdivisionHomotopyMap_comm R n)
 
 
 @[simp]
-theorem affineSubdivisionHomotopy_hom (n : ℕ) :
-    (affineSubdivisionHomotopy (E := E) R).hom n (n + 1) =
-      affineSubdivisionHomotopyMap R n := by
-  change (if h : n + 1 = n + 1 then
-    ((affineSubdivisionHomotopyMap R n ≫ eqToHom (congrArg ((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).X h))) else 0) = _
-  rw [dif_pos rfl, eqToHom_refl, Category.comp_id]
 
 end DifferentialGeometry.Homology
 end
@@ -1146,21 +1123,9 @@ theorem mono_smallChainMap : Mono (smallChainMap X U R) :=
   HomologicalComplex.mono_of_mono_f _ (mono_smallChainMap_f X U R)
 
 
-def smallChainRefinement {κ : Type w} (V : κ → Set X)
-    (hUV : ∀ i, ∃ j, U i ⊆ V j) :
-    (smallSingularSimplices X U : SSet).chainComplex R ⟶
-      (smallSingularSimplices X V : SSet).chainComplex R :=
-  SSet.chainComplexMap
-    (SSet.Subcomplex.homOfLE (smallSingularSimplices_le X U V hUV)) R
 
 
 @[simp]
-theorem smallChainRefinement_smallChainMap {κ : Type w} (V : κ → Set X)
-    (hUV : ∀ i, ∃ j, U i ⊆ V j) :
-    ((smallChainRefinement X U R V hUV ≫ smallChainMap X V R)) = smallChainMap X U R := by
-  change ((((SSet.chainComplexFunctor _).obj R).map _ ≫ ((SSet.chainComplexFunctor _).obj R).map _)) = _
-  rw [← Functor.map_comp, SSet.Subcomplex.homOfLE_ι]
-  rfl
 
 end DifferentialGeometry.Homology
 end
@@ -1550,42 +1515,19 @@ def singularSubspaceIso : TopCat.toSSet.obj (TopCat.of s) ≅ ((smallSingularSim
 
 
 @[simp]
-theorem singularSubspaceIso_hom_ι :
-    (((singularSubspaceIso X s).hom ≫ ((smallSingularSimplices X (fun _ : Unit ↦ s))).ι)) = ((TopCat.toSSet.map (TopCat.ofHom
-  (ContinuousMap.mk Subtype.val (continuous_subtype_val : Continuous (Subtype.val : s → X)))))) := rfl
 
 
 @[simp]
-theorem singularSubspaceIso_inv_inclusion :
-    (((singularSubspaceIso X s).inv ≫ ((TopCat.toSSet.map (TopCat.ofHom
-  (ContinuousMap.mk Subtype.val (continuous_subtype_val : Continuous (Subtype.val : s → X)))))))) = ((smallSingularSimplices X (fun _ : Unit ↦ s))).ι := by
-  rw [← singularSubspaceIso_hom_ι X s, Iso.inv_hom_id_assoc]
 
 variable {k : Type u} [Ring k] (R : ModuleCat.{u} k)
 
 
-def singularSubspaceChainIso :
-    (((singularChainComplexFunctor (ModuleCat.{u} k)).obj R).obj (TopCat.of s)) ≅
-      ((smallSingularSimplices X (fun _ : Unit ↦ s)) : SSet).chainComplex R :=
-  ((SSet.chainComplexFunctor (ModuleCat.{u} k)).obj R).mapIso (singularSubspaceIso X s)
 
 
 @[simp]
-theorem singularSubspaceChainIso_hom_inclusion :
-    (((singularSubspaceChainIso X s R).hom ≫ smallChainMap X (fun _ : Unit ↦ s) R)) =
-      ((singularChainComplexFunctor (ModuleCat.{u} k)).obj R).map
-        (TopCat.ofHom (⟨Subtype.val, continuous_subtype_val⟩ : C(s, X))) := by
-  change ((((SSet.chainComplexFunctor _).obj R).map _ ≫ ((SSet.chainComplexFunctor _).obj R).map _)) =
-    ((SSet.chainComplexFunctor _).obj R).map _
-  rw [← Functor.map_comp, singularSubspaceIso_hom_ι]
 
 
 @[simp]
-theorem singularSubspaceChainIso_inv_inclusion :
-    (((singularSubspaceChainIso X s R).inv ≫ ((singularChainComplexFunctor (ModuleCat.{u} k)).obj R).map
-          (TopCat.ofHom (⟨Subtype.val, continuous_subtype_val⟩ : C(s, X))))) =
-      smallChainMap X (fun _ : Unit ↦ s) R := by
-  rw [← singularSubspaceChainIso_hom_inclusion X s R, Iso.inv_hom_id_assoc]
 
 end DifferentialGeometry.Homology
 end
@@ -2350,8 +2292,6 @@ def smallSingularSubdivision : ((_root_.SSet.chainComplex ((smallSingularSimplic
 
 
 @[simp]
-theorem smallSingularSubdivision_f (n : ℕ) :
-    (smallSingularSubdivision X U R).f n = smallSingularSubdivisionMap X U R n := rfl
 
 
 theorem smallSingularSubdivision_inclusion :
@@ -2360,70 +2300,17 @@ theorem smallSingularSubdivision_inclusion :
   funext n
   exact smallSingularSubdivisionMap_inclusion X U R n
 
-private theorem smallSingularSubdivisionHomotopy_comm (n : ℕ) :
-    smallSingularSubdivisionMap X U R (n + 1) - 𝟙 _ =
-      ((((_root_.SSet.chainComplex ((smallSingularSimplices X U) : SSet) R)).d (n + 1) n ≫ smallSingularSubdivisionHomotopyMap X U R n)) +
-        ((smallSingularSubdivisionHomotopyMap X U R (n + 1) ≫ ((_root_.SSet.chainComplex ((smallSingularSimplices X U) : SSet) R)).d (n + 2) (n + 1))) := by
-  have : Mono (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)).f (n + 1)) := mono_smallChainMap_f X U R (n + 1)
-  apply (cancel_mono (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)).f (n + 1))).mp
-  calc
-    _ = ((((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)).f (n + 1) ≫ (singularSubdivisionMap R X (n + 1) - 𝟙 _))) := by
-      simp only [Preadditive.sub_comp, Preadditive.comp_sub, Category.id_comp,
-        Category.comp_id, smallSingularSubdivisionMap_inclusion]
-    _ = _ := by
-      rw [singularSubdivisionHomotopyMap_comm, Preadditive.comp_add, Preadditive.add_comp]
-      simp only [Category.assoc]
-      rw [smallSingularSubdivisionHomotopyMap_inclusion]
-      rw [← ((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)).comm, ← Category.assoc (smallSingularSubdivisionHomotopyMap X U R (n + 1)),
-        smallSingularSubdivisionHomotopyMap_inclusion]
-      rw [← Category.assoc (((_root_.SSet.chainComplex ((smallSingularSimplices X U) : SSet) R)).d (n + 1) n), ← ((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)).comm]
-      simp only [Category.assoc]
 
 
 @[simp]
-theorem smallSingularSubdivisionMap_zero : smallSingularSubdivisionMap X U R 0 = 𝟙 _ := by
-  have : Mono (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)).f 0) := mono_smallChainMap_f X U R 0
-  apply (cancel_mono (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)).f 0)).mp
-  rw [smallSingularSubdivisionMap_inclusion, singularSubdivisionMap_zero,
-    Category.id_comp, Category.comp_id]
 
 
 @[simp]
-theorem smallSingularSubdivisionHomotopyMap_zero :
-    smallSingularSubdivisionHomotopyMap X U R 0 = 0 := by
-  apply SSet.chainComplex_hom_ext
-  intro σ
-  rw [ι_smallSingularSubdivisionHomotopyMap, barycentricSimplexHomotopyChain_zero,
-    zero_comp, comp_zero]
 
 
-def smallSingularSubdivisionHomotopy : Homotopy (smallSingularSubdivision X U R) (𝟙 ((_root_.SSet.chainComplex ((smallSingularSimplices X U) : SSet) R))) where
-  hom i j := if h : i + 1 = j then
-    ((smallSingularSubdivisionHomotopyMap X U R i ≫ eqToHom (congrArg ((_root_.SSet.chainComplex ((smallSingularSimplices X U) : SSet) R)).X h))) else 0
-  zero i j hij := by
-    change ¬ i + 1 = j at hij
-    exact dif_neg hij
-  comm n := by
-    cases n with
-    | zero =>
-      rw [Homotopy.dNext_zero_chainComplex, Homotopy.prevD_chainComplex]
-      simp only [dif_pos rfl, eqToHom_refl, Category.comp_id,
-        smallSingularSubdivisionHomotopyMap_zero, zero_comp, zero_add,
-        smallSingularSubdivision_f, smallSingularSubdivisionMap_zero, HomologicalComplex.id_f]
-    | succ n =>
-      rw [Homotopy.dNext_succ_chainComplex, Homotopy.prevD_chainComplex]
-      simp only [dif_pos rfl, eqToHom_refl, Category.comp_id,
-        smallSingularSubdivision_f, HomologicalComplex.id_f]
-      exact sub_eq_iff_eq_add.mp (smallSingularSubdivisionHomotopy_comm X U R n)
 
 
 @[simp]
-theorem smallSingularSubdivisionHomotopy_hom (n : ℕ) :
-    (smallSingularSubdivisionHomotopy X U R).hom n (n + 1) =
-      smallSingularSubdivisionHomotopyMap X U R n := by
-  change (if h : n + 1 = n + 1 then
-    ((smallSingularSubdivisionHomotopyMap X U R n ≫ eqToHom (congrArg ((_root_.SSet.chainComplex ((smallSingularSimplices X U) : SSet) R)).X h))) else 0) = _
-  rw [dif_pos rfl, eqToHom_refl, Category.comp_id]
 
 end DifferentialGeometry.Homology
 end
@@ -3215,19 +3102,9 @@ theorem quasiIso_smallChainMap
   · exact exists_small_subdivision_power R X U hopen hcover
 
 
-def smallChainHomologyIso
-    (hopen : ∀ i, IsOpen (U i)) (hcover : ∀ x : X, ∃ i, x ∈ U i) (n : ℕ) :
-    ((smallSingularSimplices X U : SSet).chainComplex R).homology n ≅
-      ((TopCat.toSSet.obj X).chainComplex R).homology n := by
-  letI := quasiIso_smallChainMap X U R hopen hcover
-  exact isoOfQuasiIsoAt (smallChainMap X U R) n
 
 
 @[simp]
-theorem smallChainHomologyIso_hom
-    (hopen : ∀ i, IsOpen (U i)) (hcover : ∀ x : X, ∃ i, x ∈ U i) (n : ℕ) :
-    (smallChainHomologyIso X U R hopen hcover n).hom =
-      _root_.HomologicalComplex.homologyMap (smallChainMap X U R) n := rfl
 
 end DifferentialGeometry.Homology
 end
@@ -3295,34 +3172,11 @@ variable {X : _root_.SSet.{u}} (A B : X.Subcomplex)
   {k : Type u} [Ring k] (R : ModuleCat.{u} k)
 
 
-theorem unionChainSquare :
-    IsPushout
-      (_root_.SSet.chainComplexMap (_root_.SSet.Subcomplex.homOfLE (show A ⊓ B ≤ A from inf_le_left)) R)
-      (_root_.SSet.chainComplexMap (_root_.SSet.Subcomplex.homOfLE (show A ⊓ B ≤ B from inf_le_right)) R)
-      (_root_.SSet.chainComplexMap (_root_.SSet.Subcomplex.homOfLE (show A ≤ A ⊔ B from le_sup_left)) R)
-      (_root_.SSet.chainComplexMap (_root_.SSet.Subcomplex.homOfLE (show B ≤ A ⊔ B from le_sup_right)) R) := by
-  have sq : _root_.SSet.Subcomplex.BicartSq (A ⊓ B) A B (A ⊔ B) := ⟨rfl, rfl⟩
-  exact ((_root_.SSet.chainComplexFunctor (ModuleCat.{u} k)).obj R).map_isPushout sq.isPushout
 
 
-def unionRelativeChainIso :
-    cokernel (_root_.SSet.chainComplexMap
-      (_root_.SSet.Subcomplex.homOfLE (show A ⊓ B ≤ A from inf_le_left)) R) ≅
-    cokernel (_root_.SSet.chainComplexMap
-      (_root_.SSet.Subcomplex.homOfLE (show B ≤ A ⊔ B from le_sup_right)) R) := by
-  let sq := unionChainSquare A B R
-  have := isIso_cokernel_map_of_isPushout sq
-  exact asIso (cokernel.map _ _ _ _ sq.w)
 
 
 @[simp]
-theorem unionRelativeChainIso_projection :
-    ((cokernel.π (_root_.SSet.chainComplexMap
-      (_root_.SSet.Subcomplex.homOfLE (show A ⊓ B ≤ A from inf_le_left)) R) ≫ (unionRelativeChainIso A B R).hom)) =
-      ((_root_.SSet.chainComplexMap
-        (_root_.SSet.Subcomplex.homOfLE (show A ≤ A ⊔ B from le_sup_left)) R ≫ cokernel.π (_root_.SSet.chainComplexMap
-        (_root_.SSet.Subcomplex.homOfLE (show B ≤ A ⊔ B from le_sup_right)) R))) :=
-  cokernel.π_desc _ _ _
 
 end DifferentialGeometry.SSet
 end

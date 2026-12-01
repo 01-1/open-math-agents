@@ -3478,12 +3478,6 @@ theorem hyperbola_addEnergy_le [Fintype K] [DecidableEq K] :
     · exact Or.inr (Or.inl ⟨congrArg point h₁, congrArg point h₂⟩)
     · exact Or.inr (Or.inr ⟨congrArg point h₁, congrArg point h₂⟩)
 
-theorem zmod_hyperbola_energy (p : ℕ) [Fact p.Prime] :
-    (hyperbola (ZMod p)).addEnergy (hyperbola (ZMod p)) ≤ 3 * p ^ 2 := by
-  apply (hyperbola_addEnergy_le (K := ZMod p)).trans
-  rw [ZMod.card_units]
-  gcongr
-  omega
 
 end DaviesKloosterman
 
@@ -3786,18 +3780,6 @@ def modDual (h : Odd q) (b : Fin 4 → ZMod q) : ZMod q :=
 noncomputable def modMultiplier (q : ℕ) [NeZero q] (n : ZMod q) (b : Fin 4 → ZMod q) : ℂ :=
   ∑ s : (ZMod q)ˣ, ZMod.stdAddChar (-(s : ZMod q)*n) * ∏ i : Fin 4, modComplete q s (b i)
 
-/-- The literal four-variable phase summed over all vectors modulo the modulus. -/
-theorem modComplete_product_raw (s : ZMod q) (b : Fin 4 → ZMod q) :
-    ∏ i : Fin 4, modComplete q s (b i) =
-      ∑ x : Fin 4 → ZMod q, ZMod.stdAddChar (s*(∑ i, x i^2) + ∑ i, b i*x i) := by
-  unfold modComplete
-  rw [Fintype.prod_sum]
-  apply Finset.sum_congr rfl
-  intro x _
-  rw [Fin.prod_univ_four, Fin.sum_univ_four, Fin.sum_univ_four]
-  simp only [← AddChar.map_add_eq_mul]
-  congr 1
-  ring
 
 theorem modComplete_product (h : Odd q)
     (fourth : ∀ s : (ZMod q)ˣ, (modGauss q s)^4 = (q:ℂ)^2)
@@ -3814,25 +3796,7 @@ theorem modComplete_product (h : Odd q)
   congr 1
   ring
 
-theorem modMultiplier_eq_unitSum (h : Odd q)
-    (fourth : ∀ s : (ZMod q)ˣ, (modGauss q s)^4 = (q:ℂ)^2)
-    (n : ZMod q) (b : Fin 4 → ZMod q) :
-    modMultiplier q n b = (q:ℂ)^2 * unitSum q (-n) (modDual h b) := by
-  unfold modMultiplier unitSum
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro s _
-  rw [modComplete_product h fourth s b, mul_left_comm, ← AddChar.map_add_eq_mul]
-  congr 2
-  ring
 
-theorem norm_modMultiplier_le (h : Odd q)
-    (fourth : ∀ s : (ZMod q)ˣ, (modGauss q s)^4 = (q:ℂ)^2)
-    {T : ℝ} (bound : ModulusBound q T)
-    (n : ZMod q) (hn : IsUnit n) (b : Fin 4 → ZMod q) :
-    ‖modMultiplier q n b‖ ≤ (q:ℝ)^2*T := by
-  rw [modMultiplier_eq_unitSum h fourth, norm_mul, norm_pow, Complex.norm_natCast]
-  exact mul_le_mul_of_nonneg_left (bound _ _ hn.neg) (sq_nonneg _)
 
 end OMA.DaviesGauss
 
@@ -4276,56 +4240,8 @@ open OMA.DaviesKloosterman
 variable {q : ℕ} [NeZero q]
 
 omit [NeZero q] in
-private theorem odd_ordProj (h : Odd q) : ordProj[2] q = 1 := by
-  rw [Nat.factorization_eq_zero_of_not_dvd (Nat.prime_two.coprime_iff_not_dvd.mp h.coprime_two_left),
-    pow_zero]
 
-theorem normalized_modMultiplier_of_power_bound (h : Odd q)
-    (fourth : ∀ s : (ZMod q)ˣ, (modGauss q s)^4 = (q:ℂ)^2)
-    {C t : ℝ} (bound : ModulusBound q (C*(q:ℝ)^t))
-    (n : ZMod q) (hn : IsUnit n) (b : Fin 4 → ZMod q) :
-    ‖modMultiplier q n b‖ / (q:ℝ)^4 ≤ C*(q:ℝ)^(t-2) := by
-  have hq : (0:ℝ) < q := by exact_mod_cast NeZero.pos q
-  apply (div_le_iff₀ (pow_pos hq 4)).mpr
-  calc
-    _ ≤ _ := norm_modMultiplier_le h fourth bound n hn b
-    _ = C*((q:ℝ)^2*(q:ℝ)^t) := by ring
-    _ = C*((q:ℝ)^(t-2)*(q:ℝ)^4) := by
-      rw [← Real.rpow_natCast (q:ℝ) 2, ← Real.rpow_natCast (q:ℝ) 4,
-        ← Real.rpow_add hq, ← Real.rpow_add hq]
-      congr 2
-      ring
-    _ = _ := by ring
 
-/-- At every odd modulus, division by the number of four-dimensional residues gives the
-three-quarter Kloosterman saving, with one factor of two per prime divisor. -/
-theorem normalized_modMultiplier_odd (h : Odd q)
-    (fourth : ∀ s : (ZMod q)ˣ, (modGauss q s)^4 = (q:ℂ)^2)
-    (n : ZMod q) (hn : IsUnit n) (b : Fin 4 → ZMod q) :
-    ‖modMultiplier q n b‖ / (q:ℝ)^4 ≤
-      (2:ℝ)^q.primeFactors.card * (q:ℝ)^(-5/4:ℝ) := by
-  have bound : ModulusBound q ((2:ℝ)^q.primeFactors.card * (q:ℝ)^(3/4:ℝ)) := by
-    intro inst a b' ha
-    simpa only [localProduct, odd_ordProj h, Nat.cast_one, Real.one_rpow, mul_one]
-      using all_moduli_bound q a b' ha
-  exact (show (3/4:ℝ)-2 = -5/4 by norm_num) ▸
-    normalized_modMultiplier_of_power_bound h fourth bound n hn b
-
-/-- A uniform summable power for any fixed loss strictly smaller than one quarter. -/
-theorem normalized_modMultiplier_odd_eps (ε : ℝ) (hε : 0 < ε) :
-    ∃ C > (0:ℝ), ∀ (m : ℕ) [NeZero m] (h : Odd m),
-      (∀ s : (ZMod m)ˣ, (modGauss m s)^4 = (m:ℂ)^2) →
-      ∀ (n : ZMod m), IsUnit n → ∀ b : Fin 4 → ZMod m,
-        ‖modMultiplier m n b‖ / (m:ℝ)^4 ≤ C*(m:ℝ)^(-5/4+ε) := by
-  obtain ⟨C,hC,bounds⟩ := analytic_modulus_bound ε hε
-  refine ⟨C,hC,?_⟩
-  intro m _ h fourth n hn b
-  have bound : ModulusBound m (C*(m:ℝ)^(3/4+ε:ℝ)) := by
-    intro inst a b' ha
-    simpa only [odd_ordProj h, Nat.cast_one, Real.one_rpow, mul_one]
-      using bounds m (NeZero.pos m) a b' ha
-  exact (show (3/4+ε:ℝ)-2 = -5/4+ε by ring) ▸
-    normalized_modMultiplier_of_power_bound h fourth bound n hn b
 
 end OMA.DaviesGauss
 
@@ -4360,55 +4276,7 @@ theorem modComplete_crt (h : m.Coprime n) (r t : ℤ)
   simp only [f, g, e, pow_two, map_add, map_mul, Prod.fst_add, Prod.snd_add, Prod.fst_mul,
     Prod.snd_mul, mul_add, mul_assoc]
 
-/-- The unit variable absorbs the CRT phase coefficients. The radius reduces unchanged. -/
-theorem modMultiplier_crt (h : m.Coprime n) (r t : ℤ)
-    (bez : (m:ℤ)*r+(n:ℤ)*t=1) (N : ZMod (m*n)) (b : Fin 4 → ZMod (m*n)) :
-    let e := ZMod.chineseRemainder h
-    modMultiplier (m*n) N b =
-      modMultiplier m (e N).1 (fun i => (t:ZMod m)*(e (b i)).1) *
-      modMultiplier n (e N).2 (fun i => (r:ZMod n)*(e (b i)).2) := by
-  classical
-  let e := ZMod.chineseRemainder h
-  have ht : IsUnit (t:ZMod m) := by
-    have eq := congrArg (Int.castRingHom (ZMod m)) bez
-    have inv : (n:ZMod m)*(t:ZMod m)=1 := by simpa using eq
-    exact (IsUnit.mul_iff.mp (inv ▸ isUnit_one)).2
-  have hr : IsUnit (r:ZMod n) := by
-    have eq := congrArg (Int.castRingHom (ZMod n)) bez
-    have inv : (m:ZMod n)*(r:ZMod n)=1 := by simpa using eq
-    exact (IsUnit.mul_iff.mp (inv ▸ isUnit_one)).2
-  let φ := (Units.mapEquiv e.toMulEquiv).trans MulEquiv.prodUnits
-  let φ' := φ.toEquiv.trans (Equiv.prodCongr (Equiv.mulLeft ht.unit) (Equiv.mulLeft hr.unit))
-  let f (u : (ZMod m)ˣ) := ZMod.stdAddChar (-(u:ZMod m)*(e N).1) *
-    ∏ i : Fin 4, modComplete m u ((t:ZMod m)*(e (b i)).1)
-  let g (v : (ZMod n)ˣ) := ZMod.stdAddChar (-(v:ZMod n)*(e N).2) *
-    ∏ i : Fin 4, modComplete n v ((r:ZMod n)*(e (b i)).2)
-  change _ = (∑ u,f u)*(∑ v,g v)
-  rw [Fintype.sum_mul_sum, ← Fintype.sum_prod_type (fun z : (ZMod m)ˣ × (ZMod n)ˣ => f z.1*g z.2)]
-  apply Fintype.sum_equiv φ'
-  intro u
-  have hleft : (((φ' u).1 : (ZMod m)ˣ) : ZMod m) = (t:ZMod m)*(e (u:ZMod (m*n))).1 := by
-    change (ht.unit : ZMod m)*(e (u:ZMod (m*n))).1 = _
-    rw [ht.unit_spec]
-  have hright : (((φ' u).2 : (ZMod n)ˣ) : ZMod n) = (r:ZMod n)*(e (u:ZMod (m*n))).2 := by
-    change (hr.unit : ZMod n)*(e (u:ZMod (m*n))).2 = _
-    rw [hr.unit_spec]
-  change ZMod.stdAddChar (-(u:ZMod (m*n))*N) * _ = f (φ' u).1 * g (φ' u).2
-  rw [OMA.DaviesKloosterman.split_character h r t bez]
-  simp_rw [modComplete_crt h r t bez]
-  rw [Finset.prod_mul_distrib]
-  simp only [f,g,hleft,hright,e,map_mul,map_neg,Prod.fst_mul,Prod.snd_mul,Prod.fst_neg,
-    Prod.snd_neg,neg_mul,mul_neg,mul_assoc]
-  ring
 
-/-- A form for integer radii and integer frequencies, without a CRT equivalence in the result. -/
-theorem modMultiplier_crt_integer (h : m.Coprime n) (r t : ℤ)
-    (bez : (m:ℤ)*r+(n:ℤ)*t=1) (N : ℤ) (b : Fin 4 → ℤ) :
-    modMultiplier (m*n) (N:ZMod (m*n)) (fun i => (b i:ZMod (m*n))) =
-      modMultiplier m (N:ZMod m) (fun i => ((t*b i : ℤ):ZMod m)) *
-      modMultiplier n (N:ZMod n) (fun i => ((r*b i : ℤ):ZMod n)) := by
-  simpa only [map_intCast, Int.cast_mul, Prod.fst_intCast, Prod.snd_intCast] using
-    modMultiplier_crt h r t bez (N:ZMod (m*n)) (fun i => (b i:ZMod (m*n)))
 
 end OMA.DaviesGauss
 
@@ -4625,23 +4493,6 @@ noncomputable def completeSum (ψ : AddChar F ℂ) (s b : F) : ℂ :=
   ∑ x : F, ψ (s*x^2 + b*x)
 
 omit [DecidableEq F] in
-theorem completeSum_translate (hF : ringChar F ≠ 2) (ψ : AddChar F ℂ) (s b : F) (hs : s ≠ 0) :
-    completeSum ψ s b = ψ (-(b^2/(4*s))) * completeSum ψ s 0 := by
-  have h2 : (2:F) ≠ 0 := by
-    intro he
-    apply Ring.neg_one_ne_one_of_char_ne_two hF
-    linear_combination -he
-  have h4 : (4:F) ≠ 0 := by
-    rw [show (4:F) = 2*2 by ring]
-    exact mul_ne_zero h2 h2
-  let t := b/(2*s)
-  have shift (x : F) : s*x^2+b*x = -(b^2/(4*s)) + s*(x+t)^2 := by
-    dsimp [t]
-    field_simp [h4, h2, hs]
-    ring
-  simp only [completeSum, zero_mul, add_zero, shift, AddChar.map_add_eq_mul, ← mul_sum]
-  congr 1
-  exact Equiv.sum_comp (Equiv.addRight t) (fun x : F => ψ (s*x^2))
 
 noncomputable def complexQuadratic (F : Type*) [Field F] [Fintype F] [DecidableEq F] : MulChar F ℂ :=
   (quadraticChar F).ringHomComp (Int.castRingHom ℂ)
@@ -4801,30 +4652,6 @@ theorem modComplete_sq_le (s : (ZMod q)ˣ) (b : ZMod q) : ‖modComplete q s b�
     _ ≤ _ := by gcongr; exact_mod_cast (doubling_kernel_card (q := q))
 
 
-/-- The normalized four-dimensional complete multiplier at a power of two can therefore
-be bounded by a constant divided by that modulus. -/
-theorem modMultiplier_crude (n : ZMod q) (b : Fin 4 → ZMod q) :
-    ‖modMultiplier q n b‖ ≤ 4*(q:ℝ)^3 := by
-  have hcard : (Fintype.card (ZMod q)ˣ:ℝ) ≤ q := by
-    have h := Fintype.card_le_of_injective _ (Units.val_injective (α := ZMod q))
-    rw [ZMod.card] at h
-    exact_mod_cast h
-  have local_bound (s : (ZMod q)ˣ) :
-      ‖ZMod.stdAddChar (-(s:ZMod q)*n) * ∏ i : Fin 4, modComplete q s (b i)‖ ≤ (2*(q:ℝ))^2 := by
-    rw [norm_mul, ZMod.stdAddChar_apply, Circle.norm_coe, one_mul, norm_prod]
-    calc
-      _ ≤ ∏ _ : Fin 4, Real.sqrt (2*(q:ℝ)) := by
-        apply Finset.prod_le_prod (fun _ _ => norm_nonneg _)
-        exact fun i _ => Real.le_sqrt_of_sq_le (modComplete_sq_le s (b i))
-      _ = (Real.sqrt (2*(q:ℝ)))^4 := by simp
-      _ = _ := by rw [show 4=2*2 by rfl, pow_mul, Real.sq_sqrt (by positivity)]
-  calc
-    _ ≤ ∑ s : (ZMod q)ˣ, ‖ZMod.stdAddChar (-(s:ZMod q)*n) *
-        ∏ i : Fin 4, modComplete q s (b i)‖ := norm_sum_le _ _
-    _ ≤ ∑ _ : (ZMod q)ˣ, (2*(q:ℝ))^2 := Finset.sum_le_sum fun s _ => local_bound s
-    _ = (Fintype.card (ZMod q)ˣ:ℝ)*(2*q)^2 := by simp
-    _ ≤ (q:ℝ)*(2*q)^2 := by gcongr
-    _ = _ := by ring
 
 
 end OMA.DaviesGauss
@@ -4889,16 +4716,7 @@ theorem modulusWeight_nonneg (q : ℕ) : 0 ≤ modulusWeight q := by
 theorem summable_modulusWeight : Summable modulusWeight :=
   summable_dyadicWeight _ _ (by norm_num) (by norm_num)
 
-theorem modulusWeight_tail_tendsto :
-    Tendsto (fun N : ℕ => ∑' k : ℕ, modulusWeight (k+N)) atTop (𝓝 0) :=
-  tendsto_sum_nat_add _
 
-theorem exists_modulusWeight_tail_lt {ε : ℝ} (hε : 0 < ε) :
-    ∃ Q : ℕ, 0 < Q ∧ ∀ N ≥ Q, (∑' k : ℕ, modulusWeight (k+N)) < ε := by
-  obtain ⟨Q,hQ⟩ := eventually_atTop.mp (modulusWeight_tail_tendsto.eventually_lt_const hε)
-  exact ⟨Q+1,Nat.succ_pos _,fun N hN => hQ N (by omega)⟩
-
-/-- A single cutoff controls every finite collection of large moduli. -/
 theorem exists_finite_modulusWeight_tail_lt {ε : ℝ} (hε : 0 < ε) :
     ∃ Q : ℕ, 0 < Q ∧ ∀ S : Finset ℕ, (∀ q ∈ S, Q ≤ q) → ∑ q ∈ S, modulusWeight q < ε := by
   obtain ⟨T,hT⟩ := summable_iff_vanishing_norm.mp summable_modulusWeight ε hε
@@ -4918,77 +4736,8 @@ namespace OMA.DaviesGauss
 
 open OMA.DaviesMagyar
 
-private theorem product_normalized_bound {m k : ℕ} [NeZero m] [NeZero k]
-    (cop : m.Coprime k) {C ε : ℝ} (hC : 0 ≤ C) (hε : 0 ≤ ε)
-    (oddBound : ∀ n : ZMod k, IsUnit n → ∀ b : Fin 4 → ZMod k,
-      ‖modMultiplier k n b‖ / (k:ℝ)^4 ≤ C*(k:ℝ)^(-5/4+ε))
-    (n : ZMod (m*k)) (hn : IsUnit n) (b : Fin 4 → ZMod (m*k)) :
-    ‖modMultiplier (m*k) n b‖ / (((m*k:ℕ):ℝ)^4) ≤
-      (4*C)*(m:ℝ)^(1/4:ℝ)*((m*k:ℕ):ℝ)^(-5/4+ε) := by
-  let r := m.gcdA k
-  let t := m.gcdB k
-  have bez : (m:ℤ)*r+(k:ℤ)*t=1 := by
-    rw [← Nat.gcd_eq_gcd_ab, cop.gcd_eq_one]; rfl
-  let e := ZMod.chineseRemainder cop
-  let bm := fun i => (t:ZMod m)*(e (b i)).1
-  let bk := fun i => (r:ZMod k)*(e (b i)).2
-  have hcrt : modMultiplier (m*k) n b =
-      modMultiplier m (e n).1 bm * modMultiplier k (e n).2 bk :=
-    modMultiplier_crt cop r t bez n b
-  have hnk : IsUnit (e n).2 :=
-    (hn.map e.toMonoidHom).map (MonoidHom.snd _ _)
-  have hm : (0:ℝ) < m := by exact_mod_cast NeZero.pos m
-  have hm1 : (1:ℝ) ≤ m := by exact_mod_cast NeZero.pos m
-  have hk : (0:ℝ) < k := by exact_mod_cast NeZero.pos k
-  have leftBound : ‖modMultiplier m (e n).1 bm‖ / (m:ℝ)^4 ≤ 4*(m:ℝ)^(-1:ℝ) := by
-    apply (div_le_iff₀ (pow_pos hm 4)).mpr
-    apply (modMultiplier_crude _ _).trans
-    rw [Real.rpow_neg_one]
-    field_simp
-    rfl
-  have factor : (m:ℝ)^(-1:ℝ) ≤ (m:ℝ)^(1/4:ℝ)*(m:ℝ)^(-5/4+ε) := by
-    rw [← Real.rpow_add hm]
-    apply Real.rpow_le_rpow_of_exponent_le hm1
-    linarith
-  calc
-    _ = (‖modMultiplier m (e n).1 bm‖ / (m:ℝ)^4) *
-        (‖modMultiplier k (e n).2 bk‖ / (k:ℝ)^4) := by
-          rw [hcrt, norm_mul, Nat.cast_mul, mul_pow]
-          ring
-    _ ≤ (4*(m:ℝ)^(-1:ℝ))*(C*(k:ℝ)^(-5/4+ε)) := by
-      apply mul_le_mul leftBound (oddBound _ hnk _)
-      · positivity
-      · positivity
-    _ ≤ (4*((m:ℝ)^(1/4:ℝ)*(m:ℝ)^(-5/4+ε)))*(C*(k:ℝ)^(-5/4+ε)) := by gcongr
-    _ = _ := by rw [Nat.cast_mul, Real.mul_rpow hm.le hk.le]; ring
 
-/-- Coprime decomposition into the power of two and the odd cofactor yields an
-all-modulus bound with a single quarter-power loss from the power of two. -/
-theorem normalized_modMultiplier_of_odd_fourth
-    (fourth : ∀ q : ℕ, Odd q → FourthPowerAt q) (ε : ℝ) (hε : 0 < ε) :
-    ∃ C > (0:ℝ), ∀ q : ℕ, ∀ [NeZero q] (n : ZMod q), IsUnit n → ∀ b : Fin 4 → ZMod q,
-      ‖modMultiplier q n b‖ / (q:ℝ)^4 ≤ C*((ordProj[2] q:ℕ):ℝ)^(1/4:ℝ)*(q:ℝ)^(-5/4+ε) := by
-  obtain ⟨C,hC,bounds⟩ := normalized_modMultiplier_odd_eps ε hε
-  refine ⟨4*C, by positivity, ?_⟩
-  intro q inst n hn b
-  let m := ordProj[2] q
-  let k := ordCompl[2] q
-  let : NeZero m := ⟨(Nat.ordProj_pos q 2).ne'⟩
-  let : NeZero k := ⟨(Nat.ordCompl_pos 2 (NeZero.ne q)).ne'⟩
-  have hk : Nat.Coprime 2 k := Nat.coprime_ordCompl Nat.prime_two (NeZero.ne q)
-  have cop : Nat.Coprime m k := hk.pow_left _
-  have bound := bounds k (Nat.coprime_two_left.mp hk) (fun s => fourth k hk.odd_of_left _ s.isUnit)
-  have combined (q' : ℕ) [NeZero q'] (eq : q' = m*k) (N : ZMod q') (hN : IsUnit N)
-      (B : Fin 4 → ZMod q') :
-      ‖modMultiplier q' N B‖ / (q':ℝ)^4 ≤ (4*C)*(m:ℝ)^(1/4:ℝ)*(q':ℝ)^(-5/4+ε) := by
-    subst q'
-    exact product_normalized_bound cop hC.le hε.le bound N hN B
-  exact combined q (Nat.ordProj_mul_ordCompl_eq_self q 2).symm n hn b
 
-theorem normalized_modMultiplier_all (ε : ℝ) (hε : 0 < ε) :
-    ∃ C > (0:ℝ), ∀ q : ℕ, ∀ [NeZero q] (n : ZMod q), IsUnit n → ∀ b : Fin 4 → ZMod q,
-      ‖modMultiplier q n b‖ / (q:ℝ)^4 ≤ C*((ordProj[2] q:ℕ):ℝ)^(1/4:ℝ)*(q:ℝ)^(-5/4+ε) :=
-  normalized_modMultiplier_of_odd_fourth (fun _ => fourthPowerAt_odd) ε hε
 
 theorem summable_multiplier_majorant (ε : ℝ) (hε : ε < 1/4) :
     Summable (fun q : ℕ => ((ordProj[2] q:ℕ):ℝ)^(1/4:ℝ)*(q:ℝ)^(-5/4+ε)) := by
@@ -5272,13 +5021,6 @@ theorem twistedMultiplier_crt (h : m.Coprime n) (r t : ℤ)
     Prod.fst_neg,Prod.snd_neg,neg_mul,mul_neg,mul_assoc]
   ring
 
-theorem twistedMultiplier_crt_integer (h : m.Coprime n) (r t : ℤ)
-    (bez : (m:ℤ)*r+(n:ℤ)*t=1) (w N : ℤ) (b : Fin 4 → ℤ) :
-    twistedMultiplier (m*n) (w:ZMod (m*n)) (N:ZMod (m*n)) (fun i => (b i:ZMod (m*n))) =
-      twistedMultiplier m ((t^2*w:ℤ):ZMod m) (N:ZMod m) (fun i => ((t*b i:ℤ):ZMod m)) *
-      twistedMultiplier n ((r^2*w:ℤ):ZMod n) (N:ZMod n) (fun i => ((r*b i:ℤ):ZMod n)) := by
-  simpa only [map_intCast, Int.cast_mul, Int.cast_pow, Prod.fst_intCast, Prod.snd_intCast] using
-    twistedMultiplier_crt h r t bez (w:ZMod (m*n)) (N:ZMod (m*n)) (fun i => (b i:ZMod (m*n)))
 
 end OMA.DaviesGauss
 
@@ -5504,9 +5246,6 @@ private theorem signed_harmonic_le (q M : ℕ) [NeZero q] (hM : q/2 ≤ M) :
       rw [mul_inv_rev]
       ring
 
-theorem signed_harmonic_half (q : ℕ) [NeZero q] :
-    (∑ k ∈ univ.erase (0:ZMod q), (2*(k.valMinAbs.natAbs:ℝ))⁻¹) ≤ (harmonic (q/2):ℝ) :=
-  signed_harmonic_le q (q/2) le_rfl
 
 theorem signed_harmonic_log (q : ℕ) [NeZero q] :
     (∑ k ∈ univ.erase (0:ZMod q), (2*(k.valMinAbs.natAbs:ℝ))⁻¹) ≤ 1 + Real.log q :=
@@ -5682,13 +5421,6 @@ noncomputable def intervalMultiplier (q : ℕ) [NeZero q] (a : ZMod q) (L : ℕ)
   ∑ s : (ZMod q)ˣ, intervalWeight a L (↑(s⁻¹):ZMod q) *
     (ZMod.stdAddChar (-(s:ZMod q)*n) * ∏ i : Fin 4, modComplete q s (b i))
 
-theorem intervalMultiplier_eq_filter (a : ZMod q) (L : ℕ) (hL : L ≤ q)
-    (n : ZMod q) (b : Fin 4 → ZMod q) :
-    intervalMultiplier q a L n b =
-      ∑ s ∈ (univ.filter fun s : (ZMod q)ˣ => (((↑(s⁻¹):ZMod q)-a).val < L)),
-        ZMod.stdAddChar (-(s:ZMod q)*n) * ∏ i : Fin 4, modComplete q s (b i) := by
-  simp only [intervalMultiplier, intervalWeight_eq_ite a L hL, Finset.sum_filter,
-    ite_mul, one_mul, zero_mul]
 
 theorem intervalMultiplier_expansion (a : ZMod q) (L : ℕ) (n : ZMod q) (b : Fin 4 → ZMod q) :
     intervalMultiplier q a L n b =
@@ -6723,9 +6455,6 @@ theorem coefficient_self {p : ℕ} (hp : p.Prime) (hodd : 2 < p) :
 
 noncomputable def decay (p : ℕ) (r : ℝ) : ℝ := (1 + (p : ℝ)*r)^(-(3/2 : ℝ))
 
-theorem decay_nonneg (p : ℕ) {r : ℝ} (hr : 0 ≤ r) : 0 ≤ decay p r := by
-  unfold decay
-  positivity
 
 theorem decay_le_one (p : ℕ) {r : ℝ} (hr : 0 ≤ r) : decay p r ≤ 1 := by
   have b := Real.rpow_le_rpow_of_nonpos (show (0 : ℝ) < 1 by norm_num)
@@ -6931,25 +6660,8 @@ noncomputable def latticeSum (N : ℕ) (θ : Fin 4 → ℝ) : ℂ :=
   ∑ z : ↥(TunnellQuaternion.quatShell N), Complex.exp
     (((2 * Real.pi * ∑ i, (coordinates z.val i : ℝ) * θ i : ℝ) : ℂ) * Complex.I)
 
-/-- Davies' Theorem 4.1, using an integer lift of the torus frequency. -/
-def MagyarEstimate : Prop :=
-  ∃ K > (0 : ℝ), ∀ N : ℕ, 1 ≤ N → ∀ θ : Fin 4 → ℝ,
-    ‖latticeSum N θ‖ ≤ K * ((N : ℝ) * (∑ k ∈ Finset.Icc 1 N.sqrt,
-      ((k : ℝ) ^ (-(11/8 : ℝ)) * (rho N k : ℝ) ^ (1/2 : ℝ)) *
-        (1 + Real.sqrt N * gridDistance k θ) ^ (-(3/2 : ℝ))) + (N : ℝ) ^ (7/8 : ℝ))
 
-theorem raw_of_allRadii (h : MagyarEstimate) : RawMagyarEstimate := by
-  obtain ⟨K, hK, est⟩ := h
-  refine ⟨K, hK, ?_⟩
-  intro p hp hodd θ
-  have hN : 1 ≤ p ^ 2 := Nat.one_le_iff_ne_zero.mpr (pow_ne_zero _ hp.ne_zero)
-  have hsum : latticeSum (p ^ 2) θ = shellExponentialSum p θ := rfl
-  simpa only [hsum, Nat.sqrt_eq', Nat.cast_pow, Real.sqrt_sq (Nat.cast_nonneg p),
-    coefficient, decay] using est (p ^ 2) hN θ
 
-theorem pr115319_of_Magyar_estimate (h : MagyarEstimate) :
-    OMA.DaviesDirectRotation.H1 :=
-  pr115319_of_rawMagyar (raw_of_allRadii h)
 
 end OMA.DaviesMagyar
 
@@ -7060,18 +6772,7 @@ theorem shellTheta_coefficient (N : ℕ) (c : ℂ) (θ : Fin 4 → ℝ) :
   intro x hx
   rw [prod_mul_distrib, product_gaussian c hx, product_linearWeight]
 
-/-- Full circle-method integral against the negative quadratic mode, with Haar
-probability measure on the unit additive circle. -/
-theorem gaussian_shell_circle_integral (N : ℕ) (c : ℂ) (θ : Fin 4 → ℝ) :
-    (∫ α : UnitAddCircle, fourier (-(N : ℤ)) α * (∏ i, shellTheta N c (θ i) α) ∂haarAddCircle) =
-      Complex.exp (c*(N : ℂ))*OMA.DaviesMagyar.latticeSum N θ :=
-  shellTheta_coefficient N c θ
 
-/-- The undamped shell is exactly the integral of four finite quadratic theta sums. -/
-theorem latticeSum_eq_circle_integral (N : ℕ) (θ : Fin 4 → ℝ) :
-    OMA.DaviesMagyar.latticeSum N θ =
-      ∫ α : UnitAddCircle, fourier (-(N : ℤ)) α * (∏ i, shellTheta N 0 (θ i) α) ∂haarAddCircle := by
-  simpa using (gaussian_shell_circle_integral N 0 θ).symm
 
 end OMA.DaviesTheta
 
@@ -7116,11 +6817,6 @@ theorem summable_gaussianProduct (ρ : ℝ) (hρ : 0 < ρ) :
   exact (h₄.comp_injective (fourTuple ℤ).injective).congr
     (fun x => (Fin.prod_univ_four (fun i => g (x i))).symm)
 
-theorem summable_gaussian_dominated {ρ : ℝ} (hρ : 0 < ρ) {w : (Fin 4 → ℤ) → ℂ}
-    (bound : ∀ x, ‖w x‖ ≤ ∏ i, gaussianWeight ρ (x i)) : Summable w :=
-  (summable_gaussianProduct ρ hρ).of_norm_bounded bound
-
-/-- The product of four absolutely convergent integer sums equals the signed-vector sum. -/
 theorem prod_tsum_four (w : Fin 4 → ℤ → ℂ) (hw : ∀ i, Summable (fun k => ‖w i k‖)) :
     (∏ i, (∑' k, w i k)) = ∑' x : Fin 4 → ℤ, ∏ i, w i (x i) := by
   let f₂ (z : ℤ × ℤ) := w 0 z.1 * w 1 z.2
@@ -7277,10 +6973,6 @@ theorem gaussianTheta_shell_coefficient (N : ℕ) (ρ : ℝ) (hρ : 0 < ρ) (θ 
   intro y _
   simp only [A,unbox,amplitude_as_exp]
 
-theorem gaussianTheta_shell_integral (N : ℕ) (ρ : ℝ) (hρ : 0 < ρ) (θ : Fin 4 → ℝ) :
-    (∫ α : UnitAddCircle, fourier (-(N : ℤ)) α*(∏ i, gaussianTheta ρ (θ i) α) ∂haarAddCircle) =
-      Complex.exp (-(ρ : ℂ)*(N : ℂ))*OMA.DaviesMagyar.latticeSum N θ :=
-  gaussianTheta_shell_coefficient N ρ hρ θ
 
 end OMA.DaviesTheta
 
@@ -7732,26 +7424,7 @@ theorem weighted_unit_numerator_poisson (q : ℕ) [NeZero q] (S : Finset (ZMod q
       intro a _
       ring
 
-/-- The inverse-numerator character produces the exact previously registered twisted multiplier. -/
-theorem twisted_unit_numerator_poisson (q : ℕ) [NeZero q] (v n : ZMod q) (ρ β : ℝ)
-    (hρ : 0 < ρ) (θ : Fin 4 → ℝ) :
-    (∑ a : (ZMod q)ˣ, ZMod.stdAddChar (v*(↑(a⁻¹) : ZMod q))*
-      (ZMod.stdAddChar (-(a : ZMod q)*n)*unitNumeratorTheta q a ρ β θ)) =
-      gaussianPrefactor q (complexWidth ρ β)^4 * ∑' k : Fin 4 → ℤ,
-        twistedMultiplier q v n (fun i => (k i : ZMod q)) *
-          (∏ i, dualWeight q (complexWidth ρ β) (θ i) (k i)) := by
-  simpa only [twistedMultiplier,mul_assoc] using weighted_unit_numerator_poisson q univ
-    (fun a => ZMod.stdAddChar (v*(↑(a⁻¹) : ZMod q))*ZMod.stdAddChar (-(a : ZMod q)*n)) ρ β hρ θ
 
-/-- The untwisted unit-numerator transform in terms of the exact multiplier modulo `q`. -/
-theorem unit_numerator_poisson (q : ℕ) [NeZero q] (n : ZMod q) (ρ β : ℝ)
-    (hρ : 0 < ρ) (θ : Fin 4 → ℝ) :
-    (∑ a : (ZMod q)ˣ, ZMod.stdAddChar (-(a : ZMod q)*n)*unitNumeratorTheta q a ρ β θ) =
-      gaussianPrefactor q (complexWidth ρ β)^4 * ∑' k : Fin 4 → ℤ,
-        modMultiplier q n (fun i => (k i : ZMod q)) *
-          (∏ i, dualWeight q (complexWidth ρ β) (θ i) (k i)) := by
-  simpa only [zero_mul,AddChar.map_zero_eq_one,one_mul,twistedMultiplier_zero] using
-    twisted_unit_numerator_poisson q 0 n ρ β hρ θ
 
 end OMA.DaviesTheta
 
@@ -7802,16 +7475,6 @@ theorem fourier_interval_unit_numerator_poisson (q : ℕ) [NeZero q] (start : ZM
   rw [fourier_at_unit_center]
   ring
 
-/-- The same exact integrand with the indicator realized as a finite filter. -/
-theorem filtered_fourier_unit_numerator_poisson (q : ℕ) [NeZero q] (start : ZMod q)
-    (L : ℕ) (hL : L ≤ q) (N : ℤ) (ρ β : ℝ) (hρ : 0 < ρ) (θ : Fin 4 → ℝ) :
-    (∑ a ∈ univ.filter (fun a : (ZMod q)ˣ => (((a⁻¹ : (ZMod q)ˣ) : ZMod q)-start).val < L),
-      fourier (-N) ((((a : ZMod q).val : ℝ)/q+β : ℝ) : UnitAddCircle)*unitNumeratorTheta q a ρ β θ) =
-      fourier (-N) ((β : ℝ) : UnitAddCircle) * (gaussianPrefactor q (complexWidth ρ β)^4 *
-        ∑' k : Fin 4 → ℤ, intervalMultiplier q start L (N : ZMod q) (fun i => (k i : ZMod q)) *
-          (∏ i, dualWeight q (complexWidth ρ β) (θ i) (k i))) := by
-  rw [← fourier_interval_unit_numerator_poisson q start L N ρ β hρ θ]
-  simp only [intervalWeight_eq_ite start L hL,sum_filter,ite_mul,one_mul,zero_mul]
 
 end OMA.DaviesTheta
 
@@ -7859,18 +7522,6 @@ theorem betaEnvelope_integrable {a b c : ℝ} (ha : 0<a) (hb : 0<b) (hc : 0≤c)
     (betaEnvelope_continuous ha hb c R).aestronglyMeasurable
     (ae_of_all _ (betaEnvelope_major ha hb hc R))
 
-theorem betaEnvelope_integral_le {a b c : ℝ} (ha : 0<a) (hb : 0<b) (hc : 0≤c) (R : ℝ) :
-    (∫ u : ℝ, betaEnvelope a b c R u) ≤ (min a b)⁻¹ * Real.pi := by
-  calc
-    _ ≤ ∫ u : ℝ, (min a b)⁻¹ * (1+u^2)⁻¹ := by
-      apply integral_mono (betaEnvelope_integrable ha hb hc R)
-        (integrable_inv_one_add_sq.const_mul _)
-      intro u
-      simpa only [Real.norm_of_nonneg (betaEnvelope_nonneg ha hb c R u)] using
-        betaEnvelope_major ha hb hc R u
-    _ = _ := by rw [integral_const_mul, integral_univ_inv_one_add_sq]
-
-/-- At distance R from the rational grid on scale p, the entire arc has vanishing mass. -/
 theorem betaEnvelope_integral_tendsto {a b c : ℝ} (ha : 0<a) (hb : 0<b) (hc : 0<c) :
     Tendsto (fun R : ℝ => ∫ u : ℝ, betaEnvelope a b c R u) atTop (𝓝 0) := by
   have hlim (u : ℝ) : Tendsto (fun R => betaEnvelope a b c R u) atTop (𝓝 0) := by
@@ -8007,8 +7658,6 @@ theorem arcPacket_set_le {p : ℝ} (hp : 0<p) (d : ℝ) (s : Set ℝ) :
   apply setIntegral_le_integral (arcPacket_integrable hp d)
   exact ae_of_all _ fun β => by unfold arcPacket; positivity
 
-theorem arcMass_le (R : ℝ) : arcMass R ≤ (min (Real.pi⁻¹^2) 4)⁻¹*Real.pi :=
-  betaEnvelope_integral_le (by positivity) (by norm_num) (by norm_num) R
 
 theorem arcMass_tendsto : Tendsto arcMass atTop (𝓝 0) :=
   betaEnvelope_integral_tendsto (by positivity) (by norm_num) (by norm_num)
@@ -8034,15 +7683,7 @@ noncomputable def poissonMass (p : ℝ) (q : ℕ) (θ : Fin 4 → ℝ) (β : ℝ
   (‖complexWidth (1/p^2) β‖^2)⁻¹ *
   ∑' k : Fin 4 → ℤ, ‖∏ i, dualWeight q (complexWidth (1/p^2) β) (θ i) (k i)‖
 
-theorem poissonMass_nonneg (p : ℝ) (q : ℕ) (θ : Fin 4 → ℝ) (β : ℝ) :
-    0 ≤ poissonMass p q θ β := by
-  unfold poissonMass
-  exact mul_nonneg (by positivity) (tsum_nonneg fun _ => norm_nonneg _)
 
-theorem poissonMass_measurable (p : ℝ) (q : ℕ) (θ : Fin 4 → ℝ) :
-    Measurable (poissonMass p q θ) := by
-  unfold poissonMass dualWeight complexWidth
-  fun_prop
 
 
 end OMA.DaviesBeta
@@ -8220,41 +7861,6 @@ theorem complexWidth_norm_sq (ρ β : ℝ) :
   rw [Complex.sq_norm,Complex.normSq_apply,complexWidth_eq_time]
   simp [complexGaussianTime,Complex.mul_re,Complex.mul_im] <;> ring
 
-theorem four_prefactor_norm (q : ℕ) (ρ β : ℝ) :
-    ‖gaussianPrefactor q (complexWidth ρ β)^4‖ =
-      ((q : ℝ)^4*((ρ/Real.pi)^2+4*β^2))⁻¹ := by
-  rw [gaussianPrefactor_four_norm, complexWidth_norm_sq]
-
-/-- A bounded arithmetic multiplier can be removed from the absolutely
-convergent dual sum at the cost of its uniform norm bound. -/
-theorem localized_weighted_dual_sum :
-    ∃ C > (0 : ℝ), ∀ (N : ℝ) (q : ℕ) [NeZero q] (β : ℝ) (θ : Fin 4 → ℝ)
-      (B : ℝ) (M : (Fin 4 → ℤ) → ℂ), 0 < N → (q : ℝ)^2 ≤ N →
-      |β| ≤ 1/((q : ℝ)*Real.sqrt N) → 0 ≤ B → (∀ k, ‖M k‖ ≤ B) →
-      ‖∑' k : Fin 4 → ℤ, M k*(∏ i, dualWeight q (complexWidth (1/N) β) (θ i) (k i))‖ ≤
-        B*(C*Real.exp (-(dualGaussianParameter (1/N) β q / 2)*((q : ℝ)*gridDistance q θ)^2)) := by
-  obtain ⟨C,hC,loc⟩ := gaussian_grid_localization (1/5) (by norm_num)
-  refine ⟨C,hC,?_⟩
-  intro N q _ β θ B M hN hqN harc hB hM
-  have hq : 0 < q := NeZero.pos _
-  have hη := farey_gaussian_parameter_lower hN (by exact_mod_cast hq) hqN harc
-  let η := dualGaussianParameter (1/N) β (q : ℝ)
-  let G (k : Fin 4 → ℤ) := Real.exp (-η*∑ i, ((k i : ℝ)-(q : ℝ)*θ i)^2)
-  let F (k : Fin 4 → ℤ) := M k*(∏ i, dualWeight q (complexWidth (1/N) β) (θ i) (k i))
-  have hηpos : 0 < η := lt_of_lt_of_le (by norm_num : (0 : ℝ) < 1/5) hη
-  obtain ⟨_,_,mass⟩ := uniform_gaussian_mass η hηpos
-  have hg : Summable G := (mass (fun i => (q : ℝ)*θ i)).1
-  have major (k : Fin 4 → ℤ) : ‖F k‖ ≤ B*G k := by
-    dsimp only [F]
-    rw [norm_mul,four_dualWeight_norm]
-    exact mul_le_mul_of_nonneg_right (hM _) (Real.exp_pos _).le
-  have absolute : Summable (fun k => ‖F k‖) :=
-    (hg.mul_left B).of_nonneg_of_le (fun k => norm_nonneg _) major
-  calc
-    _ ≤ ∑' k, ‖F k‖ := norm_tsum_le_tsum_norm absolute
-    _ ≤ ∑' k, B*G k := absolute.tsum_le_tsum major (hg.mul_left B)
-    _ = B*(∑' k, G k) := tsum_mul_left
-    _ ≤ _ := mul_le_mul_of_nonneg_left (loc η hη q hq θ) hB
 
 end OMA.DaviesTheta
 
@@ -8291,40 +7897,7 @@ theorem poissonMass_pointwise :
       mul_le_mul_of_nonneg_left mass (by positivity)
     _ = _ := by ring
 
-private theorem ae_arc {s : Set ℝ} {b : ℝ} (h : ∀ β ∈ s, |β|≤b) :
-    ∀ᵐ β ∂(volume.restrict s), |β|≤b := by
-  let A : Set ℝ := {β | |β|≤b}
-  have hA : MeasurableSet A := measurableSet_le (by fun_prop) measurable_const
-  exact (ae_restrict_mem hA).filter_mono (ae_mono (Measure.restrict_mono h le_rfl))
 
-theorem poissonMass_integrableOn {p : ℝ} (q : ℕ) [NeZero q] (θ : Fin 4 → ℝ)
-    (s : Set ℝ) (hp : 0<p) (hqp : (q:ℝ)≤p) (hs : ∀ β∈s, |β|≤1/((q:ℝ)*p)) :
-    IntegrableOn (poissonMass p q θ) s := by
-  obtain ⟨K,_,bound⟩ := poissonMass_pointwise
-  apply (((arcPacket_integrable hp (gridDistance q θ)).const_mul K).restrict).mono'
-    (poissonMass_measurable p q θ).aestronglyMeasurable
-  filter_upwards [ae_arc hs] with β hβ
-  rw [Real.norm_of_nonneg (poissonMass_nonneg p q θ β)]
-  exact bound p q θ β hp hqp hβ
-
-/-- Every Farey support, even if expressed by a different subset for each modulus,
-has uniformly integrable mass and a vanishing majorant off the denominator grid. -/
-theorem poissonMass_integral_le :
-    ∃ K > (0:ℝ), ∀ (p : ℝ) (q : ℕ) [NeZero q] (θ : Fin 4 → ℝ) (s : Set ℝ),
-      0<p → (q:ℝ)≤p → (∀ β∈s, |β|≤1/((q:ℝ)*p)) →
-      (∫ β in s, poissonMass p q θ β)/p^2 ≤ K*arcMass (p*gridDistance q θ) := by
-  obtain ⟨K,hK,bound⟩ := poissonMass_pointwise
-  refine ⟨K,hK,?_⟩
-  intro p q inst θ s hp hqp hs
-  have upper : (∫ β in s, poissonMass p q θ β) ≤ ∫ β in s, K*arcPacket p (gridDistance q θ) β := by
-    apply integral_mono_of_nonneg (ae_of_all _ (poissonMass_nonneg p q θ))
-      (((arcPacket_integrable hp (gridDistance q θ)).const_mul K).restrict)
-    filter_upwards [ae_arc hs] with β hβ using bound p q θ β hp hqp hβ
-  calc
-    _ ≤ (∫ β in s, K*arcPacket p (gridDistance q θ) β)/p^2 :=
-      div_le_div_of_nonneg_right upper (sq_nonneg _)
-    _ = K*((∫ β in s, arcPacket p (gridDistance q θ) β)/p^2) := by rw [integral_const_mul]; ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left (arcPacket_set_le hp _ s) hK.le
 
 
 end OMA.DaviesBeta
@@ -8350,10 +7923,6 @@ theorem neighborDen_window {P : ℕ} (hq : q ≤ P) (r : ZMod q) :
   unfold neighborDen firstDen at *
   omega
 
-theorem neighborDen_cast (P : ℕ) (r : ZMod q) :
-    (neighborDen P r : ZMod q) = r := by
-  simp only [neighborDen, Nat.cast_add, ZMod.natCast_zmod_val]
-  abel
 
 omit [NeZero q] in
 theorem neighborDen_unique {P d : ℕ} (hq : q ≤ P) (r : ZMod q)
@@ -8375,16 +7944,6 @@ theorem mul_signedInverse (left : Bool) (a : (ZMod q)ˣ) :
   have hi : (a : ZMod q) * (↑(a⁻¹) : ZMod q) = 1 := a.val_inv
   cases left <;> simp [signedInverse, hi]
 
-/-- On each side of a reduced fraction, the determinant sign identifies a unique denominator. -/
-theorem unique_signed_neighbor {P : ℕ} (hq : q ≤ P) (left : Bool) (a : (ZMod q)ˣ) :
-    ∃! d : ℕ, (P-q < d ∧ d ≤ P) ∧
-      (a : ZMod q)*(d : ZMod q) = if left then 1 else -1 := by
-  refine ⟨neighborDen P (signedInverse left a), ⟨neighborDen_window hq _, ?_⟩, ?_⟩
-  · rw [neighborDen_cast, mul_signedInverse]
-  · rintro d ⟨⟨lo,hi⟩,he⟩
-    apply (neighborDen_unique hq _ lo hi ?_).symm
-    apply a.mulLeft_bijective.injective
-    exact he.trans (mul_signedInverse left a).symm
 
 theorem neighborDen_one {P : ℕ} (r : ZMod 1) : neighborDen P r = P := by
   have hval := ZMod.val_lt (r-(firstDen P 1 : ZMod 1))
@@ -8454,14 +8013,6 @@ theorem offset_le_mediant_iff {β : ℝ} (hβ : β ≠ 0) {d : ℕ} (hd : 0 < d)
     mediantRadius, le_div_iff₀ (mul_pos hq (add_pos hq hd'))]
   rw [show ((d:ℝ)+q)*(q*|β|) = |β| * (q*(q+d)) by ring]
 
-/-- On either side of zero offset an arc is selected by one interval in the inverse residue. -/
-theorem offset_selects_inverse_interval {P : ℕ} (hq : q ≤ P) {β : ℝ} (hβ : β ≠ 0)
-    (left : Bool) (a : (ZMod q)ˣ) :
-    |β| ≤ mediantRadius q (neighborDen P (signedInverse left a)) ↔
-      ∃ j : ℕ, j < cutoffLength P q (offsetCutoff q β) ∧
-        (↑(a⁻¹):ZMod q) = inverseStart left P q (offsetCutoff q β)+j :=
-  (offset_le_mediant_iff hβ (Nat.zero_le _ |>.trans_lt (neighborDen_window hq _).1)).trans
-    (signed_cutoff_interval left P _ a)
 
 noncomputable def strictCutoff (q : ℕ) (β : ℝ) : ℕ := ⌈(1:ℝ)/(q*|β|)-q⌉₊-1
 
@@ -8539,12 +8090,6 @@ theorem cellParams_spec {P : ℕ} (hq : q ≤ P) (β : ℝ) :
     dsimp only [K] at hcrit
     simp only [hcrit, hl, true_and]
 
-theorem exists_cell_interval {P : ℕ} (hq : q ≤ P) (β : ℝ) :
-    ∃ A : ZMod q, ∃ L : ℕ, L ≤ q ∧ ∀ a : (ZMod q)ˣ,
-      (if -mediantRadius q (neighborDen P (signedInverse true a)) < β ∧
-        β ≤ mediantRadius q (neighborDen P (signedInverse false a)) then (1:ℂ) else 0) =
-          OMA.DaviesCompletion.intervalWeight A L (↑(a⁻¹):ZMod q) :=
-  ⟨_,_,cellParams_spec hq β⟩
 
 theorem neighbor_width_bounds {P : ℕ} (hq : q ≤ P) (r : ZMod q) :
     1/((q:ℝ)*(q+P)) ≤ mediantRadius q (neighborDen P r) ∧
@@ -9656,19 +9201,6 @@ theorem groupedTerm_of_unit_cells {P q : ℕ} [NeZero q] (hq : q ≤ P) {f : ℝ
   rw [groupedTerm_eq]
   exact grouped_unit_cells hq _ (fun _ => hf.comp (continuous_id.add continuous_const))
 
-theorem groupedIntegrand_integrable {P q : ℕ} [NeZero q] (hq : q ≤ P) {f : ℝ → ℂ}
-    (hf : Continuous f) : IntervalIntegrable (groupedIntegrand P q f) volume
-      (-commonRadius P q) (commonRadius P q) := by
-  let F := fun a : (ZMod q)ˣ => fun β : ℝ => cellWeight P β a *
-    f (β+((a:ZMod q).val:ℝ)/q)
-  have each (a : (ZMod q)ˣ) : IntervalIntegrable (F a) volume
-      (-commonRadius P q) (commonRadius P q) :=
-    weighted_cell_integrable hq a (hf.comp (continuous_id.add continuous_const))
-  have eq : groupedIntegrand P q f = ∑ a, F a := by
-    funext β
-    simp [groupedIntegrand, F]
-  rw [eq]
-  exact IntervalIntegrable.sum Finset.univ (fun a _ => each a)
 
 end OMA.DaviesFarey
 
