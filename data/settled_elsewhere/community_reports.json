@@ -255,6 +255,39 @@
     "596050",
     "tox5tox5"
    ]
+  },
+  "oeis-a399755": {
+   "reason": "Community review (issue 115286): `data/settled_elsewhere/libraries.json` (scan of 28 Nov 2026) lists catalogue problems \"already proved or refuted in a public proof library or source (trureturing, …)\". The pending results below are not in that file, but their accepted proof files say they are ports of complete proofs from such public libraries. Typical header: \"Source of the Lean proof: the-omega-institute/trureturing, file … at commit 2f6852af52bff80c0ef75470fe248a9cc2b8e2b6. Copyright the trureturing contributors. Used and adapted under the Apache License …\". Others say \"Adapted from … Epoch Research's … solution: https://github.com/epoch-research/LeanOpenProblems-results/…\" or \"adapted from … the OpenAI Math repository\". Under the site's own convention these problems were already settled in a public library before the PR, so the results should be recorded as known (already formalized) rather than as newly solved open problems. Please cross-check each against the library commit cited in the file. | id | PR | polarity | library cited as the source of the proof | |---|---|---|---| | oeis-a399755 | #56676 | proof | trureturing | This is split out of the multi-problem report #110851 so that the tally bot can check i…",
+   "source": "https://github.com/epoch-research/LeanOpenProblems-results/…",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/115286",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ]
+  },
+  "oeis-a299636": {
+   "reason": "Community review (issue 115626): The formal statement `statements/oeis-a299636.lean` is identical to the earlier statement `statements/oeis-a299634.lean`. The full texts agree after removing comments, whitespace and the `OMA.S_id` namespace name. That earlier statement was already proofd in #47283 (2026-11-29T01:07, outcome \"pending\"), before this result (2026-11-29T04:12), with the same polarity (proof). The OEIS entries record the same conjecture (a companion sequence). This result therefore re-proves an already merged statement and adds nothing new. It should be recorded as settled by the earlier proof, not counted as a second open problem solved.",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/115626",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/115626",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ]
+  },
+  "oeis-a227368": {
+   "reason": "Community review (issue 115631): The formal statement `statements/oeis-a227368.lean` is identical to the earlier statement `statements/oeis-a000267.lean`. The full texts agree after removing comments, whitespace and the `OMA.S_id` namespace name. That earlier statement was already proofd in #13270 (2026-11-28T02:06, outcome \"open\"), before this result (2026-11-29T03:58), with the same polarity (proof). The OEIS entries record the same conjecture (a companion sequence). This result therefore re-proves an already merged statement and adds nothing new. It should be recorded as settled by the earlier proof, not counted as a second open problem solved.",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/115631",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/115631",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ]
   }
  }
 }
