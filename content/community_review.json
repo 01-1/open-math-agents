@@ -691,6 +691,21 @@
     "tox5tox5"
    ],
    "issue": 113371
+  },
+  "oeis-a243610": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://www.fq.math.ca/Papers1/55-2/CoxMcLellan021717.pdf.",
+    "https://oeis.org/A243610.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/113411"
+   ],
+   "reason": "Community review (issue 113411): **Checkable core.** Danielle Cox and Karyn McLellan, \"A Problem on Generation Sets Containing Fibonacci Numbers\", Fibonacci Quart. 55 (2017), no. 2, 105-113, https://www.fq.math.ca/Papers1/55-2/CoxMcLellan021717.pdf. This paper is in the LINKS section of https://oeis.org/A243610. From its text: \"the first generation which does not have property P for the Fibonacci sequence is 43. In fact, the first several generations which do not have property P are as follows: 43, 47, 53, 61, 66, 67, 73, 82, 107, 108, 124, 143, 150, ...\" and \"This is proof that property P does not hold for G43, for the Fibonacci sequence.\" (Property P: the generation contains a Fibonacci number or the negative of one; the problem is credited to Kimberling's proposal at the 16th Fibonacci conference.) The merged proof says so itself in its header: \"This is the counterexample of D. Cox and K. McLellan, Fibonacci Quart. 55 (2017), 105-113 (linked from the entry)\". It refutes the conjecture at row 43, the same row. **Statement check (faithful).** - Source: \"decree the first 4 rows as in the Example. Thereafter, row n consists of ... the F(n-1) numbers 2*x from x in row n-1, together with the F(n-2) numbers 1 - 2*x fr…",
+   "reporter": "matthewalbert-tech",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 113411
   }
  },
  "checked": {}
