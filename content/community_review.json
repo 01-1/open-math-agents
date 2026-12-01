@@ -4431,6 +4431,20 @@
     "tox5tox5"
    ],
    "issue": 156580
+  },
+  "mo-70427": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/70490",
+    "https://github.com/lefttosolve2/open-math-agents/issues/156613"
+   ],
+   "reason": "Community review (issue 156613): **Statement (faithful, affirmative form).** `statements/mo-70427.lean`, `main`: there are `n` and a strictly antitone sequence `V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ)` of translation-invariant subspaces. The question (2011-07-15) asks: \"Does there exist a (strictly) descending chain of translation invariant linear spaces of polynomials in n variables? The answer is \"no\" if n = 1.\" The docstring reads the chain as infinite, since finite ones exist trivially. **Prior answer.** https://mathoverflow.net/a/70490 (Tom Goodwillie, 2011-07-16 10:08 UTC): \"No. Suppose that T is a translation-invariant subspace of k[x_1, …, x_n]. Consider the graded ring D = k[∂/∂x_1, …, ∂/∂x_n] of constant-coefficient differential operators. Then T determines a homogeneous ideal I(T) ⊂ D [...] An infinite descending chain T_α would give an infinite ascending chain I(T_α), which is impossible because D is noetherian.\" **Accepted result.** #99115 (opened 2026-11-29T14:49:01Z, merged 2026-11-30T09:35:40Z), `OMA.disproof`, 490 lines: no such infinite chain exists, for any `n`. The file works with iterated partial derivatives and a pairing between polynomials and power series, which is the same duality bet…",
+   "reporter": "dchaplinsky",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 156613
   }
  },
  "checked": {
