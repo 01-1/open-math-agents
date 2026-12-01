@@ -3592,6 +3592,20 @@
     "tox5tox5"
    ],
    "issue": 125818
+  },
+  "mo-379138": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/379138",
+    "https://github.com/lefttosolve2/open-math-agents/issues/125823"
+   ],
+   "reason": "Community review (issue 125823): **The answer \"yes\" and two arguments for it are on the source page since 2020.** https://mathoverflow.net/questions/379138 (Wang Ming). Comment by Denis Serre: This is a classical question about whether sup_λ inf_x equals inf_x sup_λ or not. Since it deals with the convex (in x)/concave (in λ) function λ f_1(x)+(1-λ) f_2(x), the answer might be in the book Convex Analysis and variational problems by Ekeland & Temam Comment by Jason Gaitonde: this holds if f_1,f_2 are continuous on [0,1] by von Neumann's minimax theorem, right? In general, they are always continuous on the interior, and in one-dimension [...] one should be able to extend f_1,f_2 continuously to the boundary while only possibly decreasing the values there (but preserving the maximum assumption by continuity), and then conclude via the continuous case. Answer 379139 by katago states \"this is true and in fact, we can determine λ\" and gives a supporting-line argument, with the caveat \"only available for convex function with reasonable regularity\"; its comment thread discusses the endpoint case. **The statement file points to the same material.** `statements/mo-379138.lean`, header: \"The source answer by katago discusses…",
+   "reporter": "ArneBewersdorff",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 125823
   }
  },
  "checked": {}
