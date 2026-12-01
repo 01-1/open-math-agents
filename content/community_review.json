@@ -2317,6 +2317,20 @@
     "tox5tox5"
    ],
    "issue": 114793
+  },
+  "arxiv-2512.22761": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/114880"
+   ],
+   "reason": "Community review (issue 114880): The source paper's own abstract (arXiv API) announces as proved, exhibited or answered exactly what `main` states, and in most cases the `main` docstring names it as the paper's theorem. This row is therefore the paper's own result, not an open problem of the paper. Format: abstract quote / `main` or docstring: \"In this paper we confirm this conjecture\" / main conjunct is that bound This is split out of the multi-problem report #111377 so that the tally bot can check it; that report lists only one id per issue. It should be recorded as a known result, formally verified.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "ivanstambuk",
+    "tox5tox5"
+   ],
+   "issue": 114880
   }
  },
  "checked": {}
