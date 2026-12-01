@@ -4650,6 +4650,20 @@
     "tox5tox5"
    ],
    "issue": 159754
+  },
+  "oeis-a229140": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A229140",
+    "https://github.com/lefttosolve2/open-math-agents/issues/159764"
+   ],
+   "reason": "Community review (issue 159764): **The conjecture's refutation was public, as a Lean file, ten weeks before the PR. The merged proof's header says so.** - **Source** (https://oeis.org/A229140): \"Conjecture: the values between two zeros are always distinct from each other.\" - **Statement** (`statements/oeis-a229140.lean` on main): `main` says that strictly between two consecutive zeros of a, all values are pairwise distinct, with a(n) = least k such that k² + l² = A001481(n). This is faithful. - **Counterexample** (my independent check, plain Python). The zeros at 625 = 25² and 676 = 26² are consecutive zeros of a. Between them, 628 = 12² + 22² and 673 = 12² + 23² both have least coordinate 12, and no smaller k works for either. So the values between these two zeros are not distinct. This is the first such repeat. - **Prior art.** the-omega-institute/trureturing contains `D5/S3/PrimeForms/StephanLeastCoordinateDistinctnessRefutation.lean` and `Problems/oeis-a229140-stephan-least-coordinate-distinctness-refutation.md`. The file's commits are dated **2026-09-15** (\"probe A229140 least-coordinate refutation\", c43909b; \"minimize A229140 probe imports\", cbb3407). - **Merged disproof** (#44243, opened 2026-11-28; the mer…",
+   "reporter": "SvenMeyer",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 159764
   }
  },
  "checked": {
