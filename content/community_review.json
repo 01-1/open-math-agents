@@ -1757,6 +1757,20 @@
     "tox5tox5"
    ],
    "issue": 123084
+  },
+  "mo-281675": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/114502"
+   ],
+   "reason": "Community review (issue 114502): The question already had a MathOverflow answer that settles the Lean `main` in the same direction as the accepted result, posted well before the PR (2026-11-28/29): **mo-281675** (#77815, disproof; every irreducible nonnegative matrix similar to a positive one): Surb, 2017-09-21: \"A positive matrix is primitive … An irreducible which is not primitive has … strictly more than one eigenvalue with maximum modulus. As basis change leave eigenvalues invariant …\". This is split out of the multi-problem report #110967 so that the tally bot can check it; that report lists only one id per issue. The accepted result formalizes an existing answer and should be recorded as settled elsewhere.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 114502
   }
  },
  "checked": {}
