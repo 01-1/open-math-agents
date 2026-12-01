@@ -573,6 +573,24 @@
     "tox5tox5"
    ],
    "issue": 110968
+  },
+  "mo-104196": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/104196",
+    "https://github.com/lefttosolve2/open-math-agents/blob/a36544e3a8ea8c1e9f9f3ac5658ccce206261c19/statements/mo-104196.lean",
+    "https://opencryptology.org/2023/1433/versions/20240114T061341Z.pdf#page=26",
+    "https://ph02.tci-thaijo.org/index.php/cjm/article/download/229419/156132/768531",
+    "https://mathoverflow.net/questions/104196/commutative-subrings-of-finite-matrix-rings",
+    "https://github.com/lefttosolve2/open-math-agents/issues/112778"
+   ],
+   "reason": "Community review (issue 112778): Original source https://mathoverflow.net/questions/104196 Pinned Lean statement https://github.com/lefttosolve2/open-math-agents/blob/a36544e3a8ea8c1e9f9f3ac5658ccce206261c19/statements/mo-104196.lean The two maximal commutative subrings formalized in PR 85848 were already described in the literature. The Lean result gives orders 16 and 32 in M₂(ℤ/4ℤ), settling the question of whether the order is unique for this particular matrix ring. Example 12 already compares the size of the scalar-plus-multiples-of-ℓ maximal commutative algebra with the smaller free one, giving 32 and 16 at ℓ = 2. In PR 85848, memB characterizes the second witness by even off-diagonal entries and diagonal entries of equal parity, exactly Goodwillie's scalar-plus-even description. The first witness is the symmetric two-parameter ring described in the 2010 paper. The submitted OMA.solution uses cardA and cardB for precisely these two rings. · https://opencryptology.org/2023/1433/versions/20240114T061341Z.pdf#page=26 #### Source and Lean comparison - Source excerpt · Let R be a finite commutative ring with identity. Lean excerpt · abbrev Mat := Matrix (Fin 2) (Fin 2) (ZMod 4) Comparison · Lean takes the specific…",
+   "reporter": "RoaringRagnar",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 112778
   }
  },
  "checked": {}
