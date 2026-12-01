@@ -1151,6 +1151,21 @@
     "tox5tox5"
    ],
    "issue": 115796
+  },
+  "mo-25418": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/25418",
+    "https://github.com/lefttosolve2/open-math-agents/issues/115974"
+   ],
+   "reason": "Community review (issue 115974): The question (https://mathoverflow.net/questions/25418) asks when every split monomorphism is complemented. Answer 25460 (2010-05-21) says: \"the composite f∘g is idempotent. Thus one hypothesis on 𝒞 that will guarantee the existence of the desired splittings is that 𝒞 be Karoubian, or (same concept, alternative name) pseudo-abelian\". `main` states exactly that: in a preadditive, idempotent-complete category, f with fg = id has a complement i : Z → Y making Y a biproduct. The result was given on the page in 2010. Suggested outcome: known.",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 115974
   }
  },
  "checked": {}
