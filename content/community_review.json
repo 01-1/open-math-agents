@@ -2247,6 +2247,20 @@
     "tox5tox5"
    ],
    "issue": 127682
+  },
+  "mo-266957": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/266962",
+    "https://github.com/lefttosolve2/open-math-agents/issues/156574"
+   ],
+   "reason": "Community review (issue 156574): **Statement (faithful).** `statements/mo-266957.lean`, `main`: for every `n ≥ 1`, `2 · n! · (n-1)! · Σ_{rn-2} (r+2)(r+1) / ((n+r+2)! (n-r-2)!) = 2 (4^(n-1) + 1 - C(2n-1, n-1) - n) / C(2n, n)` in `ℚ`. The question (2017-04-12) derives that sum as the expected number of diagonal crossings of a random lattice path and asks \"Is a closed form possible for this expression?\" **The closed form is in the thread.** https://mathoverflow.net/a/266962 (T. Amdeberhan). As it stands since its second revision (2017-04-12 19:57 UTC, \"Edited according to your request\"): \"2·n!(n−1)! Σ_{r=0}^{n−3} (r+2)(r+1)/((n+r+2)!(n−r−2)!) = (2/C(2n,n)) (2^{2n−2} + 1 − C(2n−1,n−1) − n)\". The opening sentence \"Yes, it has a closed form.\" was added on 2017-04-23. The first revision (05:22 UTC the same day) gave `n!(2^{2n−2} + 1 − C(2n−1,n−1) − n)` for the sum as the question then wrote it, with `2 n!` unbracketed; read as `(2n)!`, that is the same identity. The asker then bracketed the expression and added the rescaled form to the question itself (revision 6, 2017-04-12 07:04 UTC): \"Re-scaling T. Amdeberhan's solution to the corrected version of the problem we get expected crossings equal to 2 (2^{2n−2} + 1 − C(2n−1…",
+   "reporter": "dchaplinsky",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 156574
   }
  },
  "checked": {}
