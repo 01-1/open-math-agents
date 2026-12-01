@@ -2,6 +2,10 @@ import OMAStatements.S_oeis_a278670
 import Mathlib
 
 /-!
+Credit: @follperson with Codex for the shorter proof. A Codex worker (gpt-6.1-sol)
+constructed the finite-state certificate. The coordinating agent (gpt-6.2-astra) verified
+and submitted the proof. The original Lean proof was contributed by @caa1982.
+
 The finite array-count bridge (`St` through `a4`) and the generating-function coefficient
 expansion are adapted from the previously merged proof at commit
 2d69c00f6b5ad05886bdd1c366ea92233a7b312c (Apache-2.0):
