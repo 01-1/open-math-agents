@@ -6,6 +6,18 @@
    "source": "https://en.wikipedia.org/wiki/Williamson_conjecture",
    "issue": "https://github.com/lefttosolve2/open-math-agents/issues/65470",
    "date": "2026-11-29"
+  },
+  "wpc-barendregt-geuvers-klop": {
+   "reason": "Community review (issue 110801): The statement `statements/wpc-barendregt-geuvers-klop.lean` is itself adapted from openai/math (its header: \"Copyright OpenAI. Adapted from openai/math, Apache-2.0: .../lean/ComparatorChallenges/TypeSystemNormalization.lean\"). Its `main` is: for every PTS specification, `SystemWeaklyNormalizing P → SystemStronglyNormalizing P` (β-reduction, all legal expressions in all valid contexts, reduction inside annotations, no functionality assumption). That exact statement is the main theorem of the OpenAI preprint `preprints/Weak-and-strong-normalization-in-pure-type-systems-September-25-2026/paper.pdf` in https://github.com/openai/math (dated September 25, 2026; the folder's first commit is from 2026-10-06T21:58Z). Its abstract: \"We prove that every weakly β-normalizing pure type system is strongly β-normalizing. Both properties quantify over all legal expressions in all valid contexts, and reduction acts inside type annotations. No functionality hypothesis is required. This resolves the β-Barendregt–Geuvers–Klop conjecture.\" The solve here was recorded on 2026-11-29, after that public proof. Suggested outcome: **known** (published result, formalized/ported here). Statement check: the sou…",
+   "source": "https://github.com/openai/math",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/110801",
+   "date": "2026-12-01",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "ivanstambuk",
+    "jswiergo",
+    "tox5tox5"
+   ]
   }
  }
 }
