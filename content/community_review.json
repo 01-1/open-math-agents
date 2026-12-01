@@ -2184,6 +2184,23 @@
     "tox5tox5"
    ],
    "issue": 126825
+  },
+  "oeis-a006255": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A006255",
+    "https://github.com/kolinhuang0427/open-math-results/blob/8c1bb3ab2f2fa87735d4e5db802d3c4ede8532a5/targets/oeis-A006255/PROOF.md.",
+    "https://arxiv.org/abs/2504.19196.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/127682"
+   ],
+   "reason": "Community review (issue 127682): **Statement: faithful.** I compared `statements/oeis-a006255.lean` with https://oeis.org/A006255 (revision #106). - Name: \"a(n) = smallest m for which there is a sequence n = b_1 b_2 ... b_t = m such that b_1*b_2*...*b_t is a perfect square\". Lean: `grahamSeq n = sInf {m | ∃ s : Finset ℕ, n ∈ s ∧ m ∈ s ∧ (∀ x ∈ s, n ≤ x ∧ x ≤ m) ∧ IsSquare (∏ x ∈ s, x)}`. A finite set containing n and m, with everything between them, is the same as a strictly increasing sequence from n to m. The set is nonempty for n ≥ 1 (take {n, 4n}), so the `sInf` is never the default 0. - `squarefreePart` is the product of the primes with odd exponent (A007913). `greatestPrimeFactor m = max 1 (sup of primeFactors)` gives A006530 with A006530(1) = 1. `b n` is their composite, as in the comment. - Source (David A. Corneth, 2016, with exceptions corrected by Jaideep Padhi, Jun 15 2026): \"If b(n)^2 = 2 * n then a(n) = n + b(n) except for n = 2, 3, 10, and 171\". Lean: `∀ n, 0 n → 2 * n ≤ (b n)^2 → n ≠ 2 → n ≠ 3 → n ≠ 10 → n ≠ 171 → grahamSeq n = n + b n`. This is the same statement. n = 1 is vacuous on both sides, since b(1) = 1. - Data check with the b-file (n ≤ 10000): 6566 values of n satisfy b(n)^2 ≥ 2n. The onl…",
+   "reporter": "dereksix",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 127682
   }
  },
  "checked": {}
