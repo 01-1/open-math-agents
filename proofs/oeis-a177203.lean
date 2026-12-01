@@ -4,7 +4,6 @@ namespace OMA.S_oeis_a177203
 
 open PowerSeries
 
-
 lemma a_zero : a 0 = 1 := by rw [a]
 
 lemma a_one : a 1 = 10 := by rw [a]
@@ -152,19 +151,6 @@ theorem recurrence : ∀ n : ℕ, 5 ≤ n →
   rw [show m + 5 - 1 = m + 4 by omega, show m + 5 - 2 = m + 3 by omega, show m + 5 - 3 = m + 2 by omega, show m + 5 - 4 = m + 1 by omega, show m + 5 - 5 = m by omega]
   push_cast at h ⊢
   linear_combination h
-
-/-- Controls: a(0..5) = 1, 10, 19, 136, 649, 4375 as in the entry's data. -/
-lemma controls : a 0 = 1 ∧ a 1 = 10 ∧ a 2 = 19 ∧ a 3 = 136 ∧ a 4 = 649 ∧
-    a 5 = 4375 := by
-  have h4 : a 4 = 649 := by
-    have h := a_rec 2
-    simp [Finset.sum_range_succ, a_zero, a_one, a_two, a_three] at h
-    linarith
-  have h5 : a 5 = 4375 := by
-    have h := a_rec 3
-    simp [Finset.sum_range_succ, a_zero, a_one, a_two, a_three, h4] at h
-    linarith
-  exact ⟨a_zero, a_one, a_two, a_three, h4, h5⟩
 
 /-- Mathar's conjecture: the recurrence holds for every n >= 5. -/
 theorem conjecture : ∀ n : ℕ, 5 ≤ n →

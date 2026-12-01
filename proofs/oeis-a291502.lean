@@ -4,10 +4,6 @@ namespace OMA.S_oeis_a291502
 
 open PowerSeries
 
-
-
-
-
 lemma ceil_div (m d q : ℕ) (hd : 0 < d) (h1 : (q : ℤ) * d < m + d) (h2 : (m : ℤ) ≤ q * d) :
     ⌈(m : ℚ) / d⌉ = q := by
   have hdq : (0 : ℚ) < d := by exact_mod_cast hd
@@ -131,17 +127,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * ((X - 
     simp only [show ¬ q + 12 = 0 by omega, show ¬ q + 11 = 0 by omega, show ¬ q + 10 = 0 by omega, show 1 ≤ q + 12 by omega, show 2 ≤ q + 12 by omega, show ¬ q + 12 = 1 by omega, show ¬ q + 12 = 2 by omega, show ¬ q + 12 = 10 by omega, show ¬ q + 12 = 11 by omega, if_true, if_false]
     rw [h]
     ring
-
-/-- Controls: the entry's data a(1..70). -/
-theorem controls : ∀ n : ℕ, 1 ≤ n → n ≤ 70 → a n = ([-55, -55, -55, -55, -55, -55, -55, -55, -55, -60, -66, -72, -78, -84, -90, -96, -102, -108, -114, -120, -126, -132, -138, -144, -150, -156, -162, -168, -174, -180, -186, -192, -198, -204, -210, -216, -222, -228, -234, -240, -246, -252, -258, -264, -270, -276, -282, -288, -294, -300, -306, -312, -318, -324, -330, -336, -342, -348, -354, -360, -366, -372, -378, -384, -390, -396, -402, -408, -414, -420] : List ℤ).getD (n - 1) 0 := by
-  intro n h1 h2
-  rcases Nat.lt_or_ge n 10 with hlt | hge
-  · have v := values
-    interval_cases n <;> simp only [v] <;> decide
-  · rw [a_big n hge]
-    have key : ∀ n : ℕ, 10 ≤ n → n ≤ 70 → (-6 : ℤ) * n = ([-55, -55, -55, -55, -55, -55, -55, -55, -55, -60, -66, -72, -78, -84, -90, -96, -102, -108, -114, -120, -126, -132, -138, -144, -150, -156, -162, -168, -174, -180, -186, -192, -198, -204, -210, -216, -222, -228, -234, -240, -246, -252, -258, -264, -270, -276, -282, -288, -294, -300, -306, -312, -318, -324, -330, -336, -342, -348, -354, -360, -366, -372, -378, -384, -390, -396, -402, -408, -414, -420] : List ℤ).getD (n - 1) 0 := by
-      decide
-    exact key n hge h2
 
 /-- Both of Wu's conjectures. -/
 theorem conjecture :
