@@ -25,36 +25,12 @@ theorem OMA.solution : OMA.R_Erdos1209_erdos_1209_parts_iii_c_R1.H1 := by
   refine ⟨k, ?_, hkK⟩
   set N := n + 2 ^ (2 ^ k)
   have hmod30 : 2 ^ (2 ^ k) % 30 = 16 := two_pow_two_pow_mod_30 hk2
-  have hN16 : 16 ≤ N := by
-    have hpow : 16 ≤ 2 ^ (2 ^ k) := by
-      have h1 : 4 ≤ 2 ^ k := le_trans (by decide : 4 ≤ 2 ^ 2) (Nat.pow_le_pow_right (by decide) hk2)
-      exact le_trans (by decide : 16 ≤ 2 ^ 4) (Nat.pow_le_pow_right (by decide) h1)
-    omega
-  by_contra hnotprime
-  let p := N.minFac
-  have hp_prime : p.Prime := Nat.minFac_prime (by omega)
-  have hp_dvd : p ∣ N := Nat.minFac_dvd N
-  have hp_sq : p ^ 2 ≤ N := by
-    have h1 := Nat.minFac_sq_le_self (by omega : 0 < N) hnotprime
-    simpa [sq] using h1
-  have hp2 : p ≠ 2 := by
-    intro h
-    rw [h] at hp_dvd
-    have h2 : N % 2 = 0 := Nat.mod_eq_zero_of_dvd hp_dvd
-    omega
-  have hp3 : p ≠ 3 := by
-    intro h
-    rw [h] at hp_dvd
-    have h3 : N % 3 = 0 := Nat.mod_eq_zero_of_dvd hp_dvd
-    omega
-  have hp5 : p ≠ 5 := by
-    intro h
-    rw [h] at hp_dvd
-    have h5 : N % 5 = 0 := Nat.mod_eq_zero_of_dvd hp_dvd
-    omega
-  have hp7 : 7 ≤ p := by
-    have h2 := hp_prime.two_le
-    have h4 : p ≠ 4 := fun h => by rw [h] at hp_prime; exact absurd hp_prime (by decide)
-    have h6 : p ≠ 6 := fun h => by rw [h] at hp_prime; exact absurd hp_prime (by decide)
-    omega
-  exact hnodiv p hp_prime hp7 hp_sq hp_dvd
+  have := Nat.mod_le (2 ^ (2 ^ k)) 30
+  have hlarge : 1 < N := by omega
+  by_contra h
+  have hp := Nat.minFac_prime (show N ≠ 1 by omega)
+  have hd := Nat.minFac_dvd N
+  apply hnodiv _ hp _ (Nat.minFac_sq_le_self (by omega) h) hd
+  by_contra! small
+  have := hp.two_le
+  interval_cases q : N.minFac <;> omega
