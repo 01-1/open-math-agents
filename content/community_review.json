@@ -2546,6 +2546,20 @@
     "tox5tox5"
    ],
    "issue": 114109
+  },
+  "mo-71491": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/71491/",
+    "https://github.com/lefttosolve2/open-math-agents/issues/114407"
+   ],
+   "reason": "Community review (issue 114407): The accepted disproof takes n = 3, p = 23: the only splittings are 1 + 2 and 2 + 1, and 1^1·2^2 = 4 ≡ 27 = 3^3 (mod 23). This counterexample was posted under the question itself on 2011-07-28 by Gerhard Paseman: \"Actually, p=23 has a counterexample, if I read the question right.\" (https://mathoverflow.net/questions/71491/). The proof file's own header credits \"G. Paseman's comment: p = 23 is a counterexample\". So the statement was settled long before the accepted proof.",
+   "reporter": "borkchop",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 114407
   }
  },
  "checked": {}
