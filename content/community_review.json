@@ -2644,6 +2644,20 @@
     "tox5tox5"
    ],
    "issue": 115856
+  },
+  "mo-491423": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/491423",
+    "https://github.com/lefttosolve2/open-math-agents/issues/115859"
+   ],
+   "reason": "Community review (issue 115859): **Checkable core.** Comments on https://mathoverflow.net/questions/491423 (question by Evangelopoulos Foivos, 2025-04-21): - Mikael de la Salle, 2025-04-21: \"No, take X is dimension 2 that is not uniformly convex (for example 2-dimensional l_1). It is an extension of spaces of dimension 1, which are obviously uniformly convex.\" - Bill Johnson, 2025-04-21: \"Take ANY uniformly convex spaces Y and V, and let X be V ⊕_∞ Y.\" - The asker, 2025-04-22: \"@BillJohnson right! I can't believe I missed such an easy counterexample...\" (Dates are UTC from the Stack Exchange API. The question has no posted answers, only these comments.) **Which instance.** X = ℝ × ℝ with the sup norm, V = the first axis (kernel of the second projection). That is Johnson's V ⊕_∞ Y with V = Y = ℝ, and de la Salle's \"dimension 2, extension of dimension 1 spaces\". The proof shows V and X/V are uniformly convex (two unit vectors at distance = ε are antipodal) and that (1, 1), (1, -1) have norm 1, distance 2, and sum of norm 2. **Translation.** Question: \"Suppose that V ⊂ X is a closed subspace of a normed space X, with both V and X/V uniformly convex. Can one conclude that X is uniformly convex?\" Lean: for all real nor…",
+   "reporter": "matthewalbert-tech",
+   "confirmed_by": [
+    "PRabahy",
+    "tox5tox5"
+   ],
+   "issue": 115859
   }
  },
  "checked": {}
