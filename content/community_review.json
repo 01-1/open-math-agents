@@ -1069,6 +1069,21 @@
     "tox5tox5"
    ],
    "issue": 128407
+  },
+  "oeis-a367121": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A367121",
+    "https://github.com/lefttosolve2/open-math-agents/issues/129149"
+   ],
+   "reason": "Community review (issue 129149): Source: https://oeis.org/A367121 The entry counts regions formed by chords joining 4n+4 boundary points of a square. Its conjecture is the closed form a(n) = (17/2)n^4 + 19n^3 + (43/2)n^2 + 14n + 4. The statement never defines the region count. It defines `a n := (17n^4 + 38n^3 + 43n^2 + 28n + 8) / 2` (\"The definition uses the doubled polynomial divided by 2\") and `main` asserts `(a n : ℚ) =` that same polynomial. The accepted proof is `push_cast; ring` (plus the parity of the numerator). The geometric count never appears, so the conjecture is not formalized.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 129149
   }
  },
  "known": {
