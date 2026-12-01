@@ -251,6 +251,19 @@
     "tox5tox5"
    ],
    "issue": 111309
+  },
+  "oeis-a101363": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/111373"
+   ],
+   "reason": "Community review (issue 111373): The comment on A101363 says: \"An n-gon with n = 30k has 5n points where 6 or 7 diagonals meet and no points where more than 7 diagonals meet; If k is odd, then 6 diagonals meet in each of 4n points …\". A101363 and its companions count interior intersection points by multiplicity. In a regular 2m-gon the centre is the special point where all m long diagonals meet, and these counts always treat it separately. `main` takes \"no point where more than 7 diagonals meet\" literally, over all interior points including the centre. The accepted disproof only uses `diagMult 30 0 ≤ 7` (k = 1, p = 0, the centre) together with `A101363.center_lower_bound` (at least 8 diagonals through 0). The 15 diameters of the 30-gon meet at the centre, which is trivially and obviously not what the commenter meant (he \"checked … up to n = 210\"). The conjecture about the non-central 6- and 7-fold points is untouched. A faithful statement would exclude p = 0.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 111373
   }
  },
  "known": {
