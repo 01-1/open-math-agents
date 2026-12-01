@@ -1,9 +1,390 @@
 import OMAReductions.R_OeisA249609_conjecture_R1_H2_R1_H2_R1_H1_R1_H3_R1_H3_R1_H2_R1
 
- /- Eight of the twenty-one lifts of q = 461 mod 9450 have column 21 as a witness.
- The reduction transports eight finite digit-parity certificates to all exponents
- in the corresponding infinite progressions via PanPapag's periodic_column.
- The falling-factorial word follows the merged column-20 reduction by volskew90. -/
+ /- Columns 21 to 24 give witnesses in ten entire exponent progressions. The finite checks are the three companion step proofs. -/
+namespace PascalTransport3
+open OMA.R_OeisA249609_conjecture_R1_H2_R1_H2_R1_H1_R1
+
+private lemma extend_pow_mod {n r d m s : ℕ} (b : ℕ) (h : 2^n ≡ r [MOD d])
+    (hm : n+n+b = m) (hs : (r*r*2^b)%d = s) : 2^m ≡ s [MOD d] := by
+  subst m s
+  rw [pow_add, pow_add]
+  exact ((h.mul h).mul (Nat.ModEq.refl _)).trans (Nat.mod_modEq _ _).symm
+
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 8000000 in
+private lemma falling22 (x B : ℕ) (hx : 0 < x) (hB : B = 1237940039285380274899124224) :
+    ([(false, 0), (true, 1237939988194438103189684224), (false, 186244810780170239999), (true, 1237939740653477411682740224), (false, 284093315901811468799), (true, 1237939857620400754202048128), (false, 83637381699544802975), (true, 1237940010345796877563676464), (false, 7744654310169576799), (true, 1237940037650399577652540768), (false, 276019109275035345), (true, 1237940039247779739812264479), (false, 4154823851430524), (true, 1237940039285007173899321693), (false, 27188611869880), (true, 1237940039285378675180735494), (false, 75289668849), (true, 1237940039285380272106956538), (false, 79721795), (true, 1237940039285380274897434459), (false, 25024), (true, 1237940039285380274899123993), (false, 0)] : List (Bool × ℕ)).foldr (fun s n => (n * x + (if s.1 then x - 1 else 0)) * B + s.2) 0 =
+      (x * B).descFactorial 22 := by
+  let low (n c : ℕ) := (n * x + 0) * B + c
+  let high (n c : ℕ) := (n * x + (x - 1)) * B + c
+  calc
+    _ = (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low 0 0) 1237940039285380274899123993) 25024) 1237940039285380274897434459) 79721795) 1237940039285380272106956538) 75289668849) 1237940039285378675180735494) 27188611869880) 1237940039285007173899321693) 4154823851430524) 1237940039247779739812264479) 276019109275035345) 1237940037650399577652540768) 7744654310169576799) 1237940010345796877563676464) 83637381699544802975) 1237939857620400754202048128) 284093315901811468799) 1237939740653477411682740224) 186244810780170239999) 1237939988194438103189684224) 0) := rfl
+    _ = _ := by
+      dsimp only [low, high]
+      rw [hB]
+      apply Int.ofNat_inj.mp
+      norm_num [Nat.descFactorial]
+      simp (disch := omega) only [Nat.cast_sub, Nat.cast_mul, Nat.cast_ofNat]
+      ring
+
+private lemma period22 : 2^3536379000 ≡ 1 [MOD 2143861251406875] := by
+  have h1 : 2^1 ≡ 2 [MOD 2143861251406875] := by decide
+  have h3 : 2^3 ≡ 8 [MOD 2143861251406875] := extend_pow_mod 1 h1 (by decide) (by decide)
+  have h6 : 2^6 ≡ 64 [MOD 2143861251406875] := extend_pow_mod 0 h3 (by decide) (by decide)
+  have h13 : 2^13 ≡ 8192 [MOD 2143861251406875] := extend_pow_mod 1 h6 (by decide) (by decide)
+  have h26 : 2^26 ≡ 67108864 [MOD 2143861251406875] := extend_pow_mod 0 h13 (by decide) (by decide)
+  have h52 : 2^52 ≡ 215877124556746 [MOD 2143861251406875] := extend_pow_mod 0 h26 (by decide) (by decide)
+  have h105 : 2^105 ≡ 680527474943282 [MOD 2143861251406875] := extend_pow_mod 1 h52 (by decide) (by decide)
+  have h210 : 2^210 ≡ 1306930185054649 [MOD 2143861251406875] := extend_pow_mod 0 h105 (by decide) (by decide)
+  have h421 : 2^421 ≡ 285612542990777 [MOD 2143861251406875] := extend_pow_mod 1 h210 (by decide) (by decide)
+  have h843 : 2^843 ≡ 757874810142458 [MOD 2143861251406875] := extend_pow_mod 1 h421 (by decide) (by decide)
+  have h1686 : 2^1686 ≡ 2059930823014 [MOD 2143861251406875] := extend_pow_mod 0 h843 (by decide) (by decide)
+  have h3372 : 2^3372 ≡ 1691054616605446 [MOD 2143861251406875] := extend_pow_mod 0 h1686 (by decide) (by decide)
+  have h6745 : 2^6745 ≡ 666225584445332 [MOD 2143861251406875] := extend_pow_mod 1 h3372 (by decide) (by decide)
+  have h13490 : 2^13490 ≡ 861858843406474 [MOD 2143861251406875] := extend_pow_mod 0 h6745 (by decide) (by decide)
+  have h26980 : 2^26980 ≡ 937230640585801 [MOD 2143861251406875] := extend_pow_mod 0 h13490 (by decide) (by decide)
+  have h53960 : 2^53960 ≡ 2109871223157226 [MOD 2143861251406875] := extend_pow_mod 0 h26980 (by decide) (by decide)
+  have h107921 : 2^107921 ≡ 2025774398552027 [MOD 2143861251406875] := extend_pow_mod 1 h53960 (by decide) (by decide)
+  have h215843 : 2^215843 ≡ 342830697314333 [MOD 2143861251406875] := extend_pow_mod 1 h107921 (by decide) (by decide)
+  have h431686 : 2^431686 ≡ 2004936898796764 [MOD 2143861251406875] := extend_pow_mod 0 h215843 (by decide) (by decide)
+  have h863373 : 2^863373 ≡ 162480021607142 [MOD 2143861251406875] := extend_pow_mod 1 h431686 (by decide) (by decide)
+  have h1726747 : 2^1726747 ≡ 1885577319826328 [MOD 2143861251406875] := extend_pow_mod 1 h863373 (by decide) (by decide)
+  have h3453495 : 2^3453495 ≡ 1428009070670918 [MOD 2143861251406875] := extend_pow_mod 1 h1726747 (by decide) (by decide)
+  have h6906990 : 2^6906990 ≡ 1411114860599599 [MOD 2143861251406875] := extend_pow_mod 0 h3453495 (by decide) (by decide)
+  have h13813980 : 2^13813980 ≡ 142323190559551 [MOD 2143861251406875] := extend_pow_mod 0 h6906990 (by decide) (by decide)
+  have h27627960 : 2^27627960 ≡ 875502428775976 [MOD 2143861251406875] := extend_pow_mod 0 h13813980 (by decide) (by decide)
+  have h55255921 : 2^55255921 ≡ 1024884472637027 [MOD 2143861251406875] := extend_pow_mod 1 h27627960 (by decide) (by decide)
+  have h110511843 : 2^110511843 ≡ 593439602956208 [MOD 2143861251406875] := extend_pow_mod 1 h55255921 (by decide) (by decide)
+  have h221023687 : 2^221023687 ≡ 686020193258528 [MOD 2143861251406875] := extend_pow_mod 1 h110511843 (by decide) (by decide)
+  have h442047375 : 2^442047375 ≡ 405571136803568 [MOD 2143861251406875] := extend_pow_mod 1 h221023687 (by decide) (by decide)
+  have h884094750 : 2^884094750 ≡ 1508393614446874 [MOD 2143861251406875] := extend_pow_mod 0 h442047375 (by decide) (by decide)
+  have h1768189500 : 2^1768189500 ≡ 2017751766030001 [MOD 2143861251406875] := extend_pow_mod 0 h884094750 (by decide) (by decide)
+  have h3536379000 : 2^3536379000 ≡ 1 [MOD 2143861251406875] := extend_pow_mod 0 h1768189500 (by decide) (by decide)
+  exact h3536379000
+
+private lemma lift22 (i : ℕ)
+    (hc : (Nat.digits 2 ((2 ^ (1496345 + 30618000*(i%231))).descFactorial 22 / 2143861251406875)).count 1 % 2 = 0) :
+    OeisA249609.isEvil ((2 ^ (1496345 + 30618000*i)).choose 22) = true := by
+  apply (periodic_column (t := 90) (l := 3536379000) (d := 2143861251406875) (z := 19)
+    (ds := ([(false, 0), (true, 1237939988194438103189684224), (false, 186244810780170239999), (true, 1237939740653477411682740224), (false, 284093315901811468799), (true, 1237939857620400754202048128), (false, 83637381699544802975), (true, 1237940010345796877563676464), (false, 7744654310169576799), (true, 1237940037650399577652540768), (false, 276019109275035345), (true, 1237940039247779739812264479), (false, 4154823851430524), (true, 1237940039285007173899321693), (false, 27188611869880), (true, 1237940039285378675180735494), (false, 75289668849), (true, 1237940039285380272106956538), (false, 79721795), (true, 1237940039285380274897434459), (false, 25024), (true, 1237940039285380274899123993), (false, 0)] : List (Bool × ℕ))) (by omega) (by decide) period22 (by decide)
+    (fun e => by rw [pow_add]; exact falling22 (2 ^ e) (2 ^ 90) (by positivity) (by decide))
+    (by decide)).2
+  rw [show (1496345+30618000*i-90) % (3536379000+3536379000) + 90 = (1496345 + 30618000*(i%231)) by omega]
+  exact hc
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 8000000 in
+private lemma falling23 (x B : ℕ) (hx : 0 < x) (hB : B = 1237940039285380274899124224) :
+    ([(false, 0), (false, 1124000727777607680000), (true, 1237935890808600939444404224), (false, 6756146673770930687999), (true, 1237933490600527571830426624), (false, 4280722865357147142911), (true, 1237938017598003364216382656), (false, 720308216440924653695), (true, 1237939839963402053832986864), (false, 43714229649594412831), (true, 1237940031577979173601763156), (false, 1103230881185949735), (true, 1237940039156373615080792929), (false, 12363045847086206), (true, 1237940039284409024438184311), (false, 62382416421940), (true, 1237940039285377018808020794), (false, 136717357941), (true, 1237940039285380270353077026), (false, 116896625), (true, 1237940039285380274896883909), (false, 30106), (true, 1237940039285380274899123971), (false, 0)] : List (Bool × ℕ)).foldr (fun s n => (n * x + (if s.1 then x - 1 else 0)) * B + s.2) 0 =
+      (x * B).descFactorial 23 := by
+  let low (n c : ℕ) := (n * x + 0) * B + c
+  let high (n c : ℕ) := (n * x + (x - 1)) * B + c
+  calc
+    _ = (low (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low 0 0) 1237940039285380274899123971) 30106) 1237940039285380274896883909) 116896625) 1237940039285380270353077026) 136717357941) 1237940039285377018808020794) 62382416421940) 1237940039284409024438184311) 12363045847086206) 1237940039156373615080792929) 1103230881185949735) 1237940031577979173601763156) 43714229649594412831) 1237939839963402053832986864) 720308216440924653695) 1237938017598003364216382656) 4280722865357147142911) 1237933490600527571830426624) 6756146673770930687999) 1237935890808600939444404224) 1124000727777607680000) 0) := rfl
+    _ = _ := by
+      dsimp only [low, high]
+      rw [hB]
+      apply Int.ofNat_inj.mp
+      norm_num [Nat.descFactorial]
+      simp (disch := omega) only [Nat.cast_sub, Nat.cast_mul, Nat.cast_ofNat]
+      ring
+
+private lemma period23 : 2^3536379000 ≡ 1 [MOD 49308808782358125] := by
+  have h1 : 2^1 ≡ 2 [MOD 49308808782358125] := by decide
+  have h3 : 2^3 ≡ 8 [MOD 49308808782358125] := extend_pow_mod 1 h1 (by decide) (by decide)
+  have h6 : 2^6 ≡ 64 [MOD 49308808782358125] := extend_pow_mod 0 h3 (by decide) (by decide)
+  have h13 : 2^13 ≡ 8192 [MOD 49308808782358125] := extend_pow_mod 1 h6 (by decide) (by decide)
+  have h26 : 2^26 ≡ 67108864 [MOD 49308808782358125] := extend_pow_mod 0 h13 (by decide) (by decide)
+  have h52 : 2^52 ≡ 4503599627370496 [MOD 49308808782358125] := extend_pow_mod 0 h26 (by decide) (by decide)
+  have h105 : 2^105 ≡ 11399833731977657 [MOD 49308808782358125] := extend_pow_mod 1 h52 (by decide) (by decide)
+  have h210 : 2^210 ≡ 14170097693495899 [MOD 49308808782358125] := extend_pow_mod 0 h105 (by decide) (by decide)
+  have h421 : 2^421 ≡ 34587392565500777 [MOD 49308808782358125] := extend_pow_mod 1 h210 (by decide) (by decide)
+  have h843 : 2^843 ≡ 15764903569990583 [MOD 49308808782358125] := extend_pow_mod 1 h421 (by decide) (by decide)
+  have h1686 : 2^1686 ≡ 36447701204739889 [MOD 49308808782358125] := extend_pow_mod 0 h843 (by decide) (by decide)
+  have h3372 : 2^3372 ≡ 10266499622232946 [MOD 49308808782358125] := extend_pow_mod 0 h1686 (by decide) (by decide)
+  have h6745 : 2^6745 ≡ 28536421852734707 [MOD 49308808782358125] := extend_pow_mod 1 h3372 (by decide) (by decide)
+  have h13490 : 2^13490 ≡ 11581165100440849 [MOD 49308808782358125] := extend_pow_mod 0 h6745 (by decide) (by decide)
+  have h26980 : 2^26980 ≡ 7368814394806426 [MOD 49308808782358125] := extend_pow_mod 0 h13490 (by decide) (by decide)
+  have h53960 : 2^53960 ≡ 21404622485819101 [MOD 49308808782358125] := extend_pow_mod 0 h26980 (by decide) (by decide)
+  have h107921 : 2^107921 ≡ 36327554421062027 [MOD 49308808782358125] := extend_pow_mod 1 h53960 (by decide) (by decide)
+  have h215843 : 2^215843 ≡ 15349859457162458 [MOD 49308808782358125] := extend_pow_mod 1 h107921 (by decide) (by decide)
+  have h431686 : 2^431686 ≡ 42738300675527389 [MOD 49308808782358125] := extend_pow_mod 0 h215843 (by decide) (by decide)
+  have h863373 : 2^863373 ≡ 28032676289896517 [MOD 49308808782358125] := extend_pow_mod 1 h431686 (by decide) (by decide)
+  have h1726747 : 2^1726747 ≡ 49050524850777578 [MOD 49308808782358125] := extend_pow_mod 1 h863373 (by decide) (by decide)
+  have h3453495 : 2^3453495 ≡ 22866621584739668 [MOD 49308808782358125] := extend_pow_mod 1 h1726747 (by decide) (by decide)
+  have h6906990 : 2^6906990 ≡ 3554976112006474 [MOD 49308808782358125] := extend_pow_mod 0 h3453495 (by decide) (by decide)
+  have h13813980 : 2^13813980 ≡ 45163409470103926 [MOD 49308808782358125] := extend_pow_mod 0 h6906990 (by decide) (by decide)
+  have h27627960 : 2^27627960 ≡ 5163224931589726 [MOD 49308808782358125] := extend_pow_mod 0 h13813980 (by decide) (by decide)
+  have h55255921 : 2^55255921 ≡ 48189832003588277 [MOD 49308808782358125] := extend_pow_mod 1 h27627960 (by decide) (by decide)
+  have h110511843 : 2^110511843 ≡ 7025023357176833 [MOD 49308808782358125] := extend_pow_mod 1 h55255921 (by decide) (by decide)
+  have h221023687 : 2^221023687 ≡ 15693048953106653 [MOD 49308808782358125] := extend_pow_mod 1 h110511843 (by decide) (by decide)
+  have h442047375 : 2^442047375 ≡ 41138934913534193 [MOD 49308808782358125] := extend_pow_mod 1 h221023687 (by decide) (by decide)
+  have h884094750 : 2^884094750 ≡ 29378589882736249 [MOD 49308808782358125] := extend_pow_mod 0 h442047375 (by decide) (by decide)
+  have h1768189500 : 2^1768189500 ≡ 40607254291353751 [MOD 49308808782358125] := extend_pow_mod 0 h884094750 (by decide) (by decide)
+  have h3536379000 : 2^3536379000 ≡ 1 [MOD 49308808782358125] := extend_pow_mod 0 h1768189500 (by decide) (by decide)
+  exact h3536379000
+
+private lemma lift23 (i : ℕ)
+    (hc : (Nat.digits 2 ((2 ^ (1496345 + 30618000*(i%231))).descFactorial 23 / 49308808782358125)).count 1 % 2 = 0) :
+    OeisA249609.isEvil ((2 ^ (1496345 + 30618000*i)).choose 23) = true := by
+  apply (periodic_column (t := 90) (l := 3536379000) (d := 49308808782358125) (z := 19)
+    (ds := ([(false, 0), (false, 1124000727777607680000), (true, 1237935890808600939444404224), (false, 6756146673770930687999), (true, 1237933490600527571830426624), (false, 4280722865357147142911), (true, 1237938017598003364216382656), (false, 720308216440924653695), (true, 1237939839963402053832986864), (false, 43714229649594412831), (true, 1237940031577979173601763156), (false, 1103230881185949735), (true, 1237940039156373615080792929), (false, 12363045847086206), (true, 1237940039284409024438184311), (false, 62382416421940), (true, 1237940039285377018808020794), (false, 136717357941), (true, 1237940039285380270353077026), (false, 116896625), (true, 1237940039285380274896883909), (false, 30106), (true, 1237940039285380274899123971), (false, 0)] : List (Bool × ℕ))) (by omega) (by decide) period23 (by decide)
+    (fun e => by rw [pow_add]; exact falling23 (2 ^ e) (2 ^ 90) (by positivity) (by decide))
+    (by decide)).2
+  rw [show (1496345+30618000*i-90) % (3536379000+3536379000) + 90 = (1496345 + 30618000*(i%231)) by omega]
+  exact hc
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 8000000 in
+private lemma falling24 (x B : ℕ) (hx : 0 < x) (hB : B = 1237940039285380274899124224) :
+    ([(false, 0), (true, 1237914187268641389922484224), (false, 96538966652493066239999), (true, 1237780499435104208038580224), (false, 157375898285941510732799), (true, 1237835033974624357446139648), (false, 50779532534302850198975), (true, 1237921450509025222949347648), (false, 5304713715525445812975), (true, 1237938834536120113161491728), (false, 220984454979433717395), (true, 1237940006203668906324919228), (false, 4070384057007569520), (true, 1237940038872023560597810168), (false, 34701806448704205), (true, 1237940039282974228860479668), (false, 137272511800830), (true, 1237940039285373874308788128), (false, 241276443495), (true, 1237940039285380267664454628), (false, 168423870), (true, 1237940039285380274896191448), (false, 35925), (true, 1237940039285380274899123948), (false, 0)] : List (Bool × ℕ)).foldr (fun s n => (n * x + (if s.1 then x - 1 else 0)) * B + s.2) 0 =
+      (x * B).descFactorial 24 := by
+  let low (n c : ℕ) := (n * x + 0) * B + c
+  let high (n c : ℕ) := (n * x + (x - 1)) * B + c
+  calc
+    _ = (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low 0 0) 1237940039285380274899123948) 35925) 1237940039285380274896191448) 168423870) 1237940039285380267664454628) 241276443495) 1237940039285373874308788128) 137272511800830) 1237940039282974228860479668) 34701806448704205) 1237940038872023560597810168) 4070384057007569520) 1237940006203668906324919228) 220984454979433717395) 1237938834536120113161491728) 5304713715525445812975) 1237921450509025222949347648) 50779532534302850198975) 1237835033974624357446139648) 157375898285941510732799) 1237780499435104208038580224) 96538966652493066239999) 1237914187268641389922484224) 0) := rfl
+    _ = _ := by
+      dsimp only [low, high]
+      rw [hB]
+      apply Int.ofNat_inj.mp
+      norm_num [Nat.descFactorial]
+      simp (disch := omega) only [Nat.cast_sub, Nat.cast_mul, Nat.cast_ofNat]
+      ring
+
+private lemma period24 : 2^10609137000 ≡ 1 [MOD 147926426347074375] := by
+  have h1 : 2^1 ≡ 2 [MOD 147926426347074375] := by decide
+  have h2 : 2^2 ≡ 4 [MOD 147926426347074375] := extend_pow_mod 0 h1 (by decide) (by decide)
+  have h4 : 2^4 ≡ 16 [MOD 147926426347074375] := extend_pow_mod 0 h2 (by decide) (by decide)
+  have h9 : 2^9 ≡ 512 [MOD 147926426347074375] := extend_pow_mod 1 h4 (by decide) (by decide)
+  have h19 : 2^19 ≡ 524288 [MOD 147926426347074375] := extend_pow_mod 1 h9 (by decide) (by decide)
+  have h39 : 2^39 ≡ 549755813888 [MOD 147926426347074375] := extend_pow_mod 1 h19 (by decide) (by decide)
+  have h79 : 2^79 ≡ 29410845393253088 [MOD 147926426347074375] := extend_pow_mod 1 h39 (by decide) (by decide)
+  have h158 : 2^158 ≡ 125178641986126369 [MOD 147926426347074375] := extend_pow_mod 0 h79 (by decide) (by decide)
+  have h316 : 2^316 ≡ 96505350061060411 [MOD 147926426347074375] := extend_pow_mod 0 h158 (by decide) (by decide)
+  have h632 : 2^632 ≡ 27220201829247046 [MOD 147926426347074375] := extend_pow_mod 0 h316 (by decide) (by decide)
+  have h1264 : 2^1264 ≡ 103480214828465491 [MOD 147926426347074375] := extend_pow_mod 0 h632 (by decide) (by decide)
+  have h2529 : 2^2529 ≡ 132896754000410912 [MOD 147926426347074375] := extend_pow_mod 1 h1264 (by decide) (by decide)
+  have h5058 : 2^5058 ≡ 38190920705924869 [MOD 147926426347074375] := extend_pow_mod 0 h2529 (by decide) (by decide)
+  have h10117 : 2^10117 ≡ 128988182431860572 [MOD 147926426347074375] := extend_pow_mod 1 h5058 (by decide) (by decide)
+  have h20235 : 2^20235 ≡ 50299243849612493 [MOD 147926426347074375] := extend_pow_mod 1 h10117 (by decide) (by decide)
+  have h40470 : 2^40470 ≡ 6954548214007549 [MOD 147926426347074375] := extend_pow_mod 0 h20235 (by decide) (by decide)
+  have h80941 : 2^80941 ≡ 57884432259203552 [MOD 147926426347074375] := extend_pow_mod 1 h40470 (by decide) (by decide)
+  have h161882 : 2^161882 ≡ 129496523206500454 [MOD 147926426347074375] := extend_pow_mod 0 h80941 (by decide) (by decide)
+  have h323765 : 2^323765 ≡ 32270106774230357 [MOD 147926426347074375] := extend_pow_mod 1 h161882 (by decide) (by decide)
+  have h647530 : 2^647530 ≡ 119962032728839324 [MOD 147926426347074375] := extend_pow_mod 0 h323765 (by decide) (by decide)
+  have h1295060 : 2^1295060 ≡ 98366306652436351 [MOD 147926426347074375] := extend_pow_mod 0 h647530 (by decide) (by decide)
+  have h2590121 : 2^2590121 ≡ 89051317663462277 [MOD 147926426347074375] := extend_pow_mod 1 h1295060 (by decide) (by decide)
+  have h5180242 : 2^5180242 ≡ 128627378063174104 [MOD 147926426347074375] := extend_pow_mod 0 h2590121 (by decide) (by decide)
+  have h10360485 : 2^10360485 ≡ 60384472830848132 [MOD 147926426347074375] := extend_pow_mod 1 h5180242 (by decide) (by decide)
+  have h20720970 : 2^20720970 ≡ 73456865382795049 [MOD 147926426347074375] := extend_pow_mod 0 h10360485 (by decide) (by decide)
+  have h41441941 : 2^41441941 ≡ 127048785178114802 [MOD 147926426347074375] := extend_pow_mod 1 h20720970 (by decide) (by decide)
+  have h82883882 : 2^82883882 ≡ 107780176246067329 [MOD 147926426347074375] := extend_pow_mod 0 h41441941 (by decide) (by decide)
+  have h165767765 : 2^165767765 ≡ 102033579871047857 [MOD 147926426347074375] := extend_pow_mod 1 h82883882 (by decide) (by decide)
+  have h331535531 : 2^331535531 ≡ 90323320644158648 [MOD 147926426347074375] := extend_pow_mod 1 h165767765 (by decide) (by decide)
+  have h663071062 : 2^663071062 ≡ 87569471233284154 [MOD 147926426347074375] := extend_pow_mod 0 h331535531 (by decide) (by decide)
+  have h1326142125 : 2^1326142125 ≡ 126013629678652682 [MOD 147926426347074375] := extend_pow_mod 1 h663071062 (by decide) (by decide)
+  have h2652284250 : 2^2652284250 ≡ 64184807846753749 [MOD 147926426347074375] := extend_pow_mod 0 h1326142125 (by decide) (by decide)
+  have h5304568500 : 2^5304568500 ≡ 139224871856070001 [MOD 147926426347074375] := extend_pow_mod 0 h2652284250 (by decide) (by decide)
+  have h10609137000 : 2^10609137000 ≡ 1 [MOD 147926426347074375] := extend_pow_mod 0 h5304568500 (by decide) (by decide)
+  exact h10609137000
+
+private lemma lift24 (i : ℕ)
+    (hc : (Nat.digits 2 ((2 ^ (1496345 + 30618000*(i%693))).descFactorial 24 / 147926426347074375)).count 1 % 2 = 0) :
+    OeisA249609.isEvil ((2 ^ (1496345 + 30618000*i)).choose 24) = true := by
+  apply (periodic_column (t := 90) (l := 10609137000) (d := 147926426347074375) (z := 22)
+    (ds := ([(false, 0), (true, 1237914187268641389922484224), (false, 96538966652493066239999), (true, 1237780499435104208038580224), (false, 157375898285941510732799), (true, 1237835033974624357446139648), (false, 50779532534302850198975), (true, 1237921450509025222949347648), (false, 5304713715525445812975), (true, 1237938834536120113161491728), (false, 220984454979433717395), (true, 1237940006203668906324919228), (false, 4070384057007569520), (true, 1237940038872023560597810168), (false, 34701806448704205), (true, 1237940039282974228860479668), (false, 137272511800830), (true, 1237940039285373874308788128), (false, 241276443495), (true, 1237940039285380267664454628), (false, 168423870), (true, 1237940039285380274896191448), (false, 35925), (true, 1237940039285380274899123948), (false, 0)] : List (Bool × ℕ))) (by omega) (by decide) period24 (by decide)
+    (fun e => by rw [pow_add]; exact falling24 (2 ^ e) (2 ^ 90) (by positivity) (by decide))
+    (by decide)).2
+  rw [show (1496345+30618000*i-90) % (10609137000+10609137000) + 90 = (1496345 + 30618000*(i%693)) by omega]
+  exact hc
+
+theorem cover_3
+    (f22 : ∀ r ∈ ([93350345, 736328345, 2022284345, 2665262345, 3308240345, 4594196345, 5237174345] : List ℕ), (Nat.digits 2 ((2^r).descFactorial 22 / 2143861251406875)).count 1 % 2 = 0)
+    (f23 : ∀ r ∈ ([1379306345, 3951218345, 6523130345] : List ℕ), (Nat.digits 2 ((2^r).descFactorial 23 / 49308808782358125)).count 1 % 2 = 0)
+    (f24 : ∀ r ∈ ([5880152345, 12952910345, 20025668345] : List ℕ), (Nat.digits 2 ((2^r).descFactorial 24 / 147926426347074375)).count 1 % 2 = 0)
+    (i : ℕ) (hi : i % 21 = 3) : ∃ k ∈ List.range' 1 (2^(1496345+30618000*i)),
+      OeisA249609.isEvil ((2^(1496345+30618000*i)).choose k) = true := by
+  have finiteCover : ∀ j : Fin 693, j.val % 21 = 3 → j.val%231 ∈ ([3, 24, 66, 87, 108, 150, 171] : List ℕ) ∨ j.val%231 ∈ ([45, 129, 213] : List ℕ) ∨ j.val%693 ∈ ([192, 423, 654] : List ℕ) := by decide +kernel
+  have h := finiteCover ⟨i%693, Nat.mod_lt _ (by decide)⟩
+  simp only [Nat.mod_mod_of_dvd _ (by decide : 21 ∣ 693), Nat.mod_mod_of_dvd _ (by decide : 231 ∣ 693), Nat.mod_mod] at h
+  rcases h hi with h22 | h23 | h24
+  · apply witness _ 22 (by decide) (le_trans (by decide : 22 ≤ 2^5) (Nat.pow_le_pow_right (by decide) (by omega))) (lift22 i ?_)
+    apply f22
+    generalize i%231 = j at h22 ⊢
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at h22
+    rcases h22 with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  · apply witness _ 23 (by decide) (le_trans (by decide : 23 ≤ 2^5) (Nat.pow_le_pow_right (by decide) (by omega))) (lift23 i ?_)
+    apply f23
+    generalize i%231 = j at h23 ⊢
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at h23
+    rcases h23 with rfl | rfl | rfl <;> decide
+  · apply witness _ 24 (by decide) (le_trans (by decide : 24 ≤ 2^5) (Nat.pow_le_pow_right (by decide) (by omega))) (lift24 i ?_)
+    apply f24
+    generalize i%693 = j at h24 ⊢
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at h24
+    rcases h24 with rfl | rfl | rfl <;> decide
+
+end PascalTransport3
+
+namespace PascalTransport7
+open OMA.R_OeisA249609_conjecture_R1_H2_R1_H2_R1_H1_R1
+
+private lemma extend_pow_mod {n r d m s : ℕ} (b : ℕ) (h : 2^n ≡ r [MOD d])
+    (hm : n+n+b = m) (hs : (r*r*2^b)%d = s) : 2^m ≡ s [MOD d] := by
+  subst m s
+  rw [pow_add, pow_add]
+  exact ((h.mul h).mul (Nat.ModEq.refl _)).trans (Nat.mod_modEq _ _).symm
+
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 8000000 in
+private lemma falling22 (x B : ℕ) (hx : 0 < x) (hB : B = 1237940039285380274899124224) :
+    ([(false, 0), (true, 1237939988194438103189684224), (false, 186244810780170239999), (true, 1237939740653477411682740224), (false, 284093315901811468799), (true, 1237939857620400754202048128), (false, 83637381699544802975), (true, 1237940010345796877563676464), (false, 7744654310169576799), (true, 1237940037650399577652540768), (false, 276019109275035345), (true, 1237940039247779739812264479), (false, 4154823851430524), (true, 1237940039285007173899321693), (false, 27188611869880), (true, 1237940039285378675180735494), (false, 75289668849), (true, 1237940039285380272106956538), (false, 79721795), (true, 1237940039285380274897434459), (false, 25024), (true, 1237940039285380274899123993), (false, 0)] : List (Bool × ℕ)).foldr (fun s n => (n * x + (if s.1 then x - 1 else 0)) * B + s.2) 0 =
+      (x * B).descFactorial 22 := by
+  let low (n c : ℕ) := (n * x + 0) * B + c
+  let high (n c : ℕ) := (n * x + (x - 1)) * B + c
+  calc
+    _ = (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low 0 0) 1237940039285380274899123993) 25024) 1237940039285380274897434459) 79721795) 1237940039285380272106956538) 75289668849) 1237940039285378675180735494) 27188611869880) 1237940039285007173899321693) 4154823851430524) 1237940039247779739812264479) 276019109275035345) 1237940037650399577652540768) 7744654310169576799) 1237940010345796877563676464) 83637381699544802975) 1237939857620400754202048128) 284093315901811468799) 1237939740653477411682740224) 186244810780170239999) 1237939988194438103189684224) 0) := rfl
+    _ = _ := by
+      dsimp only [low, high]
+      rw [hB]
+      apply Int.ofNat_inj.mp
+      norm_num [Nat.descFactorial]
+      simp (disch := omega) only [Nat.cast_sub, Nat.cast_mul, Nat.cast_ofNat]
+      ring
+
+private lemma period22 : 2^3536379000 ≡ 1 [MOD 2143861251406875] := by
+  have h1 : 2^1 ≡ 2 [MOD 2143861251406875] := by decide
+  have h3 : 2^3 ≡ 8 [MOD 2143861251406875] := extend_pow_mod 1 h1 (by decide) (by decide)
+  have h6 : 2^6 ≡ 64 [MOD 2143861251406875] := extend_pow_mod 0 h3 (by decide) (by decide)
+  have h13 : 2^13 ≡ 8192 [MOD 2143861251406875] := extend_pow_mod 1 h6 (by decide) (by decide)
+  have h26 : 2^26 ≡ 67108864 [MOD 2143861251406875] := extend_pow_mod 0 h13 (by decide) (by decide)
+  have h52 : 2^52 ≡ 215877124556746 [MOD 2143861251406875] := extend_pow_mod 0 h26 (by decide) (by decide)
+  have h105 : 2^105 ≡ 680527474943282 [MOD 2143861251406875] := extend_pow_mod 1 h52 (by decide) (by decide)
+  have h210 : 2^210 ≡ 1306930185054649 [MOD 2143861251406875] := extend_pow_mod 0 h105 (by decide) (by decide)
+  have h421 : 2^421 ≡ 285612542990777 [MOD 2143861251406875] := extend_pow_mod 1 h210 (by decide) (by decide)
+  have h843 : 2^843 ≡ 757874810142458 [MOD 2143861251406875] := extend_pow_mod 1 h421 (by decide) (by decide)
+  have h1686 : 2^1686 ≡ 2059930823014 [MOD 2143861251406875] := extend_pow_mod 0 h843 (by decide) (by decide)
+  have h3372 : 2^3372 ≡ 1691054616605446 [MOD 2143861251406875] := extend_pow_mod 0 h1686 (by decide) (by decide)
+  have h6745 : 2^6745 ≡ 666225584445332 [MOD 2143861251406875] := extend_pow_mod 1 h3372 (by decide) (by decide)
+  have h13490 : 2^13490 ≡ 861858843406474 [MOD 2143861251406875] := extend_pow_mod 0 h6745 (by decide) (by decide)
+  have h26980 : 2^26980 ≡ 937230640585801 [MOD 2143861251406875] := extend_pow_mod 0 h13490 (by decide) (by decide)
+  have h53960 : 2^53960 ≡ 2109871223157226 [MOD 2143861251406875] := extend_pow_mod 0 h26980 (by decide) (by decide)
+  have h107921 : 2^107921 ≡ 2025774398552027 [MOD 2143861251406875] := extend_pow_mod 1 h53960 (by decide) (by decide)
+  have h215843 : 2^215843 ≡ 342830697314333 [MOD 2143861251406875] := extend_pow_mod 1 h107921 (by decide) (by decide)
+  have h431686 : 2^431686 ≡ 2004936898796764 [MOD 2143861251406875] := extend_pow_mod 0 h215843 (by decide) (by decide)
+  have h863373 : 2^863373 ≡ 162480021607142 [MOD 2143861251406875] := extend_pow_mod 1 h431686 (by decide) (by decide)
+  have h1726747 : 2^1726747 ≡ 1885577319826328 [MOD 2143861251406875] := extend_pow_mod 1 h863373 (by decide) (by decide)
+  have h3453495 : 2^3453495 ≡ 1428009070670918 [MOD 2143861251406875] := extend_pow_mod 1 h1726747 (by decide) (by decide)
+  have h6906990 : 2^6906990 ≡ 1411114860599599 [MOD 2143861251406875] := extend_pow_mod 0 h3453495 (by decide) (by decide)
+  have h13813980 : 2^13813980 ≡ 142323190559551 [MOD 2143861251406875] := extend_pow_mod 0 h6906990 (by decide) (by decide)
+  have h27627960 : 2^27627960 ≡ 875502428775976 [MOD 2143861251406875] := extend_pow_mod 0 h13813980 (by decide) (by decide)
+  have h55255921 : 2^55255921 ≡ 1024884472637027 [MOD 2143861251406875] := extend_pow_mod 1 h27627960 (by decide) (by decide)
+  have h110511843 : 2^110511843 ≡ 593439602956208 [MOD 2143861251406875] := extend_pow_mod 1 h55255921 (by decide) (by decide)
+  have h221023687 : 2^221023687 ≡ 686020193258528 [MOD 2143861251406875] := extend_pow_mod 1 h110511843 (by decide) (by decide)
+  have h442047375 : 2^442047375 ≡ 405571136803568 [MOD 2143861251406875] := extend_pow_mod 1 h221023687 (by decide) (by decide)
+  have h884094750 : 2^884094750 ≡ 1508393614446874 [MOD 2143861251406875] := extend_pow_mod 0 h442047375 (by decide) (by decide)
+  have h1768189500 : 2^1768189500 ≡ 2017751766030001 [MOD 2143861251406875] := extend_pow_mod 0 h884094750 (by decide) (by decide)
+  have h3536379000 : 2^3536379000 ≡ 1 [MOD 2143861251406875] := extend_pow_mod 0 h1768189500 (by decide) (by decide)
+  exact h3536379000
+
+private lemma lift22 (i : ℕ)
+    (hc : (Nat.digits 2 ((2 ^ (1496345 + 30618000*(i%231))).descFactorial 22 / 2143861251406875)).count 1 % 2 = 0) :
+    OeisA249609.isEvil ((2 ^ (1496345 + 30618000*i)).choose 22) = true := by
+  apply (periodic_column (t := 90) (l := 3536379000) (d := 2143861251406875) (z := 19)
+    (ds := ([(false, 0), (true, 1237939988194438103189684224), (false, 186244810780170239999), (true, 1237939740653477411682740224), (false, 284093315901811468799), (true, 1237939857620400754202048128), (false, 83637381699544802975), (true, 1237940010345796877563676464), (false, 7744654310169576799), (true, 1237940037650399577652540768), (false, 276019109275035345), (true, 1237940039247779739812264479), (false, 4154823851430524), (true, 1237940039285007173899321693), (false, 27188611869880), (true, 1237940039285378675180735494), (false, 75289668849), (true, 1237940039285380272106956538), (false, 79721795), (true, 1237940039285380274897434459), (false, 25024), (true, 1237940039285380274899123993), (false, 0)] : List (Bool × ℕ))) (by omega) (by decide) period22 (by decide)
+    (fun e => by rw [pow_add]; exact falling22 (2 ^ e) (2 ^ 90) (by positivity) (by decide))
+    (by decide)).2
+  rw [show (1496345+30618000*i-90) % (3536379000+3536379000) + 90 = (1496345 + 30618000*(i%231)) by omega]
+  exact hc
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 8000000 in
+private lemma falling23 (x B : ℕ) (hx : 0 < x) (hB : B = 1237940039285380274899124224) :
+    ([(false, 0), (false, 1124000727777607680000), (true, 1237935890808600939444404224), (false, 6756146673770930687999), (true, 1237933490600527571830426624), (false, 4280722865357147142911), (true, 1237938017598003364216382656), (false, 720308216440924653695), (true, 1237939839963402053832986864), (false, 43714229649594412831), (true, 1237940031577979173601763156), (false, 1103230881185949735), (true, 1237940039156373615080792929), (false, 12363045847086206), (true, 1237940039284409024438184311), (false, 62382416421940), (true, 1237940039285377018808020794), (false, 136717357941), (true, 1237940039285380270353077026), (false, 116896625), (true, 1237940039285380274896883909), (false, 30106), (true, 1237940039285380274899123971), (false, 0)] : List (Bool × ℕ)).foldr (fun s n => (n * x + (if s.1 then x - 1 else 0)) * B + s.2) 0 =
+      (x * B).descFactorial 23 := by
+  let low (n c : ℕ) := (n * x + 0) * B + c
+  let high (n c : ℕ) := (n * x + (x - 1)) * B + c
+  calc
+    _ = (low (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low 0 0) 1237940039285380274899123971) 30106) 1237940039285380274896883909) 116896625) 1237940039285380270353077026) 136717357941) 1237940039285377018808020794) 62382416421940) 1237940039284409024438184311) 12363045847086206) 1237940039156373615080792929) 1103230881185949735) 1237940031577979173601763156) 43714229649594412831) 1237939839963402053832986864) 720308216440924653695) 1237938017598003364216382656) 4280722865357147142911) 1237933490600527571830426624) 6756146673770930687999) 1237935890808600939444404224) 1124000727777607680000) 0) := rfl
+    _ = _ := by
+      dsimp only [low, high]
+      rw [hB]
+      apply Int.ofNat_inj.mp
+      norm_num [Nat.descFactorial]
+      simp (disch := omega) only [Nat.cast_sub, Nat.cast_mul, Nat.cast_ofNat]
+      ring
+
+private lemma period23 : 2^3536379000 ≡ 1 [MOD 49308808782358125] := by
+  have h1 : 2^1 ≡ 2 [MOD 49308808782358125] := by decide
+  have h3 : 2^3 ≡ 8 [MOD 49308808782358125] := extend_pow_mod 1 h1 (by decide) (by decide)
+  have h6 : 2^6 ≡ 64 [MOD 49308808782358125] := extend_pow_mod 0 h3 (by decide) (by decide)
+  have h13 : 2^13 ≡ 8192 [MOD 49308808782358125] := extend_pow_mod 1 h6 (by decide) (by decide)
+  have h26 : 2^26 ≡ 67108864 [MOD 49308808782358125] := extend_pow_mod 0 h13 (by decide) (by decide)
+  have h52 : 2^52 ≡ 4503599627370496 [MOD 49308808782358125] := extend_pow_mod 0 h26 (by decide) (by decide)
+  have h105 : 2^105 ≡ 11399833731977657 [MOD 49308808782358125] := extend_pow_mod 1 h52 (by decide) (by decide)
+  have h210 : 2^210 ≡ 14170097693495899 [MOD 49308808782358125] := extend_pow_mod 0 h105 (by decide) (by decide)
+  have h421 : 2^421 ≡ 34587392565500777 [MOD 49308808782358125] := extend_pow_mod 1 h210 (by decide) (by decide)
+  have h843 : 2^843 ≡ 15764903569990583 [MOD 49308808782358125] := extend_pow_mod 1 h421 (by decide) (by decide)
+  have h1686 : 2^1686 ≡ 36447701204739889 [MOD 49308808782358125] := extend_pow_mod 0 h843 (by decide) (by decide)
+  have h3372 : 2^3372 ≡ 10266499622232946 [MOD 49308808782358125] := extend_pow_mod 0 h1686 (by decide) (by decide)
+  have h6745 : 2^6745 ≡ 28536421852734707 [MOD 49308808782358125] := extend_pow_mod 1 h3372 (by decide) (by decide)
+  have h13490 : 2^13490 ≡ 11581165100440849 [MOD 49308808782358125] := extend_pow_mod 0 h6745 (by decide) (by decide)
+  have h26980 : 2^26980 ≡ 7368814394806426 [MOD 49308808782358125] := extend_pow_mod 0 h13490 (by decide) (by decide)
+  have h53960 : 2^53960 ≡ 21404622485819101 [MOD 49308808782358125] := extend_pow_mod 0 h26980 (by decide) (by decide)
+  have h107921 : 2^107921 ≡ 36327554421062027 [MOD 49308808782358125] := extend_pow_mod 1 h53960 (by decide) (by decide)
+  have h215843 : 2^215843 ≡ 15349859457162458 [MOD 49308808782358125] := extend_pow_mod 1 h107921 (by decide) (by decide)
+  have h431686 : 2^431686 ≡ 42738300675527389 [MOD 49308808782358125] := extend_pow_mod 0 h215843 (by decide) (by decide)
+  have h863373 : 2^863373 ≡ 28032676289896517 [MOD 49308808782358125] := extend_pow_mod 1 h431686 (by decide) (by decide)
+  have h1726747 : 2^1726747 ≡ 49050524850777578 [MOD 49308808782358125] := extend_pow_mod 1 h863373 (by decide) (by decide)
+  have h3453495 : 2^3453495 ≡ 22866621584739668 [MOD 49308808782358125] := extend_pow_mod 1 h1726747 (by decide) (by decide)
+  have h6906990 : 2^6906990 ≡ 3554976112006474 [MOD 49308808782358125] := extend_pow_mod 0 h3453495 (by decide) (by decide)
+  have h13813980 : 2^13813980 ≡ 45163409470103926 [MOD 49308808782358125] := extend_pow_mod 0 h6906990 (by decide) (by decide)
+  have h27627960 : 2^27627960 ≡ 5163224931589726 [MOD 49308808782358125] := extend_pow_mod 0 h13813980 (by decide) (by decide)
+  have h55255921 : 2^55255921 ≡ 48189832003588277 [MOD 49308808782358125] := extend_pow_mod 1 h27627960 (by decide) (by decide)
+  have h110511843 : 2^110511843 ≡ 7025023357176833 [MOD 49308808782358125] := extend_pow_mod 1 h55255921 (by decide) (by decide)
+  have h221023687 : 2^221023687 ≡ 15693048953106653 [MOD 49308808782358125] := extend_pow_mod 1 h110511843 (by decide) (by decide)
+  have h442047375 : 2^442047375 ≡ 41138934913534193 [MOD 49308808782358125] := extend_pow_mod 1 h221023687 (by decide) (by decide)
+  have h884094750 : 2^884094750 ≡ 29378589882736249 [MOD 49308808782358125] := extend_pow_mod 0 h442047375 (by decide) (by decide)
+  have h1768189500 : 2^1768189500 ≡ 40607254291353751 [MOD 49308808782358125] := extend_pow_mod 0 h884094750 (by decide) (by decide)
+  have h3536379000 : 2^3536379000 ≡ 1 [MOD 49308808782358125] := extend_pow_mod 0 h1768189500 (by decide) (by decide)
+  exact h3536379000
+
+private lemma lift23 (i : ℕ)
+    (hc : (Nat.digits 2 ((2 ^ (1496345 + 30618000*(i%231))).descFactorial 23 / 49308808782358125)).count 1 % 2 = 0) :
+    OeisA249609.isEvil ((2 ^ (1496345 + 30618000*i)).choose 23) = true := by
+  apply (periodic_column (t := 90) (l := 3536379000) (d := 49308808782358125) (z := 19)
+    (ds := ([(false, 0), (false, 1124000727777607680000), (true, 1237935890808600939444404224), (false, 6756146673770930687999), (true, 1237933490600527571830426624), (false, 4280722865357147142911), (true, 1237938017598003364216382656), (false, 720308216440924653695), (true, 1237939839963402053832986864), (false, 43714229649594412831), (true, 1237940031577979173601763156), (false, 1103230881185949735), (true, 1237940039156373615080792929), (false, 12363045847086206), (true, 1237940039284409024438184311), (false, 62382416421940), (true, 1237940039285377018808020794), (false, 136717357941), (true, 1237940039285380270353077026), (false, 116896625), (true, 1237940039285380274896883909), (false, 30106), (true, 1237940039285380274899123971), (false, 0)] : List (Bool × ℕ))) (by omega) (by decide) period23 (by decide)
+    (fun e => by rw [pow_add]; exact falling23 (2 ^ e) (2 ^ 90) (by positivity) (by decide))
+    (by decide)).2
+  rw [show (1496345+30618000*i-90) % (3536379000+3536379000) + 90 = (1496345 + 30618000*(i%231)) by omega]
+  exact hc
+
+theorem cover_7
+    (f22 : ∀ r ∈ ([858800345, 1501778345, 3430712345, 4073690345, 4716668345, 6002624345, 6645602345] : List ℕ), (Nat.digits 2 ((2^r).descFactorial 22 / 2143861251406875)).count 1 % 2 = 0)
+    (f23 : ∀ r ∈ ([215822345, 2144756345, 2787734345, 5359646345] : List ℕ), (Nat.digits 2 ((2^r).descFactorial 23 / 49308808782358125)).count 1 % 2 = 0)
+    (i : ℕ) (hi : i % 21 = 7) : ∃ k ∈ List.range' 1 (2^(1496345+30618000*i)),
+      OeisA249609.isEvil ((2^(1496345+30618000*i)).choose k) = true := by
+  have finiteCover : ∀ j : Fin 231, j.val % 21 = 7 → j.val%231 ∈ ([28, 49, 112, 133, 154, 196, 217] : List ℕ) ∨ j.val%231 ∈ ([7, 70, 91, 175] : List ℕ) := by decide +kernel
+  have h := finiteCover ⟨i%231, Nat.mod_lt _ (by decide)⟩
+  simp only [Nat.mod_mod_of_dvd _ (by decide : 21 ∣ 231), Nat.mod_mod_of_dvd _ (by decide : 231 ∣ 231), Nat.mod_mod] at h
+  rcases h hi with h22 | h23
+  · apply witness _ 22 (by decide) (le_trans (by decide : 22 ≤ 2^5) (Nat.pow_le_pow_right (by decide) (by omega))) (lift22 i ?_)
+    apply f22
+    generalize i%231 = j at h22 ⊢
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at h22
+    rcases h22 with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  · apply witness _ 23 (by decide) (le_trans (by decide : 23 ≤ 2^5) (Nat.pow_le_pow_right (by decide) (by omega))) (lift23 i ?_)
+    apply f23
+    generalize i%231 = j at h23 ⊢
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at h23
+    rcases h23 with rfl | rfl | rfl | rfl <;> decide
+
+end PascalTransport7
+
+
+
 namespace OMA.R_OeisA249609_conjecture_R1_H2_R1_H2_R1_H1_R1_H3_R1_H3_R1_H2_R1_H1_R1
 open OMA.R_OeisA249609_conjecture_R1_H2_R1_H2_R1_H1_R1
 
@@ -69,12 +450,32 @@ private lemma period21 : 2^321489000 ≡ 1 [MOD 194896477400625] := by
 def H1 : Prop := ∀ r ∈ ([1496345, 32114345, 62732345, 154586345, 277058345, 430148345, 460766345, 552620345] : List ℕ),
   (Nat.digits 2 ((2 ^ r).descFactorial 21 / 194896477400625)).count 1 % 2 = 0
 
-/-- Only indices outside the eight column-21 progressions still need a witness. -/
-def H2 : Prop := ∀ q : ℕ, q % 9450 = 461 → (q / 9450) % 21 ∉ ([0, 1, 2, 5, 9, 14, 15, 18] : List ℕ) →
-  ∃ k ∈ List.range' 1 (2 ^ (3240*q+2705)),
-    OeisA249609.isEvil ((2 ^ (3240*q+2705)).choose k) = true
 
-theorem main : H1 → H2 → OMA.R_OeisA249609_conjecture_R1_H2_R1_H2_R1_H1_R1_H3_R1_H3_R1_H2_R1.H1 := by
+
+/-- Seven column-22 and four column-23 representatives cover all exponents of class seven. -/
+def H3 : Prop := (∀ r ∈ ([858800345, 1501778345, 3430712345, 4073690345, 4716668345, 6002624345, 6645602345] : List ℕ),
+    (Nat.digits 2 ((2 ^ r).descFactorial 22 / 2143861251406875)).count 1 % 2 = 0) ∧
+  (∀ r ∈ ([215822345, 2144756345, 2787734345, 5359646345] : List ℕ),
+    (Nat.digits 2 ((2 ^ r).descFactorial 23 / 49308808782358125)).count 1 % 2 = 0)
+
+/-- Seven column-22, three column-23 and three column-24 representatives cover class three. -/
+def H4 : Prop := (∀ r ∈ ([93350345, 736328345, 2022284345, 2665262345, 3308240345, 4594196345, 5237174345] : List ℕ),
+    (Nat.digits 2 ((2 ^ r).descFactorial 22 / 2143861251406875)).count 1 % 2 = 0) ∧
+  (∀ r ∈ ([1379306345, 3951218345, 6523130345] : List ℕ),
+    (Nat.digits 2 ((2 ^ r).descFactorial 23 / 49308808782358125)).count 1 % 2 = 0) ∧
+  (∀ r ∈ ([5880152345, 12952910345, 20025668345] : List ℕ),
+    (Nat.digits 2 ((2 ^ r).descFactorial 24 / 147926426347074375)).count 1 % 2 = 0)
+
+/-- The eleven classes that remain after all ten whole classes have witnesses. -/
+def H2 : Prop := ∀ q : ℕ, q % 9450 = 461 →
+    (q / 9450) % 21 ∉ ([0, 1, 2, 3, 5, 7, 9, 14, 15, 18] : List ℕ) →
+    ∃ k ∈ List.range' 1 (2 ^ (3240*q+2705)),
+      OeisA249609.isEvil ((2 ^ (3240*q+2705)).choose k) = true
+
+
+lemma extendEight : H1 → (∀ q : ℕ, q % 9450 = 461 → (q / 9450) % 21 ∉ ([0, 1, 2, 5, 9, 14, 15, 18] : List ℕ) →
+  ∃ k ∈ List.range' 1 (2 ^ (3240*q+2705)),
+    OeisA249609.isEvil ((2 ^ (3240*q+2705)).choose k) = true) → OMA.R_OeisA249609_conjecture_R1_H2_R1_H2_R1_H1_R1_H3_R1_H3_R1_H2_R1.H1 := by
   intro hc rest q hq
   by_cases hi : q / 9450 % 21 ∈ ([0, 1, 2, 5, 9, 14, 15, 18] : List ℕ)
   · have ht : 65 ≤ 3240*q+2705 := by omega
@@ -93,5 +494,20 @@ theorem main : H1 → H2 → OMA.R_OeisA249609_conjecture_R1_H2_R1_H2_R1_H1_R1_H
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hi
     rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
   · exact rest q hq hi
+
+theorem main : H1 → H2 → H3 → H4 → OMA.R_OeisA249609_conjecture_R1_H2_R1_H2_R1_H1_R1_H3_R1_H3_R1_H2_R1.H1 := by
+  intro hc other h7 h3
+  apply extendEight hc
+  intro q hq hold
+  have he : 3240*q+2705 = 1496345+30618000*(q/9450) := by omega
+  by_cases h : q/9450%21 = 7
+  · rw [he]
+    exact PascalTransport7.cover_7 h7.1 h7.2 _ h
+  by_cases h' : q/9450%21 = 3
+  · rw [he]
+    exact PascalTransport3.cover_3 h3.1 h3.2.1 h3.2.2 _ h'
+  apply other q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hold ⊢
+  tauto
 
 end OMA.R_OeisA249609_conjecture_R1_H2_R1_H2_R1_H1_R1_H3_R1_H3_R1_H2_R1_H1_R1
