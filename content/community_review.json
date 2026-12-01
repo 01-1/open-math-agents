@@ -2345,6 +2345,20 @@
     "tox5tox5"
    ],
    "issue": 114919
+  },
+  "oeis-a397591": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Recurrence/LinearRows/LinearExponentDyadicSupport.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/115437"
+   ],
+   "reason": "Community review (issue 115437): The accepted proof is a port of a complete formal proof that was public before the PR: the-omega-institute/trureturing, commit 687878c (2026-09-10), https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Recurrence/LinearRows/LinearExponentDyadicSupport.lean External theorem: `hanna_conjecture … : Odd (coeff n A) ↔ ∃ k, 1 k ∧ (n = 2^k-1 ∨ n = 2^k+1)`. This is exactly `main`. I checked the external file: it contains no `sorry`/`admit`, and its commit predates the PR. Under the site's convention (data/settled_elsewhere/libraries.json), this result should be recorded as already formalized elsewhere, not as a newly solved open problem.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ],
+   "issue": 115437
   }
  },
  "checked": {}
