@@ -41056,14 +41056,6 @@
    "date": "2026-12-01",
    "reason": "Night review: Easy: walking up the backward Collatz tree (m -> (2^e m - 1)/3) raises the delay excess over log_2 by a fixed amount each step, so a sequence with excess -> infinity is elementary (the asker's 'weakest' question)."
   },
-  "mo-359217": {
-   "date": "2026-12-01",
-   "reason": "Night review: Trivial: the asker already asks why the formula is wrong, and it fails at q = 3 (one-line decide)."
-  },
-  "mo-392520": {
-   "date": "2026-12-01",
-   "reason": "Night review: Open-ended 'classify or give examples' question; the statement asks for a single easy example (pointwise order plus a tweak), proved in a few lines."
-  },
   "mo-172292": {
    "date": "2026-12-01",
    "reason": "Night review: Fidelity doubt: the disproof is the smallest case (n = 1, a(0,0) vs a(0,2)), which the conjecture's author would have checked; the encoded congruence probably differs from the intended one."
@@ -41088,17 +41080,9 @@
    "date": "2026-12-01",
    "reason": "Night review: Textbook identity (the Banach adjoint corresponds to the Hilbert adjoint under the Riesz map); 4-line proof."
   },
-  "mo-82440": {
-   "date": "2026-12-01",
-   "reason": "Night review: Trivial: an explicit geometric sequence u_n = 63*4^n gives square differences of cubes; one-line witness."
-  },
   "mo-241944": {
    "date": "2026-12-01",
    "reason": "Night review: Trivial: maximizing gain is minimizing negated cost; the proof is a simp on cost(-c) = -cost c."
-  },
-  "mo-338758": {
-   "date": "2026-12-01",
-   "reason": "Night review: Textbook root-system identity (a reflection maps the top of a root string to the bottom); a few lines from Mathlib lemmas."
   },
   "mo-128670": {
    "date": "2026-12-01",
@@ -41223,6 +41207,130 @@
   "mo-338963": {
    "date": "2026-12-01",
    "reason": "Finite instance (patrol, #164194): clipped to j <= 3."
+  },
+  "mo-126607": {
+   "date": "2026-12-01",
+   "reason": "Night review: Easy special case: the question is open-ended ('what can we say about G?'); main only states the existence claim already made in the comments (some group of order 32 has the property)."
+  },
+  "mo-187377": {
+   "date": "2026-12-01",
+   "reason": "Night review: Wrong target: the question asks for a formula for prod(1 - q^(k^2)) like Euler's pentagonal theorem; main instead states the asker's side guess from the comments (all coefficients are 0 or +-1), which a single coefficient computation refutes."
+  },
+  "mo-203562": {
+   "date": "2026-12-01",
+   "reason": "Night review: Finite check, wrong target: main is the asker's own observation about one fixed graph (P_4 from (1,2,3,4)), verified by computation; the question asks whether the observation follows from a known theorem, which is not captured."
+  },
+  "mo-193429": {
+   "date": "2026-12-01",
+   "reason": "Night review: Easy special case: main states YES to Question 1, which the asker already answers in the post (Remark 1: take X_n summable); the open Question 2 (p > 1/2) is not stated."
+  },
+  "mo-418008": {
+   "date": "2026-12-01",
+   "reason": "Night review: Degenerate encoding: boxed is defined as MacMahon's product formula, not as a count of plane partitions in a box, so the recurrence is a field_simp identity; the combinatorial content of the question is not captured. 13-line proof."
+  },
+  "mo-203502": {
+   "date": "2026-12-01",
+   "reason": "Night review: Missing hypothesis: main states Le Maohua's quoted bound a_p > (pi p/log p)^2 for every prime p and refutes it only at p = 2 (3 < (2 pi/log 2)^2, about 82); the cited result is meant for large p, and the question asks how it is derived. 14-line proof."
+  },
+  "mo-360289": {
+   "date": "2026-12-01",
+   "reason": "Night review: Easy pick: main is the determinant identity det(prod A_i) = prod beta_i, which the asker calls 'easy to check' as background; the quadrant hypotheses on lam are unused, and the actual question of the post is not stated. 14-line proof."
+  },
+  "mo-346440": {
+   "date": "2026-12-01",
+   "reason": "Night review: Degenerate edge case: the disproof uses n = 1, where the asker's weights (x_g = n - k at g = T_{k,n}) give x_id = 0 and a zero 1 x 1 matrix; the question is about a cheaper proof that det X != 0 for the cases where it holds, so the hypothesis n >= 2 is missing. 17-line proof."
+  },
+  "mo-145016": {
+   "date": "2026-12-01",
+   "reason": "Night review: Vacuous encoding: the hypothesis H(f * g) = H(f) + H(g) is required for g = 0 too, and conv f 0 = 0 gives H(f) = 0 in one line; the intended question (functionals on nonzero/positive functions) is not captured. 18-line proof."
+  },
+  "mo-150906": {
+   "date": "2026-12-01",
+   "reason": "Night review: Vacuous encoding: main only asks for some c > 0 with E[#local maxima] <= cN, which holds with c = 1 because there are at most N local-maximum values; the sharper bound the question is about is not stated. 25-line proof."
+  },
+  "mo-351204": {
+   "date": "2026-12-01",
+   "reason": "Night review: Easy special case: the question asks for an algorithm to decide which elements of SL(2, Z) are commutators; main only shows that -1 is not a commutator (in SL2(Z) and SL2(R)). 27-line proof."
+  },
+  "mo-120922": {
+   "date": "2026-12-01",
+   "reason": "Night review: Typo taken literally: the asker writes 'always less than 2^omega_0', and main refutes that strict inequality with the Cantor space (compact metrizable, cardinality exactly 2^omega_0); the intended question (|X| <= 2^omega_0, cf. Problem 4.8 of van Mill-Tkachuk-Wilson on metrizability) is not captured; 32-line proof."
+  },
+  "oeis-a008865": {
+   "date": "2026-12-01",
+   "reason": "Night review: Not a conjecture: main formalizes an elementary observation from Alonso del Arte's explanatory comment (2n^2 - (n+1)^2 matches a shifted term and grows with n), with no open content; 5-line proof."
+  },
+  "oeis-a220237": {
+   "date": "2026-12-01",
+   "reason": "Night review: Not a conjecture: 'T(n,1) = 1 if the Collatz conjecture is true' is an immediate implication from the definition of the sorted trajectory, with no open content; 44-line proof."
+  },
+  "oeis-a006848": {
+   "date": "2026-12-01",
+   "reason": "Night review: Degenerate encoding (lookup table): a is a hard-coded match of the listed terms and main 'n = 20 -> a n = 33876594618751675' is read back from it; the entry's conjectured logarithmic derivative g.f. is not stated (the table's a(20) is also smaller than a(19), so a digit is probably missing); 8-line proof."
+  },
+  "oeis-a101248": {
+   "date": "2026-12-01",
+   "reason": "Night review: Degenerate encoding: a is a hard-coded list of initial terms, and main '(Finset.range N).card = floor(N^D) eventually' does not mention the sequence at all (it holds with D = 1); the growth conjecture is not captured; 6-line proof."
+  },
+  "oeis-a164950": {
+   "date": "2026-12-01",
+   "reason": "Night review: Degenerate encoding: a is a placeholder defined by the conjectured mod-6 rule itself ('does not compute the misere Sprouts game', per its docstring), so main is true by definition; the Lemoine-Viennot conjecture is not captured; 11-line proof."
+  },
+  "oeis-a387331": {
+   "date": "2026-12-01",
+   "reason": "Night review: Finite check: main is only the computational observation (a(n) > 0 for 1 <= n <= 2000 with 8 not dividing n), which the entry already reports as verified; the Artin-type claim for all n is not captured; 2296-line proof."
+  },
+  "oeis-a270085": {
+   "date": "2026-12-01",
+   "reason": "Night review: Typo taken literally: Colin Barker's recurrence is claimed from n > 8 but first fails at n = 10 and holds from n = 11 on (as the g.f. implies); the disproof uses only this off-by-one starting index, while the closed forms and g.f. agree with the automaton (per the statement docstring); 25-line disproof."
+  },
+  "oeis-a270086": {
+   "date": "2026-12-01",
+   "reason": "Night review: Typo taken literally: Colin Barker's recurrence is claimed from n > 7 but first fails at n = 9 and holds from n = 10 on (as the g.f. implies); the disproof uses only this off-by-one starting index, while the closed forms and g.f. agree with the automaton (per the statement docstring); 25-line disproof."
+  },
+  "oeis-a270681": {
+   "date": "2026-12-01",
+   "reason": "Night review: Typo taken literally: Colin Barker's recurrence is claimed from n > 4 but first fails at n = 6 and holds from n = 7 on (as the g.f. implies); the disproof uses only this off-by-one starting index, while the closed forms and g.f. agree with the automaton (per the statement docstring); 28-line disproof."
+  },
+  "oeis-a285835": {
+   "date": "2026-12-01",
+   "reason": "Night review: Typo taken literally: Barker's recurrence fails only at its starting index n = 8 (an index-range slip); the g.f. and both closed forms agree with the automaton per the docstring, and the disproof uses only this; 31-line disproof."
+  },
+  "oeis-a290528": {
+   "date": "2026-12-01",
+   "reason": "Night review: Typo taken literally: Barker's recurrence fails at its starting index n = 6 (an index-range slip); the g.f. and both closed forms agree with the automaton per the docstring, and the disproof uses only this; 28-line disproof."
+  },
+  "oeis-a078113": {
+   "date": "2026-12-01",
+   "reason": "Night review: Typo taken literally: Barker's g.f. gives a(1) = -2 instead of 2 (a sign/offset slip in one coefficient), and the disproof uses only that coefficient; the closed form and recurrence are not what is refuted; 33-line disproof."
+  },
+  "oeis-a261957": {
+   "date": "2026-12-01",
+   "reason": "Night review: Typo taken literally: the conjectured g.f. gives a(0) = -1 instead of 1 (a constant-term slip), and the disproof uses only the constant coefficient; the recurrence for n > 14 is not what is refuted; 14-line disproof."
+  },
+  "oeis-a288468": {
+   "date": "2026-12-01",
+   "reason": "Night review: Transcription error taken literally: no two 1's of A288466 are adjacent, so a(n) >= 2n - 1 and the stated limit 1.76... is trivially impossible; the constant presumably belongs to the complementary sequence, so the disproof says nothing about Kimberling's intended claim; 139-line disproof."
+  },
+  "oeis-a354749": {
+   "date": "2026-12-01",
+   "reason": "Night review: Misstatement taken literally: the comment calls the sequence 'a permutation of the positive integers', but the entry's own data already show a(2) = a(6) = 2, so injectivity cannot be meant (presumably 'every positive integer appears'); the disproof only uses this listed repeat; 8-line disproof."
+  },
+  "mo-409074": {
+   "date": "2026-12-01",
+   "reason": "Night review: Easy special case: main states only the two elementary facts from the post (no primes when n is not 1 mod 3, by the digit-sum rule, and exactly 4 primes in S(4) by listing 24 numbers); the conjectured asymptotic and larger counts that the question is about are not stated; 91-line proof."
+  },
+  "mo-134715": {
+   "date": "2026-12-01",
+   "reason": "Night review: Easy special case: per the docstring, main formalizes only the case q = 2, t = 2, which the question itself remarks on (integral roots iff n = l^2 + 1); the general question about Lloyd polynomials is not stated; 48-line proof."
+  },
+  "mo-472150": {
+   "date": "2026-12-01",
+   "reason": "Textbook (patrol): the identity sum_{d|n} J_k(d) = n^k, which the question quotes as known."
+  },
+  "oeis-a215700": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): the truncated constant 0.00783139 makes the literal asymptotic statement false."
   }
  },
  "known": {
@@ -75889,6 +75997,2195 @@
    "date": "2026-12-01",
    "evidence": [],
    "reason": "Known (patrol, #164187): the proof header credits the 2022 MO comment counterexample."
+  },
+  "mo-338758": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/338758"
+   ],
+   "reason": "Night review: Not open: textbook root-system identity (the reflection s_i maps the top of the i-string through root j to its bottom), proved in a few lines from Mathlib's root-string lemmas."
+  },
+  "mo-142960": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/142960"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the answer on the source page (via a lemma of Hajnal) gives the minimum 2N, which is what is stated."
+  },
+  "mo-157475": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/157475"
+   ],
+   "reason": "Night review: Not open: per the proof header, the argument is the Rolle argument of Julien and David E. Speyer plus the peak choice from John Monroe's answer on the source page."
+  },
+  "mo-168244": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/168244"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the answer on the page cites R. A. Benton (2002), Theorem 4.2 for the frame claim that is stated."
+  },
+  "mo-187041": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/187041"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the Z x Z case stated here was settled positively in a comment on the source page by the pair A = {y > sqrt2 x}, B = {y > sqrt2 x + 1/2}."
+  },
+  "mo-104141": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/104141"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, Question 1 is settled by the answer collecting the comments (C. Conley) on the source page; both answers are 'yes' as on the page."
+  },
+  "mo-104523": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/104523"
+   ],
+   "reason": "Night review: Not open: per the proof header, the claim fails for the central involution sigma = -id, as noted in a comment on the question (trivial counterexample)."
+  },
+  "mo-129605": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/129605"
+   ],
+   "reason": "Night review: Not open: per the proof header, the answer is no via the Sorgenfrey plane, taken from a math.stackexchange answer (question 380022)."
+  },
+  "mo-217396": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/217396"
+   ],
+   "reason": "Night review: Not open: per the proof header, the counterexample f(x) = (x_0 + x_1)^2 is as in the answer on the source page citing Lovasz."
+  },
+  "mo-2234": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/2234"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the stated formula fails already for small cases and the correct normalization is derived in the answer on the source page."
+  },
+  "mo-224787": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/224787"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, main formalizes the lower bound F(n, m) >= 1 + (n - 1)/m proved in the answer on the page."
+  },
+  "mo-236297": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/236297"
+   ],
+   "reason": "Night review: Not open: per the proof header, xi = sqrt2 is a counterexample, as pointed out in a comment on the source question."
+  },
+  "mo-242373": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/242373"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the answer on the source page reports that the identity fails for n = 5, which is the disproof given."
+  },
+  "mo-24312": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/24312"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the comments on the question already confirm that the book's claim is false when A has nonzero nilpotents."
+  },
+  "mo-247496": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/247496"
+   ],
+   "reason": "Night review: Not open: per the proof header, the counterexample is taken from a comment by WhatsUp on the question."
+  },
+  "mo-251557": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/251557"
+   ],
+   "reason": "Night review: Not open: per the proof header, the refutation (P = has exactly two vertices) comes from the answer of 12 October 2026 on the source page."
+  },
+  "mo-253058": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/253058"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the statement records the answer given in the comments (good groups need not be solvable, even 2-generated); the classification asked for is open-ended."
+  },
+  "mo-254059": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/254059"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the stated criterion is the one obtained from the polar-coordinate identity in the answer on the source page."
+  },
+  "mo-261015": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/261015"
+   ],
+   "reason": "Night review: Not open: per the proof header, the asker noted in an answer on the page that the inequality fails even for deterministic sequences; trivial one-point counterexample."
+  },
+  "mo-264072": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/264072"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, sub-question D is the one addressed by the community-wiki answer of Mamuka Jibladze on the page (mathoverflow.net/a/264119)."
+  },
+  "mo-269499": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/269499"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, a comment on the question already gives counterexamples for k = 3."
+  },
+  "mo-270672": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/270672"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the counterexample A = diag(1, 0) is given in the comments to the question."
+  },
+  "mo-273868": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/273868"
+   ],
+   "reason": "Night review: Not open: per the proof header, the proof is the 'Sylow subring' decomposition suggested by Qiaochu Yuan and Yves Cornulier in the comments."
+  },
+  "mo-282925": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/282925"
+   ],
+   "reason": "Night review: Not open: per the proof header, the counterexample is from a comment by Joseph Van Name on the question (with an observation of Wojowu)."
+  },
+  "mo-291208": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/291208"
+   ],
+   "reason": "Night review: Not open: per the proof header, the counterexample (an obtuse triangle) is the one in the answer's correction on the source page."
+  },
+  "mo-292928": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/292928"
+   ],
+   "reason": "Night review: Not open: per the statement docstring and proof, main states the answer and argument given in a comment on the question."
+  },
+  "mo-295497": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/295497"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, a comment on the question answers yes for bounded functions and the general case is elementary."
+  },
+  "mo-295705": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/295705"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, c = 1/4 is the value given in the comments and is Lemma 2 of Cheng-Guo-Zhang-Du, Discrete Math. 309 (2009)."
+  },
+  "mo-299895": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/299895"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the answer c = 1/r comes from a comment of Fedor Petrov accepted by the asker."
+  },
+  "mo-303825": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/303825"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the planar question stated here is answered yes in the comments on the source page."
+  },
+  "mo-312462": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/312462"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the stated claim (4 + x + x^-1 + y + y^-1 is not a zero divisor) is the answer given in a comment on the question."
+  },
+  "mo-313773": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/313773"
+   ],
+   "reason": "Night review: Not open: per the proof header, the example (diag(2, 1/2) and the coordinate swap) is the one in the answer on MathOverflow."
+  },
+  "mo-320124": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/320124"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the answer on the source page points to OEIS A025395 (numbers with exactly one representation as a sum of three positive cubes)."
+  },
+  "mo-325777": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/325777"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the claim is false as noted in a comment on the question (duality with simple algebras)."
+  },
+  "mo-331414": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/331414"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the real case formalized here is the case settled in the comments on the source page."
+  },
+  "mo-331875": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/331875"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the general solution is given in a comment by Pietro Majer."
+  },
+  "mo-332191": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/332191"
+   ],
+   "reason": "Night review: Not open: per the proof header, the argument is from the answer by user 10075 on the question."
+  },
+  "mo-335422": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/335422"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, main states the characterisation of B from the answer on the source page."
+  },
+  "mo-335590": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/335590"
+   ],
+   "reason": "Night review: Not open: per the proof header, the counterexample is taken from the comments on the question."
+  },
+  "mo-339618": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/339618"
+   ],
+   "reason": "Night review: Not open: per the proof header, the progression m_k = 3^(n+1)(2k+1) is from a comment on the MathOverflow question."
+  },
+  "mo-361643": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/361643"
+   ],
+   "reason": "Night review: Not open: per the proof header, the counterexample (rotated 5 x 5 square) is the answer on MathOverflow."
+  },
+  "mo-370748": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/370748"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the answer in the thread (Martin Rubey: add isolated vertices and take complements) is yes, as stated."
+  },
+  "mo-392112": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/392112"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the counterexample is from the comments (by Z. M, accepted by the asker)."
+  },
+  "mo-393075": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/393075"
+   ],
+   "reason": "Night review: Not open: per the proof header, the disproof is the three-vertex example from bof's comments on the question."
+  },
+  "mo-403849": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/403849"
+   ],
+   "reason": "Night review: Not open: per the proof header, the same totient formula appears in the MathOverflow answer to the question."
+  },
+  "mo-405828": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/405828"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, LSpice proves infinitude and GH from MO gives the exact countable index in the comments on the source page (comment 1040503 and nearby)."
+  },
+  "mo-408803": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/408803"
+   ],
+   "reason": "Night review: Not open: per the proof header, the element x = 3 + sqrt2 + 2 sqrt3 + sqrt6 was suggested in the comments on MathOverflow."
+  },
+  "mo-413928": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/413928"
+   ],
+   "reason": "Night review: Not open: per the proof header, the argument (tau = sigma - 1 and the complement K) follows the answer on the source page."
+  },
+  "mo-415475": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/415475"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the answer in the comments (proving Peter Kosinar's conjecture from the math.SE crosspost) gives the smallest mode."
+  },
+  "mo-421671": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/421671"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the comments on the question settle the case stated: possible for every starting tuple exactly when n is a power of 2."
+  },
+  "mo-423353": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/423353"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, a comment on the question points out that the common factor need not exist, with the example A1 = [0] + [1], A2 = P A1 P^-1."
+  },
+  "mo-427616": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/427616"
+   ],
+   "reason": "Night review: Not open: per the proof header, the argument is that of David Speyer's comment on the question."
+  },
+  "mo-433443": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/433443"
+   ],
+   "reason": "Night review: Not open: per the proof header, the argument is from a comment by WlodAA on the question."
+  },
+  "mo-433462": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/433462"
+   ],
+   "reason": "Night review: Not open: per the proof header, the counterexample u = x^4, v = x^2 is from the comments (also trivial)."
+  },
+  "mo-436591": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/436591"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the question's own edit says the result follows from an answer to another question and that a paper was devoted to it."
+  },
+  "mo-44013": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/44013"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the mathematical content (whether the property is automatic) is settled by the answer on the source page."
+  },
+  "mo-44116": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/44116"
+   ],
+   "reason": "Night review: Not open: per the proof header, the counterexample is the one given by Andreas Thom in a comment."
+  },
+  "mo-445432": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/445432"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, a comment on the question answers it (G/H is a torsion-free divisible group of continuum cardinality, hence a Q-vector space)."
+  },
+  "mo-457167": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/457167"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the asker observed in a comment that the claim is false, with the constant functions 1, 2/10, 1/10."
+  },
+  "mo-462860": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/462860"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the single answer on the page shows that for Omega = R topology (i) is not a weak topology, which is the disproof."
+  },
+  "mo-464181": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/464181"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the disproof rests on the known failure of dimension-free Lipschitz bounds (T. Kato 1973, Y. Farforovskaya 1972)."
+  },
+  "mo-468803": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/468803"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the claim is false as noted in the comments to the question (it fails for the additive group of the reals)."
+  },
+  "mo-472801": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/472801"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, Laurent Moret-Bailly noted in the comments that positive-dimensional local domains with m^2 = m (e.g. valuation rings) are counterexamples."
+  },
+  "mo-474009": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/474009"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the obstruction (a - b divides f(a) - f(b)) is the one pointed out in the comments; elementary."
+  },
+  "mo-475589": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/475589"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the claim is false as already noted in a comment on the question, with the counterexample used."
+  },
+  "mo-491333": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/491333"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the yes answer and construction (add two vertices, decompose an n-regular graph) are given in a comment on the question."
+  },
+  "mo-495886": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/495886"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the superpolynomial-growth condition stated is the sufficient condition given in the comments."
+  },
+  "mo-497642": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/497642"
+   ],
+   "reason": "Night review: Not open: per the proof header, the counterexample follows the comments on the question."
+  },
+  "mo-500783": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/500783"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the result is the standard Hahn-Banach duality (norm of the restriction equals the distance to the annihilator)."
+  },
+  "mo-501760": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/501760"
+   ],
+   "reason": "Night review: Not open: per the proof header, the counterexample is from a MathOverflow comment on the question, accepted there by the asker."
+  },
+  "mo-507503": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/507503"
+   ],
+   "reason": "Night review: Not open: per the proof header, the statement is the six-generator case of the bound proved by Paul Filliman, Extremum problems for zonotopes, Geom. Dedicata 27 (1988)."
+  },
+  "mo-508040": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/508040"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the answer on the page observes J^m = I_m(Y_m) and proves it by induction, which settles the claims."
+  },
+  "mo-55512": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/55512"
+   ],
+   "reason": "Night review: Not open: per the proof header, the answer is no, as a comment on the question notes (M_a = [[2, -a], [-a, 2]])."
+  },
+  "mo-82994": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/82994"
+   ],
+   "reason": "Night review: Not open: per the proof header, the counterexample is from the comments and answers on MathOverflow."
+  },
+  "mo-86614": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/86614"
+   ],
+   "reason": "Night review: Not open: the statement is a classical theorem of the alternative (Gordan/Ville type)."
+  },
+  "mo-87150": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/87150"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the example X = Spec Z_p is from the comments (David Speyer)."
+  },
+  "mo-70391": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/70391",
+    "https://arxiv.org/abs/1201.0393"
+   ],
+   "reason": "Night review: Not open: Klee's question (is a convex body in R^n, n >= 3, with constant maximal section function a ball?) was answered negatively in all dimensions d >= 3 by Nazarov, Ryabogin and Zvavitch, J. Amer. Math. Soc. 27 (2014) 43-68 (arXiv 1201.0393); the 4336-line disproof for n = 3 formalizes a known counterexample."
+  },
+  "mo-126621": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/126621"
+   ],
+   "reason": "Night review: Not open: the answer is the classical Vandermonde matrix (distinct nodes make every maximal row minor a nonzero Vandermonde determinant)."
+  },
+  "mo-309963": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/309963"
+   ],
+   "reason": "Night review: Not open: the statement is a standard fact already in Mathlib (LinearMap.det_restrictScalars), which is the whole proof."
+  },
+  "mo-49546": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/49546"
+   ],
+   "reason": "Night review: Not open: standard category theory (left Kan extension along f is left adjoint to restriction and extends the Yoneda embedding); the proof is Mathlib's lanAdjunction; 20-line proof."
+  },
+  "mo-437641": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/437641"
+   ],
+   "reason": "Night review: Not open: the asker already gives the counterexample in the question (taking A = {1} refutes the 'if' part of the claimed step in Crapo's proof); the disproof uses that example on Bool."
+  },
+  "mo-306694": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/306694"
+   ],
+   "reason": "Night review: Not open: the first five records stated here are a subset of the records up to length 64 discussed in the answer on the source page, per the statement docstring."
+  },
+  "mo-476080": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/476080"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, an edit at the top of the post says the question was resolved in the comments (a comment of LSpice indicates the answer is no), which is the disproof direction."
+  },
+  "mo-348211": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/348211"
+   ],
+   "reason": "Night review: Not open: per the proof header, the stated cardinality N(q/p) = ceil(log2 p) + 2 is the one-dimensional case of Jie Wang, Weighted Geometric Mean, Minimum Mediated Set, and Optimal Simple Second-Order Cone Representation, SIAM J. Optim. 34 (2024), Theorem 20 (arXiv 2206.05924)."
+  },
+  "mo-385491": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/385491"
+   ],
+   "reason": "Night review: Not open: per the proof header, Chen, Guo and Wang proved log-convexity of the Catalan normalization of Lassalle's sequence (Theorem 4.2 of 'Zeta functions and the log-behaviour of combinatorial sequences'); since the Catalan numbers are log-convex and products of log-convex sequences are log-convex, the stated claim follows."
+  },
+  "mo-31482": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/31482"
+   ],
+   "reason": "Night review: Not open: per the proof header, the disproof of s(C) >= k sqrt d combines Aaronson's Boolean-to-lattice reduction (Remark 1 on the source page; Boppana, arXiv 1207.1824) with the superquadratic sensitivity/block-sensitivity separation published in the OpenAI Math repository (lean/OAI/Combinatorics/Sensitivity), whose Lean code it imports; 4215-line disproof."
+  },
+  "mo-137501": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/137501"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the answer on the source page gives the exact order (n prime, |G| = n) and identifies the group as cyclic, which is what is stated."
+  },
+  "mo-113848": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/113848"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, main formalizes the answer given on MathOverflow (the anti-chains form a complete lattice iff S is finite)."
+  },
+  "mo-115515": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/115515"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the top answer (score 2) already says the answer is no (as two points approach, only one eigenvalue tends to 0)."
+  },
+  "mo-122416": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/122416"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, main states the sharp answer given on the page, Zykov's theorem for triangles."
+  },
+  "mo-123589": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/123589"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the formula stated is the one in the highest-scoring answer (a Gaussian-damped Fourier integral with a Gamma kernel)."
+  },
+  "mo-154167": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/154167"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the top answer already says yes (via almost surely convergent subsequences); the proof here is a direct one."
+  },
+  "mo-154600": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/154600"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the top answer (score 1) settles the question in the negative."
+  },
+  "mo-157396": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/157396"
+   ],
+   "reason": "Night review: Not open: per the proof header, the posted answer already points to Defant and Floret for this; the proof gives a direct counterexample at p = 2."
+  },
+  "mo-159911": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/159911"
+   ],
+   "reason": "Night review: Not open: per the proof header, the score-2 answer already gives the quadratic-versus-quartic obstruction used."
+  },
+  "mo-190904": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/190904"
+   ],
+   "reason": "Night review: Not open: per the proof header, the posted answer gives a bibliographic pointer to the result; the proof here is a direct series argument."
+  },
+  "mo-195478": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/195478"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, main states the answer given on the page (the rank difference lies between -1 and 1 in both cases)."
+  },
+  "mo-210059": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/210059"
+   ],
+   "reason": "Night review: Not open: per the proof header, the thread's Fourier answer already gives the obstruction (a nonzero basis vector cancelling with its unit translate)."
+  },
+  "mo-219217": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/219217"
+   ],
+   "reason": "Night review: Not open: per the proof header, the second answer on the page is already negative, using divisibility by two and two-torsion after reduction."
+  },
+  "mo-222059": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/222059"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the answer on the page identifies the game as octal game 0.777... and gives the misere strategy as in misere Nim."
+  },
+  "mo-225872": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/225872"
+   ],
+   "reason": "Night review: Not open: per the proof header, the first posted answer already points out that ambiguities of unlabeled distance data obstruct reconstruction; explicit quadrilaterals here."
+  },
+  "mo-232332": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/232332"
+   ],
+   "reason": "Night review: Not open: per the proof header, the posted answer already gives the negative answer using the two branches at the node."
+  },
+  "mo-233164": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/233164"
+   ],
+   "reason": "Night review: Not open: per the proof header, the score-2 answer already gives the square-zero extension counterexample used."
+  },
+  "mo-275005": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/275005"
+   ],
+   "reason": "Night review: Not open: per the proof header, the posted answer cites Matsumura, Commutative Ring Theory, Ch. 18, Lemma 6 (essential extensions under localization)."
+  },
+  "mo-280714": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/280714"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the top answer (score 1) already says this is not possible, with n = 3, k = 2."
+  },
+  "mo-291754": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/291754"
+   ],
+   "reason": "Night review: Not open: per the proof header, the value 74 and the count 120 come from the second-highest-voted answer (score 9); the proof is a finite count."
+  },
+  "mo-360607": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/360607"
+   ],
+   "reason": "Night review: Not open: per the proof header, the posted answer observes that the gradient unit ball is weak-star closed, which is the content proved."
+  },
+  "mo-371521": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/371521"
+   ],
+   "reason": "Night review: Not open: per the proof header, the posted answer proves finitely many jumps above each threshold and uses Fubini; the proof uses the same argument."
+  },
+  "mo-377204": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/377204"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, main states the answer given on MathOverflow for offsets c >= 0."
+  },
+  "mo-384166": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/384166"
+   ],
+   "reason": "Night review: Not open: per the proof header, the posted answer constructs the Krylov matrix and gives the rows of P^-1 as v^T A^i."
+  },
+  "mo-422147": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/422147"
+   ],
+   "reason": "Night review: Not open: per the proof header, the posted answer uses the regular wreath product construction that the proof formalizes."
+  },
+  "mo-452549": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/452549"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the answer settled (yes) is argued in the posted answer (continuation to the lower half plane)."
+  },
+  "mo-477606": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/477606"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the answers on the page already say yes (in every L^p, the second via an inequality of Garsia)."
+  },
+  "mo-486548": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/486548"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, main states the answer given on the page: the limit exists and equals 4."
+  },
+  "mo-53248": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/53248"
+   ],
+   "reason": "Night review: Not open: per the proof header, the sole answer on the page computes the covariant derivative in the moving frame, as formalized."
+  },
+  "mo-55024": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/55024"
+   ],
+   "reason": "Night review: Not open: per the proof header, the thread's semidirect-product answer already gives a positive answer including normality."
+  },
+  "mo-64976": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/64976"
+   ],
+   "reason": "Night review: Not open: per the proof header, the posted answer already gives a negative answer; an explicit lamplighter example here."
+  },
+  "mo-91420": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/91420"
+   ],
+   "reason": "Night review: Not open: per the proof header, the two answers on the page give explicit lists of residue classes, which the statement uses."
+  },
+  "oeis-a000105": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A000105"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A000105 records the resolution: Mason's conjecture (almost all polyominoes are holey) is noted as true, a consequence of Madras's 1999 pattern theorem (Johann Peters); 1828-line proof."
+  },
+  "oeis-a001008": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A001008"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A001008 records the resolution: the entry links Tong Niu, A Proof of Bala's General-m Representation of the Harmonic Numbers, arXiv 2604.23206 (2026), which is the stated formula; 168-line proof."
+  },
+  "oeis-a003056": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A003056"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A003056 records the resolution: Fan, Yang and Yu (2012) proved Amdeberhan's conjecture on the generating function, which is what is stated (Sondow's comment); 694-line proof."
+  },
+  "oeis-a005152": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A005152"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A005152 records the resolution: Lionel Pournin proved a(n) = 2n - 6 for all n >= 11 (the Sleator-Tarjan-Thurston conjecture stated; Pournin, The diameter of associahedra, Adv. Math. 2014); 4254-line proof."
+  },
+  "oeis-a005237": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A005237"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A005237 records the resolution: Erdos proved that the sequence is superlinear, which is the growth claim stated (Greathouse's comment); 8773-line proof."
+  },
+  "oeis-a007126": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A007126"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A007126 records the resolution: Jovovic's formula is noted as 'not difficult to prove' and equivalent to the stated conjecture; 2086-line proof."
+  },
+  "oeis-a007857": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A007857"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A007857 records the resolution: the entry contains a proof of Mathar's conjecture (via a(n) = b(n) - c(n) with A007226 and Catalan terms); the statement also uses the entry's closed form as the definition; 32-line proof."
+  },
+  "oeis-a025012": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A025012"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A025012 records the resolution: Doron Zeilberger notes (2011) that Mathar's recurrence is rigorously proved automatically by the Almkvist-Zeilberger algorithm; 239-line proof."
+  },
+  "oeis-a032191": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A032191"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A032191 records the resolution: Wolfdieter Lang proved Stephan's g.f. conjecture with the correct offset (2005), and Christian Meyer's preprint 'On conjecture no. 75 arising from the OEIS' (2004) treats it; 415-line proof."
+  },
+  "oeis-a035615": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A035615"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A035615 records the resolution: Stephan's conjectured g.f. is marked 'Established by Burns and Purcell' in the entry; 3693-line proof."
+  },
+  "oeis-a034699": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A034699"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A034699 records the resolution: the conjecture is marked disproved (Michel Marcus 2019: a(4180) = a(4199) = 19 between primes 4177 and 4201; see A308752); 9-line disproof."
+  },
+  "oeis-a071870": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A071870"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A071870 records the resolution: Balog (2001) proved that the sequence is infinite, which is what main states (Amiram Eldar's comment); 1567-line proof."
+  },
+  "oeis-a072989": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A072989"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A072989 records the resolution: M. F. Hasler notes the conjecture lim a(n)/n = 0 is certainly wrong as stated (for any 'numbers such that' sequence lim a(n)/n >= 1); trivial disproof; 95-line disproof."
+  },
+  "oeis-a076157": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A076157"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A076157 records the resolution: Georg Fischer notes (2022) that the conjecture follows from the theorem in Shallit's paper; 513-line proof."
+  },
+  "oeis-a077624": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A077624"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A077624 records the resolution: a(n) = 0 iff n = 3 is noted as a consequence of Mihailescu's theorem (Catalan's conjecture); 14-line proof."
+  },
+  "oeis-a077625": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A077625"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A077625 records the resolution: a(n) = 0 iff n = 1 is noted as a consequence of Mihailescu's theorem (Catalan's conjecture); 5-line proof."
+  },
+  "oeis-a077626": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A077626"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A077626 records the resolution: a(n) = 0 iff n = 1 is noted as a consequence of Mihailescu's theorem (Catalan's conjecture); 13-line proof."
+  },
+  "oeis-a080289": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A080289"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A080289 records the resolution: the author's comment states the claim is in fact true for all even n > 210 (found while proving phi(n) > 2 pi(n)); elementary; 528-line proof."
+  },
+  "oeis-a083451": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A083451"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A083451 records the resolution: Murthy's conjecture that all terms are positive for n > 1 is marked 'This is true' with a digit-count proof in the entry; 51-line proof."
+  },
+  "oeis-a085427": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A085427"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A085427 records the resolution: the conjecture (some k < 3n with k*2^n - 1 prime) fails at n = 624, where a(n) = 2163 (T. D. Noe's comment); 105-line disproof."
+  },
+  "oeis-a085642": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A085642"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A085642 records the resolution: Jovovic's conjecture was established by Christine Bessenrodt and Jorn B. Olsson, per the entry; 2760-line proof."
+  },
+  "oeis-a090826": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A090826"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A090826 records the resolution: the entry links Ekhad and Yang, Proofs of linear recurrences of coefficients of certain algebraic formal power series conjectured in the OEIS, which covers Mathar's recurrence; 60-line proof."
+  },
+  "oeis-a093387": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A093387"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A093387 records the resolution: the formula section gives a proof of Mathar's conjecture from a(2n+1) = 2 a(2n) + A000108(n) and Deutsch's formula; 18-line proof."
+  },
+  "oeis-a162477": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A162477"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A162477 records the resolution: Emanuele Munarini notes (2017) that from the closed-form g.f. it is straightforward to prove Mathar's conjectured recurrence; 36-line proof."
+  },
+  "oeis-a182187": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A182187"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A182187 records the resolution: Shevelev's formula-section note proves the A209554 conjecture in the case k = 2 using this formula; 127-line proof."
+  },
+  "oeis-a182209": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A182209"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A182209 records the resolution: Shevelev's formula-section note proves the A209554 conjecture in the case k = 3 using this formula; 146-line proof."
+  },
+  "oeis-a182531": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A182531"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A182531 records the resolution: Colin Barker's conjectures (a(n) = floor(n^2/4) for n >= 4) are marked true with a proof in the entry; 157-line proof."
+  },
+  "oeis-a189045": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A189045"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A189045 records the resolution: by Mihailescu's theorem (Catalan's conjecture) p and q are always distinct, as T. D. Noe notes; 24-line proof."
+  },
+  "oeis-a189359": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A189359"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A189359 records the resolution: the conjectured g.f. is marked [Proved by M. Joris (2026)] in the formula section; 208-line proof."
+  },
+  "oeis-a191017": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A191017"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A191017 records the resolution: the comment derives the residue classes mod 56 from quadratic reciprocity and concludes 'So the conjecture above is correct'; 5-line proof."
+  },
+  "oeis-a210474": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A210474"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A210474 records the resolution: the entry links Ekhad and Yang, Proofs of linear recurrences of coefficients of certain algebraic formal power series conjectured in the OEIS, which covers the stated Mathar-type recurrence (the g.f. is algebraic and used as the definition); 131-line proof."
+  },
+  "oeis-a228404": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A228404"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A228404 records the resolution: the entry links Ekhad and Yang, Proofs of linear recurrences of coefficients of certain algebraic formal power series conjectured in the OEIS, which covers the stated Mathar-type recurrence (the g.f. is algebraic and used as the definition); 107-line proof."
+  },
+  "oeis-a215056": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A215056"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A215056 records the resolution: Perry's conjecture is answered in the entry: 'This is trivially false', with an explicit vector on Mink10; 41-line disproof."
+  },
+  "oeis-a217853": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A217853"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A217853 records the resolution: Bruno Berselli notes (2013) 'It is true: for example, when 2k+1 is a prime number (see A210461)'; 151-line proof."
+  },
+  "oeis-a213891": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A213891"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A213891 records the resolution: the comment answering DuPre's conjecture shows via the formula section's rank criterion that every term is prime (z_P(n) = n + 1 argument); 1111-line proof."
+  },
+  "oeis-a229816": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A229816"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A229816 records the resolution: George Beck's conjecture is the identity of Dixit, Kumar and Srivastava, and the entry links Philip Cuthbertson, A requested analytic proof of an identity of Dixit, Kumar, and Srivastava, arXiv 2608.30180 (2026); 502-line proof."
+  },
+  "oeis-a244432": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A244432"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A244432 records the resolution: the conjecture a(n) == 0 (mod 7^k) for n >= 7k is marked 'This is true' by Peter Bala (Aug 2026), with a more general prime-power statement in the formula section; 192-line proof."
+  },
+  "oeis-a246460": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A246460"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A246460 records the resolution: Zhi-Wei Sun notes (2014) that he proved the integrality in the latest version of arXiv 1408.5381; 85-line proof."
+  },
+  "oeis-a257378": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A257378"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A257378 records the resolution: Robert Israel notes (2016) that the conjecture is a corollary of Dirichlet's theorem on primes in arithmetic progressions; 20-line proof."
+  },
+  "oeis-a263001": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A263001"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A263001 records the resolution: Tom Adamczewski, OEIS Open: How many conjectures can language models turn into theorems?, arXiv 2608.11941 (2026), linked from the entry, gives a disproof (Appendix A) (p. 10); 743-line disproof."
+  },
+  "oeis-a263326": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A263326"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A263326 records the resolution: Tom Adamczewski, OEIS Open: How many conjectures can language models turn into theorems?, arXiv 2608.11941 (2026), linked from the entry, gives a disproof (Appendix A) (p. 13); 25-line disproof."
+  },
+  "oeis-a270994": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A270994"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A270994 records the resolution: Tom Adamczewski, OEIS Open: How many conjectures can language models turn into theorems?, arXiv 2608.11941 (2026), linked from the entry, gives a disproof (Appendix A) (p. 23); 14-line disproof."
+  },
+  "oeis-a263634": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A263634"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A263634 records the resolution: Kurkov's conjectured recurrence is marked '[The conjecture is true. - Peter Luschny, Nov 27 2026]' (a recent edit, possibly prompted by this site); 101-line proof."
+  },
+  "oeis-a267240": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A267240"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A267240 records the resolution: the entry links Robert Israel's Maple-assisted proof of the empirical recurrence, from which Barker's g.f. conjectures follow with the initial terms; 252-line proof."
+  },
+  "oeis-a002464": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A002464"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A002464 records the resolution: the formula section gives a proof of John Keith's formula a(n) = Sum k! A080246(n-1,k-1) from the Abramson-Moser (1966) expression; 513-line proof."
+  },
+  "oeis-a006532": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A006532"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A006532 records the resolution: Robert Israel points to the Beukers-Luca-Oort link for a proof that the sequence is infinite, which is what is stated; 274-line proof."
+  },
+  "oeis-a007837": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A007837"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A007837 records the resolution: Vladeta Jovovic notes (Sep 2026) that integrality of A261599 proves the stated Gauss congruences; 596-line proof."
+  },
+  "oeis-a007972": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A007972"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A007972 records the resolution: Martin Fuller notes (2025) that a(n) = A228396(n) - A000124(n-1), via C. Homberger's results, proves the conjectured formulas up to offset; 678-line proof."
+  },
+  "oeis-a008484": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A008484"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A008484 records the resolution: Martin Fuller gives a proof of the stated equivalence in the entry (2023); 127-line proof."
+  },
+  "oeis-a026465": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A026465"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A026465 records the resolution: the entry's comment proves John Layman's conjecture (via tau^2 acting on run lengths) and Povolotsky's conjecture; 119-line proof."
+  },
+  "oeis-a032087": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A032087"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A032087 records the resolution: Petros Hadjicostas's comments derive the g.f. via the BHK transform, proving Stephan's conjecture 72 as stated; 114-line proof."
+  },
+  "oeis-a032091": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A032091"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A032091 records the resolution: Petros Hadjicostas's comment derives the g.f. A_k(x) for odd k via the BHK transform, proving Stephan's conjecture as stated; 142-line proof."
+  },
+  "oeis-a032132": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A032132"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A032132 records the resolution: the stated claims are Petros Hadjicostas's, and his comment proves them ('To prove these claims, note that...'); 377-line proof."
+  },
+  "oeis-a033321": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A033321"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A033321 records the resolution: the comment gives a proof of Defant's conjecture (counting such permutations with k fixed points as binomial(n,k) F(n-k)); 1152-line proof."
+  },
+  "oeis-a039924": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A039924"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A039924 records the resolution: the formula section contains Doron Zeilberger's proof (2018) of the stated generating-function identity; 321-line proof."
+  },
+  "oeis-a059304": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A059304"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A059304 records the resolution: the formula section contains a proof of Peter Bala's identity (coefficient extraction from (1+x)^(j+k)); 10-line proof."
+  },
+  "oeis-a067723": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A067723"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A067723 records the resolution: the comment proves there are no terms with an even number of digits (11 cannot divide such m), which is the stated conjecture; 95-line proof."
+  },
+  "oeis-a073608": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A073608"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A073608 records the resolution: the comment gives a proof that the sequence is complete (no term after 12, by a mod-3 argument), so it is bounded as stated; Don Reble also notes an elementary proof; 296-line proof."
+  },
+  "oeis-a092089": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A092089"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A092089 records the resolution: the comment gives a proof (via the Chinese Remainder Theorem on residue classes) of the conjectured multiplicative formula that is stated; 927-line proof."
+  },
+  "oeis-a093695": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A093695"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A093695 records the resolution: George Beck notes (2025) that Baruchel's g.f. was proved as noted at A000097; 258-line proof."
+  },
+  "oeis-a095116": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A095116"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A095116 records the resolution: the comment contains Robert Israel's proof (Mar 2024) of Rotondo's conjecture; 51-line proof."
+  },
+  "oeis-a103176": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A103176"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A103176 records the resolution: Charles R Greathouse IV gives a proof in the comment (composite n gives a difference > 6); 61-line proof."
+  },
+  "oeis-a111441": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A111441"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A111441 records the resolution: the entry's comments give a proof of Bamberger's conjecture and note the same proof holds for any even power; 58-line proof."
+  },
+  "oeis-a112293": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A112293"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A112293 records the resolution: the formula a(n) = (2n-1) a(n-1) + 1 'proves the conjecture of R. J. Mathar from Nov 28 2014', per the entry; 37-line proof."
+  },
+  "oeis-a112730": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A112730"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A112730 records the resolution: Firoozbakht's conjecture 'was established by Luke Pebody, see the Rivera link', and a proof is given in the entry; 153-line proof."
+  },
+  "oeis-a119242": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A119242"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A119242 records the resolution: Shiu (1980) proved that for every n infinitely many k have exactly n powerful numbers between k^2 and (k+1)^2 (Amiram Eldar's comment), which is the existence stated; 826-line proof."
+  },
+  "oeis-a131016": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A131016"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A131016 records the resolution: the comment proves ('It is easy to prove...') that the first N terms contain every semiprime < N, which gives the stated conjecture; 24-line proof."
+  },
+  "oeis-a135339": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A135339"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A135339 records the resolution: the entry notes that, given Deutsch's explicit binomial formula, the Wilf-Zeilberger method gives an easy proof of Mathar's recurrence; 168-line proof."
+  },
+  "oeis-a138830": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A138830"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A138830 records the resolution: R. J. Mathar notes (2009) that the suggested g.f. is wrong and fails after roughly 240 terms, which is exactly what main states; 147-line proof."
+  },
+  "oeis-a144751": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A144751"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A144751 records the resolution: the entry already notes that Mathar's conjectured g.f. is wrong (it matches only the first 41 terms), which is what is stated; 30-line proof."
+  },
+  "oeis-a146567": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A146567"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A146567 records the resolution: Giovanni Resta notes (2015) the sequence is complete, with a finiteness proof analogous to A152491 (sigma_0(k)^2 < k for k > 1260); 298-line proof."
+  },
+  "oeis-a147796": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A147796"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A147796 records the resolution: the comments give a proof of the formula for a(n) ('the formula has been proved'); the statement also follows from the closed form; 15-line proof."
+  },
+  "oeis-a163029": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A163029"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A163029 records the resolution: the formula section contains Peter Kagey's transfer-matrix proof (2019) of the recurrence, with an alternative proof in the Goodman-Strauss links; 1390-line proof."
+  },
+  "oeis-a179508": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A179508"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A179508 records the resolution: Zhi-Wei Sun and Don Zagier proved (2010) that a(n) = (-1)^(n-1) D(n-1) + 1 with D the derangement numbers, which gives the stated existence, uniqueness and values; 448-line proof."
+  },
+  "oeis-a179894": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A179894"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A179894 records the resolution: Jon E. Schoenfield's explicit formula (a(n) = 2n - 3 for odd n > 1, 5n/2 - 3 for even n) shows 3 | a(n) iff 3 | n, as noted in the entry; 103-line proof."
+  },
+  "oeis-a180337": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A180337"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A180337 records the resolution: Nick Griffey notes (Feb 2026) a proof that the sequence is finite and complete via A392459; 142-line proof."
+  },
+  "oeis-a193229": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A193229"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A193229 records the resolution: the formula section states 'The conjectured formula above is valid' with a proof from the production matrix; 93-line proof."
+  },
+  "oeis-a193447": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A193447"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A193447 records the resolution: Alois P. Heinz notes (2011) that the proof follows from Wilson's theorem; 16-line proof."
+  },
+  "oeis-a195571": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A195571"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A195571 records the resolution: the formula section gives a proof of the recurrence via the Shiu construction (continued fraction of (1 + sqrt 26)/5); 261-line proof."
+  },
+  "oeis-a201553": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A201553"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A201553 records the resolution: the entry links Robert Israel's 'Proof of empirical formula', from which Barker's g.f. and recurrence follow; 325-line proof."
+  },
+  "oeis-a202349": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A202349"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A202349 records the resolution: the comment gives a proof (a - b, a - c, b - c are periodic with period 6), which yields the stated properties; 186-line proof."
+  },
+  "oeis-a204262": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A204262"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A204262 records the resolution: the formula section notes 'Both results were proved by Terence Tao, see Links section'; 930-line proof."
+  },
+  "oeis-a216938": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A216938"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A216938 records the resolution: the empirical polynomial formula is marked proved in Alejandro Lizardi, Closed forms for the hexagonal Hardin arrays via order polynomials (2026), from which Barker's g.f. and recurrence follow; 262-line proof."
+  },
+  "oeis-a225790": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A225790"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A225790 records the resolution: the comment gives a proof of the formula a(2n) = 2^(2n^2+2n-1) 3^(n^2) (splitting the 2n x 2n square into four parts); 324-line proof."
+  },
+  "oeis-a231692": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A231692"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A231692 records the resolution: the comment gives a proof that the f(n) are distinct (injectivity, as stated); 159-line proof."
+  },
+  "oeis-a232692": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A232692"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A232692 records the resolution: the entry records that Hanna's positivity conjecture fails: the first negative term is a(430); 324-line disproof."
+  },
+  "oeis-a239566": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A239566"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A239566 records the resolution: round(c^prime(n)) == 1 (mod 2 prime(n)) for n >= 7, so all terms are even, with proof in the Shevelev link, per the entry; 249-line proof."
+  },
+  "oeis-a239929": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A239929"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A239929 records the resolution: the comment says 'For a proof see the link', linking Hartmut F. W. Hoft's Proof of Characterization Theorem for the stated characterization; 154-line proof."
+  },
+  "oeis-a240920": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A240920"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A240920 records the resolution: the comment notes that quadratic reciprocity proves the conjecture (odd primes 1, 3, 5, 7, 9 mod 20); 36-line proof."
+  },
+  "oeis-a242533": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A242533"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A242533 records the resolution: Martin Fuller notes (Mar 2026) a parity argument that 'proves the above conjecture' (only even lengths possible); 20-line proof."
+  },
+  "oeis-a246513": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A246513"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A246513 records the resolution: Mark van Hoeij notes (2023) that the formula in terms of A005802 proves a(n) is an integer; 476-line proof."
+  },
+  "oeis-a246875": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A246875"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A246875 records the resolution: Zhi-Wei Sun notes that he proved in arXiv 1408.5381 that a(n) is always an integer; 1114-line proof."
+  },
+  "oeis-a259215": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A259215"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A259215 records the resolution: the formula section marks the empirical formulas 'correct. [Proved in Song (2026) link in A259222]'; 171-line proof."
+  },
+  "oeis-a246778": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A246778"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A246778 records the resolution: the stated equivalence (Firoozbakht's conjecture iff a(n) - gap(n) >= 0) is elementary and the entry gives its proof; 74-line proof."
+  },
+  "oeis-a299639": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A299639"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A299639 records the resolution: the comment says 'This is true' and proves the limit is 2 sqrt(1 - cos 1) (d(n) is a phase-shifted sine; multiples of 1 are dense mod 2 pi); 216-line proof."
+  },
+  "oeis-a334125": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A334125"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A334125 records the resolution: the formula section gives Alper Ferudun's proof (Jul 2026) via a Moebius/Kronecker-symbol closed form, establishing a(n) = 2|A178738(n)|; 483-line proof."
+  },
+  "oeis-a339210": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A339210"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A339210 records the resolution: the comment gives a proof that a(p) = 2 for primes p > 5 (p must divide m or 3m +- 1); 246-line proof."
+  },
+  "oeis-a345754": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A345754"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A345754 records the resolution: the formula section states 'The formula is correct. Proof:' with a proof; 139-line proof."
+  },
+  "oeis-a346949": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A346949"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A346949 records the resolution: the author (Zhi-Wei Sun) notes he proved a(n) = 2 (2n)! exactly; 558-line proof."
+  },
+  "oeis-a355898": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A355898"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A355898 records the resolution: Michael De Vlieger notes (Aug 2026) that Adamczewski disproves the conjecture in the linked article (arXiv 2608.11941); 100-line disproof."
+  },
+  "oeis-a358628": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A358628"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A358628 records the resolution: the entry links Per Alexandersson, A358628 Generating function proof (2026), which proves the column generating functions stated; 340-line proof."
+  },
+  "oeis-a364173": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A364173"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A364173 records the resolution: the entry links Tom Adamczewski, OEIS Open, arXiv 2608.11941 (2026), which includes a proof (Appendix A; De Vlieger's note Aug 2026); 191-line proof."
+  },
+  "oeis-a364176": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A364176"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A364176 records the resolution: the entry links Tom Adamczewski, OEIS Open, arXiv 2608.11941 (2026), which includes a proof (Appendix A; De Vlieger's note Aug 2026); 201-line proof."
+  },
+  "oeis-a382590": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A382590"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A382590 records the resolution: Terence Tao sketched the proof on MathOverflow (linked), and Adamczewski's arXiv 2608.11941 gives a proof (Appendix A, p. 20); 239-line proof."
+  },
+  "oeis-a377092": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A377092"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A377092 records the resolution: the author notes he posted a proof on the SeqFan mailing list (Sep 21 2026) that the sequence contains every integer, which is main; 261-line proof."
+  },
+  "oeis-a397757": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A397757"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A397757 records the resolution: the formula section says 'The above formula is correct. It was established via the transfer-matrix method.'; 2572-line proof."
+  },
+  "oeis-a400194": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A400194"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A400194 records the resolution: the formula section gives a proof of the formula a(n) = A001511(n) * A400195(n); 141-line proof."
+  },
+  "oeis-a401268": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A401268"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A401268 records the resolution: the comment that is formalized comes with its own proof ((7p+4)/3 == -1 mod 7 and twin-prime residues); 46-line proof."
+  },
+  "oeis-a119241": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A119241"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A119241 records the resolution: Pettigrew's conjecture that the counts are unbounded was settled by Shiu (1980), as the entry notes; 215-line proof."
+  },
+  "oeis-a127823": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A127823"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A127823 records the resolution: Postnikov's conjecture on the 2-adic valuation (same as the Catalan number C_n) was settled by Postnikov and Sagan, as recorded in the entry; 413-line proof."
+  },
+  "oeis-a188550": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A188550"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A188550 records the resolution: Shevelev's conjecture is marked 'THIS CONJECTURE IS FALSE as written' in the entry; the disproof checks n = 208; 3-line disproof."
+  },
+  "oeis-a265035": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A265035"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A265035 records the resolution: Ray Chandler notes (2023) that the linear recurrence and g.f. were verified by the Shutov/Maleev link; the stated closed form is equivalent; 109-line proof."
+  },
+  "oeis-a281882": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A281882"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A281882 records the resolution: the comment gives a proof that the only primes in the sequence are 2 and 3 (sigma(p) = p + 1 must be a power of 2, etc.), as stated; 76-line proof."
+  },
+  "oeis-a283751": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A283751"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A283751 records the resolution: the comment states and proves the theorem 'If n is composite, then a(n) < n' (n = ab gives n_b = a0), which is exactly main; 46-line proof."
+  },
+  "oeis-a292689": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A292689"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A292689 records the resolution: M. F. Hasler notes (2017) that Cano's conjecture is true, with a(k) = 2^k - 1 for these k; 17-line proof."
+  },
+  "oeis-a301680": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A301680"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A301680 records the resolution: Ray Chandler notes (Aug 2023) that the linear recurrence and g.f. were verified by the Shutov/Maleev link; the stated closed form is equivalent; 73-line proof."
+  },
+  "oeis-a301697": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A301697"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A301697 records the resolution: Ray Chandler notes (Aug 2023) that the linear recurrence and g.f. were verified by the Shutov/Maleev link; the stated closed form is equivalent; 174-line proof."
+  },
+  "oeis-a301710": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A301710"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A301710 records the resolution: Ray Chandler notes (Aug 2023) that the linear recurrence and g.f. were verified by the Shutov/Maleev link; the stated closed form is equivalent; 144-line proof."
+  },
+  "oeis-a301712": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A301712"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A301712 records the resolution: Ray Chandler notes (Aug 2023) that the linear recurrence and g.f. were verified by the Shutov/Maleev link; the stated closed form is equivalent; 104-line proof."
+  },
+  "oeis-a301718": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A301718"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A301718 records the resolution: Ray Chandler notes (Aug 2023) that the linear recurrence and g.f. were verified by the Shutov/Maleev link; the stated closed form is equivalent; 51-line proof."
+  },
+  "oeis-a306236": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A306236"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A306236 records the resolution: the comment gives a proof of the conjecture (if k is not in A058529, a factor 2 or p == 3, 5 mod 8 divides gcd(k, a(k))); 51-line proof."
+  },
+  "oeis-a321611": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A321611"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A321611 records the resolution: the entry records that positivity fails for n = 12 (values first computed by MathOverflow user MTson, checked by Ilya Bogdanov); 30-line disproof."
+  },
+  "oeis-a323288": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A323288"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A323288 records the resolution: Charlie Neder's conjecture is marked '(This is true. - N. J. A. Sloane, Jan 22 2019)'; see also the Choix de Bruxelles paper, arXiv 1902.01444; 185-line proof."
+  },
+  "oeis-a324605": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A324605"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A324605 records the resolution: Tamas Fulop gives a proof in the entry (2025) of the second-column values (the loop is forced into a staircase pattern); 506-line proof."
+  },
+  "oeis-a325688": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A325688"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A325688 records the resolution: the formula section gives a g.f. derived by inclusion-exclusion 'which proves the conjectured g.f. above'; 265-line proof."
+  },
+  "oeis-a325689": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A325689"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A325689 records the resolution: the formula section gives a g.f. 'which proves the conjectured g.f. above' (excluding compositions with a part equal to the sum of the others); 199-line proof."
+  },
+  "oeis-a325690": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A325690"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A325690 records the resolution: the formula section gives a g.f. 'which proves the conjectured g.f. above'; 470-line proof."
+  },
+  "oeis-a330889": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A330889"
+   ],
+   "reason": "Night review: Not open: the OEIS entry A330889 records the resolution: the formula section contains a proof from Matthew C. Russell (2020) of the stated formula; 135-line proof."
+  },
+  "mo-389113": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/389113"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the claim is refuted on the source page by Louis D's answer (mathoverflow.net/a/389155, 2021: a complete bipartite graph oriented one way)."
+  },
+  "mo-427358": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/427358"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, main records the two cases already settled on the thread (u_2(n) = 2^n and the other case)."
+  },
+  "mo-419169": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/419169"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the asker already proved the inequality with combinatorial methods (it comes from Sidorenko's conjecture) and asks only for an analytic proof; main is the inequality itself."
+  },
+  "mo-263218": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/263218"
+   ],
+   "reason": "Night review: Not open: nonexistence of a perfect binary 2-error-correcting code of length 90 (the (90,78) sphere-packing coincidence) is classical, due to Golay (1949) and covered by the Tietavainen-van Lint classification of perfect codes."
+  },
+  "mo-501605": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/501605"
+   ],
+   "reason": "Night review: Not open: per the proof header, the Gaussian completely monotone conjecture was already refuted in print by Gu and Sellke (arXiv 2605.11656, May 2026; atomic law failing at order 5) and by Zou, Fan, Gao and Wang (arXiv 2608.30275, Aug 2026; log-concave examples of the same circle/Gaussian-window type used here); 1595-line disproof at order 32, d = 1."
+  },
+  "mo-368860": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/368860"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the positive answer is the classical fact that the adjacent-transposition Cayley graph of S_m (the permutohedron) has a Hamilton path (Steinhaus-Johnson-Trotter)."
+  },
+  "mo-198811": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/198811"
+   ],
+   "reason": "Night review: Not open: per the proof header, the counterexample (36-vertex 12-partite 2-regular graph) follows Haxell and Wdowinski, arXiv 2309.12150, Section 3.1 / Theorem 5 (d = 2, m = 1, r = 3)."
+  },
+  "mo-321162": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/321162"
+   ],
+   "reason": "Night review: Not open: per the proof header, Gao and Guo, arXiv 2512.24012, Remark 1.7, already report the counterexample to Sun's conjecture at p = 31; the proof uses their block reduction (Corollary 1.6)."
+  },
+  "mo-301110": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/301110"
+   ],
+   "reason": "Night review: Not open: per the proof header, the disproof is a finite counting proof of Kalmynin's obstruction for the Klarner-Rado orbit (arXiv 2611.22034), i.e. the density question is settled there."
+  },
+  "oeis-a014525": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A014525"
+   ],
+   "reason": "Night review: Not open: per the proof header, the positive-deck classification was already proved by Xia, Zhang, Zhang and Zhu, Theorem 1.5, arXiv 2304.01037; 1978-line proof."
+  },
+  "oeis-a022629": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A022629"
+   ],
+   "reason": "Night review: Not open: per the proof header, Le Duy Phuc independently proved a sharper estimate (Theorem 1 of a November 2026 paper on A022629) of Kotesovec's conjecture; 710-line proof."
+  },
+  "oeis-a060254": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A060254"
+   ],
+   "reason": "Night review: Not open: per the proof header, Luca, Ouaknine and Worrell, Theorem 5 of 'A Universal Skolem Set of Positive Lower Density' (MFCS 2022), gives a prime-pair bound sufficient for the stated asymptotic; 4158-line proof."
+  },
+  "oeis-a067589": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A067589"
+   ],
+   "reason": "Night review: Not open: per the proof header, the pairing in Fried's proof for A067567 (Theorem 8, J. Integer Seq. vol. 29) applies directly to these weights; 110-line proof."
+  },
+  "oeis-a078698": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A078698"
+   ],
+   "reason": "Night review: Not open: per the proof header, Khrabrov and Kokhas, 'Points on a line, shoelace and dominoes' (arXiv 1505.06309, Theorems 3 and 8), count the same families; 919-line proof."
+  },
+  "oeis-a081145": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A081145"
+   ],
+   "reason": "Night review: Not open: per the proof header, Floros (arXiv 2610.15860, Theorem 1) proves that the successive absolute differences of the Slater-Velez permutation are a permutation, which is the stated conjecture; 529-line proof."
+  },
+  "oeis-a102818": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A102818"
+   ],
+   "reason": "Night review: Not open: per the proof header, the result also follows from Corollary 2 of Fischer and Makowsky, Extensions and Limits of the Specker-Blatter Theorem (CSL 2024); 718-line proof."
+  },
+  "oeis-a113029": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A113029"
+   ],
+   "reason": "Night review: Not open: per the proof header, Murphy's conjecture (every prime other than 11, 13, 23 occurs) was proved in the entry by Charles R Greathouse IV; 241-line proof."
+  },
+  "oeis-a160455": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A160455"
+   ],
+   "reason": "Night review: Not open: per the proof header, Theorem 1 and Corollary 3 of Hagen von Eitzen, How to Build Triangles from Integers (2009), give this characterization for three bins; 486-line proof."
+  },
+  "oeis-a165565": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A165565"
+   ],
+   "reason": "Night review: Not open: per the proof header, Letouzey, Li and Steiner (JIS 2026, Section 3) and Letouzey (arXiv 2610.35994, Prop. 2.4) give the extremal preimages, which are rederived; 551-line proof."
+  },
+  "oeis-a165742": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A165742"
+   ],
+   "reason": "Night review: Not open: per the proof header, Tijdeman (1973) proved a stronger lower bound for gaps between products of powers of two fixed primes (explicit: Languasco-Luca-Moree-Togbe, Thm 1.3), so the gaps tend to infinity; 713-line proof."
+  },
+  "oeis-a228005": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A228005"
+   ],
+   "reason": "Night review: Not open: per the proof header, the determinant evaluation follows the factorization of Grinberg, Sun and Zhao, arXiv 2007.06453, Theorem 1.3 (with Sun, arXiv 1308.2900, Lemma 2.1); 511-line proof."
+  },
+  "oeis-a288470": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A288470"
+   ],
+   "reason": "Night review: Not open: per the proof header, Rohan Bajaj previously proved Bala's conjecture using binomial valuations (public GitHub write-up); 285-line proof."
+  },
+  "oeis-a299037": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A299037"
+   ],
+   "reason": "Night review: Not open: per the proof header, the stated characterization is due to Mareike Fischer, Extremal Values of the Sackin Tree Balance Index, Ann. Comb. 25 (2021), Theorems 3 and 8; 580-line proof."
+  },
+  "oeis-a300510": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A300510"
+   ],
+   "reason": "Night review: Not open: per the proof header, the counterexample is from the paper 'Counterexamples to thirteen conjectures of Zhi-Wei Sun on representations of integers'; 99-line disproof."
+  },
+  "oeis-a302982": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A302982"
+   ],
+   "reason": "Night review: Not open: per the proof header, the disproof formalizes Joey Lu's counterexample to Zhi-Wei Sun's conjecture; 119-line disproof."
+  },
+  "oeis-a350583": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A350583"
+   ],
+   "reason": "Night review: Not open: per the proof header, the proof is an elementary formalization of Qianwen Fang's proof (arXiv 2604.06242); 538-line proof."
+  },
+  "oeis-a354529": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A354529"
+   ],
+   "reason": "Night review: Not open: per the proof header, S. Fried, On a conjecture of McNeil, arXiv 2208.03788v4, Theorem 2(3), already states the value; 416-line proof."
+  },
+  "oeis-a372394": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A372394"
+   ],
+   "reason": "Night review: Not open: per the proof header, the two determinant conclusions are due to Guo Li and Xiaojun Yan, arXiv 2608.08509, Theorem 1.1(f); 1104-line proof."
+  },
+  "oeis-a391810": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A391810"
+   ],
+   "reason": "Night review: Not open: per the proof header, the three formulas were proved before in the Omega Institute's trureturing repository (public Lean proofs); 499-line proof."
+  },
+  "oeis-a396911": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A396911"
+   ],
+   "reason": "Night review: Not open: per the proof header, the argument is Lemma 1 of the published proof of Sean A. Irvine's bound for A396911; 3215-line proof."
+  },
+  "mo-147407": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/147407"
+   ],
+   "reason": "Night review: Not open: the weak form (some labels p, q, r) follows from Keusch's proof of the full 1-2-3 conjecture (R. Keusch, A solution to the 1-2-3 conjecture, J. Combin. Theory Ser. B 2024, arXiv 2303.02611) with p, q, r = 1, 2, 3; 7274-line proof"
+  },
+  "mo-323233": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/323233"
+   ],
+   "reason": "Night review: Not open: for finite irreducible W this is classical, and for infinite irreducible Coxeter systems of finite rank C_W(c) = <c> is Theorem 1.1 of Hollenbach and Wegener, The centralizer of a Coxeter element, Bull. LMS (arXiv 1912.01529); 7207-line proof"
+  },
+  "mo-119062": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/119062"
+   ],
+   "reason": "Night review: Not open: Robert Gerbicz proved square necklaces (Hamiltonian cycles) exist for every n >= 32 (deterministic construction on Mersenneforum; cited as proved in Berlekamp-Guy 2020, p. 346, and in OEIS A090461); not peer-reviewed; 3399-line proof"
+  },
+  "mo-29000": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/29000"
+   ],
+   "reason": "Night review: Not open: per the proof header, the affirmative answer is due to Arman, Bondarenko, Nazarov, Prymak and Radchenko, Small volume bodies of constant width (arXiv 2405.18501), whose body the proof formalizes; 919-line proof"
+  },
+  "mo-462327": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/462327"
+   ],
+   "reason": "Night review: Not open: this is Entry 32(iii) of Chapter 12 of Ramanujan's second notebook, proved by B. C. Berndt (Ramanujan's Notebooks, Part II, 1989); 1048-line proof"
+  },
+  "mo-168765": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/168765"
+   ],
+   "reason": "Night review: Not open: the classification of antiholomorphic involutions (real structures) of CP^n, standard conjugation for all n plus the quaternionic one for odd n, is classical; 805-line proof"
+  },
+  "mo-301472": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/301472"
+   ],
+   "reason": "Night review: Not open: the arc-to-rows map from noncrossing perfect matchings of 2b points to standard Young tableaux of shape 2 x b is the classical Catalan bijection (both counted by C_b); the asker only asks why it is bijective, which is standard (e.g. Stanley, Catalan Numbers); 441-line proof."
+  },
+  "mo-403644": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/403644"
+   ],
+   "reason": "Night review: Not open: the statement is Gershgorin's second theorem (a union of k disks disjoint from the rest contains exactly k eigenvalues), a classical textbook result; 346-line proof."
+  },
+  "mo-248198": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/248198"
+   ],
+   "reason": "Night review: Not open: the statement is the Ky Fan maximum principle (Ky Fan, 1949); the question only asks for an alternate proof; 301-line proof."
+  },
+  "mo-99238": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/99238"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the asker states it as a known theorem and asks for a reference; 138-line proof."
+  },
+  "mo-16608": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/16608"
+   ],
+   "reason": "Night review: Not open: the functional equation H(x+1) = x H(x) + 1/Gamma(1-x) of Hadamard's Gamma function is standard; the question asks for a derivation; 34-line proof."
+  },
+  "mo-374013": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/374013"
+   ],
+   "reason": "Night review: Not open: the lemma is from Schlessinger's published paper (Functors of Artin rings, 1968), a standard Chevalley-type lemma for complete local rings; the question asks for its proof; 170-line proof."
+  },
+  "mo-130479": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/130479"
+   ],
+   "reason": "Night review: Not open: the claim is a step in the published proof of the Motzkin-Straus theorem; the question asks for details; 107-line proof."
+  },
+  "mo-364216": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/364216"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the claim is a step in the proof of Proposition 4.2 (p. 126) of Silverman's Advanced Topics in the Arithmetic of Elliptic Curves; 77-line proof."
+  },
+  "mo-309928": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/309928"
+   ],
+   "reason": "Night review: Not open: the statement is the case q = 1 of Proposition L (vdW) in Bergelson and Leibman, Set-polynomials and polynomial extension of the Hales-Jewett theorem (Annals 1999); the question asks for its proof; 56-line proof."
+  },
+  "mo-154025": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/154025"
+   ],
+   "reason": "Night review: Not open: per the proof header, Abdollahi, Woodroofe and Zaimi proved the result in Theorem 1.2 of Frankl's Conjecture for Subgroup Lattices (Electron. J. Combin., doi 10.37236/6248); 490-line proof."
+  },
+  "mo-227666": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/227666"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the statement is a theorem quoted from Fredricksen's survey (SIAM Review 24, 1982, Section 2c, attributed to Kibler); the question asks for its proof; 81-line proof."
+  },
+  "mo-281253": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/281253"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the lemma is stated in the article being read as an easy consequence of the Kruskal-Katona theorem; the question asks why it holds; 173-line proof."
+  },
+  "mo-357799": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/357799"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the claim is a step in the proof of Theorem 9.1 of Iwaniec-Kowalski, Analytic Number Theory; 152-line proof."
+  },
+  "mo-397273": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/397273"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the degree formula is quoted from the published paper 'A note on the power graph of a finite group'; the question asks for its derivation; 127-line proof."
+  },
+  "mo-427232": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/427232"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, an answer on the source page reports that the identity was proved in a paper of She, Sun and Xia; 655-line proof."
+  },
+  "mo-44549": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/44549"
+   ],
+   "reason": "Night review: Not open: the statement is the classical Laguerre-Samuelson inequality for polynomials with only real zeros; 103-line proof."
+  },
+  "mo-460831": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/460831"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the claim is quoted from a paper and the question asks for its proof; 33-line proof."
+  },
+  "mo-47419": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/47419"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the refutation is the answer on the page (Poonen's example, from the survey of Bruhn and Schaudt); 48-line proof."
+  },
+  "mo-488609": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/488609"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the question itself says it was cross-posted to and resolved on Mathematics Stack Exchange (one identity proved earlier); 471-line proof."
+  },
+  "mo-160858": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/160858"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the proposition is quoted from a published paper the asker is reading; the question asks about its proof; 368-line proof."
+  },
+  "oeis-a001387": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A001387"
+   ],
+   "reason": "Night review: Not open: per the proof header, the limit is a known result of Nathaniel Johnston (2010), with the radical correction by Kevin J. Gomez (2017), recorded in the entry; 560-line proof."
+  },
+  "oeis-a007413": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A007413"
+   ],
+   "reason": "Night review: Not open: per the proof header, the stated substitution description of the gaps between 1's of the Thue-Morse word is a classical fact (Allouche and Shallit, Automatic Sequences, 2003); 186-line proof."
+  },
+  "oeis-a167809": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A167809"
+   ],
+   "reason": "Night review: Not open: per the proof header, the argument follows the proof in the Athanor OEIS notebook (Zenodo record 24163511, task A167809); only the formalization is new; 217-line proof."
+  },
+  "oeis-a242235": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A242235"
+   ],
+   "reason": "Night review: Not open: per the proof header, the header states the mathematics is a known result, formalized here, with a written derivation pointed to by a desk note; 578-line proof."
+  },
+  "oeis-a301534": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A301534"
+   ],
+   "reason": "Night review: Not open: per the proof header, a November 2026 research archive already reports the counterexample 28,662,666,283, which the disproof verifies; 94-line disproof."
+  },
+  "mo-450943": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/450943"
+   ],
+   "reason": "Night review: Not open: per the proof header, an answer in the MathOverflow thread already gives the parametric solution that is formalized; 67-line proof."
+  },
+  "mo-491604": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/491604"
+   ],
+   "reason": "Night review: Not open: per the proof header, the example is the standard one, the ring of 2-adic integers (a characteristic-zero DVR); 86-line proof."
+  },
+  "mo-297505": {
+   "date": "2026-12-01",
+   "evidence": [],
+   "reason": "Known (patrol): the Szemeredi-Trotter theorem itself; the question asks how many proofs are known."
+  },
+  "mo-428775": {
+   "date": "2026-12-01",
+   "evidence": [],
+   "reason": "Known (patrol): classical count of k-free monic polynomials over F_q (Carlitz 1932)."
+  },
+  "mo-46974": {
+   "date": "2026-12-01",
+   "evidence": [],
+   "reason": "Known (patrol): affineness descends along field extensions (fpqc descent, EGA IV 2.7.1)."
+  },
+  "mo-163339": {
+   "date": "2026-12-01",
+   "evidence": [],
+   "reason": "Known (patrol): SL_1(D) not perfect for this quaternion algebra is classical (Riehm 1970)."
+  },
+  "mo-286584": {
+   "date": "2026-12-01",
+   "evidence": [],
+   "reason": "Known (patrol): standard functor-category facts."
   }
  },
  "reviewed": "2026-11-28"
