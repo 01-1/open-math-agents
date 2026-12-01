@@ -1653,6 +1653,20 @@
     "tox5tox5"
    ],
    "issue": 116912
+  },
+  "oeis-a036496": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A036496",
+    "https://github.com/lefttosolve2/open-math-agents/issues/116918"
+   ],
+   "reason": "Community review (issue 116918): OEIS A036496 (https://oeis.org/A036496) records: \"Conjecture: a(n) is half the minimal perimeter of a polyhex of n hexagons. - Winston C. Yang, Apr 06 2002. This conjecture follows from the Brunvoll et al. reference. - _Sascha Kurz_, Mar 17 2008\". The minimal perimeter of polyhexes (Harary–Harborth; Brunvoll, Cyvin et al.) is a classical result. `main` states exactly Yang's conjecture (2·a n is the least perimeter of an n-hexagon polyhex). The entry recorded it as settled in 2008. Suggested outcome: known.",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 116918
   }
  },
  "checked": {}
