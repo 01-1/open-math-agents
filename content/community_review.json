@@ -190,6 +190,21 @@
     "tox5tox5"
    ],
    "issue": 111967
+  },
+  "oeis-a255348": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A255348:",
+    "https://github.com/lefttosolve2/open-math-agents/issues/121504"
+   ],
+   "reason": "Community review (issue 121504): **Summary.** The definition of the sequence in the statement has an operator-precedence slip: the conditions \"positive\" and \"not already used\" are attached only to the first half of the \"or\". The formal sequence therefore starts 1, 2, 2 (the value 2 is taken again as the third term), whereas A255348 starts 1, 2, 4, 6, 3, 9, ... The accepted disproof is exactly `a 1 = 2 = a 2`, a failure of injectivity that exists only in the mis-parenthesized definition. The conjecture of the entry is not touched. **Source.** https://oeis.org/A255348: \"a(1)=1, a(2) = 2; for n 2, a(n) is the smallest number not already used such that the set of prime divisors of one of the numbers {a(n-1), a(n)} is a subset of the set of prime divisors of the other.\" DATA: 1, 2, 4, 6, 3, 9, 12, 8, 10, 5, 15, 25, ... Comment: \"... we conjecture that, as A064413, it is a permutation of the positive integers.\" \"Not already used\" applies to every candidate, so the sequence is injective by construction; the content of the conjecture is that every positive integer occurs. **The statement.** `statements/oeis-a255348.lean`: [code] Since `∧` binds tighter than `∨`, the set is `{m | (0 m ∧ m ∉ l ∧ P(m) ⊆ P(last)) ∨ P(last) ⊆…",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 121504
   }
  },
  "known": {
