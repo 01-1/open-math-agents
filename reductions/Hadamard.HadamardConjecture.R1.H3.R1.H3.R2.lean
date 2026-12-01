@@ -3,7 +3,7 @@ import OMAReductions.R_Hadamard_HadamardConjecture_R1_H3_R1
 /-!
 # Construction families and the remaining balanced-block problem
 
-The first step gives a square matrix from any of five explicit construction
+The first step gives a square matrix from any of six explicit construction
 families or from balanced blocks with an odd point separation. The second
 asks for such blocks at every remaining order.
 -/
@@ -12,7 +12,7 @@ open scoped BigOperators
 
 namespace OMA.R_Hadamard_HadamardConjecture_R1_H3_R1_H3_R2
 
-/-- Construct a square matrix from one of five explicit families or a balanced design
+/-- Construct a square matrix from one of six explicit families or a balanced design
 with an oddly separated pair of points. -/
 def H1 : Prop := ∀ k : ℕ, Odd k → 2 ≤ k →
     ((((∃ q t : ℕ, IsPrimePow q ∧ q % 4 = 3 ∧ 4*k=q^t*(q+1)) ∨
@@ -24,6 +24,7 @@ def H1 : Prop := ∀ k : ℕ, Odd k → 2 ≤ k →
           ∀ h, (∑ i, ∑ x, rows i x * rows i (x+h)) =
             if h=0 then ((u+1 : ℕ) : ℝ) else 0)) ∨
     (∃ m : ℕ, ¬ 8 ∣ m ∧ 4*k = 2*(5*9^m+1))) ∨
+    (∃ q r : ℕ, IsPrimePow q ∧ q%4=1 ∧ 4*k = 2*q^r*(q+1)) ∨
     (∃ B : Fin (4*k-9) → Finset (Fin (4*k)),
       (∀ i, (B i).card = 2*k) ∧
       (∀ i j, i ≠ j → ((B i) ∩ (B j)).card = k) ∧
@@ -43,6 +44,7 @@ def H2 : Prop := ∀ k : ℕ, Odd k → 2 ≤ k → k ≠ 23 → k ≠ 29 →
           ∀ h, (∑ i, ∑ x, rows i x * rows i (x+h)) =
             if h=0 then ((u+1 : ℕ) : ℝ) else 0) ∨
       (∃ m : ℕ, ¬ 8 ∣ m ∧ 4*k = 2*(5*9^m+1))) →
+    (¬ ∃ q r : ℕ, IsPrimePow q ∧ q%4=1 ∧ 4*k = 2*q^r*(q+1)) →
     ∃ B : Fin (4*k-9) → Finset (Fin (4*k)),
       (∀ i, (B i).card = 2*k) ∧
       (∀ i j, i ≠ j → ((B i) ∩ (B j)).card = k) ∧
@@ -72,6 +74,8 @@ theorem main : H1 → H2 → OMA.R_Hadamard_HadamardConjecture_R1_H3_R1.H3 := by
     · exact construct k odd hk (.inl (.inl (.inr (.inr (.inl h)))))
     · exact construct k odd hk (.inl (.inl (.inr (.inr (.inr h)))))
     · exact construct k odd hk (.inl (.inr ⟨m,hm,he⟩))
-  · exact construct k odd hk (.inr (rest k odd hk h23 h29 h4 h2 family))
+  · by_cases tower : ∃ q r : ℕ, IsPrimePow q ∧ q%4=1 ∧ 4*k = 2*q^r*(q+1)
+    · exact construct k odd hk (.inr (.inl tower))
+    · exact construct k odd hk (.inr (.inr (rest k odd hk h23 h29 h4 h2 family tower)))
 
 end OMA.R_Hadamard_HadamardConjecture_R1_H3_R1_H3_R2
