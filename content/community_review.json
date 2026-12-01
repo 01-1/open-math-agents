@@ -234,6 +234,20 @@
     "tox5tox5"
    ],
    "issue": 104011
+  },
+  "mo-285498": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/285498,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/114858"
+   ],
+   "reason": "Community review (issue 114858): This was answered on the question page the day it was asked. The question (https://mathoverflow.net/questions/285498, 2017-11-07) asks whether an ML detector based on Y = f(X) can have a lower error probability than the ML detector based on X (\"Seems not\"). Answer 285503 (same day, score 2) formalizes the two pdfs and the MLE ĉ(x), and shows the ML rule on X is optimal among all decision rules, including those that factor through f. `statements/mo-285498.lean` states the same thing: the error of `decide (p₀ x ≤ p₁ x)` is at most the error of `rule ∘ f` for every measurable rule. The accepted proof (PR #73769) is a pointwise `gcongr` comparison of the integrands, the standard Bayes-optimality argument. Suggested outcome: known (answered on MathOverflow, answer 285503, 2017).",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 114858
   }
  },
  "checked": {}
