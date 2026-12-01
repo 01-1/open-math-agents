@@ -4099,6 +4099,20 @@
     "tox5tox5"
    ],
    "issue": 127747
+  },
+  "oeis-a136289": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A136289",
+    "https://github.com/lefttosolve2/open-math-agents/issues/127749"
+   ],
+   "reason": "Community review (issue 127749): Source: https://oeis.org/A136289 OEIS A136289 formula lists \"Conjecture: a(n) = a(n-3) + 6, implying g.f. 3*(1+x^2)/((1-x)^2*(1+x+x^2)). - R. J. Mathar, Apr 15 2008\", \"Conjecture: a(n) = 2n + 1 + ((n+2) mod 3). - Wesley Ivan Hurt\", \"Conjecture: a(n) = 3*floor(2*n/3) + 3. - Jon E. Schoenfield\", and Hurt's sine formula (Sep 2017). The comment block \"From Charlie Neder, Jun 22 2018\" opens: \"The conjectured formulae are correct: Looking at Knecht's diagram one can see that a line of three numbers in any direction must be a permutation of {1,2,3} ...\". Lean main is the conjunction of these conjectured formulas (recurrence, g.f., and the closed forms). Neder's argument, posted after all four conjectures, settles all of them, since each follows from the period-3 recurrence.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 127749
   }
  },
  "checked": {
