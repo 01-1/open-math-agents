@@ -3023,6 +3023,20 @@
     "tox5tox5"
    ],
    "issue": 119996
+  },
+  "mo-299707": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/299731",
+    "https://github.com/lefttosolve2/open-math-agents/issues/120003"
+   ],
+   "reason": "Community review (issue 120003): Split out of the multi-problem report #111183 so that the tally bot can check it (the bot reads one id per issue). Source page answer: [answer 299731](https://mathoverflow.net/a/299731) (2018-05-08, Gerhard Paseman, score 2) `main`: any graph on n vertices with m edges, m + 6 ≤ 3n, can be rewired (moves sharing an endpoint) into a graph with a proper straight-line drawing. The answer: \"for every pair (n,m) in your domain (m+6 at most 3n) there is a planar graph on n vertices with m edges [path of n−2 vertices joined to u, v ...] Any of your non planar graphs can be rewired to one of these selected planar graphs this way.\" I read `main` (`statements/mo-299707.lean`, upstream main 025d2f0) and the answer text (Stack Exchange API). The answer predates the PR. Suggested outcome: **known**.",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 120003
   }
  },
  "checked": {}
