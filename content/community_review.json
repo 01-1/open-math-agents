@@ -3837,6 +3837,21 @@
     "tox5tox5"
    ],
    "issue": 131827
+  },
+  "oeis-a369802": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A369802:",
+    "https://doi.org/10.5281/zenodo.22996908,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/135301"
+   ],
+   "reason": "Community review (issue 135301): **Note: this report is filed by the author of the accepted proof (cole-dexter), and it lowers our own claim.** We are not voting on it. - Conjecture in https://oeis.org/A369802: a(n) = (A261692(n) − n)/2. `statements/oeis-a369802.lean` states 2·a(n) + n = A261692(n) for all n. - Earlier proof: Tomer Haver, \"A proof of the identity in OEIS A369802\", Zenodo, https://doi.org/10.5281/zenodo.22996908, published 2026-09-27 (Zenodo API record 22996908). The abstract says: \"I give an elementary proof of the identity A369802(n) = (A261692(n) - n)/2 for every n = 0 … Writing n = 2^h + t with 0 = t 2^h, the final vertex has inorder rank 2t + 1, so adding it creates exactly 2^h - t - 1 inversions.\" The note is informal (AI-assisted, no Lean). - Our PR #77515 was opened 2026-11-29, after that. Its key step `inv_insert` (proofs/oeis-a369802.lean, line 17) is the same insertion argument. Suggested record: known (already settled elsewhere). The Lean proof is a formalization of a known result, not an open problem solved. Also withdrawn from the author's review request #125272.",
+   "reporter": "cole-dexter",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 135301
   }
  },
  "checked": {}
