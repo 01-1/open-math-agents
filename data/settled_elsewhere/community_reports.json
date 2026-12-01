@@ -188,6 +188,18 @@
     "ivanstambuk",
     "jswiergo"
    ]
+  },
+  "mse-3040258": {
+   "reason": "Community review (issue 160748): Please classify the question as **independent of ZFC** (relative to the consistency of ZFC). The registered statement asks whether some real-valued function on the plane has no pointwise-convergent representation as a series of products of one-variable functions. The sum in the Lean statement is taken in the order of the natural numbers. [Registered statement](https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mse-3040258.lean) · [Original question](https://math.stackexchange.com/questions/3040258) Shelah settles both directions for this series. Under Martin’s axiom for σ-centered forcing, Conclusion 3.4 gives a representation for every function, so the registered existential is false. In the extension obtained by adding ℵ₂ Cohen reals, Proposition 3.6 supplies a function with no such representation, so the existential is true. Both statements concern arbitrary real functions. [Shelah, *On Ciesielski’s problems*, §3, Conclusion 3.4 and Proposition 3.6, pp. 14–15](https://arxiv.org/pdf/math/9801155#page=14) Davies had already established the negative answer under CH by producing a representation with finite support at each point. At a given pair `(x,y)`, finite su…",
+   "source": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mse-3040258.lean",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/160748",
+   "date": "2026-12-01",
+   "reporter": "vick33",
+   "confirmed_by": [
+    "guiwi",
+    "ivanstambuk",
+    "tox5tox5"
+   ]
   }
  }
 }
