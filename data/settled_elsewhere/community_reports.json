@@ -97,6 +97,17 @@
     "rgoldman73-dev",
     "tox5tox5"
    ]
+  },
+  "mo-229156": {
+   "reason": "Community review (issue 114179): The original answer gives a negative-cycle construction with a minimum spanning tree and two extra edges. Here is a concrete instance within the submitted connected simple-graph model. [Prior answer](https://mathoverflow.net/a/253657) Take the path 0, 1, …, 6 with weight −3 on the two end edges and 1 on the other four. Add 0–6 and 1–5 with weight 2 each. The path is the unique minimum spanning tree because every path edge weighs less than either added edge. The two fundamental cycles have weights 0 and 6, whereas 0–1–5–6–0 has weight −2. Thus HasNegativeCycle holds and TestFires fails. The set of detected non-tree edges is empty, so it also fails to meet that negative cycle in the source's transversal question. I enumerated all 19 spanning trees and all three simple cycles for this instance. I also compiled the four-vertex disproof in #112679 against the exact statement in #112616 and checked its axioms. [Lean statement at the checked revision](https://github.com/lefttosolve2/open-math-agents/blob/b427ca04a037322ad7f11a5f55079998ddb63703/statements/mo-229156.lean)",
+   "source": "https://mathoverflow.net/a/253657",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/114179",
+   "date": "2026-12-01",
+   "reporter": "machinelearning-guy",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ]
   }
  }
 }
