@@ -4563,6 +4563,20 @@
     "tox5tox5"
    ],
    "issue": 115261
+  },
+  "oeis-a360377": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A360377",
+    "https://github.com/lefttosolve2/open-math-agents/issues/137080"
+   ],
+   "reason": "Community review (issue 137080): Source: https://oeis.org/A360377 A360377 conjectures: \"every primitive row number, as defined in A332938, occurs infinitely many times in this sequence\", i.e. every primitive Wythoff row contains infinitely many primes. The merged main line is `∀ row : ℕ, 0 row → IsPrimitive row → {column : ℕ | (entry row column).Prime}.Infinite`. PR #87775 (opened 2026-11-29) opens with `def vsem (k : ℕ) : ℕ := Nat.fib k * 106276436867 + Nat.fib (k + 1) * 35256392432` and proves every term composite by a covering system of 17 primes up to 2521 (`vsem_cover`) with consecutive terms coprime (`vsem_coprime`). Those starting values are M. Vsemirnov's 2004 primefree Fibonacci-like sequence, the smallest known refinement of Graham's 1964 construction. Since every positive Fibonacci-like sequence occurs as a tail of a Wythoff row, the conjecture was refuted by known results long before the PR. The formal proof is correct but it formalizes a classical counterexample; it is not a new resolution.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 137080
   }
  },
  "checked": {
