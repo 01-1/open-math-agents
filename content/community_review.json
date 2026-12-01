@@ -926,6 +926,20 @@
     "tox5tox5"
    ],
    "issue": 113938
+  },
+  "mo-319999": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/518262.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/114108"
+   ],
+   "reason": "Community review (issue 114108): Accepted result: **disproof** of `main`, which begins `theorem main : ∃ Φ : (ℝ → ℂ) → (ℤ → ℂ), (∀ f, IsBVCircle f → IsL1 (Φ f)) ∧ (∀ a, IsL1 a → ∃ f, IsBVCircle f ∧ Φ f = a) ∧ (∀ f g, IsBVCircle f → IsBVCircle g → Φ (f + g) = Φ f + Φ g) ∧ (∀ (c : ℂ) f, IsBVCircle f → Φ (c • f) = c • Φ f …`. The question already had an answer on MathOverflow that settles `main` in the same direction, with a proof or an explicit (counter)example: **Rmal, 2026-11-27** (score 1), https://mathoverflow.net/a/518262. It predates the PR (2026-11-28/29). The answer begins: Let $e_0\\in\\ell^1(\\mathbb Z)$ denote the sequence that is equal to $1$ at $0$ and $0$ elsewhere. Theorem. Let $\\Phi:\\mathrm{BV}(\\mathbb T)\\to\\ell^1(\\mathbb Z)$ be an algebra homomorphism. Then either $\\Phi=0$ , or there exists $x\\in\\mathbb T$ such that one of the following formulas holds for every $f\\in\\mathrm{BV}(\\mathbb T)$ : $$\\Phi(f)=f(x)e_0,\\qquad \\Phi(f)=f(x+)e_0,\\qquad \\Phi(f)=f(x-)e_0.$$ Proof. Define $F:\\mat … I checked that the answer's conclusion has the same polarity as the accepted result and addresses the formal `main`. The accepted result is therefore a formalization of an existing answer and should be recorded as settled e…",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "tox5tox5"
+   ],
+   "issue": 114108
   }
  },
  "checked": {}
