@@ -3037,6 +3037,20 @@
     "tox5tox5"
    ],
    "issue": 120003
+  },
+  "mo-299756": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/299757",
+    "https://github.com/lefttosolve2/open-math-agents/issues/120016"
+   ],
+   "reason": "Community review (issue 120016): Split out of the multi-problem report #111183 so that the tally bot can check it (the bot reads one id per issue). Source page answer: [answer 299757](https://mathoverflow.net/a/299757) (2018-05-08, Licheng Wang, score 2) `main`: m is a square in a commutative ring R iff diag(m, 1) is the square of a 2 × 2 matrix. The answer gives exactly this reduction: (x 0; 0 1)² = f(m), and conversely f(m) = X² implies m = det f(m) = (det X)². I read `main` (`statements/mo-299756.lean`, upstream main 025d2f0) and the answer text (Stack Exchange API). The answer predates the PR. Suggested outcome: **known**.",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 120016
   }
  },
  "checked": {}
