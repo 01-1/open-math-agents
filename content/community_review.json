@@ -2082,6 +2082,20 @@
     "tox5tox5"
    ],
    "issue": 116275
+  },
+  "oeis-a128440": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/120829"
+   ],
+   "reason": "Community review (issue 120829): `main` is Kimberling's 2022 conjecture in A128440: rows 2n−1 and 2n of T(n,k) = ⌊kφ^n⌋ are disjoint. It was settled before the PR, in A. Ashburn, \"On three conjectures of Kimberling concerning the array ⌊kφ^n⌋\" (submitted 2026-10-05), arXiv:2610.05776. The abstract says: \"In 2022 Kimberling conjectured that the rows R_{2n−1} and R_{2n} are disjoint [...] We show that the first two conjectures follow quickly from the Skolem-Bang theorem, which also yields the exact rule for when two rows are disjoint: R_i ∩ R_j = ∅ (i j) if and only if j − i is odd and divides i.\" The PR was opened on 2026-11-28/29, after the preprint. Checked against `main` in `statements/oeis-a128440.lean` (upstream main 025d2f0) and the arXiv abstract. Suggested outcome: **known**.",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 120829
   }
  },
  "checked": {}
