@@ -666,6 +666,22 @@
     "jwiedeman"
    ],
    "issue": 111272
+  },
+  "mo-214873": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/214873",
+    "https://arxiv.org/pdf/1807.08899#page=23",
+    "https://github.com/lefttosolve2/open-math-agents/blob/b3a6693570c685a9f067ed5baab9f1257b05ecbc/statements/mo-214873.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/114233"
+   ],
+   "reason": "Community review (issue 114233): The source asks for convergence of the Bateman–Horn constant and for an estimate of its convergence speed. Its own follow-up points to the original paper for a convergence argument. The Lean statement asserts only existence of a positive limit of the finite Euler products. [Original question and follow-up](https://mathoverflow.net/questions/214873) Theorem 5.4.3 proves convergence, and the proof via a convergent log series gives a positive limit when each local factor is positive, as required by the submitted admissibility assumption. Its local factors agree with the submitted root-count formula. The rate is absent from the Lean type. [Theorem 5.4.3](https://arxiv.org/pdf/1807.08899#page=23) [Lean statement at the checked revision](https://github.com/lefttosolve2/open-math-agents/blob/b3a6693570c685a9f067ed5baab9f1257b05ecbc/statements/mo-214873.lean)",
+   "reporter": "machinelearning-guy",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 114233
   }
  },
  "known": {
