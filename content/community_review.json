@@ -3135,6 +3135,20 @@
     "tox5tox5"
    ],
    "issue": 120075
+  },
+  "mo-304076": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/304594",
+    "https://github.com/lefttosolve2/open-math-agents/issues/120079"
+   ],
+   "reason": "Community review (issue 120079): Split out of the multi-problem report #111213 so that the tally bot can check it (the bot reads one id per issue). Source page answer: [answer 304594](https://mathoverflow.net/a/304594) (2018-07-09, Mahdi - Free Palestine, score 1) Proves the inequality of `main` with the same constant c_p = max(1, 3^{1−2/p}), via Riesz–Thorin interpolation, in a more general form. I read `main` (`statements/mo-304076.lean`, upstream main 025d2f0) and the answer text (Stack Exchange API). The answer predates the PR. Suggested outcome: **known**.",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 120079
   }
  },
  "checked": {}
