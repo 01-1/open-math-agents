@@ -1229,6 +1229,22 @@
     "tox5tox5"
    ],
    "issue": 141775
+  },
+  "oeis-a344185": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A344185,",
+    "https://oeis.org/A344177,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/141851"
+   ],
+   "reason": "Community review (issue 141851): **Summary.** The accepted disproof is a(2) = 3 = 1 + 2 = P_1(2^1). It uses the degenerate parameter m = 1, where P_m(x) = 1 + x and the conjecture behind the comment says nothing. Read literally (every m), the comment is contradicted by half of the DATA of its own entry: 34 of the 70 listed terms are of the form P_m(2^k) with k odd, and in all 34 cases m is a power of two (the terms 3, 5, 9, 17, 33). No listed term has that form with m not a power of two, which is the case the conjecture is about. VERIFY.md, section 3: a degenerate case. **Source.** https://oeis.org/A344185, \"a(n) = A344141(n) - 2^n\" (the lexicographically first irreducible polynomial of degree n over GF(2), without its leading term, evaluated at 2). DATA: 0, 3, 3, 3, 5, 3, 3, 27, 3, 9, 5, 9, 27, 33, 3, 43, 9, 9, 39, 9, ... The comments say that no term can be 15, because if x^n + x^3 + x^2 + x + 1 is irreducible then so is x^n + x^3 + 1 (which comes earlier), and then that it is conjectured that no term is of the form P_m(2^k) with k odd, where P_m(x) is the product of the factors 1 + x^(2^d) over the binary digits of m; the comment refers to the conjecture in A344177. **What the conjecture is.** P_m(x) is (1 + x)…",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 141851
   }
  },
  "known": {
