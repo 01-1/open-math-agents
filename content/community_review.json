@@ -562,6 +562,21 @@
     "tox5tox5"
    ],
    "issue": 111267
+  },
+  "oeis-a147672": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A147672:",
+    "https://github.com/lefttosolve2/open-math-agents/issues/116170"
+   ],
+   "reason": "Community review (issue 116170): **Source.** https://oeis.org/A147672: \"a(n) = a(n-2) + 2^(n-1) + 5 for n3, a(0..3) = (0,1,2,7).\" The sequence is defined by this recurrence. The conjectural content of the entry is in the comment about the puzzle \"Crossing the bridge\": the sequence is an upper bound for the optimal solution of the generalized puzzle, \"conjectured to be optimal\". **The statement.** `statements/oeis-a147672.lean` defines `a` by the recurrence and the initial values of the name, and then states exactly that recurrence and those initial values: [code] **The accepted proof.** `proofs/oeis-a147672.lean` unfolds the definition (`refine ⟨rfl, rfl, rfl, rfl, ?_⟩`, then `n = m + 4`). This is the loophole of VERIFY.md, section 3, \"a sequence defined by the very formula the statement claims to prove\": the conjecture of the entry (optimality for the bridge-crossing puzzle) is neither stated nor proved, so no open problem has been solved and the result should not be recorded as one. Report prepared with the help of Claude Code.",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "K0-3A",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 116170
   }
  },
  "known": {
