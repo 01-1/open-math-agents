@@ -244,6 +244,17 @@
     "596050",
     "tox5tox5"
    ]
+  },
+  "mo-93248": {
+   "reason": "Community review (issue 114089): Accepted result: **disproof** of `main`, which begins `theorem main : ∀ (Ω Ω' : Type) [MeasurableSpace Ω] [MeasurableSpace Ω'] (μ : Measure Ω) (μ' : Measure Ω') [IsProbabilityMeasure μ] [IsProbabilityMeasure μ'] (X Y : Ω → ℝ) (X' Y' : Ω' → ℝ), Measurable X → Measurable Y → Measurable X' → Measurable Y' …`. The question already had an answer on MathOverflow that settles `main` in the same direction, with a proof or an explicit (counter)example: **Arthur B, 2012-04-11** (score 1), https://mathoverflow.net/a/93783. It predates the PR (2026-11-28/29). The answer begins: Here's a counterexample found through numerical experimentation Assume $X \\in \\{ x_1, x_2, x_3\\}$ and $Y \\in \\{ y_1, y_2, y_3 \\}$. Let $P$ be a $3 \\times 3$ matrix where $p_{ij} = P(X=x_j \\land Y=y_i)$ Take $$( x_1, x_2, x_3 ) = (1,0,-1) \\\\\\\\ ( y_1, y_2, y_3 ) = (1,0,-1)$$ and $$P = \\left\\[\\begin{array}{ccc} 0.06& 0 & 0.03\\\\\\\\ 0.06 & 0.37 & 0.39\\\\\\\\ 0.06 & 0 & 0.03\\\\\\\\ \\end{array}\\right\\]$$ The distribution of $Z$ is … I checked that the answer's conclusion has the same polarity as the accepted result and addresses the formal `main`. The accepted result is therefore a formalization of an existing answer and should be re…",
+   "source": "https://mathoverflow.net/a/93783.",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/114089",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "596050",
+    "tox5tox5"
+   ]
   }
  }
 }
