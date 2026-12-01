@@ -56,7 +56,7 @@ class FiledEarlyTest(unittest.TestCase):
         self.git("commit", "-qm", "prerequisite")
 
     def run_verdict(self, pid, verdict, reason, created="2026-11-30T07:00:00Z", added="2026-11-30T07:30:00Z", labels=(),
-                    merged_at=None, extra_env=None):
+                    merged_at=None, extra_env=None, history=None):
         main = self.git("rev-parse", "main")
         self.git("checkout", "-q", "-B", f"pr-{pid}")
         (self.source / "proofs").mkdir(exist_ok=True)
@@ -82,7 +82,9 @@ class FiledEarlyTest(unittest.TestCase):
                   else f"statements/{pid}.lean")
         present = subprocess.run(["git", "-C", str(self.source), "cat-file", "-e", f"main:{prereq}"]).returncode == 0
         # commits API: "<count> <sha of the oldest commit>"; commits/<sha>/pulls: when its pull request was merged
-        (self.root / "added").write_text(f"1 {'a' * 40}\n" if present else "0 -\n")
+        if history is None:
+            history = f"1 {'a' * 40}" if present else "0 -"
+        (self.root / "added").write_text(history + "\n")
         at = added if merged_at is None else merged_at
         prereq_id = prereq.split("/", 1)[1][:-len(".lean")]
         pulls = [{"number": 3, "merged_at": "2026-11-30T06:00:00Z", "base": {"ref": "main"}, "title": prereq_id + ".H1"}]
@@ -197,93 +199,82 @@ class FiledEarlyTest(unittest.TestCase):
         self.assert_closed(out, calls, reason, "statements/mo-5.lean")
         self.assertNotIn("/merge", calls)
 
-    def test_accepted_catalogue_problem_skips_commits_api(self):
-        out, calls, reason = self.run_verdict("Erdos1.erdos_1", "accepted", "kernel accepted")
-        self.assert_open(calls)
-        self.assertIn("api -X PUT repos/example/test/pulls/7/merge", calls)
-        self.assertNotIn("commits?sha=main", calls)
-        self.assertNotIn("/pulls?per_page=100", calls)
-
     def test_prerequisite_merge_time_cached_across_steps(self):
         cache = self.root / "prereq-cache"
         env = {"OMA_PREREQ_CACHE": str(cache)}
-        self.on_main("reductions/Y.y.R3.lean")
-        # First step populates the cache via the two commits API calls.
-        out1, calls1, _ = self.run_verdict("Y.y.R3.H1", "accepted", "kernel accepted",
-                                           created="2026-11-30T08:00:00Z", merged_at="2026-11-30T07:30:00Z",
-                                           extra_env=env)
-        self.assert_open(calls1)
-        self.assertIn("commits?sha=main&path=reductions/Y.y.R3.lean", calls1)
-        self.assertIn("commits/" + "a" * 40 + "/pulls", calls1)
-        self.assertIn("api -X PUT repos/example/test/pulls/7/merge", calls1)
-        # Second step hits cache (zero commits/pulls API calls) and still merges cleanly.
-        out2, calls2, _ = self.run_verdict("Y.y.R3.H2", "accepted", "kernel accepted",
-                                           created="2026-11-30T08:05:00Z", merged_at="2026-11-30T07:30:00Z",
-                                           extra_env=env)
-        self.assert_open(calls2)
-        self.assertNotIn("commits?sha=main", calls2)
-        self.assertNotIn("/pulls?per_page=100", calls2)
-        self.assertIn("api -X PUT repos/example/test/pulls/7/merge", calls2)
-        # Third step filed before the cached merge time still closes as filed-early with zero commits/pulls calls.
-        out3, calls3, reason3 = self.run_verdict("Y.y.R3.H3", "accepted", "kernel accepted",
-                                                 created="2026-11-30T07:00:00Z", merged_at="2026-11-30T07:30:00Z",
-                                                 extra_env=env)
-        self.assertNotIn("commits?sha=main", calls3)
-        self.assertNotIn("/pulls?per_page=100", calls3)
-        self.assert_closed(out3, calls3, reason3, "reductions/Y.y.R3.lean")
+        path = "reductions/Y.y.R3.lean"
+        self.on_main(path)
+        _, first_calls, _ = self.run_verdict("Y.y.R3.H1", "accepted", "kernel accepted",
+                                             created="2026-11-30T08:00:00Z", extra_env=env)
+        self.assertIn("commits/" + "a" * 40 + "/pulls", first_calls)
+        self.assert_open_with_history(first_calls, path)
+        _, later_calls, _ = self.run_verdict("Y.y.R3.H2", "accepted", "kernel accepted",
+                                             created="2026-11-30T08:05:00Z", extra_env=env)
+        self.assert_open_with_history(later_calls, path)
+        self.assertNotIn("/pulls?per_page=100", later_calls)
+        out, early_calls, reason = self.run_verdict("Y.y.R3.H3", "accepted", "kernel accepted", extra_env=env)
+        self.assertIn("commits?sha=main&path=" + path, early_calls)
+        self.assertNotIn("/pulls?per_page=100", early_calls)
+        self.assert_closed(out, early_calls, reason, path)
+
+    def assert_open_with_history(self, calls, path):
+        self.assert_open(calls)
+        self.assertIn("commits?sha=main&path=" + path, calls)
+        self.assertIn("api -X PUT repos/example/test/pulls/7/merge", calls)
+
+    def test_changed_first_commit_invalidates_cached_merge_time(self):
+        path = "statements/mo-31.lean"
+        self.on_main(path)
+        env = {"OMA_PREREQ_CACHE": str(self.root / "prereq-cache")}
+        self.run_verdict("mo-31", "accepted", "kernel accepted",
+                         created="2026-11-30T08:00:00Z", extra_env=env)
+        out, calls, reason = self.run_verdict("mo-31", "accepted", "kernel accepted",
+                                              created="2026-11-30T08:00:00Z", merged_at="2026-11-30T08:30:00Z",
+                                              extra_env=env, history=f"1 {'b' * 40}")
+        self.assertIn("commits/" + "b" * 40 + "/pulls", calls)
+        self.assert_closed(out, calls, reason, path)
+
+    def test_missing_local_prerequisite_still_checks_live_history(self):
+        out, calls, reason = self.run_verdict("mo-32", "accepted", "kernel accepted", history=f"1 {'a' * 40}")
+        self.assert_closed(out, calls, reason, "statements/mo-32.lean")
+
+    def test_incomplete_path_history_does_not_close_or_populate_cache(self):
+        cache = self.root / "prereq-cache"
+        self.on_main("statements/mo-33.lean")
+        _, calls, _ = self.run_verdict("mo-33", "accepted", "kernel accepted",
+                                       extra_env={"OMA_PREREQ_CACHE": str(cache)}, history=f"100 {'a' * 40}")
+        self.assert_open(calls)
+        self.assertNotIn("/pulls?per_page=100", calls)
+        self.assertEqual(list(cache.glob("*")), [])
 
     def test_absent_prerequisite_is_not_cached(self):
         cache = self.root / "prereq-cache"
         env = {"OMA_PREREQ_CACHE": str(cache)}
-        out1, calls1, reason1 = self.run_verdict("mo-11", "rejected", MISSING_STATEMENT.format(id="mo-11"),
-                                                 extra_env=env)
-        self.assert_closed(out1, calls1, reason1, "statements/mo-11.lean")
-        self.assertEqual(list(cache.glob("*")) if cache.exists() else [], [])
-        # Once the statement merges, a subsequent proof must query the API and observe the real merge time.
-        self.on_main("statements/mo-11.lean")
-        out2, calls2, _ = self.run_verdict("mo-11", "accepted", "kernel accepted",
-                                           created="2026-11-30T09:00:00Z", merged_at="2026-11-30T08:30:00Z",
-                                           extra_env=env)
-        self.assert_open(calls2)
-        self.assertIn("commits?sha=main&path=statements/mo-11.lean", calls2)
+        path = "statements/mo-34.lean"
+        out, calls, reason = self.run_verdict("mo-34", "rejected", MISSING_STATEMENT.format(id="mo-34"),
+                                              extra_env=env)
+        self.assert_closed(out, calls, reason, path)
+        self.assertEqual(list(cache.glob("*")), [])
+        self.on_main(path)
+        _, calls, _ = self.run_verdict("mo-34", "accepted", "kernel accepted",
+                                       created="2026-11-30T08:00:00Z", extra_env=env)
+        self.assert_open(calls)
+        self.assertIn("/pulls?per_page=100", calls)
         self.assertEqual(len(list(cache.glob("*"))), 1)
 
-    def test_corrupt_or_mismatched_cache_falls_back_and_refreshes(self):
-        cache = self.root / "prereq-cache"
-        cache.mkdir()
-        env = {"OMA_PREREQ_CACHE": str(cache)}
-        self.on_main("statements/mo-12.lean")
-        # Populate once to find the exact cache file path, then corrupt it.
-        self.run_verdict("mo-12", "accepted", "kernel accepted",
-                         created="2026-11-30T09:00:00Z", merged_at="2026-11-30T08:30:00Z", extra_env=env)
-        entries = list(cache.glob("*"))
-        self.assertEqual(len(entries), 1)
-        entries[0].write_text("other/repo\tstatements/mo-12.lean\tat 2026-11-30T01:00:00Z\n")
-        out, calls, reason = self.run_verdict("mo-12", "accepted", "kernel accepted",
-                                              created="2026-11-30T08:00:00Z", merged_at="2026-11-30T08:30:00Z",
-                                              extra_env=env)
-        self.assertIn("commits?sha=main&path=statements/mo-12.lean", calls)
-        self.assert_closed(out, calls, reason, "statements/mo-12.lean")
-        # Refresh wrote the valid entry back; next check hits cache.
-        out2, calls2, _ = self.run_verdict("mo-12", "accepted", "kernel accepted",
-                                           created="2026-11-30T09:00:00Z", merged_at="2026-11-30T08:30:00Z",
-                                           extra_env=env)
-        self.assert_open(calls2)
-        self.assertNotIn("commits?sha=main", calls2)
-
-    def test_default_cache_uses_runner_temp_with_workspace(self):
+    def test_mismatched_cache_falls_back_and_refreshes(self):
         runner_temp = self.root / "runner-temp"
-        runner_temp.mkdir()
         env = {"GITHUB_WORKSPACE": str(self.root), "RUNNER_TEMP": str(runner_temp)}
-        self.on_main("statements/mo-13.lean")
-        self.run_verdict("mo-13", "accepted", "kernel accepted",
-                         created="2026-11-30T09:00:00Z", merged_at="2026-11-30T08:30:00Z", extra_env=env)
-        out, calls, _ = self.run_verdict("mo-13", "accepted", "kernel accepted",
-                                         created="2026-11-30T09:05:00Z", merged_at="2026-11-30T08:30:00Z",
-                                         extra_env=env)
-        self.assert_open(calls)
-        self.assertNotIn("commits?sha=main", calls)
-        self.assertEqual(len(list((runner_temp / "oma-prereq-merged").glob("*"))), 1)
+        path = "statements/mo-35.lean"
+        self.on_main(path)
+        self.run_verdict("mo-35", "accepted", "kernel accepted",
+                         created="2026-11-30T08:00:00Z", extra_env=env)
+        entry, = (runner_temp / "oma-prereq-merged").glob("*")
+        entry.write_text("other/repo\t" + path + "\t" + "a" * 40 + "\tat 2026-11-30T01:00:00Z\n")
+        out, calls, reason = self.run_verdict("mo-35", "accepted", "kernel accepted", extra_env=env)
+        self.assertIn("/pulls?per_page=100", calls)
+        self.assert_closed(out, calls, reason, path)
+        self.assertTrue(entry.read_text().startswith("example/test\t"))
 
 
 if __name__ == "__main__":
