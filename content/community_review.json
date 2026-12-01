@@ -858,6 +858,19 @@
     "tox5tox5"
    ],
    "issue": 117312
+  },
+  "oeis-a108628": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/117316"
+   ],
+   "reason": "Community review (issue 117316): The entry's conjectures are Bala's congruences (a((p−1)/2) ≡ 0 mod p, …). `main` is the binomial-sum identity, which the entry states as a plain formula. The conjectures are not formalized. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 117316
   }
  },
  "known": {
