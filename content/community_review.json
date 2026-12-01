@@ -325,6 +325,20 @@
     "tox5tox5"
    ],
    "issue": 122681
+  },
+  "mo-435157": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/151492"
+   ],
+   "reason": "Community review (issue 151492): `main` asks for an example without requiring the space to be nonempty: [code] The empty metric space satisfies all four conjuncts, so `main` can be proved without saying anything about the question (\"Is there an example of a nice compact geodesic space which is not injective?\"): - `nice`: `NonemptyCompacts Empty` is empty, so the selection map and both of its conditions hold vacuously; - `CompactSpace Empty` holds; - `geodesic` quantifies over points of `X`, so it is vacuous; - `¬ metricInjective`: take `Y = ℝ` and `S = ∅`; the empty map `S → Empty` is 1-Lipschitz, but there is no map `ℝ → Empty` to extend it to. Suggested fix: add `Nonempty X` to the existential. Then the empty-subset case of `metricInjective` is harmless (constant maps extend), and the statement asks for a genuine example. A Lean proof of the current `main` with `X := Empty` compiles (28 lines; axioms propext, Classical.choice, Quot.sound). We are not submitting it, because it does not answer the question: detailssummaryLean (degenerate witness)/summary [code] /details",
+   "reporter": "jonradoff",
+   "confirmed_by": [
+    "guiwi",
+    "ivanstambuk",
+    "jswiergo"
+   ],
+   "issue": 151492
   }
  },
  "known": {
