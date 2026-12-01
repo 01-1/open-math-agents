@@ -2882,6 +2882,20 @@
     "tox5tox5"
    ],
    "issue": 116999
+  },
+  "oeis-a217471": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/117332"
+   ],
+   "reason": "Community review (issue 117332): `main`: (F−1)²(4F³+8F²−3F−14)/44. Expanded, this is exactly Ozeki's Theorem 2, which the entry cites. It is a published result. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 117332
   }
  },
  "checked": {}
