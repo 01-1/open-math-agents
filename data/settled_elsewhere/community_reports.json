@@ -211,6 +211,17 @@
     "K0-3A",
     "tox5tox5"
    ]
+  },
+  "arxiv-1906.08518": {
+   "reason": "Community review (issue 111376): The result closes `main` (the uniform plane Nagata conjecture: for r ≥ 10 general points and every multiplicity l, every curve through the points with multiplicity ≥ l has degree √r·l). It does so through the reduction #15918 and its steps (#37454, #37666, #37669, #42176, #42181). The statement itself cites the prior formal result: \"related very-general theorem: openai/math@3344da59991ed94f9ba711217b29c1d760badfa6, OAI.Nagata.nagata_conjecture\". At that revision (2026-11-25), `lean/OAI/AlgebraicGeometry/PlaneCurves/Nagata.lean` proves `theorem nagata_conjecture` (\"Nagata conjecture for every number of very general complex plane points\") together with `nagata_full` and its coordinate and effective-cycle equivalents. `lean/formalization.yaml` lists the accompanying preprint \"Nagata's conjecture for plane curves\" (OpenAI, September 23, 2026). The site statement is the \"general\" (Zariski-open for each fixed l) variant, but the mathematical content, Nagata's inequality, was settled and formalized publicly before the PRs (2026-11-28/29). The step proofs carry the same adaptation notes. This should be recorded as a known result (ported from openai/math), not as a new solution of the Nagat…",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/111376",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/111376",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ]
   }
  }
 }
