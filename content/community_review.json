@@ -1303,6 +1303,19 @@
     "jswiergo"
    ],
    "issue": 143933
+  },
+  "oeis-a393685": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/149302"
+   ],
+   "reason": "Community review (issue 149302): **Summary.** The second conjunct of the statement is mis-parenthesised: in Lean `→` binds tighter than `↔`, so it reads \"(0 n implies that n is a record) if and only if n = (3^e - 1)/2 for some e 0\", for every natural number n. For n = 0 the left side is vacuously true and the right side is false, so the statement is false whatever the machine does. No proof has been merged yet; I report it so that the statement can be corrected before a disproof of this kind is recorded. **The statement.** `statements/oeis-a393685.lean`: theorem main : ∃ runtime : ℕ → ℕ, (∀ n : ℕ, 0 n → IsLeast {ticks | HaltedAfter n ticks} (runtime n)) ∧ ∀ n : ℕ, 0 n → (∀ m : ℕ, 0 m → m n → runtime m runtime n) ↔ ∃ e : ℕ, 0 e ∧ n = (3 ^ e - 1) / 2 The last part parses as `∀ n, (0 n → ∀ m, …) ↔ ∃ e, 0 e ∧ n = (3 ^ e - 1) / 2`. At n = 0 the left side holds because `0 0` is false, and the right side fails because (3^e - 1)/2 = 1 for e = 1. So `main` is refutable without looking at the Turing machine at all. **What is meant.** For n 0: n is a record index of the runtime iff n = (3^e - 1)/2 with e 0, i.e. `∀ n, 0 n → ((∀ m, 0 m → m n → runtime m runtime n) ↔ ∃ e, 0 e ∧ n = (3 ^ e - 1) / 2)`. The statement as written d…",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo"
+   ],
+   "issue": 149302
   }
  },
  "known": {
