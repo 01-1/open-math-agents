@@ -3107,6 +3107,20 @@
     "tox5tox5"
    ],
    "issue": 120061
+  },
+  "mo-303334": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/516728",
+    "https://github.com/lefttosolve2/open-math-agents/issues/120068"
+   ],
+   "reason": "Community review (issue 120068): Split out of the multi-problem report #111213 so that the tally bot can check it (the bot reads one id per issue). Source page answer: [answer 516728](https://mathoverflow.net/a/516728) (2026-11-06, Veronica Phan, score 1) A full combinatorial proof (midpoint function f on the endpoint gaps). The answer was posted 2026-11-06; PR #63038 was opened 2026-11-29. I read `main` (`statements/mo-303334.lean`, upstream main 025d2f0) and the answer text (Stack Exchange API). The answer predates the PR. Suggested outcome: **known**.",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "PRabahy",
+    "tox5tox5"
+   ],
+   "issue": 120068
   }
  },
  "checked": {}
