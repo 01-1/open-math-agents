@@ -832,6 +832,19 @@
     "tox5tox5"
    ],
    "issue": 117005
+  },
+  "oeis-a072780": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/117022"
+   ],
+   "reason": "Community review (issue 117022): Same as oeis-a072779. `main` restates the entry's facts (1) and (2), and no conjecture is settled. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "tox5tox5"
+   ],
+   "issue": 117022
   }
  },
  "known": {
