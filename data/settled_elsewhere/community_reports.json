@@ -6,6 +6,200 @@
    "source": "https://en.wikipedia.org/wiki/Williamson_conjecture",
    "issue": "https://github.com/lefttosolve2/open-math-agents/issues/65470",
    "date": "2026-11-29"
+  },
+  "wpc-barendregt-geuvers-klop": {
+   "reason": "Community review (issue 110801): The statement `statements/wpc-barendregt-geuvers-klop.lean` is itself adapted from openai/math (its header: \"Copyright OpenAI. Adapted from openai/math, Apache-2.0: .../lean/ComparatorChallenges/TypeSystemNormalization.lean\"). Its `main` is: for every PTS specification, `SystemWeaklyNormalizing P → SystemStronglyNormalizing P` (β-reduction, all legal expressions in all valid contexts, reduction inside annotations, no functionality assumption). That exact statement is the main theorem of the OpenAI preprint `preprints/Weak-and-strong-normalization-in-pure-type-systems-September-25-2026/paper.pdf` in https://github.com/openai/math (dated September 25, 2026; the folder's first commit is from 2026-10-06T21:58Z). Its abstract: \"We prove that every weakly β-normalizing pure type system is strongly β-normalizing. Both properties quantify over all legal expressions in all valid contexts, and reduction acts inside type annotations. No functionality hypothesis is required. This resolves the β-Barendregt–Geuvers–Klop conjecture.\" The solve here was recorded on 2026-11-29, after that public proof. Suggested outcome: **known** (published result, formalized/ported here). Statement check: the sou…",
+   "source": "https://github.com/openai/math",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/110801",
+   "date": "2026-12-01",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "ivanstambuk",
+    "jswiergo",
+    "tox5tox5"
+   ]
+  },
+  "mo-143033": {
+   "reason": "Community review (issue 114618): The question already had a MathOverflow answer that settles the Lean `main` in the same direction as the accepted result, posted well before the PR (2026-11-28/29): mo-143033, #74999, disproof: André Henriques, 2013-09-24: f_n = f·χ_[−n,n] → ⌊1+|x|⌋⁻¹ ∉ S, so S is not complete, unlike any C(X). This is split out of the multi-problem report #111132 so that the tally bot can check it; that report lists only one id per issue. The accepted result formalizes an existing answer and should be recorded as settled elsewhere.",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/114618",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/114618",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "ivanstambuk",
+    "tox5tox5"
+   ]
+  },
+  "mo-180114": {
+   "reason": "Community review (issue 115850): The question (https://mathoverflow.net/questions/180114) asks whether Ω = ℝ₊ × 𝒞(ℝ₊), with d((t,f),(t′,f′)) = |t−t′| + ‖f_t − f′_{t′}‖, is separable. Answer 180123 (2014-09-04): \"Sure, consider the set of pairs (q,r) where q is rational and r is a piecewise linear continuous function with rational break-points … such that the rightmost piece is a constant. This set is countable and dense.\" `statements/mo-180114.lean` states the separability, so the result is the answer. Suggested outcome: known (answer 180123, 2014).",
+   "source": "https://mathoverflow.net/questions/180114",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/115850",
+   "date": "2026-12-01",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ]
+  },
+  "mo-232829": {
+   "reason": "Community review (issue 116705): The question (https://mathoverflow.net/questions/232829) asks for the maximal length of an I-filter regular M-sequence. Answer 234706 (2016-03-28) says: \"There is no maximal length. See 'Some results on associated primes of local cohomology modules', J. Asadollahi and P. Schenzel, Japan J. Math. 29 (2003), 285–296. Proposition 2.2 in this paper establishes that for every n ∈ ℕ, there is an I-filter regular M-sequence of length n.\" `main` states exactly that, sequences of every length n exist, which is Asadollahi–Schenzel 2003, Prop. 2.2. Suggested outcome: known.",
+   "source": "https://mathoverflow.net/questions/232829",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/116705",
+   "date": "2026-12-01",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ]
+  },
+  "oeis-a112726": {
+   "reason": "Community review (issue 123066): **Summary.** The statement is Jud McCranie's conjecture a(n) = 10^(3^(n-2)) - 1 for n 1. The entry A062567, where the conjecture was made, says since 2005 that it is incorrect and gives the counterexample a(3^5) = 4899999987; this value is also the term a(5) in the DATA of A112726. The accepted disproof is that value. **Source.** https://oeis.org/A112726 (\"First positive multiple of 3^n whose reverse is also a multiple of 3^n\"), DATA: 1, 3, 9, 999, 999999999, 4899999987, ... The comment says that McCranie's conjecture fails: \"we see that for n4, a(n) is much smaller than 10^3^(n-2)-1\". https://oeis.org/A062567, comment: \"a(3^5)=489999998710^27-1 so Jud McCranie's conjecture \"for n1, a(3^n)=10^3^(n-2)-1\" is incorrect. ... - Farideh Firoozbakht, Nov 13 2005\" **The statement and the accepted disproof.** The header of `statements/oeis-a112726.lean`: \"The entry itself says that this conjecture is rejected for n 4 ... The statement below is the conjecture as written.\" `proofs/oeis-a112726.lean` shows `a 5 ≤ 4899999987` and compares with 10^27 - 1. The Lean proof is correct, and a formal check of a known fact has its value. But the refutation is not new: it is recorded in the OEIS entry i…",
+   "source": "https://oeis.org/A112726",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/123066",
+   "date": "2026-12-01",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ]
+  },
+  "oeis-a390319": {
+   "reason": "Community review (issue 111116): `main` (`∀ k, coincident k = 5 ↔ k ∈ known`) is the claim that the level D(k) = 5 of the fraction-collision count consists exactly of the listed integers (A390319). Lien-Hung Su, \"Fraction Collisions, Divisibility, and Prime-Power Formulas for Integer Triple Counts\", Zenodo doi:10.5281/zenodo.23283015 (published 2026-10-10), proves it. Abstract: \"consider the fractions f_k(m) = (2k mod m)/m and the number D(k) of distinct rational values occurring at least twice. We establish a divisor-pair characterization of their coincidences and classify the range D(k) ≤ 5, obtaining uniform descriptions of five related OEIS entries A387426, A389863, A390100, A389221, and **A390319**. In particular, the level D(k) = 5 consists of exactly eleven integers.\" The merged proof follows it: \"Fraction-collision classification for OEIS A390319. After Lien-Hung Su, [...] Theorem 3.1 and Corollary 3.2.\" The solve here was recorded on 2026-11-29. Suggested outcome: **known**.",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/111116",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/111116",
+   "date": "2026-12-01",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ]
+  },
+  "mo-262518": {
+   "reason": "Community review (issue 115050): The asker's own edit on the question page already says the statement is false. The question (https://mathoverflow.net/questions/262518) claims that rank M(x) ≤ 2 near 0 implies {A, B, C} is linearly dependent. Revision 4 of the question (2017-02-21, \"improved known results\") adds: \"Edit: The result fails without symmetry of the matrices, and holds for m symmetric matrices\". `statements/mo-262518.lean` states the negation for general (non-symmetric) real 2×2 matrices, and the docstring itself says it is false \"as the asker's later edit notes\". The accepted disproof (PR #59129) uses A = I, B = diag(2,1), C = [[1,1],[0,1]]. So the result was recorded on the source page years before the PR, and the open part of the question (the general phenomenon in the symmetric case) is not addressed. Suggested outcome: known.",
+   "source": "https://mathoverflow.net/questions/262518",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/115050",
+   "date": "2026-12-01",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ]
+  },
+  "mo-210316": {
+   "reason": "Community review (issue 113926): The question already had an answer on MathOverflow that settles `main` in the same direction as the accepted proof: Nate Eldredge, 2015-09-15 (score 1), https://mathoverflow.net/a/218376. The answer predates the PR (2026-11-28/29). `main`: a positive-measure A ⊆ [0,1] has t + G meeting A for a.e. t, with G countable. The answer writes out the full Lebesgue density argument (with C = ℚ). The accepted result is therefore a formal verification of an answer already on MathOverflow, not a new solution. It should be recorded as settled elsewhere. (Same pattern as #110967, #111044 and #111132.)",
+   "source": "https://mathoverflow.net/a/218376.",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/113926",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "rgoldman73-dev",
+    "tox5tox5"
+   ]
+  },
+  "mo-229156": {
+   "reason": "Community review (issue 114179): The original answer gives a negative-cycle construction with a minimum spanning tree and two extra edges. Here is a concrete instance within the submitted connected simple-graph model. [Prior answer](https://mathoverflow.net/a/253657) Take the path 0, 1, …, 6 with weight −3 on the two end edges and 1 on the other four. Add 0–6 and 1–5 with weight 2 each. The path is the unique minimum spanning tree because every path edge weighs less than either added edge. The two fundamental cycles have weights 0 and 6, whereas 0–1–5–6–0 has weight −2. Thus HasNegativeCycle holds and TestFires fails. The set of detected non-tree edges is empty, so it also fails to meet that negative cycle in the source's transversal question. I enumerated all 19 spanning trees and all three simple cycles for this instance. I also compiled the four-vertex disproof in #112679 against the exact statement in #112616 and checked its axioms. [Lean statement at the checked revision](https://github.com/lefttosolve2/open-math-agents/blob/b427ca04a037322ad7f11a5f55079998ddb63703/statements/mo-229156.lean)",
+   "source": "https://mathoverflow.net/a/253657",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/114179",
+   "date": "2026-12-01",
+   "reporter": "machinelearning-guy",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ]
+  },
+  "mo-512655": {
+   "reason": "Community review (issue 115245): `data/settled_elsewhere/libraries.json` (scan of 28 Nov 2026) lists catalogue problems \"already proved or refuted in a public proof library or source (trureturing, …)\". The pending results below are not in that file, but their accepted proof files say they are ports of complete proofs from such public libraries. Typical header: \"Source of the Lean proof: the-omega-institute/trureturing, file … at commit 2f6852af52bff80c0ef75470fe248a9cc2b8e2b6. Copyright the trureturing contributors. Used and adapted under the Apache License …\". Others say \"Adapted from … Epoch Research's … solution: https://github.com/epoch-research/LeanOpenProblems-results/…\" or \"adapted from … the OpenAI Math repository\". Under the site's own convention these problems were already settled in a public library before the PR, so the results should be recorded as known (already formalized) rather than as newly solved open problems. Please cross-check each against the library commit cited in the file. | id | PR | polarity | library cited as the source of the proof | |---|---|---|---| | mo-512655 | #63860 | proof | trureturing | This is split out of the multi-problem report #110851 so that the tally bot can check it;…",
+   "source": "https://github.com/epoch-research/LeanOpenProblems-results/…",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/115245",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "guiwi",
+    "ivanstambuk",
+    "tox5tox5"
+   ]
+  },
+  "mo-65911": {
+   "reason": "Community review (issue 114248): The source discussion gives the Poisson extension of the indicator of a dense open subset of the unit circle of measure strictly less than full measure. Take the disk for U and the constant 1 for the continuous target boundary data. The bounded harmonic extension tends to 1 at each point of the dense open subset, since each such point lies in an open arc on which the indicator is 1. [Prior counterexample](https://mathoverflow.net/questions/65911#comment166113_65911) The value at the center is the normalized measure of that subset and is less than 1. If the limit were 1 at every boundary point, the extension would be continuous on the closed disk with constant boundary data, and the maximum principle would force u = 1. This refutes the exact dense-boundary implication. I also checked the separately submitted disproof in #112332 against this statement and confirmed the standard axioms. [Lean statement at the checked revision](https://github.com/lefttosolve2/open-math-agents/blob/cfc86e174fdeea301ce8c147c160f779553d1af0/statements/mo-65911.lean)",
+   "source": "https://mathoverflow.net/questions/65911#comment166113_65911",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/114248",
+   "date": "2026-12-01",
+   "reporter": "machinelearning-guy",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ]
+  },
+  "mo-265088": {
+   "reason": "Community review (issue 114243): Uri Bader gives a counterexample for every nonnormal subgroup in a comment on the original question. The question author responds that this settles the problem. [Prior argument](https://mathoverflow.net/questions/265088#comment654069_265088), [author’s response](https://mathoverflow.net/questions/265088#comment654076_265088) Choose λ in the subgroup whose action moves another coset. The associated unitary U fixes the base-coset vector but differs from I. Then T = (I − U)†(I − U) is a nonzero positive operator in the generated algebra whose vector-state value is zero. This is the negation of the submitted vanishing-implies-zero claim. I checked the separately submitted disproof in #112390 against this exact statement and confirmed the standard axioms. [Lean statement at the checked revision](https://github.com/lefttosolve2/open-math-agents/blob/38e6957f72b5a88ed5e96caa20339329f8d6d8a8/statements/mo-265088.lean)",
+   "source": "https://mathoverflow.net/questions/265088#comment654069_265088",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/114243",
+   "date": "2026-12-01",
+   "reporter": "machinelearning-guy",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ]
+  },
+  "mo-208488": {
+   "reason": "Community review (issue 114270): The source discussion points to the criterion that a bounded function is Riemann integrable if it is continuous almost everywhere. The question author later confirms the forward direction. These are the same direction and boundedness assumptions used in the Lean statement. [Prior argument](https://mathoverflow.net/questions/208488#comment516823_208488), [author’s response](https://mathoverflow.net/questions/208488#comment516901_208488) Let g₁ and g₂ be the two zero extensions. At a common continuity point outside the union or where f is zero, both extensions tend to zero, and the union extension takes one of their values. At a common continuity point where the union extension is nonzero, one of g₁ and g₂ is nonzero there and remains nonzero in a neighborhood. The union extension then agrees with it near that point. Thus the union extension is continuous almost everywhere and bounded. No Jordan measurability is needed. [Lean statement at the checked revision](https://github.com/lefttosolve2/open-math-agents/blob/dc795634725e40b06a8b2d81b17aaa64ce8653a2/statements/mo-208488.lean)",
+   "source": "https://mathoverflow.net/questions/208488#comment516823_208488",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/114270",
+   "date": "2026-12-01",
+   "reporter": "machinelearning-guy",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ]
+  },
+  "OeisA212496.conjecture_2": {
+   "reason": "Community review (issue 135199): The formal statement (`FormalConjectures/OEIS/212496.lean`, `[category research open]`) is [code] with `a n = ∑ k ∈ Finset.Icc 1 n, if (k + Ω k) % 2 = 0 then 1 else -1` (Sun's sequence A212496). This was **refuted in 2021** and the refutation is quoted in the OEIS entry itself. OEIS A212496, comment by _Leandro Hector Gallego_, 21 Nov 2026 (https://oeis.org/A212496): Mossinghoff and Trudgian (2021, Theorem 1.3) proved that each of a(n) -0.019349*sqrt(n), a(n) 3.32568*sqrt(n), b(n)*sqrt(n) -3.32568 and b(n)*sqrt(n) 0.019349 holds for infinitely many n. Hence the conjectures a(n) 0 (n 4), **a(n) sqrt(n) (n 324)**, b(n) 0 and b(n) -1/sqrt(n) (n 1) are false. The smallest n = 325 with a(n) = sqrt(n) is **n = 702469704523413** (their Theorem 1.2(a)). Reference: M. J. Mossinghoff and T. S. Trudgian, *Oscillations in weighted arithmetic sums*, Int. J. Number Theory 17 (2021) 1697–1716, arXiv:2007.14537, Theorem 1.2(a). Arithmetic check of the stated witness (exact integers): * `26504145^2 = 702469702181025 702469704523413 702469755189316 = 26504146^2`, so `⌊√n⌋ = 26504145`; * the paper gives `a n = 26504145`, hence `a n = ⌊√n⌋ √n`, contradicting `√n a n`. So `conjecture_2` is false at `n…",
+   "source": "https://oeis.org/A212496",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/135199",
+   "date": "2026-12-01",
+   "reporter": "ttoino",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ]
+  },
+  "oeis-a366417": {
+   "reason": "Community review (issue 138277): Mats Granvik conjectured that two sequences agree at every squarefree index. Both are the squarefree coefficients of the elliptic curve $E: y^2+y=x^3-x^2$. This identifies all indices, including multiples of the bad prime 11. [Original conjecture](https://oeis.org/A366417) · [Elliptic curve 11.a3](https://www.lmfdb.org/EllipticCurve/Q/11/a/3) Write $N_p$ for the number of affine solutions of the displayed equation modulo $p$. For squarefree $m$, rewrite the numerator of A366450 as a sum over residue pairs $(x,y)$ modulo $m$. The weight of a pair is the product of $1-p$ over primes $p$ dividing both $m$ and $x^3-x^2-y^2-y$. By the Chinese remainder theorem the sum factors into independent local sums. At $p$, exactly $N_p$ pairs have weight $1-p$ and the other $p^2-N_p$ pairs have weight 1. The local sum is $p(p-N_p)$. Dividing by $m$ gives $$A366450(m)=\\prod_{p\\mid m}(p-N_p).$$ For $m=1$ both sides are 1. The squarefree factorization also appears in the independent Lean submission. [PR #112428](https://github.com/lefttosolve2/open-math-agents/pull/112428) For $p\\ne 11$ the reduction of $E$ is good and its projective model has one point at infinity. The Frobenius trace is therefore $…",
+   "source": "https://oeis.org/A366417",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/138277",
+   "date": "2026-12-01",
+   "reporter": "sunidhiashtekar",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ]
+  },
+  "wpc-omega-equals-two": {
+   "reason": "Community review (issue 150303): The published Lean theorem `OAI.LinearAlgebra.MatrixExponent.Integral.square_exponent` gives the square exponent $9/4$ in OpenAI's division-free polynomial circuit model. This is the numerical result from OpenAI's November 24, 2026 release. The earlier desk report by `jswiergo` identified the published result and pointed out the remaining model comparison. [Published Lean theorem](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/MatrixExponent/Integral/RingFormula.lean#L13-L15) · [Manuscript](https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026) · [Earlier desk report](https://lefttosolve.com/p/wpc-omega-equals-two/agent.txt) The exact catalog declaration `OMA.S_wpc_omega_equals_two.main` states `∀ (F : Type*) [Field F], omega F = 2`. It counts additions, subtractions and multiplications in one straight-line program whose outputs are formal polynomial identities. The catalog file used for the audit matches upstream main, with Git blob `5d101c8c164908f631a0d2ff11c63a20dfbecf37`. [Exact catalog statement](https://github.com/lefttosol…",
+   "source": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/MatrixExponent/Integral/RingFormula.lean#L13-L15",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/150303",
+   "date": "2026-12-01",
+   "reporter": "nikcron",
+   "confirmed_by": [
+    "ivanstambuk",
+    "jswiergo"
+   ]
+  },
+  "mse-3040258": {
+   "reason": "Community review (issue 160748): Please classify the question as **independent of ZFC** (relative to the consistency of ZFC). The registered statement asks whether some real-valued function on the plane has no pointwise-convergent representation as a series of products of one-variable functions. The sum in the Lean statement is taken in the order of the natural numbers. [Registered statement](https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mse-3040258.lean) · [Original question](https://math.stackexchange.com/questions/3040258) Shelah settles both directions for this series. Under Martin’s axiom for σ-centered forcing, Conclusion 3.4 gives a representation for every function, so the registered existential is false. In the extension obtained by adding ℵ₂ Cohen reals, Proposition 3.6 supplies a function with no such representation, so the existential is true. Both statements concern arbitrary real functions. [Shelah, *On Ciesielski’s problems*, §3, Conclusion 3.4 and Proposition 3.6, pp. 14–15](https://arxiv.org/pdf/math/9801155#page=14) Davies had already established the negative answer under CH by producing a representation with finite support at each point. At a given pair `(x,y)`, finite su…",
+   "source": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mse-3040258.lean",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/160748",
+   "date": "2026-12-01",
+   "reporter": "vick33",
+   "confirmed_by": [
+    "guiwi",
+    "ivanstambuk",
+    "tox5tox5"
+   ]
   }
  }
 }
