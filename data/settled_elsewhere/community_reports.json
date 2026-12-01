@@ -222,6 +222,17 @@
     "K0-3A",
     "tox5tox5"
    ]
+  },
+  "mo-82856": {
+   "reason": "Community review (issue 114073): Accepted result: **disproof** of `main`, which begins `theorem main : ∀ n k : ℕ, 1 ≤ k → k ≤ n → ∀ C : Finset (Fin n → Bool), (∀ c ∈ C, Even (wt c)) → 2 ^ (n - 2) #C → #C ≤ kcov k C := by sorry end OMA.S_mo_82856 …`. The question already had an answer on MathOverflow that settles `main` in the same direction, with a proof or an explicit (counter)example: **Ilya Bogdanov, 2012-01-16** (score 1), https://mathoverflow.net/a/85808. It predates the PR (2026-11-28/29). The answer begins: A counterexample to the first question can be found along the same lines. Let $k2$, $n=kM$; we will choose the value of $M$ later. Partition $[n]=I_1\\sqcup\\dots\\sqcup I_M$, $|I_s|=k$. Let $B$ be the set of all points $x$ such that for each $s\\leq M$, there exist two indices $i,j\\in I_s$ such that $x_i=x_j=1$. Set $B_0=B\\cap F_0$, $B_1=B\\cap F_1$. Then $$ |B_0|-|B_1|=\\left(\\sum_{i=2}^{k}(-1)^i{k\\choose i}\\right)^M=(k … I checked that the answer's conclusion has the same polarity as the accepted result and addresses the formal `main`. The accepted result is therefore a formalization of an existing answer and should be recorded as settled elsewhere. (This is the same pattern as #110967, #111044, #111132 and…",
+   "source": "https://mathoverflow.net/a/85808.",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/114073",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "596050",
+    "tox5tox5"
+   ]
   }
  }
 }
