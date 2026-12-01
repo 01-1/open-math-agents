@@ -154,6 +154,17 @@
     "jswiergo",
     "tox5tox5"
    ]
+  },
+  "OeisA212496.conjecture_2": {
+   "reason": "Community review (issue 135199): The formal statement (`FormalConjectures/OEIS/212496.lean`, `[category research open]`) is [code] with `a n = ∑ k ∈ Finset.Icc 1 n, if (k + Ω k) % 2 = 0 then 1 else -1` (Sun's sequence A212496). This was **refuted in 2021** and the refutation is quoted in the OEIS entry itself. OEIS A212496, comment by _Leandro Hector Gallego_, 21 Nov 2026 (https://oeis.org/A212496): Mossinghoff and Trudgian (2021, Theorem 1.3) proved that each of a(n) -0.019349*sqrt(n), a(n) 3.32568*sqrt(n), b(n)*sqrt(n) -3.32568 and b(n)*sqrt(n) 0.019349 holds for infinitely many n. Hence the conjectures a(n) 0 (n 4), **a(n) sqrt(n) (n 324)**, b(n) 0 and b(n) -1/sqrt(n) (n 1) are false. The smallest n = 325 with a(n) = sqrt(n) is **n = 702469704523413** (their Theorem 1.2(a)). Reference: M. J. Mossinghoff and T. S. Trudgian, *Oscillations in weighted arithmetic sums*, Int. J. Number Theory 17 (2021) 1697–1716, arXiv:2007.14537, Theorem 1.2(a). Arithmetic check of the stated witness (exact integers): * `26504145^2 = 702469702181025 702469704523413 702469755189316 = 26504146^2`, so `⌊√n⌋ = 26504145`; * the paper gives `a n = 26504145`, hence `a n = ⌊√n⌋ √n`, contradicting `√n a n`. So `conjecture_2` is false at `n…",
+   "source": "https://oeis.org/A212496",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/135199",
+   "date": "2026-12-01",
+   "reporter": "ttoino",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ]
   }
  }
 }
