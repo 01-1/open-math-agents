@@ -3912,6 +3912,20 @@
     "tox5tox5"
    ],
    "issue": 135301
+  },
+  "oeis-a365179": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A365179",
+    "https://github.com/lefttosolve2/open-math-agents/issues/158940"
+   ],
+   "reason": "Community review (issue 158940): Source: https://oeis.org/A365179 The entry says, verbatim: \"Adamczewski includes a disproof abstract in the linked paper - _Michael De Vlieger_, Aug 17 2026. [Link: Tom Adamczewski, OEIS Open: How many conjectures can language models turn into theorems?, arXiv:2608.11941 [cs.AI], 2026. See p. 10 (disproof, Appendix A).]\" Main is the conjunction of Conjecture 1 and Conjecture 2 from the entry. The entry records a published disproof (arXiv:2608.11941, Appendix A) from before the PR (created 2026-11-29). A disproof of either conjecture refutes the conjunction, so the disproof direction is already known. I did not check which conjecture the paper refutes, so confirm that from p. 10 of the paper before filing. (Note: `main` is the conjunction of Conjecture 1 and Conjecture 2, so a refutation of either conjecture already settles `main` in the disproof direction.) **Lean `main`:** [code] The accepted result is the OMA.disproof, which matches the known result. So the problem was already settled before the PR.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 158940
   }
  },
  "checked": {}
