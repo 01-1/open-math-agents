@@ -532,7 +532,9 @@ let BASE: { at: number; value: LedgerBase } | null = null;
 // promise whose creating request had ended rejected every later caller at once and was never cleared, so /solved and
 // the home page answered 503 in 0.07 s until the isolate was recycled (issue #127813, 30 Nov).
 const BASE_FLIGHT = new Map<string, Flight>();
-const MERGE_TTL = 30_000;
+// 1 Dec: 30 s made nearly every request rebuild the ledger merge (2-6 s of CPU each as the ledger grew), the main
+// Workers cost. Credits and counts may now lag up to 5 minutes.
+const MERGE_TTL = 300_000;
 
 async function ledgerBase(): Promise<LedgerBase | null> {
   if (BASE && Date.now() - BASE.at < MERGE_TTL) return BASE.value;
@@ -557,7 +559,7 @@ async function ledgerBase(): Promise<LedgerBase | null> {
 }
 
 const MERGED = new Map<string, { at: number; value: unknown }>();
-/** A database read merged with the ledger, computed at most every 30 s per isolate; the database's answer as it is
+/** A database read merged with the ledger, computed at most every MERGE_TTL (5 min) per isolate; the database's answer as it is
  * when the ledger cannot be read. */
 async function withLedger<T>(key: string, raw: () => Promise<T>, merge: (v: T, b: LedgerBase) => T): Promise<T> {
   const m = MERGED.get(key);

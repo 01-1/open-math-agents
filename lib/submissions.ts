@@ -37,7 +37,7 @@ let mem: { at: number; list: PrList | null } | null = null;
 
 /** The merger's latest list (cached 30 s per isolate), or null when none was published in the last two hours. */
 export async function getPrList(): Promise<PrList | null> {
-  if (mem && Date.now() - mem.at < 30_000) return mem.list;
+  if (mem && Date.now() - mem.at < 300_000) return mem.list;  // 5 min: the parse of ~60k rows dominated CPU
   let list: PrList | null = null;
   try {
     const kv = pendingKv();
