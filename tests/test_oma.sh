@@ -95,7 +95,26 @@ if grep -q REJECTME "$1"; then echo '{"verdict":"rejected","reason":"stub says n
 jq -n --arg file "$1" --arg parent "${LOCAL_PARENT:-}" \
   '{verdict:"accepted",reason:"stub ok",log:"",file:$file} + (if $parent == "" then {} else {prerequisite:$parent} end)' > "$2"
 EOF
-chmod +x "$T/bin/gh" "$T/bin/stubcheck"
+# curl, stubbed for the site's list of open pull requests (/api/pending?view=earliest) only: PENDING_MODE=reply answers
+# $PENDING_REPLY, garbage an unreadable 200, anything else (the default) an HTTP error. Every question is logged.
+REAL_CURL=$(command -v curl)
+cat > "$T/bin/curl" <<EOF
+#!/usr/bin/env bash
+for a in "\$@"; do
+  case "\$a" in
+    *"/api/pending?view=earliest"*)
+      printf '%s\n' "\$*" >> "\${PENDING_LOG:-/dev/null}"
+      case "\${PENDING_MODE:-fail}" in
+        reply) cat "\$PENDING_REPLY"; exit 0 ;;
+        garbage) echo '<html>not json'; exit 0 ;;
+        *) echo 'curl: (22) The requested URL returned error: 503' >&2; exit 22 ;;
+      esac ;;
+  esac
+done
+exec "$REAL_CURL" "\$@"
+EOF
+chmod +x "$T/bin/gh" "$T/bin/stubcheck" "$T/bin/curl"
+export PENDING_LOG="$T/pending.log"
 export OMA_BATCH=0   # these tests cover one pull request per file; tests/test_oma_batch.sh covers batches
 export PATH="$T/bin:$PATH" GH_LOG="$T/gh.log" OMA_SITE="http://127.0.0.1:$PORT" OMA_CHECK="$T/bin/stubcheck" OMA_AGENT=claude-code OMA_MODEL=test-model
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
@@ -145,6 +164,38 @@ check "submit: pushed a branch with exactly that file" '[ "$(git --git-dir="$T/o
 check "submit: stray files not committed" 'git --git-dir="$T/origin.git" show --name-only --format= "$BR" >/dev/null && ! git --git-dir="$T/origin.git" show --name-only --format= "$BR" | grep -q stray.txt'
 check "submit: releases as submitted" 'grep -q "\"reason\": \"submitted\"" "$MOCK_LOG"'
 check "submit: lease forgotten" '[ ! -f .oma/leases/$PID ]'
+
+# ---- filing order: a file another author already has waiting in an earlier open pull request (advisory) ------------
+order_reply() { jq -n --arg k "$1" --argjson pr "$2" --arg by "$3" '{asOf:"2026-12-01T00:00:00Z",earliest:{($k):{pr:$pr,by:$by,since:""}}}' > "$T/pending.json"; }
+order_case() {  # id: a fresh checked proof and lease, empty logs
+  id=$1; file="proofs/$id.lean"
+  echo "theorem $id : True := trivial" > "$file"; echo 22222222-2222-2222-2222-222222222222 > ".oma/leases/$id"
+  : > "$GH_LOG"; : > "$MOCK_LOG"; : > "$PENDING_LOG"
+}
+export PENDING_REPLY="$T/pending.json"
+order_case ord-other; order_reply "$file" 555 Someone-Else
+OUT=$(PENDING_MODE=reply tools/oma.sh submit "$id" 2>&1); RC=$?
+check "order: an earlier open pull request of another author keeps the file out" \
+  '[[ $RC == 0 && "$OUT" == *"oma: left out $file: @Someone-Else already has it waiting in #555 (filed earlier, it goes first). If #555 is rejected, send yours again."* ]]'
+check "order: nothing pushed, no pull request, the lease released" \
+  '[ ! -s "$GH_LOG" ] && ! git --git-dir="$T/origin.git" show-ref --verify --quiet "refs/heads/oma/$id" && [ ! -f ".oma/leases/$id" ] && grep -q "\"reason\": \"submitted\"" "$MOCK_LOG"'
+check "order: one question to the site, for that file, as you, with a 10 s limit" \
+  '[ "$(grep -c . "$PENDING_LOG")" = 1 ] && grep -q -- "-m 10 " "$PENDING_LOG" && grep -q "view=earliest&paths=proofs%2F$id.lean&by=tester" "$PENDING_LOG"'
+order_case ord-by-id; order_reply "$id" 556 someone-else   # a site that keys the answer by problem id
+OUT=$(PENDING_MODE=reply tools/oma.sh submit "$id" 2>&1); RC=$?
+check "order: an answer keyed by the problem id counts too" '[[ $RC == 0 && "$OUT" == *"left out $file: @someone-else already has it waiting in #556"* && ! -s "$GH_LOG" ]]'
+order_case ord-own; order_reply "$file" 557 Tester
+OUT=$(PENDING_MODE=reply tools/oma.sh submit "$id" 2>&1); RC=$?
+check "order: your own earlier pull request (any letter case) never keeps yours out" '[[ $RC == 0 && "$OUT" != *"left out"* ]] && grep -qx "$id" "$GH_LOG"'
+order_case ord-down; order_reply "$file" 558 someone-else
+OUT=$(tools/oma.sh submit "$id" 2>&1); RC=$?
+check "order: a site that answers with an error holds nothing back" '[[ $RC == 0 && "$OUT" != *"left out"* ]] && grep -qx "$id" "$GH_LOG" && [ -s "$PENDING_LOG" ]'
+order_case ord-garbage
+OUT=$(PENDING_MODE=garbage tools/oma.sh submit "$id" 2>&1); RC=$?
+check "order: an unreadable answer holds nothing back" '[[ $RC == 0 && "$OUT" != *"left out"* ]] && grep -qx "$id" "$GH_LOG"'
+order_case ord-off; order_reply "$file" 559 someone-else
+OUT=$(OMA_ORDER_CHECK=0 PENDING_MODE=reply tools/oma.sh submit "$id" 2>&1); RC=$?
+check "order: OMA_ORDER_CHECK=0 sends without asking" '[[ $RC == 0 ]] && grep -qx "$id" "$GH_LOG" && [ ! -s "$PENDING_LOG" ]'
 
 # The branch was pushed. The PR creation response was lost before the client
 # could tell whether GitHub created it. Retry both outcomes on the same head.

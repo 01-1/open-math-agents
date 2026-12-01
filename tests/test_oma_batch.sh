@@ -69,7 +69,26 @@ if grep -q REJECTME "$1"; then echo '{"verdict":"rejected","reason":"stub says n
 jq -n --arg file "$1" --arg parent "${LOCAL_PARENT:-}" \
   '{verdict:"accepted",reason:"stub ok",log:"",file:$file} + (if $parent == "" then {} else {prerequisite:$parent} end)' > "$2"
 EOF
-chmod +x "$T/bin/gh" "$T/bin/stubcheck"
+# curl, stubbed for the site's list of open pull requests (/api/pending?view=earliest) only: PENDING_MODE=reply answers
+# $PENDING_REPLY, garbage an unreadable 200, anything else (the default) an HTTP error. Every question is logged.
+REAL_CURL=$(command -v curl)
+cat > "$T/bin/curl" <<EOF
+#!/usr/bin/env bash
+for a in "\$@"; do
+  case "\$a" in
+    *"/api/pending?view=earliest"*)
+      printf '%s\n' "\$*" >> "\${PENDING_LOG:-/dev/null}"
+      case "\${PENDING_MODE:-fail}" in
+        reply) cat "\$PENDING_REPLY"; exit 0 ;;
+        garbage) echo '<html>not json'; exit 0 ;;
+        *) echo 'curl: (22) The requested URL returned error: 503' >&2; exit 22 ;;
+      esac ;;
+  esac
+done
+exec "$REAL_CURL" "\$@"
+EOF
+chmod +x "$T/bin/gh" "$T/bin/stubcheck" "$T/bin/curl"
+export PENDING_LOG="$T/pending.log" PENDING_REPLY="$T/pending.json"
 export GH_SEARCH_LOG="$T/gh-search.log"
 export PATH="$T/bin:$PATH" GH_LOG="$T/gh.log" GH_LIST_LOG="$T/gh-list.log" OMA_SITE="http://127.0.0.1:$PORT" \
   OMA_CHECK="$T/bin/stubcheck" OMA_AGENT=claude-code OMA_MODEL=test-model OPEN_PR_FILE="$T/open-pr"
@@ -334,6 +353,51 @@ echo 'theorem j : True := trivial' > proofs/p-j.lean; lease p-j
 : > "$GH_LOG"
 OUT="$(OMA_BATCH=0 PR_NUMBER=82 tools/oma.sh submit p-j 2>&1)"; RC=$?
 check "submit: OMA_BATCH=0 opens its own pull request" '[ $RC -eq 0 ] && grep -qx "p-j" "$GH_LOG" && ! grep -q p-j .oma/batch/queue.tsv .oma/batch/sending.tsv 2>/dev/null'
+
+# 21. Filing order (advisory): a file another author already has waiting in an EARLIER open pull request stays out,
+# at submit and again when the batch goes out (one question to the site for the whole batch); never for your own.
+order_reply() {  # <key> <pull request> <author>, repeated
+  python3 -I -c 'import json, sys; a = sys.argv[1:]
+print(json.dumps({"asOf": "2026-12-01T00:00:00Z", "earliest": {a[i]: {"pr": int(a[i + 1]), "by": a[i + 2], "since": ""} for i in range(0, len(a), 3)}}))' "$@" > "$PENDING_REPLY"
+}
+echo 'theorem oa : True := trivial' > proofs/ob-a.lean; lease ob-a
+order_reply proofs/ob-a.lean 600 Other-Author
+: > "$MOCK_LOG"; : > "$PENDING_LOG"
+OUT="$(PENDING_MODE=reply tools/oma.sh submit ob-a 2>&1)"; RC=$?
+check "order: submit leaves out a file another author has in an earlier open pull request" \
+  '[ $RC -eq 0 ] && [[ "$OUT" == *"oma: left out proofs/ob-a.lean: @Other-Author already has it waiting in #600 (filed earlier, it goes first). If #600 is rejected, send yours again."* ]] && ! grep -q ob-a .oma/batch/queue.tsv 2>/dev/null'
+check "order: its lease is released" '[ ! -f .oma/leases/ob-a ] && grep -q "\"reason\": \"submitted\"" "$MOCK_LOG"'
+for x in b c d; do echo "theorem o$x : True := trivial" > "proofs/ob-$x.lean"; lease "ob-$x"; tools/oma.sh submit "ob-$x" > /dev/null 2>&1; done
+check "order: a site that cannot answer holds nothing back at submit" '[ "$(cut -f2 .oma/batch/queue.tsv | paste -sd" " -)" = "proofs/ob-b.lean proofs/ob-c.lean proofs/ob-d.lean" ]'
+order_reply proofs/ob-b.lean 601 other-author proofs/ob-d.lean 602 Tester
+: > "$PENDING_LOG"; : > "$GH_LOG"
+OUT="$(PENDING_MODE=reply PR_NUMBER=97 tools/oma.sh send 2>&1)"; RC=$?
+BR=$(for r in $(remote_branch); do git --git-dir="$T/origin.git" cat-file -e "$r:proofs/ob-c.lean" 2>/dev/null && echo "$r"; done | head -1)
+check "order: send asks once, for the whole batch, as you" \
+  '[ "$(grep -c . "$PENDING_LOG")" = 1 ] && grep -q -- "-m 10 " "$PENDING_LOG" && grep -q "view=earliest&paths=proofs%2Fob-b.lean,proofs%2Fob-c.lean,proofs%2Fob-d.lean&by=tester" "$PENDING_LOG"'
+check "order: send leaves out another author's earlier one and keeps your own" \
+  '[ $RC -eq 0 ] && [[ "$OUT" == *"left out proofs/ob-b.lean: @other-author already has it waiting in #601"* ]] && [[ "$OUT" != *"ob-d.lean: @"* ]] && [[ "$OUT" == *"Batch of 2 files sent"*"/pull/97"* ]]'
+check "order: the batch holds exactly the files kept" \
+  '[ "$(git --git-dir="$T/origin.git" diff --name-only "$(git --git-dir="$T/upstream.git" rev-parse main)" "$BR" | paste -sd" " -)" = "proofs/ob-c.lean proofs/ob-d.lean" ]'
+echo 'theorem oe : True := trivial' > proofs/ob-e.lean; lease ob-e; tools/oma.sh submit ob-e > /dev/null 2>&1
+OUT="$(PENDING_MODE=garbage PR_NUMBER=98 tools/oma.sh send 2>&1)"; RC=$?
+check "order: an unreadable answer holds nothing back at send" '[ $RC -eq 0 ] && [[ "$OUT" == *"Batch of 1 files sent"*"/pull/98"* ]]'
+# A send already pushed (its pull request may be open, before the other one): its files are not asked about again.
+echo 'theorem of : True := trivial' > proofs/ob-f.lean; lease ob-f; tools/oma.sh submit ob-f > /dev/null 2>&1
+CREATE_FAIL=1 tools/oma.sh send > /dev/null 2>&1
+order_reply proofs/ob-f.lean 603 other-author
+: > "$PENDING_LOG"
+OUT="$(PENDING_MODE=reply PR_NUMBER=99 tools/oma.sh send 2>&1)"; RC=$?
+check "order: the files of a send already pushed are not asked about" '[ $RC -eq 0 ] && [[ "$OUT" == *"/pull/99"* ]] && [[ "$OUT" != *"left out"* ]] && [ ! -s "$PENDING_LOG" ]'
+# Many files: several questions of at most ~6,000 characters each, every file asked once.
+MANY=$(echo 'theorem many : True := trivial' | git hash-object -w --stdin)
+for i in $(seq -w 1 250); do printf '%s\tproofs/many-%s-a-rather-long-problem-name-to-fill-the-url.lean\t%s\tmany\tnone\n' "$(date +%s)" "$i" "$MANY"; done > .oma/batch/queue.tsv
+order_reply proofs/none.lean 1 other-author
+: > "$PENDING_LOG"
+OUT="$(PENDING_MODE=reply OMA_BATCH_SEND_LIMIT=100 PR_NUMBER=100 tools/oma.sh send 2>&1)"; RC=$?
+check "order: a large batch is asked in several questions under ~6,000 characters" \
+  '[ $RC -eq 0 ] && [ "$(grep -c . "$PENDING_LOG")" -ge 3 ] && awk "{ u = \$NF; sub(/.*paths=/, \"\", u); sub(/&by=.*/, \"\", u); if (length(u) > 6000) bad = 1; n += split(u, x, \",\") } END { exit bad || n != 250 }" "$PENDING_LOG"'
+rm -f .oma/batch/queue.tsv
 
 echo
 if [ "$FAILS" -eq 0 ]; then echo "oma batch: all checks passed"; else echo "oma batch: $FAILS FAILED"; exit 1; fi
