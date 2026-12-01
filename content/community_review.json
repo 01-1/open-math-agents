@@ -1344,6 +1344,20 @@
     "tox5tox5"
    ],
    "issue": 152050
+  },
+  "oeis-a294643": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A294643",
+    "https://github.com/lefttosolve2/open-math-agents/issues/152056"
+   ],
+   "reason": "Community review (issue 152056): **Source.** [A294643](https://oeis.org/A294643), comment: \"The famous '3x+1 problem' or Collatz conjecture … states that for f = A006370, the trajectory (f^k(x); k = 0) always ends in the cycle 1 - 4 - 2 - 1, for any integer starting value x = 0.\" **The statement takes the typo \"x = 0\" literally.** `main : ∀ x : ℕ, 0 ≤ x → ∃ k, f^[k] x = 1` with `f x = if x % 2 = 0 then x/2 else 3x+1`. Since f 0 = 0, this is false at x = 0. The statement file itself says so: \"as written this fails at x = 0 … The intended range x = 1 is the Collatz conjecture and stays open.\" **The accepted result is a disproof by x = 0 only.** #97307 is recorded as `polarity: disproof`. The proof shows f^[k] 0 = 0 for all k (an induction ending in `decide`) and concludes `¬ main`. No information about the Collatz conjecture is involved. The entry's own data gives a(0) = 1 (the orbit of 0 is {0}), so the OEIS authors clearly treat 0 as a fixed point outside the conjecture's scope, and \"x = 0\" is a slip for x = 1. **Consequence:** listing A294643 as refuted or solved suggests the Collatz conjecture was disproved. The result should be classed as misstated (loophole at x = 0), and the statement corrected to x ≥ 1 (the…",
+   "reporter": "guiwi",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 152056
   }
  },
  "known": {
