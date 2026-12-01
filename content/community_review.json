@@ -4113,6 +4113,20 @@
     "tox5tox5"
    ],
    "issue": 127749
+  },
+  "arxiv-1805.04353": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://arxiv.org/abs/1805.04353",
+    "https://github.com/lefttosolve2/open-math-agents/issues/131908"
+   ],
+   "reason": "Community review (issue 131908): Source: https://arxiv.org/abs/1805.04353 The statement formalizes Conjecture 4.1 of Lacalle and Gatti in arXiv:1805.04353 (May 2018): every p-orthonormal system in Z^4, for every norm p = 1, extends to a p-orthonormal base. Lean `main`: `∀ p : ℤ, 1 ≤ p → ∀ S, S.Nonempty → IsPOrthonormal p S → ∃ B, S ⊆ B ∧ B.card = 4 ∧ IsPOrthonormal p B`. Chamizo and Jiménez Urroz, \"Extendable orthogonal sets of integral vectors\", arXiv:2203.10635 (20 Mar 2022), state that they \"prove the main conjecture in [11]\" (Conjecture 1.2 there). Their Theorem 5.1 says that any orthogonal set in Z^4 of vectors of the same norm extends to an orthogonal basis with that norm. The accepted proof says it \"follows F. Chamizo and J. Jimenez Urroz ... (arXiv:2203.10635, Theorem 5.1)\". The result was published more than four years before PR #56095.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 131908
   }
  },
  "checked": {
