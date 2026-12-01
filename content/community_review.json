@@ -2359,6 +2359,21 @@
     "tox5tox5"
    ],
    "issue": 115437
+  },
+  "oeis-a141459": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/bmendonca3/open-math-agents/blob/feb8870/proofs/oeis-a211163.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/115444"
+   ],
+   "reason": "Community review (issue 115444): The accepted proof is a port of a complete formal proof that was public before the PR: bmendonca3's public fork, commit feb8870 (2026-11-28T15:46), https://github.com/bmendonca3/open-math-agents/blob/feb8870/proofs/oeis-a211163.lean External theorem: `OMA.solution for the companion A211163, which records the same conjecture`. This is the accepted file is 95% line-identical, and the statement links it as \"Lean proof of this statement\". I checked the external file: it contains no `sorry`/`admit`, and its commit predates the PR. Under the site's convention (data/settled_elsewhere/libraries.json), this result should be recorded as already formalized elsewhere, not as a newly solved open problem.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "ivanstambuk",
+    "tox5tox5"
+   ],
+   "issue": 115444
   }
  },
  "checked": {}
