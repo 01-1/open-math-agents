@@ -3620,6 +3620,20 @@
     "tox5tox5"
    ],
    "issue": 126812
+  },
+  "mo-383675": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/383675",
+    "https://github.com/lefttosolve2/open-math-agents/issues/126816"
+   ],
+   "reason": "Community review (issue 126816): **The proof is the first comment on the source page.** https://mathoverflow.net/questions/383675 asks, among other things, \"do all numbers have such a decomposition?\" (into products by 2 and integer divisions by 3). Comment by Noam D. Elkies (2021): Every integer n always has \"decomposition\" of the form 2^a / 3^b because (taking logs base 3) all we need is a log_3 2 − b between log_3 n and log_3 (n+1), and since log_3 2 is irrational the positive integer multiples of log_3 2 are equidistributed mod 1 so in particular include infinitely many elements of the interval (log_3 n, log_3 (n+1)) mod 1. In the same thread Elkies answers the two follow-up objections: b ≥ 0 can be arranged, and repeated integer division agrees with one division by the product, \"for any positive integers x,y,z we have ⌊x/(yz)⌋ = ⌊⌊x/y⌋/z⌋\". **The statement and the accepted proof use the same argument.** `statements/mo-383675.lean`, header: \"Reason: `n` is obtained as `⌊2^a / 3^k⌋` as soon as `n · 3^k ≤ 2^a (n+1) · 3^k`, and such `a, k` exist because `log 3 / log 2` is irrational.\" The header of `proofs/mo-383675.lean` describes the same route. Neither file attributes it to the comment. **Fidelity (checked, no…",
+   "reporter": "ArneBewersdorff",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 126816
   }
  },
  "checked": {}
