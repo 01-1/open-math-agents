@@ -400,6 +400,19 @@
     "jswiergo"
    ],
    "issue": 122234
+  },
+  "arxiv-2112.13202": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/144062"
+   ],
+   "reason": "Community review (issue 144062): **Source.** arXiv:2112.13202v1, \"Problem 3.3. Let J be a graph such that the number of J's in any graph G does not decrease by shifting operation on G. Is the extremal graph for ex(n, J, F) isomorphic to G_F(n) for any linear forest F?\" It follows a list of known cases, all for specific J and F with n sufficiently large. **What the accepted disproof does.** J is a triangle (triangle counts are shift-monotone) and F is two disjoint edges. Then G_F(n) is a star, which has no triangle, while a triangle plus isolated vertices is F-free and has one. **Assessment.** The answer \"no\" is correct for the question as printed, but only because G_F(n) = K_1 joined to an empty graph is too small to contain a copy of J: any J with more than two vertices and a forest F this small gives the same triviality. The cases the question generalizes (K_s, stars, K*_{s,t} against longer linear forests) all have G_F(n) containing many copies of J. The result says nothing about those. **Suggested fix.** Require that G_F(n) contains a copy of J (for instance that the number h of dominating vertices of G_F(n) is at least the clique number of J minus one). The current result should be recorded as a degenerate ca…",
+   "reporter": "ricakristian11",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 144062
   }
  },
  "known": {
