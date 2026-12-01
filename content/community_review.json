@@ -472,6 +472,22 @@
     "tox5tox5"
    ],
    "issue": 114200
+  },
+  "mo-426829": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/426829",
+    "https://github.com/lefttosolve2/open-math-agents/blob/3c1b2e8af0991327ffa13cdd898a46195998efea/statements/mo-426829.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/114205"
+   ],
+   "reason": "Community review (issue 114205): The post uses the image, preimage and universal-fiber adjunctions as background from Awodey's Exercise 9.8. It asks how those adjunctions relate to adding a free variable and to the existential and universal quantifiers. [Original question](https://mathoverflow.net/questions/426829) The Lean theorem asserts only the image/preimage and preimage/fStar subset equivalences, with fStar defined by the universal condition on each fiber. These are the exercise identities already given in the question. Both follow directly from the membership definitions, and I checked both in Lean 4.33.1. The type contains no comparison with the logical adjunctions. [Lean statement at the checked revision](https://github.com/lefttosolve2/open-math-agents/blob/3c1b2e8af0991327ffa13cdd898a46195998efea/statements/mo-426829.lean)",
+   "reporter": "machinelearning-guy",
+   "confirmed_by": [
+    "PRabahy",
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 114205
   }
  },
  "known": {
