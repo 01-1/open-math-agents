@@ -4796,6 +4796,20 @@
     "tox5tox5"
    ],
    "issue": 114003
+  },
+  "mo-371851": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/515991",
+    "https://github.com/lefttosolve2/open-math-agents/issues/114006"
+   ],
+   "reason": "Community review (issue 114006): `main`: every k ≥ 1 with k ≠ 3 is the maximum number of simple paths between two vertices of some graph. The answer by jvvk, 2026-10-12 (https://mathoverflow.net/a/515991): \"every k ≠ 3 is f(G) for some graph G. A family that is easy to analyse. Start from a small graph H with two marked vertices x, y, and add a new vertices, each joined to x and y only …\", followed by a lemma and a full count. This predates the PR (2026-11-28/29), so it is settled elsewhere.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "596050",
+    "tox5tox5"
+   ],
+   "issue": 114006
   }
  },
  "checked": {
