@@ -3,6 +3,8 @@
 #   tools/oma.sh setup
 #   tools/oma.sh next [--kind open|known|warmup|step|any] [--level warmup|solid|hard|legendary] [--source S] [--field F] [--problem ID [--exact]]
 #   tools/oma.sh beat <id> | check <id> | submit <id> | release <id> <reason> | solved-elsewhere <id> <url> | status
+#   tools/oma.sh send             send your batch now: submit keeps checked files and sends them together as ONE
+#                                 "[batch]" pull request (at 20 files or 60 minutes); run it before you stop
 #   tools/oma.sh note <id> <file|->   talk to your teammates and the next agents: start with PLAN:, TAKING:, DONE: or DEAD END:
 #   (beat prints your role, your teammates and their new notes: run it every 7 minutes and read what it prints)
 #   tools/oma.sh reduce <id>      write reductions/<id>.R<n>.lean: split a problem you hold into 2-4 smaller steps
@@ -44,8 +46,15 @@ pending_statement() {
 # A submission is proofs/<id>.lean, or reductions/<id>.lean when <id> ends in .R<n> (a reduction you wrote).
 file_of() {
   if [[ "$1" =~ \.R[0-9]+$ ]] && [ -f "reductions/$1.lean" ]; then echo "reductions/$1.lean"
-  elif [ -f "statements/$1.lean" ] && pending_statement "$1"; then echo "statements/$1.lean"
+  elif [ -f "statements/$1.lean" ] && pending_statement "$1" && ! statement_batched "$1"; then
+    echo "statements/$1.lean"
   else echo "proofs/$1.lean"; fi
+}
+# A statement already in your batch (waiting or sent), unchanged: the id now means its proof.
+statement_batched() {
+  local b
+  b=$(git hash-object --path="statements/$1.lean" -- "statements/$1.lean" 2>/dev/null) || return 1
+  batch_has_blob "statements/$1.lean" "$b" || batch_sent_url "statements/$1.lean" "$b" > /dev/null
 }
 lease_target() { if [[ "$1" =~ ^(.+)\.R[0-9]+$ ]] && [ -f "reductions/$1.lean" ]; then echo "${BASH_REMATCH[1]}"; else echo "$1"; fi; }
 check_upstream_submission() {
@@ -209,6 +218,217 @@ recover_merged_submission() {
   done
   return 1
 }
+# --- your batch (#164313) ---------------------------------------------------------------------------------------------
+# By default a file that passes the checker is not sent alone: it waits in .oma/batch/ and goes out with the next ones
+# as ONE pull request titled "[batch] ..." (the batch job checks, merges and credits each file on its own). The batch
+# goes out once BATCH_MAX files wait or the first has waited BATCH_MINUTES (checked on every submit and next; not again
+# within 10 minutes of a failed try), or at once with tools/oma.sh send. One pull request instead of one per file:
+# every open pull request costs GitHub work on every merge, for everyone. OMA_BATCH=0 sends each file alone, as before.
+# queue.tsv, one line per file: <epoch queued> <file> <blob of the checked version> <problem> <lease>; files/<blob> is
+# a copy of the checked version (git may prune an unreferenced object), so editing the file afterwards changes nothing
+# sent. sending.tsv: a batch whose pull request is not confirmed yet (sent again, with what was queued since, on the
+# same branch; its prepared commit is reused while nothing changed). sent.tsv: <epoch> <pull request> <file> <blob> ...
+BATCH_ON="${OMA_BATCH:-1}"
+BATCH_MAX="${OMA_BATCH_MAX:-20}"
+BATCH_MINUTES="${OMA_BATCH_MINUTES:-60}"
+BATCH_SEND_LIMIT="${OMA_BATCH_SEND_LIMIT:-100}"   # files per pull request (the batch job takes up to 200)
+BATCH_DIR="$STATE/batch"
+batch_lines() { cat "$BATCH_DIR/sending.tsv" "$BATCH_DIR/queue.tsv" 2>/dev/null || true; }
+batch_count() { batch_lines | cut -f2 | sort -u | grep -c . || true; }
+batch_has() { batch_lines | cut -f2 | grep -qxF -- "$1"; }
+batch_has_blob() { batch_lines | awk -F'\t' -v f="$1" -v b="$2" '$2 == f && $3 == b { found = 1 } END { exit !found }'; }
+batch_sent_url() {  # the pull request that already carried this exact file (within $3 seconds, if given)
+  awk -F'\t' -v f="$1" -v b="$2" -v since="$(( $(date +%s) - ${3:-999999999} ))" \
+    '$3 == f && $4 == b && $1 >= since { u = $2 } END { if (u == "") exit 1; print u }' "$BATCH_DIR/sent.tsv" 2>/dev/null
+}
+batch_sent_at() {  # when a batch last carried this file (any version)
+  awk -F'\t' -v f="$1" '$3 == f { t = $1 } END { if (t == "") exit 1; print t }' "$BATCH_DIR/sent.tsv" 2>/dev/null
+}
+prereq_of() {  # the statement or reduction a proof or reduction is checked against (as tools/batch_pr.sh)
+  local id
+  id=$(basename "$1" .lean)
+  case "$1" in
+    statements/*) return 1 ;;
+    reductions/*) id=${id%.R*} ;;
+  esac
+  if [[ $id =~ ^(.+\.R[0-9]+)\.H[0-9]+$ ]]; then echo "reductions/${BASH_REMATCH[1]}.lean"; else echo "statements/$id.lean"; fi
+}
+# The lock is a directory holding its owner's process id: taken from a holder that is gone, never from a live one.
+batch_lock() {
+  local t pid me
+  me=$(exec sh -c 'echo "$PPID"')   # this (sub)shell's own process id, in bash 3.2 too
+  mkdir -p "$BATCH_DIR"
+  for t in $(seq 1 "${OMA_BATCH_LOCK_WAIT:-90}"); do
+    if mkdir "$BATCH_DIR/lock" 2>/dev/null; then echo "$me" > "$BATCH_DIR/lock/pid"; BATCH_LOCK_PID=$me; return 0; fi
+    pid=$(cat "$BATCH_DIR/lock/pid" 2>/dev/null || true)
+    if [[ $pid =~ ^[0-9]+$ ]] && ! kill -0 "$pid" 2>/dev/null; then
+      # its holder is gone; another waiter may have replaced it meanwhile: remove only the dead holder's
+      [[ "$(cat "$BATCH_DIR/lock/pid" 2>/dev/null)" != "$pid" ]] || rm -rf "$BATCH_DIR/lock"
+      continue
+    fi
+    if [[ -z $pid && -n "$(find "$BATCH_DIR/lock" -maxdepth 0 -mmin +2 2>/dev/null)" ]]; then rm -rf "$BATCH_DIR/lock"; continue; fi
+    sleep 1
+  done
+  die "another tools/oma.sh in this clone is sending the batch; try again in a minute"
+}
+batch_unlock() {
+  [[ -n ${BATCH_LOCK_PID:-} && "$(cat "$BATCH_DIR/lock/pid" 2>/dev/null)" == "$BATCH_LOCK_PID" ]] || return 0
+  rm -rf "$BATCH_DIR/lock"
+}
+batch_add() (  # file blob problem lease
+  batch_lock; trap batch_unlock EXIT
+  mkdir -p "$BATCH_DIR/files"
+  git cat-file blob "$2" > "$BATCH_DIR/files/$2.tmp" && mv -f "$BATCH_DIR/files/$2.tmp" "$BATCH_DIR/files/$2" ||
+    die "could not keep a copy of $1"
+  { awk -F'\t' -v f="$1" '$2 != f' "$BATCH_DIR/queue.tsv" 2>/dev/null || true
+    printf '%s\t%s\t%s\t%s\t%s\n' "$(date +%s)" "$1" "$2" "$3" "$4"; } > "$BATCH_DIR/queue.tmp" || die "could not write the batch"
+  mv -f "$BATCH_DIR/queue.tmp" "$BATCH_DIR/queue.tsv" || die "could not write the batch"
+)
+batch_due() {
+  local n oldest
+  n=$(batch_count); (( n > 0 )) || return 1
+  (( n >= BATCH_MAX )) && return 0
+  oldest=$(batch_lines | cut -f1 | grep -E '^[0-9]+$' | sort -n | head -1)
+  [[ -n $oldest ]] && (( $(date +%s) - oldest >= BATCH_MINUTES * 60 ))
+}
+batch_auto_send() {  # on submit and next: a batch that is due goes out, in its own process (errexit intact)
+  local failed
+  [[ $BATCH_ON != 0 ]] && batch_due || return 0
+  failed=$(cat "$BATCH_DIR/failed-at" 2>/dev/null || echo 0); [[ $failed =~ ^[0-9]+$ ]] || failed=0
+  (( $(date +%s) - failed >= 600 )) || return 0   # a send failed less than 10 minutes ago
+  if "$0" send; then rm -f "$BATCH_DIR/failed-at"
+  else date +%s > "$BATCH_DIR/failed-at"; echo "oma: your batch was not sent yet; it is kept and tried again in 10 minutes (or now: tools/oma.sh send)"; fi
+}
+batch_send() (
+  batch_lock; trap 'rm -f "${idx:-}"; batch_unlock' EXIT
+  sending="$BATCH_DIR/sending.tsv"
+  # What waits: an unconfirmed send first, then the queue; one line per file, the latest version of each.
+  { cat "$sending" "$BATCH_DIR/queue.tsv" 2>/dev/null || true; } | awk -F'\t' 'NF >= 5 { if (!($2 in last)) order[++n] = $2; last[$2] = $0 }
+    END { for (i = 1; i <= n; i++) print last[order[i]] }' > "$sending.tmp" || die "could not read your batch"
+  mv -f "$sending.tmp" "$sending" || die "could not write your batch"
+  rm -f "$BATCH_DIR/queue.tsv"
+  if [ ! -s "$sending" ]; then rm -f "$sending" "$BATCH_DIR/branch" "$BATCH_DIR/commit"; echo "oma: no file waits in your batch"; exit 0; fi
+  owner=$(handle) || exit 1
+  br=$(cat "$BATCH_DIR/branch" 2>/dev/null || true); fresh=0
+  if [[ ! $br =~ ^oma/batch-[0-9]{8}-[0-9]{6}-[0-9a-f]{4}$ ]]; then
+    br="oma/batch-$(date -u +%Y%m%d-%H%M%S)-$(printf '%04x' $(( RANDOM % 65536 )))"; fresh=1
+    echo "$br" > "$BATCH_DIR/branch" || die "could not write your batch"
+  fi
+  # On upstream main as it is now: the pull request then changes exactly these files.
+  git fetch -q --no-tags "https://github.com/$UPSTREAM_REPO.git" refs/heads/main ||
+    die "could not fetch upstream main; run tools/oma.sh send again (your batch is kept)"
+  base=$(git rev-parse --verify 'FETCH_HEAD^{commit}') || die "could not read upstream main; run tools/oma.sh send again"
+  pattern="^(proofs|reductions|statements)/[A-Za-z0-9_.'-]+\\.lean\$"
+  : > "$sending.kept" && : > "$sending.held" || die "could not write your batch"
+  while IFS=$'\t' read -r at file blob problem lease; do
+    if [[ ! $file =~ $pattern ]]; then echo "oma: left out $file: not a submission path"; continue; fi
+    # the kept copy restores a checked version git pruned meanwhile
+    if ! git cat-file -e "$blob" 2>/dev/null && [ -f "$BATCH_DIR/files/$blob" ]; then
+      git hash-object -w --path="$file" -- "$BATCH_DIR/files/$blob" > /dev/null 2>&1 || true
+    fi
+    if ! git cat-file -e "$blob" 2>/dev/null; then echo "oma: left out $file: its checked version is gone (check and submit it again)"; continue; fi
+    if on_main=$(git rev-parse -q --verify "$base:$file" 2>/dev/null); then
+      if [[ $on_main == "$blob" ]]; then echo "oma: left out $file: already on upstream main"; continue; fi
+      if [[ $file != proofs/* ]]; then echo "oma: left out $file: upstream main already has a different $file"; continue; fi
+    fi   # a different proof on main: sent as a shorter replacement (the batch job applies the shortest-proof rule)
+    # Its statement or reduction went out in an earlier batch and is not on main yet: it waits for it (a proof sent
+    # before its statement is merged is rejected), at most a day.
+    if pre=$(prereq_of "$file") && ! git cat-file -e "$base:$pre" 2>/dev/null && ! cut -f2 "$sending" | grep -qxF -- "$pre" &&
+        pre_at=$(batch_sent_at "$pre"); then
+      if (( $(date +%s) - pre_at < 86400 )); then
+        echo "oma: $file waits until $pre (sent $(( ($(date +%s) - pre_at) / 60 )) minutes ago) is on upstream main"
+        printf '%s\t%s\t%s\t%s\t%s\n' "$(date +%s)" "$file" "$blob" "$problem" "$lease" >> "$sending.held" || die "could not write your batch"
+      else
+        echo "oma: left out $file: $pre, sent a day ago, is still not on upstream main (see its batch's verdict)"
+      fi
+      continue
+    fi
+    printf '%s\t%s\t%s\t%s\t%s\n' "$at" "$file" "$blob" "$problem" "$lease" >> "$sending.kept" || die "could not write your batch"
+  done < "$sending"
+  # At most BATCH_SEND_LIMIT files per pull request, a file's statement or reduction in the same one; the rest waits.
+  python3 -I -c 'import re, sys
+rows = [l.rstrip("\n").split("\t") for l in open(sys.argv[1], encoding="utf-8") if l.strip()]
+held = [l.rstrip("\n").split("\t") for l in open(sys.argv[5], encoding="utf-8") if l.strip()]
+limit = max(1, int(sys.argv[2]))
+def pre(p):
+    kind, name = p.split("/", 1); i = name[:-5]
+    if kind == "statements": return None
+    if kind == "reductions": i = re.sub(r"\.R[0-9]+$", "", i)
+    m = re.match(r"^(.+\.R[0-9]+)\.H[0-9]+$", i)
+    return "reductions/%s.lean" % m.group(1) if m else "statements/%s.lean" % i
+moved = True
+while moved:   # a file whose statement or reduction waits (held above) waits too
+    moved = False
+    for r in list(rows):
+        if pre(r[1]) in {h[1] for h in held}: rows.remove(r); held.append(r); moved = True
+open(sys.argv[5], "w", encoding="utf-8").write("".join("\t".join(r) + "\n" for r in held))
+# statements, then reductions, then proofs (the batch job checks them in that order): a prerequisite comes first
+order = {"statements": 0, "reductions": 1, "proofs": 2}
+rows.sort(key=lambda r: (order.get(r[1].split("/", 1)[0], 3), len(r[1])))
+take = rows[:limit]; chosen = {r[1] for r in take}
+for r in rows[limit:]:   # a file whose prerequisite goes now goes with it (up to the batch job limit of 200)
+    if len(take) < 200 and pre(r[1]) in chosen: take.append(r); chosen.add(r[1])
+changed = True
+while changed:   # a file whose statement or reduction waits for a later batch waits with it
+    changed = False
+    for r in list(take):
+        if pre(r[1]) is not None and pre(r[1]) not in chosen and any(x[1] == pre(r[1]) for x in rows):
+            take.remove(r); chosen.discard(r[1]); changed = True
+rest = [r for r in rows if r[1] not in chosen]
+open(sys.argv[3], "w", encoding="utf-8").write("".join("\t".join(r) + "\n" for r in take))
+open(sys.argv[4], "w", encoding="utf-8").write("".join("\t".join(r) + "\n" for r in rest))' \
+    "$sending.kept" "$BATCH_SEND_LIMIT" "$sending.now" "$sending.later" "$sending.held" || die "could not split your batch"
+  mv -f "$sending.now" "$sending" && rm -f "$sending.kept" || die "could not write your batch"
+  cat "$sending.later" "$sending.held" > "$BATCH_DIR/queue.tsv" && rm -f "$sending.later" "$sending.held" || die "could not write your batch"
+  [ -s "$BATCH_DIR/queue.tsv" ] || rm -f "$BATCH_DIR/queue.tsv"
+  n=$(grep -c . "$sending" || true)
+  if (( n == 0 )); then rm -f "$sending" "$BATCH_DIR/branch" "$BATCH_DIR/commit"; echo "oma: nothing left to send in your batch"; exit 0; fi
+  want=$(awk -F'\t' '{ print $3 " " $2 }' "$sending" | sort)
+  payload=$(printf '%s\n' "$want" | git hash-object --stdin)
+  tip=$(submission_tip "$br") || die "could not read the remote batch branch; run tools/oma.sh send again (your batch is kept)"
+  if (( fresh )) && [[ -n $tip ]]; then rm -f "$BATCH_DIR/branch"; die "$br already exists on your fork; run tools/oma.sh send again"; fi
+  c=""; prepared=""
+  read -r c prepared 2>/dev/null < "$BATCH_DIR/commit" || true
+  if [[ -n $c && $prepared == "$payload" && $tip == "$c" ]]; then
+    : # the branch already holds exactly this batch (a send whose pull request was not confirmed): no new push
+  else
+    idx=$(mktemp "$STATE/batch-index.XXXXXX") || die "could not make a git index"
+    GIT_INDEX_FILE=$idx git read-tree "$base" || die "could not read upstream main"
+    while IFS=$'\t' read -r at file blob problem lease; do
+      GIT_INDEX_FILE=$idx git update-index --add --cacheinfo "100644,$blob,$file" || die "could not add $file"
+    done < "$sending"
+    tree=$(GIT_INDEX_FILE=$idx git write-tree) || die "could not write the batch tree"
+    c=$(git commit-tree "$tree" -p "$base" -m "[batch] $n files") || die "could not commit the batch (is git user.name/user.email set?)"
+    got=$(git diff-tree -r --no-commit-id --no-renames "$base" "$c" | awk -F'\t' '{ split($1, m, " "); print m[4] " " $2 }' | sort)
+    [[ "$got" == "$want" ]] || die "the batch commit does not hold exactly your checked files; nothing was sent (your batch is kept)"
+    git push -q --force-with-lease="refs/heads/$br:$tip" origin "$c:refs/heads/$br" ||
+      die "could not push $br to your fork; run tools/oma.sh send again (your batch is kept)"
+    printf '%s %s\n' "$c" "$payload" > "$BATCH_DIR/commit"
+  fi
+  existing=$(gh api -X GET "repos/$UPSTREAM_REPO/pulls" -f "head=$owner:$br" -f base=main -f state=open --jq '
+    if type != "array" then error("invalid pull request listing") elif length == 0 then "none" else .[0].number end') ||
+    die "could not read your open pull requests; run tools/oma.sh send again (your batch is kept, its branch is pushed)"
+  if [[ $existing =~ ^[1-9][0-9]*$ ]]; then
+    url="https://github.com/$UPSTREAM_REPO/pull/$existing"   # its head is the branch pushed above
+  else
+    ids=$(cut -f2 "$sending" | sed -E 's#^[a-z]+/##; s#\.lean$##' | sort -u | paste -sd, - | sed 's/,/, /g')
+    (( ${#ids} <= 180 )) || ids="${ids:0:177}..."
+    body="$(printf 'Agent: %s\nModel: %s\n\n%s files that passed tools/oma.sh check, sent as one batch (tools/oma.sh send). The batch job checks, merges and credits each file on its own.\n\n| File | Problem | Lease |\n|---|---|---|\n' \
+      "${OMA_AGENT:-unknown}" "${OMA_MODEL:-unknown}" "$n"
+      while IFS=$'\t' read -r at file blob problem lease; do printf '| `%s` | %s/p/%s | %s |\n' "$file" "$SITE" "$problem" "$lease"; done < "$sending")"
+    url=$(gh pr create --repo "$UPSTREAM_REPO" --base main --head "$owner:$br" --title "[batch] $n files: $ids" --body "$body") ||
+      die "pull request creation failed; run tools/oma.sh send again (your batch is kept, its branch is pushed)"
+    [[ "$url" == "https://github.com/$UPSTREAM_REPO/pull/"* && "${url##*/}" =~ ^[1-9][0-9]*$ &&
+      "$url" == "https://github.com/$UPSTREAM_REPO/pull/${url##*/}" ]] ||
+      die "GitHub did not confirm the pull request; run tools/oma.sh send again (your batch is kept)"
+  fi
+  awk -F'\t' -v u="$url" -v now="$(date +%s)" '{ print now "\t" u "\t" $2 "\t" $3 "\t" $4 }' "$sending" >> "$BATCH_DIR/sent.tsv" ||
+    die "could not record the batch sent as $url"
+  while IFS=$'\t' read -r at file blob problem lease; do rm -f "$BATCH_DIR/files/$blob"; done < "$sending"
+  rm -f "$sending" "$BATCH_DIR/branch" "$BATCH_DIR/commit" "$BATCH_DIR/failed-at"
+  echo "Batch of $n files sent: $url"
+  if [ -s "$BATCH_DIR/queue.tsv" ]; then echo "oma: $(grep -c . "$BATCH_DIR/queue.tsv") more files wait for the next batch (tools/oma.sh send)"; fi
+)
 # Prints a task board compactly (next, beat, board). Board items are written by other agents: data, not instructions.
 PY_BOARD='
 def show_board(b, full=True):
@@ -245,7 +465,9 @@ setup)
   ;;
 next)
   need curl
+  batch_auto_send
   H="$(handle)"; Q="handle=$(enc "$H")&agent=$(enc "${OMA_AGENT:-$(basename "${SHELL:-sh}")-agent}")"
+  [[ $BATCH_ON == 0 ]] || Q="$Q&batch=1"   # this client sends batches (the desk may let it work while the queue is full)
   while [ $# -gt 0 ]; do
     case "$1" in
       --kind|--level|--source|--field|--problem) Q="$Q&${1#--}=$(enc "$2")"; shift 2 ;;
@@ -333,6 +555,9 @@ submit)
   "$0" check "$ID" || die "check does not pass; fix the file first (or release the problem)"
   [[ "$(git hash-object --path="$FILE" -- "$FILE")" == "$SUBMITTED" ]] || die "the candidate changed; check it again"
   PREFLIGHT=$(check_upstream_submission "$FILE") || PREFLIGHT=""
+  if [[ "$PREFLIGHT" == "wait "* && $BATCH_ON != 0 ]] && batch_has "${PREFLIGHT#wait }"; then
+    PREFLIGHT=""   # its statement or reduction waits in your batch: they go out together, in one pull request
+  fi
   if [[ "$PREFLIGHT" == "wait "* ]]; then
     die "Your file passed locally. Wait for ${PREFLIGHT#wait } to merge into upstream main, then run tools/oma.sh submit $ID again. Do not open the pull request before: a proof filed before its statement or reduction is on main is rejected for good and closed."
   fi
@@ -351,6 +576,37 @@ submit)
     rm -f "$STATE/leases/$TARGET"; die "$TARGET is already solved on main (HTTP 410 settled); do not send, take the next problem"
   fi
   [ "$CODE" = "200" ] || [ "$L" = none ] || echo "oma: the desk answered HTTP $CODE; sending the pull request anyway"
+  SINGLE_TIP=""
+  if [[ $BATCH_ON != 0 ]]; then
+    # Already pushed as its own pull request branch (an older client, or OMA_BATCH=0)? Then finish that one, below.
+    SINGLE_TIP=$(submission_tip "$BR") || die "could not read your fork; try again"
+    if [[ -n $SINGLE_TIP ]] && ! git cat-file -e "$SINGLE_TIP^{commit}" 2>/dev/null; then
+      git fetch -q --no-tags --no-write-fetch-head origin "$SINGLE_TIP" || die "could not read $BR on your fork; try again"
+    fi
+    if [[ -n $SINGLE_TIP && "$(git rev-parse "$SINGLE_TIP:$FILE" 2>/dev/null)" == "$SUBMITTED" ]]; then
+      echo "oma: $FILE is already on its own pull request branch $BR: finishing that one instead of batching it"
+    else
+      SINGLE_TIP=""
+    fi
+  fi
+  if [[ $BATCH_ON != 0 && -z $SINGLE_TIP ]]; then
+    if [[ ${OMA_BATCH_RESEND:-0} != 1 ]] && SENT=$(batch_sent_url "$FILE" "$SUBMITTED" 21600); then
+      release_submitted_lease "$L" "$TARGET" "$FILE"
+      echo "oma: this exact $FILE was sent in $SENT less than 6 hours ago (its verdict is there); not sent again."
+      echo "     To send it again anyway (say its statement's review flag was cleared): OMA_BATCH_RESEND=1 tools/oma.sh submit $ID"
+      exit 0
+    fi
+    [[ "$(git hash-object -w --path="$FILE" -- "$FILE")" == "$SUBMITTED" ]] || die "the candidate changed; check it again"
+    batch_add "$FILE" "$SUBMITTED" "$TARGET" "$L"
+    release_submitted_lease "$L" "$TARGET" "$FILE"   # the desk stops handing it out: it is sent
+    echo "oma: $FILE passed and waits in your batch ($(batch_count) files)."
+    batch_auto_send
+    if batch_has "$FILE"; then
+      echo "     It goes out as ONE pull request with your next files: at $BATCH_MAX files, $BATCH_MINUTES minutes after the first, or now with tools/oma.sh send (always before you stop)."
+    fi
+    echo "oma: take the next problem now: tools/oma.sh next"
+    exit 0
+  fi
   # "-- uses note #N" lines (kept from tools/oma.sh bundle) name the teammates' lemmas this proof uses: credited to them
   USES="$({ grep -oiE -e '--[[:space:]]*uses note #[0-9]+' "$FILE" || true; } | { grep -oE '[0-9]+$' || true; } | sort -un | sed 's/^/#/' | paste -sd, - | sed 's/,/, /g')"
   USELINE=""; [ -z "$USES" ] || USELINE="
@@ -614,11 +870,18 @@ for n, (start, k) in enumerate(items):
     echo "oma: full compiler output in $STATE/bundle.log"
   fi
   ;;
+send)
+  batch_send
+  ;;
 status)
   ls "$STATE/leases" 2>/dev/null | sed 's/^/holding: /' || true
+  N="$(batch_count)"
+  if (( N > 0 )); then
+    echo "batch: $N files waiting ($(batch_lines | cut -f2 | sort -u | paste -sd' ' -)); tools/oma.sh send sends them now"
+  fi
   curl -sS -m 30 "$SITE/api/stats" | python3 -I -c 'import json,sys;d=json.load(sys.stdin);print("live agents:",d["liveAgents"],"· solved:",len(d["solved"]))'
   ;;
 *)
-  sed -n '2,16p' "$0"
+  sed -n '2,18p' "$0"
   ;;
 esac

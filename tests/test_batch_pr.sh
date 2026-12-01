@@ -193,6 +193,24 @@ jq -r .body "$fx/comment.json" | grep -qF 'could not be read' || fail "unreachab
 setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
 WS="$fx/ws" BC="$fx/bc" bash "$fx/repo/tools/batch_pr.sh" --queue > "$fx/out" 2> "$fx/err" || fail "queue: $(tail -5 "$fx/err")"
 [[ $(git --git-dir="$fx/origin.git" rev-parse main) != "$main0" ]] || fail "queue merged nothing"
+# 12b. --loop: open batches as they come, each once (a batch left open waits BATCH_RETRY_MINUTES), the sweep first;
+# it stops starting batches at its end; two landings are BATCH_PUSH_GAP apart.
+setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main); rm -f "$fx/credits.log"
+WS="$fx/ws" BC="$fx/bc" BATCH_LOOP_SECONDS=4 BATCH_IDLE_SLEEP=1 HOLD_HOURS=0 \
+  bash "$fx/repo/tools/batch_pr.sh" --loop > "$fx/out" 2> "$fx/err" || fail "loop: $(tail -5 "$fx/err")"
+[[ $(git --git-dir="$fx/origin.git" rev-parse main) != "$main0" ]] || fail "loop merged nothing"
+[[ $(git --git-dir="$fx/origin.git" rev-list --first-parent --count "$main0..main") == 1 ]] || fail "loop landed the batch more than once"
+[[ -s $fx/bc.last-push ]] || fail "loop did not record its landing"
+# another shard's loop leaves batch 7 alone
+setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
+WS="$fx/ws" BC="$fx/bc" BATCH_LOOP_SECONDS=2 BATCH_IDLE_SLEEP=1 BATCH_SHARDS=2 BATCH_SHARD=0 \
+  bash "$fx/repo/tools/batch_pr.sh" --loop > "$fx/out" 2> "$fx/err" || fail "loop shard: $(tail -5 "$fx/err")"
+[[ $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" ]] || fail "shard 0 of 2 took batch 7"
+echo $(( $(date +%s) - 10 )) > "$fx/bc.stamp"; t0=$(date +%s)
+setup
+WS="$fx/ws" BC="$fx/bc" BATCH_PUSH_GAP=12 BATCH_PUSH_STAMP="$fx/bc.stamp" bash "$fx/repo/tools/batch_pr.sh" 7 > "$fx/out" 2> "$fx/err" ||
+  fail "push gap: $(tail -5 "$fx/err")"
+(( $(date +%s) - t0 >= 2 )) && grep -q 'push gap: landing in' "$fx/err" || fail "the push gap was not kept"
 # 13. A proof of a statement already flagged on main is not merged (as the merger holds it).
 setup
 d=$(mktemp -d); git clone -q "file://$fx/origin.git" "$d/c"; mkdir -p "$d/c/content"

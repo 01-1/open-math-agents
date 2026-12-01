@@ -17,7 +17,8 @@
 #     has stood review (CydeWeys, part 2). The scheduled sweep sends held credit when it becomes due;
 #   - one comment lists every file with its verdict. Rejected files are not merged; they may be sent again.
 # Usage: batch_pr.sh <pull request number> | --queue (every open [batch] pull request, oldest first, at most
-# BATCH_QUEUE_MAX = 3) | --sweep (held credit of recent batches that became due).
+# BATCH_QUEUE_MAX = 3) | --sweep (held credit of recent batches that became due) | --loop (open batches as they come,
+# and the sweep, for BATCH_LOOP_MINUTES).
 # Needs: REPO GH_TOKEN, WS (a sparse checkout of main with tools data reductions statements and full history, which this
 # job moves), BC (work dir), and for the Lean check OMA_FC ELAN_HOME (as the batch checker). Optional: LANES (checks run
 # at once, 2), BATCH_MAX (files, 200), HOLD_HOURS (48), DRY_RUN=1 (check and report only), CREDIT_ONLY=1 (send the
@@ -35,11 +36,56 @@ case "${1:-}" in
       { echo "cannot list open batches" >&2; exit 1; }
     head -n "${BATCH_QUEUE_MAX:-3}" "$BC.queue" | while read -r n; do BC="$BC.$n" bash "$0" "$n" || true; done
     exit 0 ;;
-  --sweep)  # recent batch commits on main: send the held credit that is due
+  --loop)  # batches as they come (tools/oma.sh sends them by itself): every open batch, oldest first, for
+           # BATCH_LOOP_MINUTES, then the workflow starts itself again; the held credit that became due every
+           # BATCH_SWEEP_MINUTES (that became due in the last day). A batch left open (a fault, a push GitHub refused, an updated head) is tried again after
+           # BATCH_RETRY_MINUTES. Landings are at least BATCH_PUSH_GAP seconds apart, across jobs too (the last batch
+           # commit on main): every push to main costs GitHub work on every open pull request. With BATCH_SHARDS jobs at
+           # once, this one takes the batches whose number modulo BATCH_SHARDS is BATCH_SHARD; shard 0 also sweeps.
+    end=$(( $(date +%s) + ${BATCH_LOOP_SECONDS:-$(( ${BATCH_LOOP_MINUTES:-200} * 60 ))} ))
+    export BATCH_PUSH_GAP="${BATCH_PUSH_GAP:-150}" BATCH_PUSH_STAMP="$BC.last-push"
+    # every sweep (the first after the first pass, then every BATCH_SWEEP_MINUTES) sends the held credit that became
+    # due in the last day: a credit the site refused, or a flag cleared, is tried again for a day
+    last_sweep=0
+    maybe_sweep() {
+      (( shard == 0 && $(date +%s) < end && $(date +%s) - last_sweep >= ${BATCH_SWEEP_MINUTES:-120} * 60 )) || return 0
+      last_sweep=$(date +%s)
+      SWEEP_DUE_SINCE=$(( last_sweep - 86400 )) SWEEP_DEADLINE=$end bash "$0" --sweep || true
+    }
+    declare -A tried=()
+    shards=${BATCH_SHARDS:-1} shard=${BATCH_SHARD:-0}
+    [[ $shards =~ ^[1-9][0-9]*$ && $shard =~ ^[0-9]+$ ]] && (( shard < shards )) || { echo "bad BATCH_SHARD/BATCH_SHARDS" >&2; exit 2; }
+    while (( $(date +%s) < end )); do
+      maybe_sweep
+      timeout 60 gh api -X GET search/issues -f q="repo:$REPO is:pr is:open base:main in:title \"[batch]\"" -f sort=created \
+        -f order=asc -f per_page=50 --jq '.items[] | select(.title | test("^\\s*\\[batch\\]"; "i")) | .number' > "$BC.queue" 2>/dev/null ||
+        : > "$BC.queue"
+      did=0
+      while read -r n; do
+        [[ $n =~ ^[1-9][0-9]*$ ]] && (( n % shards == shard )) || continue
+        (( $(date +%s) - ${tried[$n]:-0} >= ${BATCH_RETRY_MINUTES:-20} * 60 )) || continue
+        (( $(date +%s) < end )) || break
+        maybe_sweep   # between batches too: a busy shard 0 still sweeps
+        tried[$n]=$(date +%s); did=1
+        rm -rf "$BC.$n"; BC="$BC.$n" bash "$0" "$n" || true
+      done < "$BC.queue"
+      (( did )) || sleep "${BATCH_IDLE_SLEEP:-120}"
+    done
+    exit 0 ;;
+  --sweep)  # recent batch commits on main: send the held credit that is due (only batches whose credit became due
+            # after SWEEP_DUE_SINCE, an epoch, when given: the loop's sweeps do not revisit what they already sent)
     git -C "$WS" fetch -q --no-tags origin "+refs/heads/main:refs/batch/main" || { echo "cannot fetch main" >&2; exit 1; }
-    git -C "$WS" log --first-parent --since="$(( HOLD_HOURS + 72 )) hours ago" --format='%s' refs/batch/main |
-      sed -nE 's/^\[batch\] [0-9]+ files from @[^ ]+ \(#([0-9]+)\)$/\1/p' | sort -un |
-      while read -r n; do BC="$BC.$n" CREDIT_ONLY=1 SWEEP=1 bash "$0" "$n" || true; done
+    now=$(date +%s); since=${SWEEP_DUE_SINCE:-0}; [[ $since =~ ^[0-9]+$ ]] || since=0
+    git -C "$WS" log --first-parent --since="$(( HOLD_HOURS + 72 )) hours ago" --format='%ct %s' refs/batch/main |
+      while read -r ct subject; do
+        due=$(( ct + HOLD_HOURS * 3600 ))
+        (( due <= now && due > since )) || continue
+        sed -nE 's/^\[batch\] [0-9]+ files from @[^ ]+ \(#([0-9]+)\)$/\1/p' <<< "$subject"
+      done | sort -un |
+      while read -r n; do
+        (( $(date +%s) < ${SWEEP_DEADLINE:-9999999999} )) || break   # the loop's end
+        BC="$BC.$n" CREDIT_ONLY=1 SWEEP=1 bash "$0" "$n" || true
+      done
     exit 0 ;;
 esac
 PR="${1:?pull request number, --queue or --sweep}"
@@ -205,6 +251,18 @@ if (( accepted_any && ! DRY_RUN && ! CREDIT_ONLY )); then
     if [[ $cur != "$HEAD_SHA" ]]; then HEAD_MOVED=1; break; fi
     "${G[@]}" fetch -q --no-tags origin "+refs/heads/main:refs/batch/main" || { sleep 5; continue; }
     LIVE=$("${G[@]}" rev-parse refs/batch/main)
+    # --loop: landings at least BATCH_PUSH_GAP apart, across jobs too (main's last batch commit), checked again before
+    # every attempt (a waiting attempt is not counted)
+    if [[ ${BATCH_PUSH_GAP:-0} =~ ^[1-9][0-9]*$ ]] && (( ${gap_waits:-0} < 40 )); then
+      last_push=$(head -c 20 "${BATCH_PUSH_STAMP:-/dev/null}" 2>/dev/null); [[ $last_push =~ ^[0-9]+$ ]] || last_push=0
+      on_main=$("${G[@]}" log -1 --first-parent --since=1.hour.ago --format=%ct --grep='^\[batch\] ' "$LIVE" 2>/dev/null)
+      [[ $on_main =~ ^[0-9]+$ ]] && (( on_main > last_push )) && last_push=$on_main
+      gap_wait=$(( last_push + BATCH_PUSH_GAP - $(date +%s) )); (( gap_wait <= BATCH_PUSH_GAP )) || gap_wait=$BATCH_PUSH_GAP
+      if (( gap_wait > 0 )); then
+        log "push gap: landing in ${gap_wait}s"; gap_waits=$(( ${gap_waits:-0} + 1 )); try=$(( try - 1 ))
+        sleep "$gap_wait"; continue
+      fi
+    fi
     changed=$("${G[@]}" diff --name-only "$START" "$LIVE")
     # In phase order: a file lands only if its statement or reduction is on main unchanged since the checks, or lands
     # with it in this batch (so leaving out a reduction leaves out the proofs of its steps too).
@@ -251,6 +309,7 @@ if (( accepted_any && ! DRY_RUN && ! CREDIT_ONLY )); then
   done
   # Not merged for a reason outside the files (GitHub unreadable, push refused): left open for a retry.
   [[ -n $MERGED || $HEAD_MOVED == 1 || $NOTHING_LEFT == 1 ]] || PUSH_FAILED=1
+  [[ -z $MERGED || -z ${BATCH_PUSH_STAMP:-} ]] || date +%s > "$BATCH_PUSH_STAMP"
 fi
 
 # --- credit ----------------------------------------------------------------------------------------------------------

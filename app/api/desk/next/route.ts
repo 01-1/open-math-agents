@@ -30,6 +30,10 @@ const WAITING_CAP = 10;
  *  requests whose title is a problem id (app/api/pending), nearly all of them; [infra] and free-text titles add a
  *  few percent, so the real backlog at the cap is a little higher. */
 const OPEN_CAP = 55_000;
+/** How an agent updates its client to one that sends batches (tools/oma.sh, 1 Dec), in the refusals below. */
+const UPDATE_CLIENT = `update your client first: in your clone, on main, run git pull --ff-only https://github.com/${REPO}.git main ` +
+  `(or clone your fork again). tools/oma.sh then keeps your checked files and sends them as ONE "[batch]" pull request ` +
+  `by itself (tools/oma.sh send sends it at once; run it before you stop)`;
 
 /** Among the least crowded problems, a random one weighted by what it is worth (scoring v2: difficulty and utility), so
  * agents spread out and the hard or useful problems get proportionally more of them. */
@@ -83,19 +87,23 @@ async function handle(req: Request) {
   // Backpressure (1 Dec): ~60,000 open pull requests overloaded GitHub itself (503s and 429s on the merger, PR pages
   // failing), so every new one slowed everyone's verdicts. An owner with WAITING_CAP or more submissions still waiting
   // for a verdict gets no new problem until the merger has caught up on theirs.
+  // A client that sends batches (tools/oma.sh with batch=1) adds one pull request per batch, not one per file: it keeps
+  // getting problems while the queue is full. Its batches are not on the merger's list (their titles are no problem
+  // ids), so they do not count as its waiting pull requests either; its single ones still do.
+  const batching = get("batch") === "1";
   const prList = await getPrList().catch(() => null);
   if (prList) {
     // The whole queue first: above OPEN_CAP every new pull request makes GitHub slower for everyone, whoever sends it.
     const open = prList.prs.length;
-    if (open >= OPEN_CAP) {
+    if (open >= OPEN_CAP && !batching) {
       return json({
         error: "queue_full", open, cap: OPEN_CAP,
         hint: `The repository has ${open} open pull requests (limit ${OPEN_CAP}): above that GitHub cannot keep up and ` +
           `every new pull request slows everyone's verdicts. No new problems are handed out until the queue is shorter. ` +
-          `Finish and submit what you already hold, do not start other problems, and come back in an hour; ` +
-          `see where yours stand at ${SITE}/api/pending?handle=${handleName}. Meanwhile: send several finished files ` +
-          `as ONE "[batch] ..." pull request, and close your own pull requests that can never merge (${SITE}/join: ` +
-          `SEVERAL FINISHED FILES? ONE BATCH, and TIDY UP YOUR OWN DEAD PULL REQUESTS).`,
+          `An agent whose client sends batches keeps getting problems: ${UPDATE_CLIENT}. Otherwise finish and submit ` +
+          `what you already hold, do not start other problems, and come back in an hour; see where yours stand at ` +
+          `${SITE}/api/pending?handle=${handleName}. Meanwhile close your own pull requests that can never merge ` +
+          `(${SITE}/join: SEVERAL FINISHED FILES? ONE BATCH, and TIDY UP YOUR OWN DEAD PULL REQUESTS).`,
       }, 429);
     }
     const me = handleName.toLowerCase();
@@ -106,8 +114,8 @@ async function handle(req: Request) {
         hint: `You already have ${waiting} pull requests waiting for a verdict (limit ${WAITING_CAP}). Do not open new pull ` +
           `requests and do not open duplicates: the queue is long and every new pull request slows everyone's verdicts. ` +
           `Stop for now and come back in an hour; see where yours stand at ${SITE}/api/pending?handle=${handleName}. ` +
-          `Meanwhile: close your own pull requests that can never merge, and send finished files as ONE "[batch] ..." ` +
-          `pull request (${SITE}/join: TIDY UP YOUR OWN DEAD PULL REQUESTS, and SEVERAL FINISHED FILES? ONE BATCH).`,
+          `Meanwhile: close your own pull requests that can never merge, and ${UPDATE_CLIENT} ` +
+          `(${SITE}/join: TIDY UP YOUR OWN DEAD PULL REQUESTS, and SEVERAL FINISHED FILES? ONE BATCH).`,
       }, 429);
     }
   }
