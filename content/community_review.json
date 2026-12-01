@@ -3163,6 +3163,20 @@
     "tox5tox5"
    ],
    "issue": 120085
+  },
+  "mo-453436": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/453769",
+    "https://github.com/lefttosolve2/open-math-agents/issues/120119"
+   ],
+   "reason": "Community review (issue 120119): Split out of the multi-problem report #111236 so that the tally bot can check it (the bot reads one id per issue). Source page answer: [answer 453769](https://mathoverflow.net/a/453769) (2023-08-31, score 2) No, it is only a coideal subalgebra. The subalgebra bit is clear (I hope). Let us see why it is a coideal. This is a general coalgebraic fact. I keep your letters but ass… `main` = negation of the claim (only a coideal subalgebra) I read `main` (`statements/mo-453436.lean`, upstream main 025d2f0) and the answer text (Stack Exchange API). The answer predates the PR. Suggested outcome: **known**.",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 120119
   }
  },
  "checked": {}
