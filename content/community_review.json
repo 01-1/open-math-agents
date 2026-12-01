@@ -499,6 +499,21 @@
     "tox5tox5"
    ],
    "issue": 116296
+  },
+  "oeis-a003401": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A003401,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/125005"
+   ],
+   "reason": "Community review (issue 125005): **Statement: faithful.** `statements/oeis-a003401.lean` takes A003401 as `1 ≤ n ∧ φ(n) = 2^j` and F k = 2^(2^k)+1. It states: if no F k with k ≥ 5 is prime, then Σ 1/a(n) = 2·∏_{k=0..4}(1+1/F_k) = 4869735552/1431655765. I recomputed the rational value exactly: 4869735552/1431655765. **Already settled: the entry states it as a proved formula, not as a conjecture.** https://oeis.org/A003401, FORMULA section: If the well-known conjecture that there are only five prime Fermat numbers F_k=2^{2^k}+1, k=0,1,2,3,4 is true, then we have exactly: Sum_{n=1} 1/a(n)= 2*Product_{k=0..4} (1+1/F_k) = 4869735552/1431655765 = 3.40147098978.... - Vladimir Shevelev and T. D. Noe, Dec 01 2010 The only open part is the hypothesis (no Fermat primes beyond F_4), and the statement assumes it. The implication itself follows at once from another formula line of the same entry: \"Any product of 2^k and distinct Fermat primes\" (Pimentel 2004, edited by Adams-Watters 2006), which is the Gauss–Wantzel characterisation. Under the hypothesis the reciprocal sum factors as (Σ_k 2^{-k})·∏_{k≤4}(1+1/F_k). The accepted proof's header uses exactly this route: a unique representation 2^a·∏_{k∈S} F_k, then factoring the su…",
+   "reporter": "cole-dexter",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 125005
   }
  },
  "checked": {}
