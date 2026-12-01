@@ -1544,6 +1544,19 @@
     "tox5tox5"
    ],
    "issue": 111371
+  },
+  "oeis-a081760": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/111604"
+   ],
+   "reason": "Community review (issue 111604): A081760 is the decimal expansion of Γ(1/3)Γ(5/6)/Γ(1/6), \"conjectured to be the value of Landau's constant L\". That conjecture (Rademacher 1943) is a famous open problem. The statement defines `R f := sSup {r | 0 ≤ r ∧ ∃ c, ball c r ⊆ f '' D}` and `landau := sInf {x | ∃ f, DifferentiableOn ℂ f D ∧ deriv f 0 = 1 ∧ x = R f}`. When f(𝔻) contains arbitrarily large discs, the set is unbounded above and Lean's `sSup` returns the junk value 0. The accepted disproof takes f(z) = 1/(1 − z) (image a half-plane) and proves `radius_zero : R f = 0` by `rw [csSup_of_not_bddAbove, Real.sSup_empty]`. That gives `landau ≤ 0` Γ(1/3)Γ(5/6)/Γ(1/6). For such f the true R(f) is ∞, so this f is irrelevant to the infimum. Landau's constant is untouched. A faithful statement must use an extended-real supremum, or restrict to f with bounded image radius (as in the classical definition, sup over f of the inradius, with +∞ allowed).",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ],
+   "issue": 111604
   }
  },
  "known": {
