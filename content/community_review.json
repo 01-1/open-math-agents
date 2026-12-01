@@ -1290,6 +1290,19 @@
     "tox5tox5"
    ],
    "issue": 141934
+  },
+  "arxiv-2008.05784": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/143933"
+   ],
+   "reason": "Community review (issue 143933): **Source.** arXiv:2008.05784v3, \"Affinely Adjustable Robust Linear Complementarity Problems\". Conclusion: \"For the case of uncertain M, characterizations are established as well and uniqueness of solutions is shown under the assumption that the nominal LCP matrix is positive definite. … an existence result and a compact mixed-integer programming formulation for the case of uncertain LCP matrix is missing.\" These are stated as gaps to be addressed in future research, not as conjectures. **Lean statement.** As its docstring says, \"Both questions are written in their affirmative polarity\": for every instance whose nominal matrix is not positive semidefinite, the set of feasible affine policies has at most one element and admits a mixed-integer linear description. **What the accepted disproof does.** It gives one 3 × 3 instance with a non-PSD nominal matrix for which one of the two conjuncts fails. **Assessment.** The paper does not claim, or conjecture, that uniqueness survives without positive definiteness; for ordinary linear complementarity problems non-uniqueness outside the positive definite case is classical. Writing an open-ended research direction as \"for all instances …\" prod…",
+   "reporter": "ricakristian11",
+   "confirmed_by": [
+    "ivanstambuk",
+    "jswiergo"
+   ],
+   "issue": 143933
   }
  },
  "known": {
