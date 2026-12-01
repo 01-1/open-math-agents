@@ -32,16 +32,27 @@ HOLD_HOURS="${HOLD_HOURS:-48}"; SWEEP="${SWEEP:-0}"
 # Every open batch's files, for the filing order between batches: "<path> <number> <author>" lines in $2, from the queue
 # file $1 ("<number> <author>" lines), with one git fetch of their heads. Fails when anything cannot be read.
 build_open_paths() {
-  local queue=$1 out=$2 specs=() n a h mb
+  local queue=$1 out=$2 specs=() keep=() n a h mb err missing try
   [[ -r $queue ]] || return 1
   : > "$out" || return 1
   while read -r n a; do [[ $n =~ ^[1-9][0-9]*$ ]] && specs+=("+refs/pull/$n/head:refs/batch/open/$n"); done < "$queue"
   (( ${#specs[@]} )) || return 0
-  timeout 300 git -C "$WS" fetch -q --no-tags origin "+refs/heads/main:refs/batch/main" "${specs[@]}" || return 1
+  git -C "$WS" for-each-ref --format='%(refname)' refs/batch/open/ | while read -r x; do git -C "$WS" update-ref -d "$x"; done
+  # One fetch for all; a pull request whose head GitHub does not have (it fails to create some under load) is left out
+  # and the fetch made again: that batch cannot land anything either. Any other failure: the map is unreadable.
+  for try in 1 2 3 4 5 6; do
+    (( ${#specs[@]} )) || break
+    if err=$(timeout 300 git -C "$WS" fetch -q --no-tags origin "+refs/heads/main:refs/batch/main" "${specs[@]}" 2>&1); then break; fi
+    missing=$(grep -oE "couldn't find remote ref refs/pull/[0-9]+/head" <<< "$err" | grep -oE '[0-9]+' | sort -u)
+    [[ -n $missing ]] && (( try < 6 )) || { echo "$err" | tail -3 >&2; return 1; }
+    echo "open batches without a head on GitHub (left out of the map): $(paste -sd' ' - <<< "$missing")" >&2
+    keep=(); for x in "${specs[@]}"; do n=${x#+refs/pull/}; n=${n%%/*}; grep -qx "$n" <<< "$missing" || keep+=("$x"); done
+    specs=("${keep[@]}")
+  done
   while read -r n a; do
     [[ $n =~ ^[1-9][0-9]*$ ]] || continue
-    h=$(git -C "$WS" rev-parse -q --verify "refs/batch/open/$n^{commit}") || return 1
-    mb=$(git -C "$WS" merge-base refs/batch/main "$h") || return 1
+    h=$(git -C "$WS" rev-parse -q --verify "refs/batch/open/$n^{commit}") || continue   # left out above
+    mb=$(git -C "$WS" merge-base refs/batch/main "$h") || { echo "open batch #$n shares no history with main: left out" >&2; continue; }
     git -C "$WS" diff --name-only --no-renames "$mb" "$h" | awk -v n="$n" -v a="$a" '{ print $0 "\t" n "\t" a }' >> "$out" || return 1
   done < "$queue"
 }

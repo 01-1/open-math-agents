@@ -307,6 +307,13 @@ BATCH_ORDER_FILE="$fx/no-such-file" run || rc=$?
 echo '{"asOf": "2026-11-30T00:00:00Z", "earliest": {}}' > "$fx/stale.json"; rc=0
 BATCH_ORDER_FILE="$fx/stale.json" run || rc=$?
 [[ $rc == 4 && $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" ]] || fail "a list older than the batch was trusted: rc $rc"
+# 12e2. An open batch whose head GitHub does not have (#9 here) is left out of the map; the others land.
+setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
+printf '7 Alice\n9 Bob\n' > "$fx/search.txt"
+run || fail "a missing head blocked the map: $(tail -5 "$fx/err")"
+rm -f "$fx/search.txt"
+[[ $(git --git-dir="$fx/origin.git" rev-parse main) != "$main0" ]] || fail "nothing landed with a missing open head"
+grep -q 'without a head on GitHub (left out of the map): 9' "$fx/err" || fail "the missing head was not reported"
 # 12f. Review flags that cannot be read: nothing lands, nothing is closed (never read as "nothing flagged").
 setup
 d=$(mktemp -d); git clone -q "file://$fx/origin.git" "$d/c"; mkdir -p "$d/c/content"
