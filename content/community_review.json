@@ -866,6 +866,24 @@
     "tox5tox5"
    ],
    "issue": 118779
+  },
+  "oeis-a051924": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A051924:",
+    "https://oeis.org/A267824",
+    "https://matwbn.icm.edu.pl/ksiazki/aa/aa71/aa7144.pdf.",
+    "https://oeis.org/A309391",
+    "https://github.com/lefttosolve2/open-math-agents/issues/125108"
+   ],
+   "reason": "Community review (issue 125108): **Statement: faithful.** The conjecture is Gary Detlefs' (Feb 19 2013) on https://oeis.org/A051924: \"a(n) mod n^2 = n+2 iff n is an odd prime\". Lean has `a n = C(2n,n) - C(2n-2,n-1)` (offset 1) and `∀ n ≥ 1, (a n % n^2 = n + 2 ↔ n.Prime ∧ Odd n)`. The accepted file is a disproof (`OMA.disproof`). Its counterexample is n = 16843², where 16843 is a Wolstenholme prime. That is a genuine counterexample, not a loophole. **Why it is not new: the counterexample was already known.** - **The identity.** (2n-1)·a(n) = (3n-2)·C(2n-1, n-1) for all n ≥ 1 (checked for n ≤ 200; it follows from C(2n,n) = 2·C(2n-1,n-1) and C(2n-2,n-1) = n/(2n-1)·C(2n-1,n-1)). - **The reduction.** Since gcd(2n-1, n) = 1, if C(2n-1, n-1) ≡ 1 (mod n²) then a(n) ≡ (3n-2)·(2n-1)⁻¹ ≡ n + 2 (mod n²). So every composite n with C(2n-1, n-1) ≡ 1 (mod n²) refutes the \"if\" direction of Detlefs' conjecture. - **The known composites.** https://oeis.org/A267824 (Jonathan Sondow, Jan 2016) lists exactly these numbers: \"Composite numbers n such that binomial(2n-1, n-1) == 1 (mod n^2)\", data 283686649, 4514260853041, i.e. 16843² and 2124679². Its comment says \"The 'if' part of the conjecture is true: see the McIntosh reference\": R.…",
+   "reporter": "dereksix",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 125108
   }
  },
  "checked": {}
