@@ -2503,6 +2503,20 @@
     "tox5tox5"
    ],
    "issue": 111159
+  },
+  "mo-230438": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/230438",
+    "https://github.com/lefttosolve2/open-math-agents/issues/113496"
+   ],
+   "reason": "Community review (issue 113496): **Checkable core.** The question body at https://mathoverflow.net/questions/230438 ends with: \"EDIT: Thanks to Brendan McKay, who gives in the comments below the example G(x) = Σ_{k≥2} x^k/(k(k−1)), for which one can show that H''(0) diverges at 0. I wonder if there are any natural general conditions on G under which it does hold that H must also be a probability generating function.\" McKay's comments are dated 2016-02-06/07; the asker (James Martin) confirms: \"some less precise calculations are also getting me to H''(0) = ∞ in that case.\" So \"Is it necessarily the case that H ∈ 𝒢?\" was answered \"no\" nine years ago, and the open part of the post is the follow-up (which conditions on G suffice), which is not what was formalized. **Lean statement vs source.** `IsPGF G`: weights q_k ≥ 0, q_0 = 0, Σ q_k = 1, G(x) = Σ q_k x^k on [0,1]. `main: ∀ G H, IsPGF G → (∀ x ∈ [0,1], H x ∈ [0,1] ∧ G(1 − H x) = 1 − x) → IsPGF H`. Since G is a bijection of [0,1], this pins H = 1 − G⁻¹(1 − x) on [0,1]. Faithful to the first (already answered) question. **Which instance the proof uses.** A different, simpler witness than McKay's: G(x) = (99x + x³)/100. Then H(0.10171) = 0.1, H(0.20288) = 0.2, H(0.3035…",
+   "reporter": "matthewalbert-tech",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 113496
   }
  },
  "checked": {}
