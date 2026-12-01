@@ -4156,6 +4156,26 @@
     "tox5tox5"
    ],
    "issue": 131916
+  },
+  "oeis-a140100": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A140100",
+    "https://github.com/lefttosolve2/open-math-agents/blob/ff896886b8328fdbee6661687371b7b4330cd657/statements/oeis-a140100.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/20d31a5e38530205abbe48b62391272bcc64b13b/proofs/oeis-a276404.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/76917",
+    "https://github.com/lefttosolve2/open-math-agents/blob/20d31a5e38530205abbe48b62391272bcc64b13b/statements/oeis-a276404.lean",
+    "https://oeis.org/A140100/b140100.txt",
+    "https://github.com/lefttosolve2/open-math-agents/issues/141494"
+   ],
+   "reason": "Community review (issue 141494): Original source https://oeis.org/A140100 Pinned Lean statement https://github.com/lefttosolve2/open-math-agents/blob/ff896886b8328fdbee6661687371b7b4330cd657/statements/oeis-a140100.lean PR 95326 refutes the same conjecture at the same index as PR 76917, which had already merged under the cross-referenced OEIS identifier A276404. Both Lean files establish a signed difference of −1 at n = 23427. The earlier merged OMA.disproof specializes its claim at 23427, rewrites A140100(23427) to 36163 and A140098(23427) to 36164, and closes the contradiction. PR 95326 uses Greedy140100.computed and its local floor equality to obtain the same −1. OEIS A140100 itself names A276404 as the difference appearing in its conjecture. · https://github.com/lefttosolve2/open-math-agents/blob/20d31a5e38530205abbe48b62391272bcc64b13b/proofs/oeis-a276404.lean #### Source and Lean comparison - Source excerpt · Y(0)=0, X(1)=1, Y(1)=2 Lean excerpt · Y 0 = 0 ∧ X 1 = 1 ∧ Y 1 = 2 ∧ ∀ n, 2 ≤ n → Comparison · The base pair and first recursive step match the source. The earlier A276404 statement starts its history with (1,2) and restricts its conjecture to n ≥ 1. The extra used value 0 in A140100 is outside the posit…",
+   "reporter": "RoaringRagnar",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 141494
   }
  },
  "checked": {
