@@ -723,6 +723,20 @@
     "tox5tox5"
    ],
    "issue": 122259
+  },
+  "oeis-a288307": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/122261"
+   ],
+   "reason": "Community review (issue 122261): **Scope.** This report is for `oeis-a288307` (accepted pull request #43458). The evidence below is common to a family of problems with the same pattern (Kimberling's a(n)/n bounds); the other members (`oeis-a289012`, `oeis-a289036`, `oeis-a289072`, `oeis-a288998`, `oeis-a288934`, `oeis-a288931`, `oeis-a289129`, `oeis-a289105`, `oeis-a289130`, `oeis-a288930`, `oeis-a288625`, `oeis-a288308`, `oeis-a288169`) are reported one problem per issue, because the tally accepts a single problem id. The first report of the family is #116842. **Summary.** Fourteen conjectures of Clark Kimberling of the form \"a(n)/n - m, and lower (expression in a(n)/n) upper for n = 1\" have accepted disproofs that use only the instance n = 1 (two of them n = 2). On the DATA of each entry the printed bounds fail only at the first one to three terms and hold for every later listed term (55 to 66 terms per entry). The bounds are asymptotic observations whose printed range \"n = 1\" starts too early; none of the disproofs touches the limit statement or the bounds beyond the initial terms. This is the loophole of VERIFY.md, section 3 (a disproof that only exploits a misprinted starting index), the same pattern as in #1…",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 122261
   }
  },
  "known": {
