@@ -346,6 +346,21 @@
     "tox5tox5"
    ],
    "issue": 125282
+  },
+  "oeis-a085152": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A085152",
+    "https://github.com/lefttosolve2/open-math-agents/issues/130371"
+   ],
+   "reason": "Community review (issue 130371): Source: https://oeis.org/A085152 The Lean main is `{n : ℕ | 0 n ∧ (∀ p : ℕ, p.Prime → p ∣ n → p ≤ 5) ∧ (∀ p : ℕ, p.Prime → p ∣ n + 1 → p ≤ 5)}.Finite`. The docstring presents this as \"related to the abc conjecture\", but it is a case of Størmer's theorem: C. Størmer, \"Quelques théorèmes sur l'équation de Pell x^2 - Dy^2 = ±1 et leurs applications\", Christiania Vidensk. Selsk. Skr. (1897). D. H. Lehmer, \"On a problem of Størmer\", Illinois J. Math. 8 (1964) 57-79, computed all such pairs. The OEIS entry https://oeis.org/A085152 lists the full sequence 1,2,3,4,5,8,9,15,24,80 with keywords fini,full, and a comment (T. D. Noe, 3 Mar 2008) says \"This sequence is complete by a theorem of Stormer\". PR #55414 (opened 29 Nov 2026) proves n ≤ 80 by the classical case split into S-unit equations, and its own header calls it \"Stormer's theorem for the primes 2, 3, 5\". The result has been known since 1897, so it is not a new solution.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 130371
   }
  },
  "checked": {}
