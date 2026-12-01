@@ -309,6 +309,22 @@
     "tox5tox5"
    ],
    "issue": 122629
+  },
+  "oeis-a280520": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A280520,",
+    "https://oeis.org/A115515",
+    "https://github.com/lefttosolve2/open-math-agents/issues/122681"
+   ],
+   "reason": "Community review (issue 122681): **Summary.** The accepted disproof is the smallest member n = 3 of the index set, where the target sum is A055980(3) = 1. There the claim \"the sequences must start with 1\" is absurd for a trivial reason: three distinct positive integers starting with 1 have reciprocal sum larger than 1, and the only triple with sum 1 is (2, 3, 6). The conjecture is about the cases with target sum 2, 3, 4, ... (n = 10, 30, 82, ...), as the author's own example (n = 10, sum 2) shows, and there it is a genuine near-miss question that the disproof does not touch. This is the degenerate-case loophole of VERIFY.md, section 3. **Source.** https://oeis.org/A280520, comment: Conjecture: for n in A115515 (i.e., A055980(n+1)=A055980(n)+1), the sequences being enumerated by T(n,A055980(n)) must start with 1. E.g., there is no 10-tuple (x_1,x_2,...,x_10) with 1 x_1 ... x_10 and 1/x_1 + ... + 1/x_10 = 2 (=A055980(10)). A055980(n) = floor(H(n)) with H(n) = 1 + 1/2 + ... + 1/n; https://oeis.org/A115515 lists 0, 3, 10, 30, 82, 226, ... **Check.** The n with floor(H(n+1)) = floor(H(n)) + 1 are 3, 10, 30, 82, 226, ..., with floor(H(n)) = 1, 2, 3, 4, 5, ... - n = 3, sum 1: the increasing triples of positive integers w…",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 122681
   }
  },
  "known": {
