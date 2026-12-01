@@ -1022,6 +1022,23 @@
     "tox5tox5"
    ],
    "issue": 120824
+  },
+  "oeis-a212958": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/8a22172c507accdeb944e7bd725ac0a617d39dc5/statements/oeis-a212958.lean",
+    "https://oeis.org/A212958",
+    "https://mathoverflow.net/questions/176028/conjectures-on-fractions-where-each-digit-appears-once-in-numerator-and-denomina/488539#488539",
+    "https://github.com/lefttosolve2/open-math-agents/issues/158308"
+   ],
+   "reason": "Community review (issue 158308): The merged `pairCount` uses `permutations (List.range (base + 1))`. An OEIS sentence indeed prints the alphabet `{0,1,...,n}` for base `n`. The same entry links the author's reformulation, whose Question 1 displays the base-`r) alphabet `{0,...,r-1}`; its accompanying computation lists the two actual base-2 words `01` and `10`. This resolves which range was used for the numerical conjecture. With the merged range, the extra digit 2 in base 2 gives six diagonal pairs at ratio 1. With genuine binary digits the count is two. [Merged statement](https://github.com/lefttosolve2/open-math-agents/blob/8a22172c507accdeb944e7bd725ac0a617d39dc5/statements/oeis-a212958.lean) · [A212958](https://oeis.org/A212958) · [Author's question and Cano's base-2 examples](https://mathoverflow.net/questions/176028/conjectures-on-fractions-where-each-digit-appears-once-in-numerator-and-denomina/488539#488539) I suggest correcting the alphabet to `List.range base`, retaining the specified ratio and both count assertions. The literal-range disproof identifies the discrepancy. The standard-alphabet count can be proved for every base, as follows. For base (bge3), put (p=b-1), (N=(p-1)b^b+1) and (D=b^b-b^2+b-1).…",
+   "reporter": "Air-crypto",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 158308
   }
  },
  "known": {
