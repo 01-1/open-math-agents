@@ -41431,6 +41431,10 @@
   "mo-153004": {
    "date": "2026-12-01",
    "reason": "Mis-stated (patrol): Two routine calculus facts chosen by the submitter, with no link to the question; the answer is built into the statement."
+  },
+  "mo-283633": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Trivially true: the identity bimonad (identity monad and comonad, all structure maps and the distributive law equal to the identity) satisfies every law and preserves all limits and colimits; the statement needs a nontriviality condition or should state the classification."
   }
  },
  "known": {
