@@ -36,8 +36,42 @@ log() { echo "$(date -u +%T) $*"; }
 # prepare: everything that reads git (the diff rule, the duplicate rule, the tree the check will see). Runs in the
 # worker itself, one at a time, never while main is being refreshed. Returns 0 with $W/verdict.json when that is the
 # verdict already, 1 when the sandbox must decide ($W/file names the file).
+stage_submission() {
+  local W="$1" F="$2"
+  mkdir -p "$W/root/$(dirname "$F")" &&
+    rm -f "$W/root/$F" &&
+    ln "$W/submission.lean" "$W/root/$F"
+}
+
+stage_lint_inputs() {
+  local W="$1" F="$2" paths path
+  paths=$(python3 -I "$W/root/tools/proof_checkout.py" --prerequisites "$F") || return 1
+  mkdir -p "$W/root/reductions" "$W/root/statements" || return 1
+  while IFS= read -r path; do
+    [[ -n "$path" ]] || continue
+    [[ -e "$WS/$path" || -L "$WS/$path" ]] || continue
+    cp -al -- "$WS/$path" "$W/root/$path" || return 1
+  done <<< "$paths"
+  stage_submission "$W" "$F"
+}
+
+lint_in_sandbox() {
+  local W="$1" F="$2" rc=0
+  (ulimit -v 524288 && timeout -k 5 30 bwrap --unshare-all --die-with-parent --new-session --clearenv \
+    --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/sbin /sbin --symlink usr/lib /lib --symlink usr/lib64 /lib64 \
+    --ro-bind /etc /etc --proc /proc --dev /dev --tmpfs /tmp \
+    --ro-bind "$W/root" /work/root --bind "$W/out" /work/out --chdir /work/root \
+    --setenv PATH /usr/bin:/bin --setenv HOME /tmp --setenv LANG C.UTF-8 \
+    bash tools/check.sh "$F" /work/out/lint.json --batch-lint-only) > "$W/lint.log" 2>&1 || rc=$?
+  case "$rc" in
+    0) jq -e --arg file "$F" '.ok == true and .file == $file and (.imports | type == "string")' "$W/out/lint.json" >/dev/null 2>&1 ;;
+    1) jq -e --arg file "$F" '.ok == false and .file == $file and .verdict == "rejected" and (.reason | startswith("lint: "))' "$W/out/lint.json" >/dev/null 2>&1 ;;
+    *) return 1 ;;
+  esac
+}
+
 prepare() {  # $1 work dir, $2 PR, $3 merge commit
-  local W="$1" PR="$2" M="$3" ST F
+  local W="$1" PR="$2" M="$3" ST F module
   rm -rf "$W"; mkdir -p "$W/root" "$W/out"
   # Exactly one new file under proofs/, reductions/ or statements/ (check-proof.yml, same texts).
   git -C "$WS" diff --name-status "$M^1" "$M" > "$W/diff.txt" 2>/dev/null || { echo '{"verdict":"fault","reason":"could not read the pull request diff"}' > "$W/verdict.json"; return 0; }
@@ -63,15 +97,30 @@ prepare() {  # $1 work dir, $2 PR, $3 merge commit
       return 0
     fi
   fi
-  # Stage current main only for submissions that need the sandbox. Unlink the
-  # destination before adding the submitted blob so the trusted tree stays intact.
-  if ! { cp -al "$WS/tools" "$WS/data" "$WS/reductions" "$WS/statements" "$W/root/" &&
-         mkdir -p "$W/root/$(dirname "$F")" && rm -f "$W/root/$F" &&
-         mv "$W/submission.lean" "$W/root/$F"; }; then
-    echo '{"verdict":"fault","reason":"could not prepare the trusted checker tree"}' > "$W/verdict.json"; return 0
-  fi
   printf '%s' "$F" > "$W/file"
-  return 1
+  if cp -al "$WS/tools" "$WS/data" "$W/root/"; then
+    # prepare runs synchronously. Main cannot refresh between the minimal lint
+    # view and an expansion. The sandbox sees only private hard-linked paths.
+    if [[ -n ${OMA_FC:-} ]] && grep -Fq -- --batch-lint-only "$W/root/tools/check.sh" 2>/dev/null &&
+       stage_lint_inputs "$W" "$F" && lint_in_sandbox "$W" "$F"; then
+      if jq -e '.ok == false' "$W/out/lint.json" >/dev/null && mv "$W/out/lint.json" "$W/verdict.json"; then
+        return 0
+      fi
+      if module=$(jq -er 'select(.ok == true).imports' "$W/out/lint.json") &&
+         mv "$W/out/lint.json" "$W/lint.json"; then
+        if [[ $module == Mathlib || $module == FormalConjectures.* ]]; then return 1; fi
+      else
+        rm -f "$W/lint.json"
+      fi
+    fi
+    # Merged modules retain the complete fallback tree, from the same main.
+    # The same path also handles lint setup failures and older checker scripts.
+    if rm -rf "$W/root/reductions" "$W/root/statements" &&
+       cp -al "$WS/reductions" "$WS/statements" "$W/root/" &&
+       stage_submission "$W" "$F"; then return 1; fi
+  fi
+  rm -f "$W/file"
+  echo '{"verdict":"fault","reason":"could not prepare the trusted checker tree"}' > "$W/verdict.json"; return 0
 }
 
 # Sandbox lint, compilation and axiom audit. The checker copies the read-only
@@ -79,7 +128,11 @@ prepare() {  # $1 work dir, $2 PR, $3 merge commit
 # Mathlib and the toolchain are always read-only.
 sandbox() {  # $1 work dir
   local W="$1" F FW RC; F=$(cat "$W/file"); FW="$W/up"; mkdir -p "$FW/.lake/packages"
-  local TEMPLATE_ARGS=() source name
+  local TEMPLATE_ARGS=() LINT_ARGS=() CHECK_ARGS=() source name
+  if [[ -f "$W/lint.json" ]]; then
+    LINT_ARGS=(--ro-bind "$W/lint.json" /work/lint.json)
+    CHECK_ARGS=(--batch-lint-result)
+  fi
   # A running worker refreshes its checker from main. Keep the old setup
   # available if a refresh installs a checker that predates deferred copying.
   if grep -Fq OMA_FC_TEMPLATE "$W/root/tools/check.sh"; then
@@ -120,11 +173,11 @@ sandbox() {  # $1 work dir
     --ro-bind /etc /etc --proc /proc --dev /dev --tmpfs /tmp \
     --ro-bind "$ELAN_HOME" "$ELAN_HOME" \
     --bind "$FW" "$OMA_FC" --ro-bind "$OMA_FC/.lake/packages" "$OMA_FC/.lake/packages" \
-    "${TEMPLATE_ARGS[@]}" \
+    "${TEMPLATE_ARGS[@]}" "${LINT_ARGS[@]}" \
     --ro-bind "$W/root" /work/root --bind "$W/out" /work/out --chdir /work/root \
     --setenv PATH "$ELAN_HOME/bin:/usr/bin:/bin" --setenv HOME /tmp --setenv LANG C.UTF-8 \
     --setenv ELAN_HOME "$ELAN_HOME" --setenv OMA_FC "$OMA_FC" \
-    bash tools/check.sh "$F" /work/out/verdict.json > "$W/sandbox.log" 2>&1
+    bash tools/check.sh "$F" /work/out/verdict.json "${CHECK_ARGS[@]}" > "$W/sandbox.log" 2>&1
   RC=$?
   if [ -s "$W/out/verdict.json" ]; then cp "$W/out/verdict.json" "$W/verdict.json"
   elif [ "$RC" = 137 ] && [ "${#CAP[@]}" -gt 0 ]; then printf '{"verdict":"fault","reason":"checker produced no verdict: out of memory (over %s)"}' "$CHECK_MEM" > "$W/verdict.json"

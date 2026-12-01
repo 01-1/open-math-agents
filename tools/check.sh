@@ -9,12 +9,22 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # path would land the verdict there instead of where the caller looks for it.
 if [ -n "${2:-}" ]; then OUT="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; else OUT=/dev/stdout; fi
 FC="${OMA_FC:-$ROOT/.oma/formal-conjectures}"
-LINT="$(python3 -I "$ROOT/tools/lint.py" "$FILE" "$ROOT/data/catalog.json")"; LINT_OK=$?
+if [[ ${3:-} == --batch-lint-result ]]; then
+  # The batch harness mounts its lint result and the same inputs read-only.
+  LINT=$(cat /work/lint.json) || exit 2
+  LINT_OK=0
+else
+  LINT="$(python3 -I "$ROOT/tools/lint.py" "$FILE" "$ROOT/data/catalog.json")"; LINT_OK=$?
+fi
 # Only the end of the log is kept, and it is cut here: one argument may not exceed 128 KB, and a long compiler log used
 # to make python fail to start, leaving an empty verdict ("checker produced no verdict") for a proof that just failed.
 emit() { local L="${3:-}"; [ "${#L}" -le 6000 ] || L="${L: -6000}"
   python3 -I -c 'import json,sys; d=json.loads(sys.argv[1]); d.update(verdict=sys.argv[2], reason=sys.argv[3], log=sys.argv[4][-6000:]); print(json.dumps(d, ensure_ascii=False))' "$LINT" "$1" "$2" "$L" > "$OUT"; }
 if [ $LINT_OK -ne 0 ]; then emit rejected "lint: $(python3 -I -c 'import json,sys;print("; ".join(json.loads(sys.argv[1])["errors"]))' "$LINT")"; exit 1; fi
+if [[ ${3:-} == --batch-lint-only ]]; then
+  printf '%s\n' "$LINT" > "$OUT"
+  exit $?
+fi
 # Batch checks start with an empty private project and read-only mounts for
 # the trusted template and its dependencies. Lint needs neither project copy.
 if [ -n "${OMA_FC_TEMPLATE:-}" ]; then

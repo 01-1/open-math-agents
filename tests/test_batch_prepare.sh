@@ -45,4 +45,53 @@ reduction=$(pr reductions/Old.p.R1.lean 'submitted reduction')
 printf '%s\n' 'merged reduction' > "$WS/reductions/Old.p.R1.lean"
 g add reductions; g commit -qm 'merge reduction'
 expect duplicate-reduction "$reduction" 'verdict:already on main: reductions/Old.p.R1.lean'
+(
+  cp "$repo/tools/"{check.sh,lint.py,proof_checkout.py} "$WS/tools/"
+  cat > "$WS/data/catalog.json" <<'JSON'
+{"meta": {}, "problems":[{"id":"Test.problem","decl":"Test.problem","kind":"known","module":"FormalConjectures.Test"}]}
+JSON
+  printf '%s\n' '{"problems":[{"id":"fixture"}]}' > "$WS/data/extra.json"
+  echo 'theorem main : True := by sorry' > "$WS/statements/fixture.lean"
+  echo 'def H1 : Prop := True' > "$WS/reductions/fixture.R1.lean"
+  echo 'def H1 : Prop := True' > "$WS/reductions/fixture.R1.H1.R1.lean"
+  touch "$WS/statements/unrelated.lean"
+  g add -A; g commit -qm 'lint fixtures'; MAIN=$(g rev-parse HEAD)
+  export OMA_FC="$T/fc"
+  if [[ ${BATCH_TEST_BWRAP:-0} != 1 ]]; then
+    lint_in_sandbox() {
+      local W="$1" F="$2" rc=0
+      (cd "$W/root" && bash tools/check.sh "$F" "$W/out/lint.json" --batch-lint-only) || rc=$?
+      [[ $rc == 0 || $rc == 1 ]] && [[ -s "$W/out/lint.json" ]]
+    }
+  fi
+  proof='import FormalConjectures.Test
+theorem OMA.solution : type_of% @Test.problem := by
+  exact proof_of_p'
+  compare_lint() {
+    local file="$1" source="$2" W="$T/fast-lint" rc=0 reference=0 merge
+    merge=$(pr "$file" "$source")
+    prepare "$W" 24 "$merge" || rc=$?
+    OMA_FC= prepare "$T/full-lint" 24 "$merge" || reference=$?
+    [[ $reference == 1 ]]
+    (cd "$T/full-lint/root" && bash tools/check.sh "$file" "$T/reference.json" --batch-lint-only) || true
+    if [[ $rc == 0 ]]; then
+      cmp "$W/verdict.json" "$T/reference.json"
+    else
+      cmp "$W/lint.json" "$T/reference.json"
+    fi
+  }
+  compare_lint proofs/Test.problem.lean "${proof/exact proof_of_p/sorry}"
+  [[ ! -e "$T/fast-lint/root/statements/unrelated.lean" ]]
+  jq -e '.verdict == "rejected"' "$T/fast-lint/verdict.json" >/dev/null
+  compare_lint proofs/Test.problem.lean "$proof"
+  [[ ! -e "$T/fast-lint/root/statements/unrelated.lean" ]]
+  compare_lint proofs/fixture.R1.H1.R1.H1.lean 'import OMAReductions.R_fixture_R1_H1_R1
+theorem OMA.solution : OMA.R_fixture_R1_H1_R1.H1 := by
+  trivial'
+  [[ -f "$T/fast-lint/root/statements/unrelated.lean" && -f "$T/fast-lint/root/reductions/fixture.R1.lean" ]]
+  compare_lint proofs/fixture.R2.H1.lean 'missing prerequisite'
+  jq -e '.missingPrerequisite == "reductions/fixture.R2.lean"' "$T/fast-lint/verdict.json" >/dev/null
+  [[ ! -e "$T/fast-lint/root/statements/unrelated.lean" ]]
+  echo 'PASS lint parity, nested staging and missing prerequisite'
+)
 exit $fail
