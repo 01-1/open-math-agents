@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { env as cfEnv } from "cloudflare:workers";
 import * as cfWorkers from "cloudflare:workers";
 import type { Mate, TeamNote } from "@/lib/collab";
-import { joinFlight, type Flight } from "@/lib/edgecache";
+import { cachedJSON, joinFlight, type Flight } from "@/lib/edgecache";
 
 /** Coordination desk client. Every call goes through one Postgres function, oma_api, which checks
  * OMA_DB_SECRET server-side (see supabase/migrations/002_api_gate.sql). The Supabase key only
@@ -17,8 +17,8 @@ export const deskOnline = Boolean(URL_ && KEY && SECRET);
 
 // Circuit breaker: after a timeout or a 5xx, this Worker instance stops calling the database for a while, so an
 // overloaded database gets room to recover instead of a pile of waiting requests, and pages answer at once (cached or
-// empty values). Two of them: a failed read (pages refresh with a 1 s budget, and have a last good value to fall back
-// on) pauses reads for 2 min but not the agents' writes; a failed write pauses both, writes for 30 s.
+// empty values). Two of them: failed reads (pages refresh with a 1 s budget, and have a last good value to fall back
+// on) pause reads for 30 s or more but not the agents' writes; failed writes pause both, writes for 30 s or more.
 // The state is also shared with every other instance of the data centre (a marker in its Cache API), so one failure
 // pauses the whole data centre instead of costing each of its instances its own timed-out call.
 // During a long outage the pauses grow (30 s, 1, 2, 4 min, then 5 min) and only one call per data centre probes the
@@ -27,6 +27,12 @@ export const deskOnline = Boolean(URL_ && KEY && SECRET);
 let readsDownUntil = 0;
 let writesDownUntil = 0;
 let failStreak = 0;
+// One slow call is not an outage: the breaker opens only after TRIP_FAILS failures within TRIP_WINDOW_MS in this
+// instance (29 Nov: a single read over its 1 s budget paused every agent call of the data centre for 2 minutes, which
+// agents and sponsors saw as the site going down and coming back several times an hour).
+const TRIP_FAILS = 3;
+const TRIP_WINDOW_MS = 30_000;
+let recentFails: number[] = [];
 export const deskDown = () => Date.now() < Math.max(readsDownUntil, writesDownUntil);
 
 /** Thrown when the database cannot answer (breaker open, timeout, 5xx): API routes answer 503 with Retry-After. */
@@ -91,11 +97,16 @@ async function rpc<T>(fn: string, args: Record<string, unknown>, timeoutMs = 400
     return value;
   } catch (e) {
     if (!(e instanceof DeskRefused)) {
-      failStreak = Math.min(failStreak + 1, 10);
-      const pause = Math.min(30_000 * 2 ** (failStreak - 1), 300_000);
-      readsDownUntil = Date.now() + Math.max(120_000, pause);
-      writesDownUntil = Date.now() + pause;
-      await tripColo();
+      const now = Date.now();
+      recentFails = [...recentFails.filter((t) => now - t < TRIP_WINDOW_MS), now];
+      if (probing || recentFails.length >= TRIP_FAILS) {
+        recentFails = [];
+        failStreak = Math.min(failStreak + 1, 10);
+        const pause = Math.min(30_000 * 2 ** (failStreak - 1), 300_000);
+        readsDownUntil = now + Math.max(30_000, pause);
+        writesDownUntil = now + pause;
+        await tripColo();
+      }
     } else if (probing) {
       // the database answered (a 4xx is an answer): it is up
       failStreak = 0; readsDownUntil = 0; writesDownUntil = 0;
@@ -452,7 +463,7 @@ export type Day = { day: string; claims: number; released: number; submitted: nu
 /** Days, newest first. Today alone (the home page's "Today so far") is read every 2 minutes, the long lists every 10. */
 export const getCalendar = (days = 90) => safe<Day[]>("calendar", { days }, [], days <= 1 ? 120 : 600);
 
-export type Step = { id: string; reduction: string; parent: string; k: number; statement: string; module: string; points: number; created_at: string; solved: boolean; reduction_pr: string; reduction_by: string };
+export type Step = { id: string; reduction: string; parent: string; k: number; statement: string; module: string; points: number; created_at: string; solved: boolean; refuted?: boolean; blocked?: boolean; reduction_pr: string; reduction_by: string };
 /** Steps of accepted reductions. Pages: 60 s cache. The desk (fresh=true): 15 s; a step solved meanwhile is refused at claim time (already_solved). */
 export async function getSteps(parent?: string, fresh = false): Promise<Step[]> {
   const ttl = fresh ? 60 : 600;
@@ -517,13 +528,19 @@ export async function getProblemEvents(limit: number, problem: string): Promise<
 type LedgerMod = typeof import("@/lib/ledger");
 type LedgerBase = { L: LedgerMod; world: import("@/lib/ledgercore").World; solved: Solved[]; solvedAt: number | undefined; extra: import("@/lib/ledgercore").Credit[] };
 let BASE: { at: number; value: LedgerBase } | null = null;
-let BASE_RUN: Promise<LedgerBase | null> | null = null;
-const MERGE_TTL = 30_000;
+// The computation in progress, shared by this isolate's requests through joinFlight (lib/edgecache.ts): a plain shared
+// promise whose creating request had ended rejected every later caller at once and was never cleared, so /solved and
+// the home page answered 503 in 0.07 s until the isolate was recycled (issue #127813, 30 Nov).
+const BASE_FLIGHT = new Map<string, Flight>();
+// 1 Dec: 30 s made nearly every request rebuild the ledger merge (2-6 s of CPU each as the ledger grew), the main
+// Workers cost. Credits and counts may now lag up to 5 minutes.
+const MERGE_TTL = 300_000;
 
 async function ledgerBase(): Promise<LedgerBase | null> {
   if (BASE && Date.now() - BASE.at < MERGE_TTL) return BASE.value;
-  if (BASE_RUN) return BASE_RUN;
-  BASE_RUN = (async () => {
+  const running = joinFlight(BASE_FLIGHT, "base", () => ledgerBase());
+  if (running) return running;
+  const p: Promise<LedgerBase | null> = (async () => {
     try {
       const L = await import("@/lib/ledger");
       const [world, solved] = await Promise.all([L.getWorld(() => getSteps()), solvedDb()]);
@@ -534,12 +551,15 @@ async function ledgerBase(): Promise<LedgerBase | null> {
       console.error("ledger", e);
       return BASE?.value ?? null;
     }
-  })().finally(() => (BASE_RUN = null));
-  return BASE_RUN;
+  })().finally(() => {
+    if (BASE_FLIGHT.get("base")?.p === p) BASE_FLIGHT.delete("base");
+  });
+  BASE_FLIGHT.set("base", { p, at: Date.now() });
+  return p;
 }
 
 const MERGED = new Map<string, { at: number; value: unknown }>();
-/** A database read merged with the ledger, computed at most every 30 s per isolate; the database's answer as it is
+/** A database read merged with the ledger, computed at most every MERGE_TTL (5 min) per isolate; the database's answer as it is
  * when the ledger cannot be read. */
 async function withLedger<T>(key: string, raw: () => Promise<T>, merge: (v: T, b: LedgerBase) => T): Promise<T> {
   const m = MERGED.get(key);
@@ -557,20 +577,44 @@ async function withLedger<T>(key: string, raw: () => Promise<T>, merge: (v: T, b
   }
 }
 
-export const getStats = () => withLedger("stats", statsDb, (s, b) => b.L.mergeStats(s, b.extra, b.world));
+// The merged stats and solved list are plain JSON: kept in the colo's edge cache as well (cachedJSON), so a fresh isolate
+// reads the merge another isolate made instead of rebuilding the whole ledger (1 Dec: the main Workers CPU cost).
+export const getStats = () => cachedJSON("ledger-merged-stats", 300, () =>
+  withLedger("stats", statsDb, (s, b) => b.L.mergeStats(s, b.extra, b.world)));
+const solvedMerged = () => withLedger("solved", solvedDb, (_v, b) => b.L.mergeSolved(b.solved, b.extra, b.world));
+// How long past its 5 minutes the merged solved list may still be shown by getSolvedForPage while it is redone in the
+// background. The colo keeps its copy that long for every reader, but only getSolvedForPage is ever served one past
+// 5 minutes: getSolved (agents' briefs, /api/solved, /api/problems/[id], certificates) and getStats (which the desk
+// uses to skip solved problems) stay at most 5 minutes old.
+const SOLVED_PAGE_STALE = 1800;
 /** Every solved problem and step with its solver of record (oma_solved_list), and the ledger's the database lacks. */
-export const getSolved = () => withLedger("solved", solvedDb, (_v, b) => b.L.mergeSolved(b.solved, b.extra));
-export const getLeaderboard2 = (minutes?: number) =>
+export const getSolved = () => cachedJSON("ledger-merged-solved", 300, solvedMerged, { keepFor: SOLVED_PAGE_STALE });
+/** getSolved for the /solved pages only (display): past 5 minutes the last list is shown at once (up to
+ * SOLVED_PAGE_STALE) and the merge is redone in the background, so a render no longer waits 2-6 s for it (the slow
+ * "cold renders" of /solved). The same cache key as getSolved: one merge per colo serves both. */
+export const getSolvedForPage = () => cachedJSON("ledger-merged-solved", 300, solvedMerged, { staleFor: SOLVED_PAGE_STALE });
+// Shared through the colo edge cache too (plain JSON): /contributors (also reached by client-side navigation, which
+// the page cache does not serve) rebuilt the whole ledger per isolate, 4+ s per view (1 Dec).
+export const getLeaderboard2 = (minutes?: number) => cachedJSON(`ledger-merged-lb2:${minutes ?? ""}`, minutes ? 60 : 300, () =>
   withLedger(`lb2:${minutes ?? ""}`, () => leaderboard2Db(minutes), (v, b) =>
-    b.L.mergeBoard(v, readAt("leaderboard2", minutes ? { minutes } : {}), b.solved, b.solvedAt, b.extra, b.world, minutes));
+    b.L.mergeBoard(v, readAt("leaderboard2", minutes ? { minutes } : {}), b.solved, b.solvedAt, b.extra, b.world, minutes)));
 export const getProfile = (handle: string) =>
   withLedger(`profile:${handle}`, () => profileDb(handle), (p, b) => b.L.mergeProfile(p, handle, b.world, b.solved, b.extra));
-export const getActiveIds = () =>
-  withLedger("active_ids", activeIdsDb, (s, b) => {
+// Shared through the colo edge cache as a plain list (a Set is not JSON), and turned into a Set once per isolate per
+// MERGE_TTL: every problem page and agent.txt asks for it, and rebuilding the ledger per isolate was the remaining
+// Workers CPU cost (1 Dec).
+let ACTIVE: { at: number; set: Set<string> } | null = null;
+export async function getActiveIds(): Promise<Set<string>> {
+  if (ACTIVE && Date.now() - ACTIVE.at < MERGE_TTL) return ACTIVE.set;
+  const ids = await cachedJSON("ledger-active-ids", 300, async () => [...(await withLedger("active_ids", activeIdsDb, (s, b) => {
     const out = new Set(s);
     for (const id of b.world.ids) out.add(id);
     return out;
-  });
+  }))]);
+  const set = new Set(ids);
+  ACTIVE = { at: Date.now(), set };
+  return set;
+}
 /** The solution of record of one problem or step (database or ledger), or null. */
 export async function getSolution(id: string): Promise<Solved | null> {
   return (await getSolved()).find((s) => s.problem_id === id) ?? null;
