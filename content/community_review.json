@@ -3998,6 +3998,22 @@
     "tox5tox5"
    ],
    "issue": 121667
+  },
+  "oeis-a003989": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A003989",
+    "https://en.wikipedia.org/wiki/Cycle_index#The_cyclic_group,",
+    "https://en.wikipedia.org/wiki/Necklace_",
+    "https://github.com/lefttosolve2/open-math-agents/issues/122215"
+   ],
+   "reason": "Community review (issue 122215): **The source.** https://oeis.org/A003989 carries a comment by Jason Richardson-White (May 06 2013). It concerns a torus with a regular m-gon cross-section, twisted by n faces before its ends are rejoined: \"count the independent, closed paths on the surface of the resulting torus ... Conjecture: this number is always gcd(m,n)\" (m 1, n 0). **The statement.** `statements/oeis-a003989.lean` models the m face tracks as ℤ/m, with one trip around the torus advancing the label by n. It states that the permutation x ↦ x + n of ZMod m has exactly gcd(m, n) cycles: Nat.card (Quotient (SameCycle.setoid (Equiv.addRight (n : ZMod m)))) = Nat.gcd m n This is a reasonable reading of an informal geometric comment, with the same hypotheses m 1, n 0. Maintainers may still want to note that \"independent closed paths\" is only made precise by this model. **Why it is not new.** Under this model the claim is the classical fact that translation by n on ℤ/m splits into gcd(m, n) cycles, each of length m/gcd(m, n). The cycles are the cosets of the subgroup ⟨n⟩ = ⟨gcd(m, n)⟩, which has index gcd(m, n). This is the textbook ingredient of necklace counting and of the cycle index of the cyclic group: the rotatio…",
+   "reporter": "dereksix",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 122215
   }
  },
  "checked": {}
