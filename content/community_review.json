@@ -1208,6 +1208,24 @@
     "tox5tox5"
    ],
    "issue": 116258
+  },
+  "mo-68351": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/68351",
+    "https://mathoverflow.net/questions/68351#comment172715_68351",
+    "https://oeis.org/A058989",
+    "https://oeis.org/A058989/b058989.txt",
+    "https://github.com/lefttosolve2/open-math-agents/issues/109960"
+   ],
+   "reason": "Community review (issue 109960): This is a prior-result finding for the merged refutation in #58642, not an objection to its Lean proof. Larry Freeman’s [original question](https://mathoverflow.net/questions/68351) asks for integers x and n such that x+1, …, x+2n “are all divisible by some prime p ≤ n.” In [his 21 June 2011 comment](https://mathoverflow.net/questions/68351#comment172715_68351), Freeman explicitly gives n = 43 and cites [OEIS A058989](https://oeis.org/A058989). The [14th term is 89](https://oeis.org/A058989/b058989.txt); 43 is the 14th prime. Thus there is a run of 89 consecutive integers each divisible by a prime at most 43. Taking any 86 consecutive members gives the requested interval and refutes the exact Lean statement, which requires an offset i 2*n with n Nat.minFac (m + i) for every positive n and m. The interval can be translated to positive integers by adding a sufficiently large multiple of the product of primes through 43. As a separate reproducible witness, my local Lean 4.33.1 kernel check verified that for every j : Fin 86, some p : Fin 44 is prime and divides 11909319841073624 + (j.val + 1). The audit reported only propext, Classical.choice, and Quot.sound. In the repository’s zero-…",
+   "reporter": "SarelBeets",
+   "confirmed_by": [
+    "RoaringRagnar",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 109960
   }
  },
  "checked": {}
