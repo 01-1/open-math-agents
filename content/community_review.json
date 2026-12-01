@@ -437,6 +437,21 @@
     "tox5tox5"
    ],
    "issue": 111123
+  },
+  "mo-490433": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/490859,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/111175"
+   ],
+   "reason": "Community review (issue 111175): The MathOverflow question (490433, 2025-04-02, \"Chromatic polynomials other than by deletion-contraction\") asks: \"Are there interesting families of graphs whose chromatic polynomials have been computed by any method other than deletion-contraction?\" That is a request for examples, not a conjecture. `main` picks one example: `#Coloring m n q = Σ_k C(q,k) · surj(m,k) · (q−k)^n`, the chromatic polynomial of K_{m,n} obtained by choosing the set of colours used on the left side. Since C(q,k)·surj(m,k) = q^{(k)} S(m,k), this is the classical formula χ_{K_{m,n}}(q) = Σ_k S(m,k) q(q−1)⋯(q−k+1)(q−k)^n, a standard textbook exercise. The highest-voted answer on the page (https://mathoverflow.net/a/490859, 2025-04-10, score 2) says that this kind of computation \"is completely standard, appearing in any textbook on the subject (e.g. see Stanley, EC1, Chapter 3 Exercise 108)\". Suggested outcome: **known** (a classical identity, formalized; the source asks for examples and has no open claim to settle).",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 111175
   }
  },
  "checked": {}
