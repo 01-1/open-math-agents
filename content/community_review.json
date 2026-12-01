@@ -897,6 +897,19 @@
     "tox5tox5"
    ],
    "issue": 117321
+  },
+  "oeis-a230368": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/117322"
+   ],
+   "reason": "Community review (issue 117322): The only \"conjecturally\" in the entry concerns A082630. `main` is the stated formula a(4n) = |(−4)^n − 1|. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 117322
   }
  },
  "known": {
