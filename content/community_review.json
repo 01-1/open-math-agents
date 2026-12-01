@@ -1799,6 +1799,20 @@
     "tox5tox5"
    ],
    "issue": 114509
+  },
+  "mo-351148": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/114515"
+   ],
+   "reason": "Community review (issue 114515): The question already had a MathOverflow answer that settles the Lean `main` in the same direction as the accepted result, posted well before the PR (2026-11-28/29): **mo-351148** (#73624, proof; S_{d,j}/j! → d): Iosif Pinelis, 2020-01-26, a full proof via the recursion (\"S_{d,j} ∼ j! d\"). This is split out of the multi-problem report #110967 so that the tally bot can check it; that report lists only one id per issue. The accepted result formalizes an existing answer and should be recorded as settled elsewhere.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 114515
   }
  },
  "checked": {}
