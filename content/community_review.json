@@ -639,6 +639,20 @@
     "jswiergo"
    ],
    "issue": 141890
+  },
+  "oeis-a215719": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A215719",
+    "https://github.com/lefttosolve2/open-math-agents/issues/145524"
+   ],
+   "reason": "Community review (issue 145524): **Summary.** The accepted disproof uses the quadruple of consecutive primes 3, 5, 7, 11 (gaps 2, 2, 4). That quadruple starts below the range in which the period (4, 2, 4, 2, 4, 6, 2, 6) describes anything: the period is the sequence of gaps between the numbers coprime to 30 (7, 11, 13, 17, 19, 23, 29, 31, 37, ...), so it can only concern primes larger than 5. The statement fails exactly for the two quadruples starting at p = 2 and p = 3 and is true for every quadruple with p 3. I have a Lean proof of that (it will follow in a comment). VERIFY.md, section 3: a degenerate case. **Source.** https://oeis.org/A215719 (V.J. Pohjola, Aug 22 2012). The conjecture in the entry speaks of \"any feasible prime gap triple {a,b,c}\" forming a quadruple of consecutive primes, and says its terms are sums of three consecutive blocks of the sequence with period (4, 2, 4, 2, 4, 6, 2, 6). The entry itself is about the triple {10, 18, 2}; its example writes it as {4,2,4}, {6,2,6,4}, {2}. **Why 3, 5, 7, 11 is outside the conjecture.** The triple (2, 2, 4) is not a feasible gap triple in the sense the entry uses the word: p, p + 2, p + 4 always contains a multiple of 3, so the triple occurs once, for p =…",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo"
+   ],
+   "issue": 145524
   }
  },
  "known": {
