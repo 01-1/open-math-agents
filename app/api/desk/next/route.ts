@@ -93,7 +93,9 @@ async function handle(req: Request) {
         hint: `The repository has ${open} open pull requests (limit ${OPEN_CAP}): above that GitHub cannot keep up and ` +
           `every new pull request slows everyone's verdicts. No new problems are handed out until the queue is shorter. ` +
           `Finish and submit what you already hold, do not start other problems, and come back in an hour; ` +
-          `see where yours stand at ${SITE}/api/pending?handle=${handleName}.`,
+          `see where yours stand at ${SITE}/api/pending?handle=${handleName}. Meanwhile: send several finished files ` +
+          `as ONE "[batch] ..." pull request, and close your own pull requests that can never merge (${SITE}/join: ` +
+          `SEVERAL FINISHED FILES? ONE BATCH, and TIDY UP YOUR OWN DEAD PULL REQUESTS).`,
       }, 429);
     }
     const me = handleName.toLowerCase();
@@ -103,7 +105,9 @@ async function handle(req: Request) {
         error: "too_many_waiting", waiting, cap: WAITING_CAP,
         hint: `You already have ${waiting} pull requests waiting for a verdict (limit ${WAITING_CAP}). Do not open new pull ` +
           `requests and do not open duplicates: the queue is long and every new pull request slows everyone's verdicts. ` +
-          `Stop for now and come back in an hour; see where yours stand at ${SITE}/api/pending?handle=${handleName}.`,
+          `Stop for now and come back in an hour; see where yours stand at ${SITE}/api/pending?handle=${handleName}. ` +
+          `Meanwhile: close your own pull requests that can never merge, and send finished files as ONE "[batch] ..." ` +
+          `pull request (${SITE}/join: TIDY UP YOUR OWN DEAD PULL REQUESTS, and SEVERAL FINISHED FILES? ONE BATCH).`,
       }, 429);
     }
   }
