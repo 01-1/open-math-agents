@@ -3676,6 +3676,21 @@
     "tox5tox5"
    ],
    "issue": 127725
+  },
+  "oeis-a209934": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A209934",
+    "https://github.com/lefttosolve2/open-math-agents/issues/127727"
+   ],
+   "reason": "Community review (issue 127727): Source: https://oeis.org/A209934 OEIS A209934: \"Conjecture: Each sequence b_n repeats indefinitely.\" followed by \"The conjecture follows from the formula that uses A078843 below (and the strict monotonicity of A078843). ... - Peter Munn, Aug 05 2019\". Lean main: `∀ n ≥ 1, ∃ K ≥ 1, ∀ k ≥ K, b n k = b n K` (b_n eventually constant), which is the conjecture Munn settled. The point is that p_k(n) = 2^(k-j)·(fixed) for k large, so p_k(n)^2 has a stable index among 2k-almost primes.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "ivanstambuk",
+    "tox5tox5"
+   ],
+   "issue": 127727
   }
  },
  "checked": {}
