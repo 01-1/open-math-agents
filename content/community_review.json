@@ -4755,6 +4755,19 @@
     "tox5tox5"
    ],
    "issue": 110947
+  },
+  "oeis-a084519": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/113662"
+   ],
+   "reason": "Community review (issue 113662): The statement formalizes Benoit Cloitre's 2003 conjecture a(n) = 3a(n−1) + 2a(n−2) + 2a(n−3) for indecomposable ground-state 3-ball juggling sequences. The OEIS entry A084519 annotates that formula with \"[This conjecture is established in the Chung-Graham paper.]\" (F. Chung and R. Graham, *Primitive juggling sequences*, Amer. Math. Monthly 115 (2008)). The statement docstring repeats this: \"The entry notes that this was later established by Chung and Graham; this file states it from the definition.\" So `main` is a published theorem. The accepted proof is a formal verification of a known result, not a solution of an open conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ],
+   "issue": 113662
   }
  },
  "checked": {
