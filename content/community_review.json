@@ -488,6 +488,22 @@
     "tox5tox5"
    ],
    "issue": 114205
+  },
+  "mo-286503": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/286503",
+    "https://github.com/lefttosolve2/open-math-agents/blob/c37b0e3134e3d5084595fc69653033a6305e3295/statements/mo-286503.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/114224"
+   ],
+   "reason": "Community review (issue 114224): The source first recalls that a Laurent series lies in F(x) exactly when its coefficients eventually satisfy a recurrence. It then asks how to recognize elements of a finite extension k/F(x) inside its completion at a valuation, with separate unramified and totally ramified cases. [Original question](https://mathoverflow.net/questions/286503) The Lean iff characterizes the image of RatFunc F inside LaurentSeries F by eventual vanishing of a convolution with a nonzero polynomial. That is the stated base case. The type has no finite extension, valuation, completion or ramification data. [Lean statement at the checked revision](https://github.com/lefttosolve2/open-math-agents/blob/c37b0e3134e3d5084595fc69653033a6305e3295/statements/mo-286503.lean)",
+   "reporter": "machinelearning-guy",
+   "confirmed_by": [
+    "PRabahy",
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 114224
   }
  },
  "known": {
