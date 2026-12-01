@@ -4028,6 +4028,20 @@
     "tox5tox5"
    ],
    "issue": 122215
+  },
+  "mse-1054560": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://math.stackexchange.com/a/1054724",
+    "https://github.com/lefttosolve2/open-math-agents/issues/123446"
+   ],
+   "reason": "Community review (issue 123446): `main` is the equivalence of Dickson's (resp. Bunyakovsky's) conjecture with its version in which finitely many further forms are required to be composite. The equivalence was established on the source page before the PR: [answer 1054724](https://math.stackexchange.com/a/1054724) (2014-12-06). The answer: \"This conjecture is equivalent to Dickson's (and Bunyakowsky's, respectively), because you can transform your instance into another which forces the compositeness you want\", by forcing divisibility of the extra forms by large auxiliary primes via the CRT (worked example included). Checked against `statements/mse-1054560.lean` (current upstream main). This is a formalization of a known argument, not a new result. Suggested outcome: **known**.",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 123446
   }
  },
  "checked": {
