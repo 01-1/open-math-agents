@@ -233,6 +233,17 @@
     "596050",
     "tox5tox5"
    ]
+  },
+  "mo-435945": {
+   "reason": "Community review (issue 114088): Accepted result: **disproof** of `main`, which begins `theorem main : ∀ n : ℕ, ∃ C : ℝ, ∀ (A H : Matrix (Fin n) (Fin n) ℂ) (hA : A.PosSemidef) (hH : H.PosSemidef), A ≠ 0 → H ≠ 0 → (A.trace + H.trace - 2 * (CFC.sqrt (CFC.sqrt A * H * CFC.sqrt A)).trace).re ≤ C * (∑ i, ∑ j, ‖(A - H) i j‖ ^ 2) / …`. The question already had an answer on MathOverflow that settles `main` in the same direction, with a proof or an explicit (counter)example: **eepperly16, 2023-03-24** (score 1), https://mathoverflow.net/a/443428. It predates the PR (2026-11-28/29). The answer begins: A simple example shows the bound (2) cannot possibly hold. Consider $$ A = \\begin{bmatrix} 1 & 0 \\\\ 0 & 0 \\end{bmatrix}, \\quad H = \\begin{bmatrix} 1 & 0 \\\\ 0 & \\varepsilon \\end{bmatrix}. $$ Then $d(A,H) = \\sqrt{\\varepsilon}$ , which is incompatible with the bound (2): $$ d^2(A,H) = \\varepsilon \\le C(n)\\varepsilon^2 =C(n) \\frac{\\|A-H\\|_{\\rm F}^2}{\\min(\\lambda_{\\rm max}(A),\\lambda_{\\rm max}(H))} \\quad \\text{fails for s … I checked that the answer's conclusion has the same polarity as the accepted result and addresses the formal `main`. The accepted result is therefore a formalization of an existing answer and should be recorded…",
+   "source": "https://mathoverflow.net/a/443428.",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/114088",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "596050",
+    "tox5tox5"
+   ]
   }
  }
 }
