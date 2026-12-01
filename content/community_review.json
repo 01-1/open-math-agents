@@ -3177,6 +3177,20 @@
     "tox5tox5"
    ],
    "issue": 120119
+  },
+  "mo-251630": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/251649",
+    "https://github.com/lefttosolve2/open-math-agents/issues/120142"
+   ],
+   "reason": "Community review (issue 120142): Split out of the multi-problem report #111236 so that the tally bot can check it (the bot reads one id per issue). Source page answer: [answer 251649](https://mathoverflow.net/a/251649) (2016-10-08, score 2) The answer is yes, and moreover we may replace $3$ by any positive integer $n $. Let $0 \\ne R \\in \\mathcal N(S)$. If $R$ is either positive semidefinite or negative semid… `main` = the affirmative answer I read `main` (`statements/mo-251630.lean`, upstream main 025d2f0) and the answer text (Stack Exchange API). The answer predates the PR. Suggested outcome: **known**.",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 120142
   }
  },
  "checked": {}
