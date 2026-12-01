@@ -40995,6 +40995,234 @@
   "oeis-a185104": {
    "date": "2026-12-01",
    "reason": "Finite instance (patrol): bounded to n <= R23, not the open conjecture."
+  },
+  "mse-383606": {
+   "date": "2026-12-01",
+   "reason": "Night review: Degenerate encoding: the verifier's time bound depends only on |x|, so it cannot even read a long candidate y; the disproof exploits exactly this (a machine pops boundedly many symbols per step). Not the intended NTIME vs DTIME question."
+  },
+  "mse-4767550": {
+   "date": "2026-12-01",
+   "reason": "Night review: Trivial: as stated both conjectures hold for any M by taking a prime larger than every element (0 on both sides), and the intended reading fails on tiny sets {1,4} and {1,2,8}; the docstring itself says this."
+  },
+  "mse-4325531": {
+   "date": "2026-12-01",
+   "reason": "Night review: Open-ended 'find a condition' question; the formalizer picked an easy condition (countably many components). For null sets this is immediate because the components are singletons."
+  },
+  "mse-282747": {
+   "date": "2026-12-01",
+   "reason": "Night review: Open-ended characterization question; the statement is a formalizer-chosen restatement (valuations superadditive) plus the trivial geometric-progression example."
+  },
+  "mse-4361332": {
+   "date": "2026-12-01",
+   "reason": "Night review: Open-ended question; the statement is a formalizer-chosen elementary identity (46-line file), not the question asked."
+  },
+  "mse-4750578": {
+   "date": "2026-12-01",
+   "reason": "Night review: Open-ended 'find an upper bound' question; the statement is a formalizer-chosen elementary Riemann-sum estimate."
+  },
+  "mse-1795112": {
+   "date": "2026-12-01",
+   "reason": "Night review: Open-ended question; the statement is a formalizer-chosen equivalence of countable and finite tagged-partition criteria (elementary real analysis)."
+  },
+  "mse-2335075": {
+   "date": "2026-12-01",
+   "reason": "Night review: Not a mathematical question (asks whether solver software exists); the statement substitutes the textbook Gaussian chance-constraint SOCP reformulation."
+  },
+  "mse-2347403": {
+   "date": "2026-12-01",
+   "reason": "Night review: Trivial bound: the k summands are each below q_k (with q_0 = 3), so the sum is at most (k-1) q_k for all but tiny k."
+  },
+  "mse-4969667": {
+   "date": "2026-12-01",
+   "reason": "Night review: Trivial reformulation: translating an admissible family by B+1 keeps it admissible, so one common translate gives arbitrarily large ones."
+  },
+  "mse-1731766": {
+   "date": "2026-12-01",
+   "reason": "Night review: Trivially false naive claim: with speeds 1,2,3 the other runners all return at integer times, as does runner 3; the asker's 'easy to notice' step is simply wrong."
+  },
+  "mse-2363374": {
+   "date": "2026-12-01",
+   "reason": "Night review: Finite check: the term-count pattern fails at n=7 (14 terms vs F_7 = 13), the first term the asker did not list."
+  },
+  "mse-3839696": {
+   "date": "2026-12-01",
+   "reason": "Night review: Fidelity doubt: the disproof is m = 945, the smallest odd abundant number, yet the asker reports Sage computations supporting positivity; a range that small would have been checked, so the formula is probably mis-transcribed."
+  },
+  "mse-604121": {
+   "date": "2026-12-01",
+   "reason": "Night review: Trivial weakening: Dirichlet approximation applied to m*pi gives infinitely many k with ||k m pi|| < 1/k; then q = j/m has |q sin q| < about pi/m < c once m > 2 pi/c."
+  },
+  "mse-2581541": {
+   "date": "2026-12-01",
+   "reason": "Night review: Easy: walking up the backward Collatz tree (m -> (2^e m - 1)/3) raises the delay excess over log_2 by a fixed amount each step, so a sequence with excess -> infinity is elementary (the asker's 'weakest' question)."
+  },
+  "mo-359217": {
+   "date": "2026-12-01",
+   "reason": "Night review: Trivial: the asker already asks why the formula is wrong, and it fails at q = 3 (one-line decide)."
+  },
+  "mo-392520": {
+   "date": "2026-12-01",
+   "reason": "Night review: Open-ended 'classify or give examples' question; the statement asks for a single easy example (pointwise order plus a tweak), proved in a few lines."
+  },
+  "mo-172292": {
+   "date": "2026-12-01",
+   "reason": "Night review: Fidelity doubt: the disproof is the smallest case (n = 1, a(0,0) vs a(0,2)), which the conjecture's author would have checked; the encoded congruence probably differs from the intended one."
+  },
+  "mo-266235": {
+   "date": "2026-12-01",
+   "reason": "Night review: Trivial: a 3-point max-norm counterexample. It is standard that the mean minimizes expected squared distance only in inner-product spaces."
+  },
+  "mo-144709": {
+   "date": "2026-12-01",
+   "reason": "Night review: Trivial finite counterexample (isolated vertex plus a triangle, 4 vertices)."
+  },
+  "mo-27217": {
+   "date": "2026-12-01",
+   "reason": "Night review: Degenerate encoding: the n = 1 counterexample uses a loop at an object node, which the convention allows but the asker's setting does not intend."
+  },
+  "mo-419222": {
+   "date": "2026-12-01",
+   "reason": "Night review: Trivial: with norm-summable domination the series converges in norm, and any continuous linear functional commutes with it (3-line proof)."
+  },
+  "mo-71040": {
+   "date": "2026-12-01",
+   "reason": "Night review: Textbook identity (the Banach adjoint corresponds to the Hilbert adjoint under the Riesz map); 4-line proof."
+  },
+  "mo-82440": {
+   "date": "2026-12-01",
+   "reason": "Night review: Trivial: an explicit geometric sequence u_n = 63*4^n gives square differences of cubes; one-line witness."
+  },
+  "mo-241944": {
+   "date": "2026-12-01",
+   "reason": "Night review: Trivial: maximizing gain is minimizing negated cost; the proof is a simp on cost(-c) = -cost c."
+  },
+  "mo-338758": {
+   "date": "2026-12-01",
+   "reason": "Night review: Textbook root-system identity (a reflection maps the top of a root string to the bottom); a few lines from Mathlib lemmas."
+  },
+  "mo-128670": {
+   "date": "2026-12-01",
+   "reason": "Night review: Degenerate encoding: the disproof takes sigma = 0 with f = det, which the question does not intend; the source answer says the general claim fails anyway."
+  },
+  "mo-225964": {
+   "date": "2026-12-01",
+   "reason": "Night review: Trivial group-theory reformulation; a few-line proof by cancellation."
+  },
+  "mo-420675": {
+   "date": "2026-12-01",
+   "reason": "Night review: Trivial: the coinduced ring topology is the finest making q continuous (Mathlib RingTopology.coinduced); the epi hypothesis is unused."
+  },
+  "mo-471961": {
+   "date": "2026-12-01",
+   "reason": "Night review: Trivial: the singleton A = {0} violates n >= 1. The asker's doubt about a textbook proof is resolved by a degenerate case, not the intended lemma."
+  },
+  "mo-513069": {
+   "date": "2026-12-01",
+   "reason": "Night review: Trivial counterexample: the primitive triple (1,2,2) breaks the proposed criterion immediately."
+  },
+  "mo-108177": {
+   "date": "2026-12-01",
+   "reason": "Night review: Textbook linear algebra (intersection of column spaces via the nullspace of [A, -B])."
+  },
+  "mo-140045": {
+   "date": "2026-12-01",
+   "reason": "Night review: Degenerate encoding: the procedure is formalized without a repeated-goal check, so the goal alpha in context [alpha -> alpha] loops forever; this refutes the literal sketch, not the decidability or complexity question."
+  },
+  "mo-275365": {
+   "date": "2026-12-01",
+   "reason": "Night review: Typo version: per the docstring, a comment found LHS - RHS nonzero and the asker replied that a factor C(n-1, n1) was omitted; the statement is the mistyped identity (fails at n = 3, l = 2)."
+  },
+  "mo-460956": {
+   "date": "2026-12-01",
+   "reason": "Night review: Trivial: monotonicity follows at once from reflexivity plus the cut rule (a few-line proof)."
+  },
+  "mo-87290": {
+   "date": "2026-12-01",
+   "reason": "Night review: Trivial: expand 1 = (f1 a + g1 b1)(f2 a + g2 b2) to get explicit F and G."
+  },
+  "mo-131984": {
+   "date": "2026-12-01",
+   "reason": "Night review: Degenerate reading: it answers by showing the expectation can be undefined (a fair coin with singular outcomes), not the intended question about its value."
+  },
+  "mo-117005": {
+   "date": "2026-12-01",
+   "reason": "Night review: Trivial: with m = n = p = 2, every integer is x^2 + y^2 - z^2, so the statement is immediate."
+  },
+  "mo-193974": {
+   "date": "2026-12-01",
+   "reason": "Night review: Open-ended 'for which c, d' question; the stated 'answer' (c = d) is refuted by a classical identity (e.g. sin(pi/10) - sin(3pi/10) = -1/2); trivial counterexample."
+  },
+  "mo-120545": {
+   "date": "2026-12-01",
+   "reason": "Held for review (patrol, same submitter class review): main is a partial-fraction tautology."
+  },
+  "mo-230490": {
+   "date": "2026-12-01",
+   "reason": "Held for review (patrol, same submitter class review): main is xy = a iff x != 0 and y = a/x in a field."
+  },
+  "mo-250892": {
+   "date": "2026-12-01",
+   "reason": "Held for review (patrol, same submitter class review): main is a worked counterexample with explicit arithmetic."
+  },
+  "mo-216030": {
+   "date": "2026-12-01",
+   "reason": "Trivial (patrol): a counting identity that is a direct bijection."
+  },
+  "mo-103107": {
+   "date": "2026-12-01",
+   "reason": "Trivial (patrol): states the question's own example (T = delta_1)."
+  },
+  "mo-448180": {
+   "date": "2026-12-01",
+   "reason": "Finite instance (patrol): only checks n <= 6 of the Niven/de Bruijn theorem the question recalls as known."
+  },
+  "mo-84207": {
+   "date": "2026-12-01",
+   "reason": "Textbook (patrol): Erdos's classic olympiad lemma the question recalls."
+  },
+  "mo-191601": {
+   "date": "2026-12-01",
+   "reason": "Easy case (patrol): the easy family from a comment, not the question."
+  },
+  "mo-345970": {
+   "date": "2026-12-01",
+   "reason": "Worked example (patrol): a Bernoulli(1/2) pair computed over range 2."
+  },
+  "oeis-a398220": {
+   "date": "2026-12-01",
+   "reason": "Trivial (patrol): r = 0 for small p and pigeonhole otherwise."
+  },
+  "oeis-a211175": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): conditional on finitely many primes k^2+1, under which the conclusion is elementary."
+  },
+  "oeis-a283882": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): bounded finite check of computed formula profiles, and false as merged (#164210)."
+  },
+  "oeis-a007949": {
+   "date": "2026-12-01",
+   "reason": "Finite instance (patrol): asserts the prediction only for j <= 3^8."
+  },
+  "arxiv-2507.14009": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): scl mis-defined, k = 0 allowed, so the chain gets infimum 0 (#164169)."
+  },
+  "oeis-a194441": {
+   "date": "2026-12-01",
+   "reason": "Vacuous (patrol, #164194): x in range a with x := a _."
+  },
+  "oeis-a175425": {
+   "date": "2026-12-01",
+   "reason": "Trivial (patrol, #164194): bound of a 5-branch table."
+  },
+  "oeis-a386563": {
+   "date": "2026-12-01",
+   "reason": "Trivial (patrol, #164194): digit list < 10."
+  },
+  "mo-338963": {
+   "date": "2026-12-01",
+   "reason": "Finite instance (patrol, #164194): clipped to j <= 3."
   }
  },
  "known": {
@@ -75489,6 +75717,178 @@
     "https://arxiv.org/abs/2309.13892"
    ],
    "reason": "Night review: Not open any more: the Erey-Herzog-Hibi-Saeedi Madani conjecture that the normalized depth function of squarefree powers is nonincreasing was refuted by Seyed Fakhari, 'An increasing normalized depth function' (arXiv:2309.13892, J. Commut. Algebra 2024); 53-line disproof."
+  },
+  "mse-4551928": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://arxiv.org/abs/2408.07732"
+   ],
+   "reason": "Night review: Not open: Thompson's 1987 order-type problem was answered negatively by Peter Mueller (arXiv:2408.07732, 2024); the disproof file says it follows Mueller's solvable G and non-solvable H of order 2^13*3^4*7^3."
+  },
+  "mse-1696714": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://math.stackexchange.com/questions/1696714"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, Derek Holt gave counterexamples in the comments on the source page; the disproof uses A4xC5 vs D5xC6."
+  },
+  "mse-4948667": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://math.stackexchange.com/questions/4948667"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the answer by pzq_alex (2024) on the source page supplies the nested-interval construction that the disproof uses."
+  },
+  "mse-4818235": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://projecteuclid.org/download/pdf_1/euclid.ijm/1255629834"
+   ],
+   "reason": "Night review: Not open: the question of whether the 3D simple random walk hits the primes on an axis infinitely often a.s. is Ito-McKean's problem, solved by H. P. McKean, 'A problem about prime numbers and the random walk' (Illinois J. Math. 1961), via a Wiener test and a sieve bound."
+  },
+  "mse-870912": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://arxiv.org/abs/2006.00419"
+   ],
+   "reason": "Night review: Not open: Federer's question 2.10.26 (coarea inequality without extra hypotheses) was answered positively by R. O. Davies; see Esmayli-Hajlasz, 'The coarea inequality' (arXiv:2006.00419), which states it for arbitrary metric spaces."
+  },
+  "mse-4399939": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://math.stackexchange.com/questions/4399939"
+   ],
+   "reason": "Night review: Not open: large powers of a polynomial with positive coefficients are eventually unimodal (indeed log-concave); this is Odlyzko-Richmond, 'On the unimodality of high convolutions of discrete distributions' (Ann. Probab. 1985)."
+  },
+  "mse-4968637": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://math.stackexchange.com/questions/4968637"
+   ],
+   "reason": "Night review: Not open: a family of local analytic maps of the line closed under composition and of dimension >= 4 would be a local Lie group action on the line of dimension >= 4, which Lie's classical theorem excludes (dimension <= 3: translations, affine, projective). The disproof is a direct version of that argument."
+  },
+  "mse-705193": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://math.stackexchange.com/questions/705193"
+   ],
+   "reason": "Night review: Not open: classical planar topological dynamics; a dense orbit would be nontrivially recurrent, which a Poincare-Bendixson transversal argument rules out in R^2. Textbook result."
+  },
+  "mse-788687": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://math.stackexchange.com/questions/788687"
+   ],
+   "reason": "Night review: Not open: c_n - n is about n/log n, so a prime in (n, c_n] for large n follows from known explicit short-interval prime results (e.g. Dusart: a prime in [x, x(1+1/(25 log^2 x))] for x >= 396738)."
+  },
+  "mse-3821760": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://math.stackexchange.com/questions/3821760"
+   ],
+   "reason": "Night review: Not open: the statement docstring says the claim follows from Descartes' rule of signs and the fundamental theorem of algebra; textbook."
+  },
+  "mse-2000333": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://math.stackexchange.com/questions/2000333"
+   ],
+   "reason": "Night review: Not open, most likely: the proof uses 'Rickard's bounded-sequence group', i.e. the construction from an answer on the source page (not verified: MSE is blocked here)."
+  },
+  "mse-3134700": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://math.stackexchange.com/questions/3134700"
+   ],
+   "reason": "Night review: Not open: follows from the known asymptotic log a(n) ~ 2 pi sqrt(n/(3 log n)) for partitions into primes (Roth-Szekeres type) together with p_{n+1}/p_n -> 1; an easy consequence of known results."
+  },
+  "mse-3358067": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://math.stackexchange.com/questions/3358067"
+   ],
+   "reason": "Night review: Not open: if prod_{k<=n}(1+ki) is real or purely imaginary, its norm prod(1+k^2) is a perfect square, and Cilleruelo (J. Number Theory 128, 2008) proved prod(k^2+1) is a square only for n = 3 (motivated by Amdeberhan-Medina-Moll's arctangent paper). Per VERIFIER: do not announce."
+  },
+  "mse-3371305": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://math.stackexchange.com/questions/3371305"
+   ],
+   "reason": "Night review: Not open: classical; since log10(2) is irrational, the fractional parts of k log10(2) are dense, so some power of 2 begins with any given digit string. Textbook exercise."
+  },
+  "mo-407359": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/407359"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, main states the value given in the accepted answer (Iosif Pinelis) on the source page."
+  },
+  "mo-85126": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/85126"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the bound 1 + S+/S- <= chi(G) was later proved by Ando and Lin (Ando-Lin 2015, proving the Wocjan-Elphick conjecture)."
+  },
+  "mo-282394": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/282394"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, it was settled in the comments (Gerhard Paseman, Wolfgang): A A^T has rank <= 4, so the system fails for n > 2."
+  },
+  "mo-66206": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/66206"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the answer follows fedja's 2011 comment on the source page."
+  },
+  "mo-75149": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/75149"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the affirmative answer follows Ralph's 2011 comment on the source page (universal coefficient argument)."
+  },
+  "mo-179576": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/179576"
+   ],
+   "reason": "Night review: Not open: per the proof file, the counterexample (the circle group acting on itself) comes from the comments on the source page."
+  },
+  "mo-300152": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/300152"
+   ],
+   "reason": "Night review: Not open: per the statement docstring, the counterexample m = 2, r = (1, 1/2) is given in the comments on the source page."
+  },
+  "mo-498868": {
+   "date": "2026-12-01",
+   "evidence": [],
+   "reason": "Known (patrol): Oxtoby's theorem (Kechris 8.11)."
+  },
+  "mo-114434": {
+   "date": "2026-12-01",
+   "evidence": [],
+   "reason": "Known (patrol): L(-1,chi) != 0 is classical; the file's doc says so."
+  },
+  "mo-321764": {
+   "date": "2026-12-01",
+   "evidence": [],
+   "reason": "Known (patrol): true by Stacks 07BV; the doc says so."
+  },
+  "mo-466728": {
+   "date": "2026-12-01",
+   "evidence": [],
+   "reason": "Known (patrol): follows from Hrushovski 1992, per the MO comments."
+  },
+  "mo-412840": {
+   "date": "2026-12-01",
+   "evidence": [],
+   "reason": "Known (patrol, #164187): the proof header credits the 2022 MO comment counterexample."
   }
  },
  "reviewed": "2026-11-28"
