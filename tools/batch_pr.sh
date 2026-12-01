@@ -43,6 +43,8 @@ build_open_paths() {
   (( ${#nums[@]} )) || return 0
   timeout 60 git -C "$WS" fetch -q --no-tags origin "+refs/heads/main:refs/batch/main" || return 1
   timeout 120 git -C "$WS" ls-remote origin "${refs[@]}" > "$out.heads" || return 1
+  # Local checks only from here: in this partial clone a missing object is otherwise fetched on demand, one at a time.
+  local GIT_NO_LAZY_FETCH=1; export GIT_NO_LAZY_FETCH
   # fetch what this checkout does not have yet, 50 heads at a time, while the budget lasts
   while read -r sha ref; do
     n=${ref#refs/pull/}; n=${n%/head}
@@ -71,6 +73,7 @@ build_open_paths() {
     GIT_NO_LAZY_FETCH=1 timeout 60 git -C "$WS" diff --name-only --no-renames "$mb" "$sha" | awk -v n="$n" -v a="$a" '{ print $0 "\t" n "\t" a }' >> "$out" || return 1
   done < "$queue"
   [[ -s $out.missing ]] && echo "open batches not in the map this pass (no head on GitHub, or not fetched in time): $(wc -l < "$out.missing")" >&2
+  unset GIT_NO_LAZY_FETCH
   return 0
 }
 list_open_batches() {  # $1 file: "<number> <author>" of the (up to 1,000) oldest open batches, oldest first; fails unless complete
@@ -681,7 +684,12 @@ if [[ -n $MERGED ]]; then
       auth=()
       [[ -n ${GH_TOKEN:-} ]] && auth=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)")
       ref="refs/tags/batch-credit/$mark/$PR"; [[ $mark == ok ]] && ref="$ref/$next_due"
-      if ! out=$(timeout 60 "${G[@]}" "${auth[@]}" push -q origin "$MERGED:$ref" 2>&1); then
+      # the tag points at an empty commit of its own: GitHub refuses the workflow's token a new ref to any commit that
+      # carries workflow files (every commit of main does); the sweep reads only the tags' names
+      empty=$("${G[@]}" hash-object -t tree -w /dev/null) &&
+        mk=$("${G[@]}" -c user.name=batch -c user.email=batch@localhost commit-tree "$empty" -m "credit marker: #$PR $mark ($MERGED)") ||
+        mk=""
+      if [[ -z $mk ]] || ! out=$(timeout 60 "${G[@]}" "${auth[@]}" push -q origin "$mk:$ref" 2>&1); then
         log "#$PR: could not write its credit marker ($mark): $(printf '%s' "$out" | tail -2 | tr '\n' ' ' | cut -c1-200); the sweep sends its credit again"
       fi
     fi
