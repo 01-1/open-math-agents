@@ -3487,6 +3487,21 @@
     "jswiergo"
    ],
    "issue": 121676
+  },
+  "oeis-a050931": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/thatnealpatel/proofs/blob/73c60084c16432ff145c7730e8e31504320257b9/Proofs/Enumerative/A050931GranvikExpHas.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/122017"
+   ],
+   "reason": "Community review (issue 122017): An earlier public Lean 4 formalization already proves the conjecture that `main` states: [Proofs/Enumerative/A050931GranvikExpHas.lean](https://github.com/thatnealpatel/proofs/blob/73c60084c16432ff145c7730e8e31504320257b9/Proofs/Enumerative/A050931GranvikExpHas.lean) in thatnealpatel/proofs (one of the public libraries that the problem briefs list for the \"already solved?\" check). The file was first added on 2026-10-21, and the solve here was recorded on 2026-11-29. The file contains no `sorry` and no `axiom`. Its final theorem is `granvik`. The file's docstring: A Möbius-weighted cube-root sum (A050931) Source: Mats Granvik's OEIS A050931 comment (Jul 06 2024). For `m 0`, the norm of `Σ_{d∣m} μ(d)(-1)^(2d/3)` vanishes exactly when `m` has a prime factor congruent to 1 modulo 6. The fractional power is interpreted as the principal complex power `Complex.cpow`, equal to `ω^d` for `ω = exp(2πi/3)`; the source does not explicitly specify a branch. Characters modulo 3 turn the divisor sum into Euler products. A prime congruent to 1 modulo 6 kills both products; otherwise the imaginary part of the relevant product is nonzero. I compared this with `statements/oeis-a050931.lean` (upstream…",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "guiwi",
+    "ivanstambuk",
+    "tox5tox5"
+   ],
+   "issue": 122017
   }
  },
  "checked": {}
