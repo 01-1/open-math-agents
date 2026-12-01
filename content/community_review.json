@@ -780,6 +780,19 @@
     "tox5tox5"
    ],
    "issue": 116600
+  },
+  "oeis-a280659": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/116650"
+   ],
+   "reason": "Community review (issue 116650): Entry: \"Conjecturally: this sequence is a permutation of the natural numbers, and a(n) ~ n.\" `main` states only positivity, injectivity and surjectivity, i.e. the permutation part. The asymptotic conjunct a(n) ~ n, which belongs to the same sentence, is missing. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 116650
   }
  },
  "known": {
