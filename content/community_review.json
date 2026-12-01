@@ -4810,6 +4810,20 @@
     "tox5tox5"
    ],
    "issue": 114006
+  },
+  "mo-182144": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/182149.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/114083"
+   ],
+   "reason": "Community review (issue 114083): Accepted result: **proof** of `main`, which begins `theorem main : ∀ T : Set ℝ, T ⊆ Set.Icc 0 1 → (∀ (u : ℕ → ℝ) (t : ℝ), (∀ n, u n ∈ T) → (∀ n, t ≤ u n) → Filter.Tendsto u Filter.atTop (nhds t) → t ∈ T) → (T \\ {t | ∀ ε : ℝ, 0 ε → ¬ (Set.Ico t (t + ε) ∩ T).Countable}).Countable := by sorry en …`. The question already had an answer on MathOverflow that settles `main` in the same direction, with a proof or an explicit (counter)example: **Alexander Bors, 2014-09-30** (score 1), https://mathoverflow.net/a/182149. It predates the PR (2026-11-28/29). The answer begins: The complement is always at most countable. Assume otherwise. Let $\\{t_{\\alpha}\\mid \\alpha\\omega_1\\}$ (with $t_{\\alpha}\\not=t_{\\beta}$ for $\\alpha\\not=\\beta$) be an uncountable subset of $T$ consisting entirely of points which are not condensation points. Then we can choose, for each $\\alpha\\omega_1$, a value $n(\\alpha)\\in\\mathbb{N}\\setminus\\{0\\}$ such that $[t_{\\alpha},t_{\\alpha}+\\frac{1}{n(\\alpha)})\\cap T$ is cou … I checked that the answer's conclusion has the same polarity as the accepted result and addresses the formal `main`. The accepted result is therefore a formalization of an existing answer and should be recorde…",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "596050",
+    "tox5tox5"
+   ],
+   "issue": 114083
   }
  },
  "checked": {
