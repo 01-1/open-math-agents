@@ -1084,6 +1084,19 @@
     "tox5tox5"
    ],
    "issue": 129149
+  },
+  "oeis-a245094": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/131823"
+   ],
+   "reason": "Community review (issue 131823): **Source.** OEIS A245094, \"Total squares count in n-th generation of Pythagoras tree variation which is rhombitrihexagonal tiling\" (Kival Ngaokrajang). The terms count squares in a geometric construction. The conjectures (Colin Barker, Nov 12 2014) are that this count satisfies `a(n) = 3((-1)^n + 6n - 5)/4` for n 5, an order-3 recurrence and a rational g.f. (with Friedlich's interlaced-polynomial remark). **Statement** (`statements/oeis-a245094.lean`). It does not define the geometric count. It defines `a` by fiat as [code] (\"following the entry's PARI program\"). With `a` defined by this recursion, Barker's formulas are immediate consequences of the definition. The genuinely conjectural content, that the square count of the construction obeys this recursion, is not stated anywhere. This is the \"sequence defined by the very formula the statement claims to prove\" case of VERIFY.md §3. **The accepted proof says so itself** (`proofs/oeis-a245094.lean`, header): \"the statement defines a(n) by the recursion of the PARI program of the OEIS entry … With that definition the formulas that the entry lists as conjectures … are routine consequences, proved here by induction. This does not prove…",
+   "reporter": "Ezio99",
+   "confirmed_by": [
+    "K0-3A",
+    "jswiergo"
+   ],
+   "issue": 131823
   }
  },
  "known": {
