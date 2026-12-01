@@ -793,6 +793,19 @@
     "tox5tox5"
    ],
    "issue": 116650
+  },
+  "oeis-a288798": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/116651"
+   ],
+   "reason": "Community review (issue 116651): Same as oeis-a280659. Entry: \"Conjecturally: this sequence is a permutation of the natural numbers, and a(n) ~ n.\" `main` contains only the permutation part, and a(n) ~ n is missing. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 116651
   }
  },
  "known": {
