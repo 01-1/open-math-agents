@@ -2274,6 +2274,19 @@
     "tox5tox5"
    ],
    "issue": 156574
+  },
+  "arxiv-2504.01364": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/113445"
+   ],
+   "reason": "Community review (issue 113445): **Checkable core.** arXiv:2607.00770, Yuxuan Liu, Jia-Bao Yang, Leilei Zhang, \"Further Results on the Maximum Number of Stars in Graphs with Forbidden Properties\" (submitted 1 Jul 2026). Abstract: \"We show that the conjecture fails at the critical value\". Body: \"We first show that the conjecture fails at the critical value t = ⌊(n+ℓ)/2⌋\", and for n, ℓ of the same parity: f(n,ℓ,(n+ℓ)/2) = (n − ℓ(n−3−ℓ))/(2(n−1)) · C(n−1,(n+ℓ)/2) − 2, with \"If 2 ≤ ℓ n−4, then f(n,ℓ,(n+ℓ)/2) 0\", where f = s_t(G(1)) − s_t(G(i₀)). PR #63720 was merged 29 Nov 2026, five months later. **The instance the Lean disproof uses is exactly that case.** ℓ = 2, n = 2N+10 (even, same parity as ℓ), t = N+6 = (n+ℓ)/2. For n = 10, t = 6: the paper's formula gives f = (10 − 2·5)/18 · C(9,6) − 2 = −2; my direct count gives s_6(G(3)) = 5·C(9,6) + 3·C(5,6) + 2·C(6,6) = 422 and s_6(G(1)) = 3·C(9,6) + C(3,6) + 6·C(8,6) = 420. Same −2. **Statement check (faithful).** - Source, Conjecture 10 (TeX of v1, the only version): \"In Corollary 8, if t (n+ℓ+1)/2, then s_t(G^ℓ_n(i₀)) s_t(G^ℓ_n(1)) for sufficiently large n.\" Lean: `∀ ℓ ≥ -1, ∃ N, ∀ n ≥ N, ℓ ≤ n-3 → ∀ t, 1 ≤ t ≤ n-1 → 2t n+ℓ+1 → st t (G n ℓ (i0 n ℓ)) st t (G n ℓ 1)`. Sam…",
+   "reporter": "matthewalbert-tech",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 113445
   }
  },
  "checked": {}
