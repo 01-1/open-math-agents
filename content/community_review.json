@@ -3550,6 +3550,20 @@
     "tox5tox5"
    ],
    "issue": 122176
+  },
+  "mo-267669": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/267669:",
+    "https://github.com/lefttosolve2/open-math-agents/issues/125688"
+   ],
+   "reason": "Community review (issue 125688): **The question.** David Sykes, 2017, https://mathoverflow.net/questions/267669: \"Is there a space X that is not homotopy equivalent to a finite-dimensional CW complex for which there exists a space Y such that the product space X×Y is homotopy equivalent to a finite-dimensional CW complex?\" **Statement: faithful.** `statements/mo-267669.lean` states the negative answer: if X × Y has finite-dimensional CW type, then X has it when Y is nonempty, and Y has it when X is nonempty. The nonemptiness hypotheses handle the one trivial exception, noted in the comments by Thomas Rot: \"Y can be the empty space\". \"Finite-dimensional CW type\" is homotopy equivalence to a Hausdorff CW complex (`RelCWComplex univ ∅`) with `FiniteDimensional`, in the same universe. **Already settled in the question's comments (2017), with textbook references:** - **Tom Goodwillie:** \"If Y is nonempty then X is a homotopy retract of a CW complex, therefore homotopy equivalent to a CW complex. If X is a homotopy retract of a finite-dimensional CW complex, then X has no cohomology above some dimension d ... This in turn implies (if d≥3) that X is weakly, therefore strongly equivalent, to a d-dimensional complex.\" - **…",
+   "reporter": "dereksix",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 125688
   }
  },
  "checked": {}
