@@ -2488,6 +2488,21 @@
     "tox5tox5"
    ],
    "issue": 109410
+  },
+  "Arxiv.2501.03234.conjecture_4_4": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://zenodo.org/records/23935368",
+    "https://github.com/samsonmaximus/theta-sum",
+    "https://github.com/lefttosolve2/open-math-agents/issues/111159"
+   ],
+   "reason": "Community review (issue 111159): The Lean statement is `∀ n, ∀ᶠ k in atTop, k.Prime → Odd k → n * k S k` (Conjecture 4.4 of the first arXiv version of arXiv:2501.03234). S. Fraser, \"An asymptotic formula for the theta-function sum S(p), and a proof of a conjecture of Berndt, Bhat, Meyer, Xie and Zaharescu\", Zenodo record 23935368, created 2026-11-04: https://zenodo.org/records/23935368 (code: https://github.com/samsonmaximus/theta-sum). Theorem 1.1(b) proves S(p) = (p/2) log p + O(p (log p)^{19/20}), and the paper states \"for every fixed B we have S(p) Bp for all sufficiently large primes p\". Appendix A says this \"gives the statement conjecture_4_4 of [formal-conjectures] (Conjecture 4.4 of the first arXiv version ...)\", with a Lean derivation `conjecture_4_4_of_BG` from Theorem 16 of Bourgain–Garaev (a published result resting on Weil's bound). So the statement was settled before the accepted proof was submitted. The preprint is not yet refereed. The accepted proof's own header says Fraser's paper informed its method.",
+   "reporter": "borkchop",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 111159
   }
  },
  "checked": {}
