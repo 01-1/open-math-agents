@@ -533,6 +533,20 @@
     "tox5tox5"
    ],
    "issue": 118707
+  },
+  "oeis-a224898": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A224898",
+    "https://github.com/lefttosolve2/open-math-agents/issues/119405"
+   ],
+   "reason": "Community review (issue 119405): **Summary.** The accepted disproof refutes Beck's conjecture at n = 0, where it fails only because the comment prints the index of A224898 shifted by one. With `a(n)` in place of `a(n+1)`, the identity a(n) = A286744(n) - A286745(n) holds for all 62 terms that the three entries have in common. This is the loophole of VERIFY.md, section 3: \"a disproof that only exploits a misprint in the source (..., an index shift, ...)\". **Source.** https://oeis.org/A224898 (offset 0, \"G.f.: Sum_{n=0} (-1)^n* x^(n*(n+1)) / Product_{k=1..n} (1-x^k)\", DATA 1, 0, -1, -1, -1, -1, 0, 0, 1, 1, 2, 2, 2, 2, 2, 1, 1, 0, -1, -2, ...), comment: Conjecture: a(n+1) = A286744(n) - A286745(n). - George Beck, May 13 2017 A286744 (offset 0): 1, 0, 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 9, ... ; A286745 (offset 0): 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 9, 11, ... **Check on the data.** A286744(n) - A286745(n) for n = 0, 1, 2, ... is 1, 0, -1, -1, -1, -1, 0, 0, 1, 1, 2, 2, 2, 2, 2, 1, 1, 0, -1, -2, ..., which is the DATA of A224898 itself, term by term: - a(n) = A286744(n) - A286745(n): holds for every n covered by the three DATA sections (62 values); - a(n+1) = A286744(n) - A286745…",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 119405
   }
  },
  "known": {
