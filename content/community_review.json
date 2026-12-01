@@ -4278,6 +4278,20 @@
     "jswiergo"
    ],
    "issue": 144091
+  },
+  "oeis-a290648": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A290648",
+    "https://github.com/lefttosolve2/open-math-agents/issues/145057"
+   ],
+   "reason": "Community review (issue 145057): **Summary.** The statement is the comment \"Conjecture: a(n) = 2*A067628(n) + 6.\" The right-hand side is always even, and the DATA of the same entry contain the odd terms a(5) = 19 and a(9) = 23. The accepted disproof is the case n = 5; the conjecture is refuted by the listed terms of the entry itself, so this is not a new result. **Source.** https://oeis.org/A290648 (smallest number of faces of the triangular lattice required to enclose an area of exactly n faces), offset 0, DATA: 6, 12, 14, 16, 18, 19, 18, 20, 22, 23, 22. A067628 (offset 0): 0, 3, 4, 5, 6, 7, 6, 7, 8, 9, 8, ... **Check on the data.** | n | a(n) | 2*A067628(n) + 6 | |---|---|---| | 5 | 19 | 20 | | 9 | 23 | 24 | For the other nine listed n the two columns agree. **The statement and the accepted disproof.** `statements/oeis-a290648.lean` states `∀ n, a n = 2 * perimeter n + 6`, and `proofs/oeis-a290648.lean` shows a(5) = 19 by exhibiting an enclosure with 19 faces, while 2 * perimeter 5 + 6 = 20. The Lean proof is correct, but the failure at n = 5 is the listed term a(5) = 19 of the entry (VERIFY.md, section 2, prior art: the source itself). The result should be classified as known, not as a newly disproved conjectur…",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "K0-3A",
+    "jswiergo"
+   ],
+   "issue": 145057
   }
  },
  "checked": {
