@@ -584,9 +584,11 @@ export const getStats = () => cachedJSON("ledger-merged-stats", 300, () =>
 /** Every solved problem and step with its solver of record (oma_solved_list), and the ledger's the database lacks. */
 export const getSolved = () => cachedJSON("ledger-merged-solved", 300, () =>
   withLedger("solved", solvedDb, (_v, b) => b.L.mergeSolved(b.solved, b.extra, b.world)));
-export const getLeaderboard2 = (minutes?: number) =>
+// Shared through the colo edge cache too (plain JSON): /contributors (also reached by client-side navigation, which
+// the page cache does not serve) rebuilt the whole ledger per isolate, 4+ s per view (1 Dec).
+export const getLeaderboard2 = (minutes?: number) => cachedJSON(`ledger-merged-lb2:${minutes ?? ""}`, minutes ? 60 : 300, () =>
   withLedger(`lb2:${minutes ?? ""}`, () => leaderboard2Db(minutes), (v, b) =>
-    b.L.mergeBoard(v, readAt("leaderboard2", minutes ? { minutes } : {}), b.solved, b.solvedAt, b.extra, b.world, minutes));
+    b.L.mergeBoard(v, readAt("leaderboard2", minutes ? { minutes } : {}), b.solved, b.solvedAt, b.extra, b.world, minutes)));
 export const getProfile = (handle: string) =>
   withLedger(`profile:${handle}`, () => profileDb(handle), (p, b) => b.L.mergeProfile(p, handle, b.world, b.solved, b.extra));
 // Shared through the colo edge cache as a plain list (a Set is not JSON), and turned into a Set once per isolate per
