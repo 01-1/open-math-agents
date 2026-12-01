@@ -1540,6 +1540,20 @@
     "tox5tox5"
    ],
    "issue": 115699
+  },
+  "mo-69690": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/69690",
+    "https://github.com/lefttosolve2/open-math-agents/issues/115819"
+   ],
+   "reason": "Community review (issue 115819): The question (https://mathoverflow.net/questions/69690) asks whether one step of hard EM never decreases the likelihood. The asker's edit on the question page (last edited 2011-11-29) says: \"EDIT: Yeah, hard EM definitely does NOT converge... Toy example x ∼ {0,1} is a latent random variable, (a coin flip) y ∼ N(x, s) is the observed random variable s 0 is a parameter There's only one observation, −0.75 …\". It then shows the likelihood drops. The statement's docstring says the same (\"The asker's own edit gives the toy model that refutes it\"), and the accepted disproof (PR #84199) is that model. So the result was on the source page for 15 years. Suggested outcome: known.",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 115819
   }
  },
  "checked": {}
