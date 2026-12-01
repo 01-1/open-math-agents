@@ -2212,6 +2212,33 @@
     "R-Dson"
    ],
    "issue": 120487
+  },
+  "oeis-a372710": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/115988"
+   ],
+   "reason": "Community review (issue 115988): The entry: \"Conjecture: a(n) ~ A372675(n) / 2 ~ Pi^4 * n^4 / (288*zeta(3)).\" `main` proves row/square → 0, row/n⁴ → 0, and triangle/square → 1/2. The docstring reads the first `~` as a statement about cumulative sums. The explicit constant π⁴/(288 ζ(3)), which is the substantive second half of the conjecture, appears nowhere in `main`. At most part of the conjecture is settled, and only under a reinterpretation. The accepted result should not be counted as settling the entry's conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "tox5tox5"
+   ],
+   "issue": 115988
+  },
+  "oeis-a241017": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A241017",
+    "https://github.com/lefttosolve2/open-math-agents/issues/132970"
+   ],
+   "reason": "Community review (issue 132970): Source: https://oeis.org/A241017 A241017 (J.-F. Alcover, Aug 08 2014) has no open conjecture. The only line that mentions one is the proved formula \"S = A086058 - 1, where A086058 is the conjectured (but erroneous!) value of Masser-Gramain 'delta' constant\", i.e. an identity with a value that was conjectured and later disproved. The statement defines `sierpinskiS := Real.log (4 * Real.pi ^ 3 * Real.exp (2 * Real.eulerMascheroniConstant) / Real.Gamma (1 / 4) ^ 4)` and `proposedDelta := 1 + 2 * Real.eulerMascheroniConstant + 2 * Real.log 2 + 3 * Real.log Real.pi - 4 * Real.log (Real.Gamma (1 / 4))`. Its main `sierpinskiS = proposedDelta - 1` is just a rearrangement of logarithms. The 11-line proof is `unfold sierpinskiS proposedDelta`, a chain of `Real.log_div`, `Real.log_mul`, `Real.log_pow`, `Real.log_exp` rewrites, and then `ring`.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "R-Dson"
+   ],
+   "issue": 132970
   }
  },
  "known": {
@@ -7285,6 +7312,48 @@
     "tox5tox5"
    ],
    "issue": 162698
+  },
+  "mo-211107": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/211107",
+    "https://github.com/lefttosolve2/open-math-agents/issues/127089"
+   ],
+   "reason": "Community review (issue 127089): Source: https://mathoverflow.net/questions/211107 The question was answered on MathOverflow years before the PR. Key answer 211120 (2015-07-09, score 2): \"$N(m,k,j)$ equals the coefficient of $x^k$ in $$\\left(\\sum_{i=0}^j \\binom{k}{i} x^i\\right)^m.$$ \" `main` (first conjunct) states that N(m,k,j) is the coefficient of x^k in (Σ_{i≤j} C(k,i) x^i)^m, which is the formula this answer gives. The second conjunct is the immediate difference identity. So the result is not new: it reproduces a public answer on the same page.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "sturdy4days"
+   ],
+   "issue": 127089
+  },
+  "mo-34529": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/34529",
+    "https://github.com/lefttosolve2/open-math-agents/issues/161629"
+   ],
+   "reason": "Community review (issue 161629): Source: https://mathoverflow.net/questions/34529 `statements/mo-34529.lean` main: for t, w ≥ 2 and every φ, ‖f t w (r e^{iφ})‖ ≥ ‖f t w r‖ with r = 1 + 1/(t w³). Answer 334183 by River Li (2019-06-17, via the StackExchange API) begins 'Proof: It suffices to prove that f(x) = cos x + a cos wx − b(cos wx cos x + sin wx sin x) − (1+a−b) ≤ 0 where a = (t−1)r^{w−1}, b = (1−1/t)r^w …' and completes it by a case split on x ∈ [0, π]. The accepted result is OMA.solution, the same inequality proved there seven years earlier.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "sturdy4days"
+   ],
+   "issue": 161629
+  },
+  "mo-33275": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/33275",
+    "https://github.com/lefttosolve2/open-math-agents/issues/161674"
+   ],
+   "reason": "Community review (issue 161674): Source: https://mathoverflow.net/questions/33275 `statements/mo-33275.lean` main: for orthonormal families U and V, with R_j = V_j − Σ_i ⟨U_i, V_j⟩U_i and Q = Gram–Schmidt(R), the family U ∪ (nonzero Q_j) is orthonormal and spans span(U ∪ V). Federico Poloni's answer 33394 (2010-07-26, via the StackExchange API) gives exactly this construction: 'You may think to the situation as a Gram-Schmidt orthonormalization partially performed (the columns of U_1 are already orthonormal), and complete it. The matrix V=U_2−U_1U_1^TU_2 has columns orthogonal to U_1; then you compute V=QR and [U_1,Q] should be the basis you're looking for.' So the answer (standard linear algebra) was on the page sixteen years before the PR.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "sturdy4days"
+   ],
+   "issue": 161674
   }
  },
  "checked": {
