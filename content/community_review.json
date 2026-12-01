@@ -3564,6 +3564,20 @@
     "tox5tox5"
    ],
    "issue": 125688
+  },
+  "mo-75175": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/75175",
+    "https://github.com/lefttosolve2/open-math-agents/issues/125816"
+   ],
+   "reason": "Community review (issue 125816): **The identity is proved in the posted answer.** https://mathoverflow.net/questions/75175 asks to show that the duality functor of a right rigid monoidal category is anti-monoidal, calling it \"an easy exercise of diagram chasing\". Answer 363729 by Ender Wiggins (2020) proves it: it recalls that J_{U,V} is the unique morphism with ev_{V⊗U} ∘ (V ⊗ U ⊗ J_{U,V}) = ev_V ∘ (V ⊗ ev_U ⊗ V^*) computes both sides of the required identity after composing with ev_{W⊗V⊗U}, and concludes \"by bijectivity of the adjunction isomorphism [...] the desired equality holds\". The answer works in the strict case by Mac Lane's coherence theorem and leaves the constraints to the reader. **The statement file builds on that answer.** `statements/mo-75175.lean`, header: \"I take those [conventions] of the accepted answer\" and \"The canonical J_{U,V} is, as in the accepted answer, the unique morphism with ev_{V⊗U} ∘ (V ⊗ U ⊗ J_{U,V}) = ev_V ∘ (V ⊗ ev_U ⊗ V*)\". (The page currently shows the answer as posted but not accepted; this does not affect the finding.) **Fidelity (shape checked).** The hypothesis of `main` is the answer's characterization of J with associators and the left unitor written out; the conclusion…",
+   "reporter": "ArneBewersdorff",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 125816
   }
  },
  "checked": {}
