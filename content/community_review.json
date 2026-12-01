@@ -2147,6 +2147,58 @@
     "ivanstambuk"
    ],
    "issue": 161808
+  },
+  "oeis-a317358": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/116663"
+   ],
+   "reason": "Community review (issue 116663): Entry: \"By the Agoh-Giuga conjecture, if a(n-1) = n, then n is a prime.\" It also says, separately: \"Conjecture: all composite terms of the sequence are A121707.\" `main : ∀ n, 2 ≤ n → a (n - 1) = n → n.Prime` states the conditional remark unconditionally, and the entry's actual conjecture is not formalized. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "ivanstambuk"
+   ],
+   "issue": 116663
+  },
+  "oeis-a294112": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/116704"
+   ],
+   "reason": "Community review (issue 116704): The entry's conjecture comment reads: \"Conjecture: The sequence has infinitely many terms. Also, there are infinitely many Pythagorean triples (x,y,z) with x,y,z all practical and gcd(x,y,z) = 6.\" (Z.-W. Sun). `main : Set.Infinite {z | T z}` states only the first sentence, the gcd = 4 case. The second part of the same conjecture, practical triples with gcd = 6, is not formalized, and the docstring does not mention that it is left out. So the accepted proof settles at most half of the recorded conjecture and should not be counted as resolving it.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "tox5tox5"
+   ],
+   "issue": 116704
+  },
+  "oeis-a348175": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/117007"
+   ],
+   "reason": "Community review (issue 117007): `main : T n k = A119733 (A030109 (2^n + k))` is a formula given in the entry, not marked as a conjecture. The entry's only conjecture, \"A strengthened version of the Collatz conjecture asserts that all rational numbers of the form b/3^e appear …\", is not formalized. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "tox5tox5"
+   ],
+   "issue": 117007
+  },
+  "oeis-a072779": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/117019"
+   ],
+   "reason": "Community review (issue 117019): `main` is \"a(n) ≥ 2n² …; = 2 + 2n² iff n = pq\", which the entry states as true. The entry has no open conjecture of its own, and the twin-prime and Goldbach remarks are not addressed. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "tox5tox5"
+   ],
+   "issue": 117019
   }
  },
  "known": {
@@ -7111,6 +7163,33 @@
     "sturdy4days"
    ],
    "issue": 160154
+  },
+  "oeis-a348263": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A348263",
+    "https://github.com/lefttosolve2/open-math-agents/issues/158936"
+   ],
+   "reason": "Community review (issue 158936): Source: https://oeis.org/A348263 The entry says, verbatim: \"It appears that there is a mistake in the paragraph after Conjecture 7.2 of the Cain article. It claims that there are only 17 finite Parker fields, although Lemma 5.2 clearly shows that all fields of order 2^k are Parker. I think the corrected conjecture should state that there are only 16 finite Parker fields of odd order. - _Yevhenii Diomidov_, Jan 19 2022\" Main formalizes the claim of exactly 17 finite Parker fields. The entry (2022), citing Cain's Lemma 5.2 (arXiv:1908.03236, 2019), already says every field of order 2^k is Parker, so there are infinitely many and the claim is false. The disproof direction matches, but the result was already known. Main also formalizes the flawed 'historical assertion' rather than the entry's corrected conjecture (16 Parker fields of odd order), so it could also be reported as a statement mismatch. PR created 2026-11-29. **Lean `main`:** [code] The accepted result is the OMA.disproof, which matches the known result. So the problem was already settled before the PR.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "tox5tox5"
+   ],
+   "issue": 158936
+  },
+  "oeis-a293756": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/121971"
+   ],
+   "reason": "Community review (issue 121971): The entry: \"If the k-tuple conjecture is true, then this sequence is infinite. – Pomerance\". `main` formalizes exactly this conditional (or equivalence) statement, which the entry records as an observation or derived fact, with a published source where cited. No open conjecture is settled: the hypothesis (Dickson, Schanuel, k-tuple, Goldbach, …) remains open, and the implication was already known.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "ivanstambuk"
+   ],
+   "issue": 121971
   }
  },
  "checked": {
