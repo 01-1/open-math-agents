@@ -2096,6 +2096,20 @@
     "tox5tox5"
    ],
    "issue": 120829
+  },
+  "oeis-a335340": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/120834"
+   ],
+   "reason": "Community review (issue 120834): `main` is the real-rootedness conjecture of A335340: for every n ≥ 1, Σ_k T(n,k) t^k (cyclic descents of North-East lattice paths) has only real roots. It was settled before the PR, in P. Alexandersson, \"Real-rooted Eulerian polynomials from permutations, words, and paths\" (submitted 2026-09-07), arXiv:2609.07325. The abstract says: \"We also resolve the real-rootedness conjecture in OEIS A335340\". The PR was opened on 2026-11-28/29, after the preprint. Checked against `main` in `statements/oeis-a335340.lean` (upstream main 025d2f0) and the arXiv abstract. Suggested outcome: **known**.",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 120834
   }
  },
  "checked": {}
