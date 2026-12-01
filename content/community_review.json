@@ -1639,6 +1639,20 @@
     "tox5tox5"
    ],
    "issue": 116720
+  },
+  "oeis-a007059": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A007059",
+    "https://github.com/lefttosolve2/open-math-agents/issues/116912"
+   ],
+   "reason": "Community review (issue 116912): OEIS A007059 (https://oeis.org/A007059) records Layman's conjecture (2001) that a(n+1) is the number of numbral divisors of (4^n−1)/3, followed by \"[This conjecture follows immediately from Proposition 2.3 of Frosini and Rinaldi. - _N. J. A. Sloane_, Apr 29 2011]\". The reference is A. Frosini and S. Rinaldi, \"On the Sequence A079500 and Its Combinatorial Interpretations\", J. Integer Seq. 9 (2006). `main` states exactly that conjecture, and its docstring itself notes that \"the conjecture follows from Proposition 2.3 of Frosini and Rinaldi\". Suggested outcome: known.",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 116912
   }
  },
  "checked": {}
