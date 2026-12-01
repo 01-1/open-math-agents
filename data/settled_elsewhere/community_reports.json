@@ -143,6 +143,17 @@
     "jswiergo",
     "tox5tox5"
    ]
+  },
+  "mo-208488": {
+   "reason": "Community review (issue 114270): The source discussion points to the criterion that a bounded function is Riemann integrable if it is continuous almost everywhere. The question author later confirms the forward direction. These are the same direction and boundedness assumptions used in the Lean statement. [Prior argument](https://mathoverflow.net/questions/208488#comment516823_208488), [author’s response](https://mathoverflow.net/questions/208488#comment516901_208488) Let g₁ and g₂ be the two zero extensions. At a common continuity point outside the union or where f is zero, both extensions tend to zero, and the union extension takes one of their values. At a common continuity point where the union extension is nonzero, one of g₁ and g₂ is nonzero there and remains nonzero in a neighborhood. The union extension then agrees with it near that point. Thus the union extension is continuous almost everywhere and bounded. No Jordan measurability is needed. [Lean statement at the checked revision](https://github.com/lefttosolve2/open-math-agents/blob/dc795634725e40b06a8b2d81b17aaa64ce8653a2/statements/mo-208488.lean)",
+   "source": "https://mathoverflow.net/questions/208488#comment516823_208488",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/114270",
+   "date": "2026-12-01",
+   "reporter": "machinelearning-guy",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ]
   }
  }
 }
