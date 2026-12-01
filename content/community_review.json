@@ -4310,6 +4310,19 @@
     "tox5tox5"
    ],
    "issue": 143905
+  },
+  "arxiv-2201.08908": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/144124"
+   ],
+   "reason": "Community review (issue 144124): **Source.** Egge and Polley, \"The 334-triangle graph of SL3(Z)\", arXiv:2201.08908v1 (Involve 15(3), 2022). Definition: \"let Δ334(G) be the graph whose vertices are the elements a ∈ G such that a³ = e, in which there is an edge between two vertices a and b if and only if (ab)⁴ = e.\" They show the chromatic number for SL3(Z) is between 4 and 8 and state \"Conjecture 3.4. χ(Δ334(SL3(Z))) = 4.\" **Fidelity.** Lean takes the integer 3 × 3 matrices with determinant 1, A³ = 1, A ≠ 1, and joins A ≠ B when (AB)⁴ = 1 or (BA)⁴ = 1 (the two are equivalent since AB and BA are conjugate). The identity, which the paper treats as an isolated vertex with a loop, is left out, as it must be for a chromatic number to make sense. The edge condition is the paper's, including its remark that \"every element is adjacent to its inverse\". No discrepancy found. **The accepted disproof.** 45 explicit matrices and 171 edges among them, with a search tree showing that no proper 4-colouring exists; hence χ ≥ 5 and the conjecture fails. **Independent check (my own script with exact integer matrices, not Lean).** - All 45 matrices are distinct, have determinant 1 and order exactly 3. - I recomputed the adjacency from…",
+   "reporter": "ricakristian11",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 144124
   }
  }
 }
