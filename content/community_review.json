@@ -1497,6 +1497,21 @@
     "tox5tox5"
    ],
    "issue": 114583
+  },
+  "mo-157450": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/114624"
+   ],
+   "reason": "Community review (issue 114624): The question already had a MathOverflow answer that settles the Lean `main` in the same direction as the accepted result, posted well before the PR (2026-11-28/29): mo-157450, #77511, proof: Mikael Vejdemo-Johansson, 2014-02-13: \"f_k(d)=x^d works for any x such that (1+x)^k ≤ 1/k+1+kx… 1/k² is one such x\". Checked. This is split out of the multi-problem report #111132 so that the tally bot can check it; that report lists only one id per issue. The accepted result formalizes an existing answer and should be recorded as settled elsewhere.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "guiwi",
+    "ivanstambuk",
+    "tox5tox5"
+   ],
+   "issue": 114624
   }
  },
  "checked": {}
