@@ -1968,6 +1968,20 @@
     "tox5tox5"
    ],
    "issue": 115714
+  },
+  "mo-365386": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/365386",
+    "https://github.com/lefttosolve2/open-math-agents/issues/115804"
+   ],
+   "reason": "Community review (issue 115804): The question (https://mathoverflow.net/questions/365386) asks how to construct, in a ring of infinite uniform dimension, an ideal I and r ∉ I such that (R/I)_r has infinitely many idempotents. Answer 365638 (2020-07-14) shows this is impossible in general: \"An apparent obstacle is the class of rings of infinite uniform dimension having exactly one prime ideal … You can just adjoin an infinite number of mutually orthogonal nilpotents to a field\". The accepted disproof (PR #74742) uses `TrivSqZeroExt ℚ (ℕ → ℚ)`, a field with infinitely many mutually orthogonal square-zero elements adjoined. That is exactly the answer's counterexample. Suggested outcome: known (answer 365638, 2020).",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 115804
   }
  },
  "checked": {}
