@@ -1112,6 +1112,21 @@
     "tox5tox5"
    ],
    "issue": 136044
+  },
+  "mo-386735": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/386735",
+    "https://github.com/lefttosolve2/open-math-agents/issues/136283"
+   ],
+   "reason": "Community review (issue 136283): Source: https://mathoverflow.net/questions/386735 `main` asks for some `name : Graph → List (List Bool)` such that `IsLeast (Set.range (rows G)) (name G)` and `name G = name H ↔ Nonempty (G ≃g H)`. The proof takes `name G := (codes G).min' (hn G)`, where `codes G := Finset.univ.image (rows G)` ranges over all permutations of `Fin 40`. This is the trivial lexicographically least adjacency matrix. The `stronglyRegular` hypotheses are never used (they are bound as `_` in `intro G H _ _`), so the result holds for every graph on 40 vertices. The question asks for a practical unique naming of the 40-vertex strongly regular graphs. This existence of a brute-force canonical form says nothing about that.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "ivanstambuk",
+    "tox5tox5"
+   ],
+   "issue": 136283
   }
  },
  "known": {
