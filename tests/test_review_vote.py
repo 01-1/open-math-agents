@@ -320,13 +320,14 @@ class DecidableFirst(Base):
 
     def test_eligible_report_is_recorded_when_the_write_budget_cuts_the_round_robin(self):
         gh = GitHub(self.waiting + [self.ready], {88: ["alice", "bob"]})
-        with mock.patch.object(rv, "api", gh), mock.patch.object(rv, "MAX_WRITES", 5):
+        # the writes kept for one finding: every commit attempt (3 each), its comment and its close
+        with mock.patch.object(rv, "api", gh), mock.patch.object(rv, "MAX_WRITES", 3 * rv.COMMIT_ATTEMPTS + 2):
             rv.main()
         self.assertEqual(len(gh.recorded()), 1)
         self.assertEqual(list(gh.written[0]["flagged"]), ["p-88"])
         self.assertEqual(gh.closed(), [f"repos/{rv.REPO}/issues/88"])
         writes = [c for c in gh.calls if c[0] in ("POST", "PATCH", "PUT") and "/dispatches" not in c[1]]
-        self.assertEqual(len(writes), 5)  # tree, commit, main, comment, close: the five writes kept for the finding
+        self.assertEqual(len(writes), 5)  # tree, commit, main, comment, close: the spare attempts were not needed
         self.assertIn("/git/trees", writes[0][1])
         self.assertIn(("POST", f"repos/{rv.REPO}/actions/workflows/deploy-cloudflare.yml/dispatches"), gh.calls)
 
@@ -570,11 +571,14 @@ class CommitRaces(GroupedCommits):
         self.assertLess(commits_when[0], 100 * 9, "committed after FLUSH_SECONDS, not only at the end of the pass")
 
     def test_ref_retries_stay_in_the_budget(self):
+        budget = 3 * rv.COMMIT_ATTEMPTS + 2
         gh = GitHub(self.ready[:1], self.votes, race=99)
-        with mock.patch.object(rv, "api", gh), mock.patch.object(rv, "MAX_WRITES", 8):
+        with mock.patch.object(rv, "api", gh), mock.patch.object(rv, "MAX_WRITES", budget):
             rv.main()
         writes = [c for c in gh.calls if c[0] in ("POST", "PATCH", "PUT") and "/dispatches" not in c[1]]
-        self.assertLessEqual(len(writes), 8)
+        self.assertLessEqual(len(writes), budget)
+        self.assertEqual(len([c for c in writes if c[1].endswith("/git/refs/heads/main")]), rv.COMMIT_ATTEMPTS,
+                         "every attempt was made, inside the budget")
         self.assertEqual(gh.closed(), [])
 
     def test_failed_close_is_read_again(self):
@@ -591,6 +595,122 @@ class CommitRaces(GroupedCommits):
         self.assertIn("p-11", gh.files[rv.CR_PATH]["flagged"])
         self.assertNotIn("11", self.saved(), "a report not closed is read again next pass")
         self.assertIn("12", self.saved())
+
+
+class OneCommitPerPass(GroupedCommits):
+    """1 Dec, second round: with FLUSH_EVERY=25 and FLUSH_SECONDS=300 a 20-minute merger pass still made 4-5 commits.
+    A time-bound pass (MAX_SECONDS, as the merger and proposals.yml run it) now makes one commit at its end."""
+
+    def load(self, env):
+        keys = ("MAX_SECONDS", "FLUSH_EVERY", "FLUSH_SECONDS")
+        saved = {k: os.environ.get(k) for k in keys}
+        try:
+            for k in keys:
+                os.environ.pop(k, None)
+            os.environ.update(env)
+            s = importlib.util.spec_from_file_location("review_vote_defaults", TOOLS / "review_vote.py")
+            m = importlib.util.module_from_spec(s)
+            s.loader.exec_module(m)
+            return m
+        finally:
+            for k, v in saved.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+
+    def test_defaults(self):
+        merger = self.load({"MAX_SECONDS": "1200"})
+        self.assertEqual((merger.FLUSH_EVERY, merger.FLUSH_SECONDS), (0, 0), "time-bound pass: one commit at its end")
+        unbounded = self.load({})
+        self.assertEqual((unbounded.FLUSH_EVERY, unbounded.FLUSH_SECONDS), (0, 900), "unbounded pass: one every 15 min")
+        explicit = self.load({"MAX_SECONDS": "1200", "FLUSH_SECONDS": "600", "FLUSH_EVERY": "10"})
+        self.assertEqual((explicit.FLUSH_EVERY, explicit.FLUSH_SECONDS), (10, 600))
+
+    def test_merger_pass_makes_one_commit(self):
+        """40 findings over a 20-minute pass (more than the old FLUSH_EVERY, longer than the old FLUSH_SECONDS):
+        one commit, every finding credited, every report told and closed."""
+        clock = {"t": 0.0}
+
+        def tick():
+            clock["t"] += 3
+            return clock["t"]
+        nums = range(20, 60)
+        many = [report(n, created=NOW - dt.timedelta(hours=40, minutes=n), comments=3) for n in nums]
+        gh = GitHub(many, {n: ["alice", "bob"] for n in nums})
+        with mock.patch.object(rv, "api", gh), mock.patch.object(rv, "MAX_SECONDS", 1200), \
+                mock.patch.object(rv, "FLUSH_EVERY", 0), mock.patch.object(rv, "FLUSH_SECONDS", 0), \
+                mock.patch.object(rv.time, "monotonic", tick):
+            rv.main()
+        self.assertEqual(len(gh.commits), 1)
+        self.assertTrue(gh.commits[0][0].startswith("Community review: 40 outcomes (issues "), gh.commits[0][0])
+        flagged = gh.files[rv.CR_PATH]["flagged"]
+        self.assertEqual(sorted(flagged), sorted(f"p-{n}" for n in nums))
+        self.assertTrue(all(e["reporter"] == "rep" and e["confirmed_by"] == ["alice", "bob"] for e in flagged.values()))
+        self.assertEqual(len(gh.closed()), 40)
+        self.assertEqual(len([c for c in gh.calls if c[0] == "PATCH" and c[1].endswith("/git/refs/heads/main")]), 1)
+
+    def budget_race(self, n, max_writes, race, mover=None):
+        """A busy pass: n decidable reports, ended by the write budget, and `race` ref updates that find main moved.
+        Returns (GitHub fake, the findings that waited for the end-of-pass commit)."""
+        nums = range(100, 100 + n)
+        many = [report(k, created=NOW - dt.timedelta(hours=40, minutes=k), comments=3) for k in nums]
+        gh = GitHub(many, {k: ["alice", "bob"] for k in nums}, race=race, mover=mover)
+        gathered = []
+        real = rv.commit_findings
+
+        def spy(found):
+            gathered.extend(f["pid"] for f in found)
+            return real(found)
+        with mock.patch.object(rv, "api", gh), mock.patch.object(rv, "MAX_WRITES", max_writes), \
+                mock.patch.object(rv, "MAX_SECONDS", 1200), mock.patch.object(rv, "FLUSH_EVERY", 0), \
+                mock.patch.object(rv, "FLUSH_SECONDS", 0), mock.patch.object(rv, "commit_findings", spy), \
+                mock.patch.object(rv.proposal_check, "known_catalogue",
+                                  return_value=({f"p-{k}" for k in nums}, None)):
+            rv.main()
+        writes = [c for c in gh.calls if c[0] in ("POST", "PATCH", "PUT") and "/dispatches" not in c[1]]
+        self.assertLessEqual(len(writes), max_writes)
+        self.assertTrue(0 < len(gathered) < n, "the write budget ended the pass")
+        self.assertEqual(len(gh.commits), 1, "one commit, after the retries")
+        self.assertEqual(len(gathered), len(set(gathered)))
+        flagged = gh.files[rv.CR_PATH]["flagged"]
+        self.assertTrue(set(gathered) <= set(flagged), "nothing the pass gathered is lost")
+        self.assertEqual(sorted(gh.closed()), sorted(f"repos/{rv.REPO}/issues/{p[2:]}" for p in gathered),
+                         "each recorded report closed, and only those")
+        self.assertEqual(sorted(self.saved()), sorted(p[2:] for p in gathered), "the rest is read again next pass")
+        return gh, gathered
+
+    def test_budget_bound_pass_survives_a_race_default_budget(self):
+        """Codex review: 120 decidable reports at the default MAX_WRITES=200 and one ref update that finds main moved
+        recorded 0 (the retry no longer fitted the budget). Every attempt's writes are now reserved."""
+        gh, gathered = self.budget_race(120, 200, race=1)
+        self.assertEqual(len(gathered), (200 - 3 * rv.COMMIT_ATTEMPTS) // 2)
+        self.assertEqual(sorted(gh.files[rv.CR_PATH]["flagged"]), sorted(gathered))
+
+    def test_budget_bound_pass_survives_a_race_small_budget(self):
+        """Codex review: 79 ready reports, MAX_WRITES=100, one forced non-fast-forward: 0 of 48 were recorded."""
+        gh, gathered = self.budget_race(79, 100, race=1)
+        self.assertEqual(len(gathered), (100 - 3 * rv.COMMIT_ATTEMPTS) // 2)
+
+    def test_budget_bound_pass_survives_every_retry_and_keeps_others(self):
+        """Main moves before each of the first COMMIT_ATTEMPTS - 1 ref updates, each time with someone else's entry:
+        the last attempt still fits the budget, and lands every gathered finding next to the others' entries."""
+        def someone_else(files):
+            cr = files.setdefault(rv.CR_PATH, {"flagged": {}, "known": {}})
+            k = 900 + len(cr["flagged"])
+            cr["flagged"] = {**cr["flagged"], f"p-{k}": {"issue": k}}
+        gh, gathered = self.budget_race(120, 200, race=rv.COMMIT_ATTEMPTS - 1, mover=someone_else)
+        others = {f"p-{900 + i}" for i in range(rv.COMMIT_ATTEMPTS - 1)}
+        self.assertEqual(set(gh.files[rv.CR_PATH]["flagged"]), set(gathered) | others)
+        self.assertEqual(len([c for c in gh.calls if c[0] == "PATCH" and c[1].endswith("/git/refs/heads/main")]),
+                         rv.COMMIT_ATTEMPTS)
+
+    def test_no_sleep_after_the_last_attempt(self):
+        sleeps = []
+        gh = GitHub(self.ready[:1], self.votes, race=99)
+        with mock.patch.object(rv, "api", gh), mock.patch.object(rv.time, "sleep", sleeps.append):
+            rv.main()
+        self.assertEqual(sleeps, [5 * (a + 1) for a in range(rv.COMMIT_ATTEMPTS - 1)])
 
 
 if __name__ == "__main__":

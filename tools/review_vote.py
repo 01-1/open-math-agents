@@ -23,15 +23,18 @@ REVIEW_VOTE_STATE (a JSON file kept between passes: reports unchanged since the 
 REVISIT_HOURS (6: re-read an unchanged report anyway, e.g. a confirmer's account got old enough),
 WRITE_GAP (1.0 s between two writes), MAX_WRITES (200 writes per pass; GitHub's secondary limit on content
 creation is about 500 per hour, shared by everything that uses the token) and MAX_SECONDS (0 = none: stop the pass
-cleanly after that many seconds, before an outer time limit kills it), FLUSH_EVERY (25) and FLUSH_SECONDS (300).
+cleanly after that many seconds, before an outer time limit kills it), FLUSH_EVERY (0 = no count limit: commit after
+that many waiting findings) and FLUSH_SECONDS (commit what waited that long; 0 = off. Default: off when MAX_SECONDS is
+set, so a time-bound pass makes ONE commit at its end; 900 otherwise).
 
 Recorded findings are written to main together (1 Dec: one commit per finding made ~90 pushes an hour, and every push
 to main makes GitHub recompute the test merge of every open pull request): a finding that meets every condition waits
-in the pass, and up to FLUSH_EVERY of them (or what FLUSH_SECONDS gathered, or what is left at the end of the pass) go
-into ONE commit (Git Data API: one tree, one commit, one fast-forward of main; if main moved, the files are read
-again and the findings applied to them again). Only then is each report told and closed. A pass cut before that
-records nothing of what waited: the next pass decides those reports again. A report whose finding is already on main
-under its own issue number (a pass cut between the commit and the close) is told and closed.
+in the pass, and what is left at the end of the pass (or FLUSH_EVERY of them, or what FLUSH_SECONDS gathered, when
+set) goes into ONE commit (Git Data API: one tree, one commit, one fast-forward of main; if main moved, the files are
+read again and the findings applied to them again). Main moves 10-130 times an hour, so that retry is common: the writes
+for all COMMIT_ATTEMPTS attempts are kept from the moment a finding waits. Only then is each report told and closed. A
+pass cut before that records nothing of what waited: the next pass decides those reports again. A report whose finding
+is already on main under its own issue number (a pass cut between the commit and the close) is told and closed.
 
 Order of a pass (30 Nov: passes inside the merger were cut by their time limit and a report that had met every
 condition at 12:13 waited for its turn in a ~2,000-report round-robin): first the reports that can be decided now
@@ -67,9 +70,19 @@ REVISIT_HOURS = float(os.environ.get("REVISIT_HOURS", "6"))
 WRITE_GAP = float(os.environ.get("WRITE_GAP", "1.0"))
 MAX_WRITES = int(os.environ.get("MAX_WRITES", "200"))
 MAX_SECONDS = float(os.environ.get("MAX_SECONDS", "0"))
-FLUSH_EVERY = int(os.environ.get("FLUSH_EVERY", "25"))
-FLUSH_SECONDS = float(os.environ.get("FLUSH_SECONDS", "300"))
+# 1 Dec, second round: FLUSH_EVERY=25 and FLUSH_SECONDS=300 still allowed ~4-5 commits per 20-minute merger pass. The
+# merger (MAX_SECONDS=1200, every 30 min) and proposals.yml (MAX_SECONDS=900) are time-bound and stop early enough to
+# commit (see main), so by default a pass makes one commit at its end: at most 2 an hour from the merger. The write
+# budget (MAX_WRITES, with 3 per commit attempt + 2 per waiting finding reserved) bounds how many findings one commit
+# can hold.
+FLUSH_EVERY = int(os.environ.get("FLUSH_EVERY", "0"))
+FLUSH_SECONDS = float(os.environ.get("FLUSH_SECONDS", "0" if MAX_SECONDS else "900"))
 SAVE_EVERY = 25  # reports processed between two saves of the state
+# Tries at the one commit (tree, commit, ref: 3 writes each). Main moves 10-130 times an hour (the merger, [batch]
+# pushes, people), so the ref update often finds main moved and the commit is redone at the new head. The writes for
+# every attempt are reserved while findings wait: a pass that ends on its write budget can still use all of them,
+# instead of dropping everything it gathered on the first conflict.
+COMMIT_ATTEMPTS = 4
 
 
 class WriteBudget(Exception):
@@ -263,8 +276,9 @@ def commit_findings(found):
     """ONE commit on main holding the findings in `found` (Git Data API, a fast-forward of main, never forced). If main
     moved meanwhile, the files are read again at the new head and the findings applied again. Returns the findings that
     stand on main under their own issue afterwards (none when the commit failed). An attempt after the first is made
-    only while the write budget still holds it and the comments and closes owed."""
-    for attempt in range(4):
+    only while the write budget still holds it and the comments and closes owed; process() reserves the writes of all
+    COMMIT_ATTEMPTS attempts, so that holds for each of them."""
+    for attempt in range(COMMIT_ATTEMPTS):
         if attempt and _writes["n"] + 3 + 2 * len(found) > MAX_WRITES:
             print(f"write budget: no further attempt to commit {len(found)} findings (decided again next pass)")
             return []
@@ -296,8 +310,9 @@ def commit_findings(found):
             write(f"repos/{REPO}/git/refs/heads/main", "PATCH", {"sha": new, "force": False}, True)
             return standing
         except Exception as e:  # main moved (not a fast-forward) or GitHub failed: read again, apply again
-            print(f"commit of {len(found)} findings, attempt {attempt + 1}: {e}")
-            time.sleep(5 * (attempt + 1))
+            print(f"commit of {len(found)} findings, attempt {attempt + 1} of {COMMIT_ATTEMPTS}: {e}")
+            if attempt + 1 < COMMIT_ATTEMPTS:
+                time.sleep(5 * (attempt + 1))
     return []
 
 
@@ -503,12 +518,13 @@ def process(issue, ids, reviewed):
         finish(num, told, allc)
         print(f"#{num}: {pid} was already recorded under this report: told and closed")
         return True
-    # its commit (with the others waiting), comment and close together, never a recorded finding left open
-    if _writes["n"] + _writes["reserve"] + 2 + (0 if PENDING else 3) > MAX_WRITES:
+    # its commit (with the others waiting; every attempt of it), comment and close together, never a recorded finding
+    # left open
+    if _writes["n"] + _writes["reserve"] + 2 + (0 if PENDING else 3 * COMMIT_ATTEMPTS) > MAX_WRITES:
         raise WriteBudget()
     PENDING.append({"num": num, "pid": pid, "path": path, "state": state, "entry": entry, "what": what,
                     "done_text": told, "allc": allc})
-    _writes["reserve"] = 3 + 2 * len(PENDING)
+    _writes["reserve"] = 3 * COMMIT_ATTEMPTS + 2 * len(PENDING)
     print(f"#{num}: {pid} {what} (waits for the next commit)")
     return "pending"
 
@@ -651,10 +667,11 @@ def main():
 
     try:
         for k, it in enumerate(found):
-            if PENDING and time.monotonic() - first_wait >= FLUSH_SECONDS:
+            if PENDING and FLUSH_SECONDS and time.monotonic() - first_wait >= FLUSH_SECONDS:
                 commit_waiting()
-            # stop in time to commit, tell and close what waits (about 4 s a finding, 30 s for the commit)
-            reserve = (30 + 4 * len(PENDING)) if PENDING else 0
+            # stop in time to commit, tell and close what waits (about 4 s a finding, 60 s for the commit and its
+            # retries: 5 + 10 + 15 s of backoff between the attempts)
+            reserve = (60 + 4 * len(PENDING)) if PENDING else 0
             if MAX_SECONDS and time.monotonic() - start > MAX_SECONDS - reserve:
                 print(f"time budget of {MAX_SECONDS:.0f} s reached after {k} reports: the rest waits for the next pass")
                 break
@@ -668,7 +685,7 @@ def main():
             if r == "pending":
                 waiting[it["number"]] = it
                 first_wait = first_wait or time.monotonic()
-                if len(PENDING) >= FLUSH_EVERY:
+                if FLUSH_EVERY and len(PENDING) >= FLUSH_EVERY:
                     commit_waiting()
                 continue
             wrote += r is True
