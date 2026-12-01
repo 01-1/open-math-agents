@@ -127,6 +127,23 @@
     "tox5tox5"
    ],
    "issue": 113436
+  },
+  "oeis-a181741": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A181741",
+    "https://oeis.org/A081118,",
+    "https://oeis.org/A089633",
+    "https://github.com/lefttosolve2/open-math-agents/issues/122232"
+   ],
+   "reason": "Community review (issue 122232): **Summary.** The accepted disproof uses the single prime 2: its binary representation 10 has one 0, so 2 lies in A089633, but 2 is not of the form 2^t - 2^k - 1 with k = 1 (such numbers are odd). The first of the two descriptions in Mathar's conjecture (intersection with A081118) is not touched at all and is true, and the second (intersection with A089633) is true for every odd prime. Both follow at once from comments that stand in the two entries. The result recorded is a refutation by the even prime only: the degenerate-case loophole of VERIFY.md, section 3. **Source.** https://oeis.org/A181741 (\"Primes of the form 2^t-2^k-1, k=1\": 3, 5, 7, 11, 13, 23, 29, 31, 47, ...), formula section: Conjecture: equals the intersection of A000040 and A081118 or the intersection of A000040 and A089633. [R. J. Mathar, Nov 18 2010] https://oeis.org/A081118, comment: \"Numbers of the form 2^t - 2^k - 1, 1 = k t.\" https://oeis.org/A089633 (\"Numbers having no more than one 0 in their binary representation\": 0, 1, 2, 3, 5, 6, 7, 11, 13, 14, 15, ...), comment: \"Numbers of the form 2^t - 2^k - 1, 0 = k t.\" So A081118 is exactly the set of numbers 2^t - 2^k - 1 with k = 1, and its primes are A181741 by d…",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 122232
   }
  },
  "known": {
