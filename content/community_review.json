@@ -1953,6 +1953,21 @@
     "tox5tox5"
    ],
    "issue": 114550
+  },
+  "oeis-a078334": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A078334,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/115714"
+   ],
+   "reason": "Community review (issue 115714): **Summary.** The statement is not a conjecture of the source: it is a pattern that the OEIS entry itself quotes as a classical example of a false extrapolation, together with its counterexample. The accepted disproof reproduces exactly the counterexample printed in the entry, so the result is not new. **Source.** https://oeis.org/A078334, comment: Guy, in his Example 8, citing Leo Moser as his source, noted that the first 9 values of A005728(n) = 1 + Sum_{i=1..n} phi(i) = 1 + Sum_{i=1..n} A000010(i) are all primes, but that the pattern breaks down at A005728(10) = 33 = 3*11. As Guy warns, in several paraphrases of the same law, \"Capricious coincidences cause careless conjectures.\" ... (The reference to Guy's paper is given in the entry.) A005728(1..11) = 2, 3, 5, 7, 11, 13, 19, 23, 29, 33, 43. **The statement and the accepted disproof.** `statements/oeis-a078334.lean`: [code] `proofs/oeis-a078334.lean`: [code] The counterexample n = 10, A005728(10) = 33 = 3*11 is the one stated in the entry, attributed there to Guy and Moser. The result is a known fact (outcome `known`, not a newly disproved conjecture). Report prepared with the help of Claude Code.",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "K0-3A",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 115714
   }
  },
  "checked": {}
