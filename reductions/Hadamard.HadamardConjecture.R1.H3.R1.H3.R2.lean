@@ -3,19 +3,17 @@ import OMAReductions.R_Hadamard_HadamardConjecture_R1_H3_R1
 /-!
 # Construction families and the remaining balanced-block problem
 
-The first step collects the Spence tower, the projective sign-pair and
-twin-field constructions, periodic T substitution into Paley blocks,
-and
-six-row completion. The second step supplies the Mathon orders at every exponent of nine outside multiples of eight. The third asks for the remaining partial block
-systems. The block-to-matrix calculation below supplies the interface to
-the merged odd-order target.
+The first step collects five construction families, including the Mathon
+orders outside multiples of eight. The second completes a partial sign
+matrix with seven missing rows. The third asks for balanced blocks at the
+remaining orders. Their incidence matrices supply the partial sign rows.
 -/
 
 open scoped BigOperators
 
 namespace OMA.R_Hadamard_HadamardConjecture_R1_H3_R1_H3_R2
 
-/-- Construct the matrix in each explicit family or complete a codimension-six partial matrix. -/
+/-- Construct the matrix at every order in the five explicit families. -/
 def H1 : Prop := ∀ k : ℕ, Odd k → 2 ≤ k →
     (((∃ q t : ℕ, IsPrimePow q ∧ q % 4 = 3 ∧ 4*k=q^t*(q+1)) ∨
       (∃ q : ℕ, IsPrimePow q ∧ Odd q ∧ k=q^2+q+1 ∧ (Nat.Prime k ∨ IsPrimePow (2*k+1))) ∨
@@ -25,13 +23,14 @@ def H1 : Prop := ∀ k : ℕ, Odd k → 2 ≤ k →
           (∀ x, ∃ i, (rows i x=1 ∨ rows i x = -1) ∧ ∀ j, j ≠ i → rows j x=0) ∧
           ∀ h, (∑ i, ∑ x, rows i x * rows i (x+h)) =
             if h=0 then ((u+1 : ℕ) : ℝ) else 0)) ∨
-    (∃ A : Matrix (Fin (4*k-6)) (Fin ((4*k-6)+6)) ℝ,
-      (∀ i j, A i j = 1 ∨ A i j = -1) ∧ A*A.transpose = ↑((4*k-6)+6 : ℕ))) →
+    (∃ m : ℕ, ¬ 8 ∣ m ∧ 4*k = 2*(5*9^m+1))) →
     ∃ M, Hadamard.IsHadamard' (n := 4*k) M
 
-/-- Orthogonal sign matrices from odd powers of the three Mathon seeds. -/
-def H2 : Prop := ∀ m : ℕ, ¬ 8 ∣ m →
-    ∃ M, Hadamard.IsHadamard' (n := 2*(5*9^m+1)) M
+/-- Seven missing rows can be completed at the remaining odd indices. -/
+def H2 : Prop := ∀ k : ℕ, Odd k → 2 ≤ k →
+    (∃ A : Matrix (Fin (4*k-7)) (Fin ((4*k-7)+7)) ℝ,
+      (∀ i j, A i j = 1 ∨ A i j = -1) ∧ A*A.transpose = ↑((4*k-7)+7 : ℕ)) →
+    ∃ M, Hadamard.IsHadamard' (n := 4*k) M
 
 /-- Outside the listed constructions, find balanced blocks with constant pairwise intersection. -/
 def H3 : Prop := ∀ k : ℕ, Odd k → 2 ≤ k → k ≠ 23 → k ≠ 29 →
@@ -45,17 +44,17 @@ def H3 : Prop := ∀ k : ℕ, Odd k → 2 ≤ k → k ≠ 23 → k ≠ 29 →
           ∀ h, (∑ i, ∑ x, rows i x * rows i (x+h)) =
             if h=0 then ((u+1 : ℕ) : ℝ) else 0) ∨
       (∃ m : ℕ, ¬ 8 ∣ m ∧ 4*k = 2*(5*9^m+1))) →
-    ∃ B : Fin (4*k-7) → Finset (Fin (4*k)),
+    ∃ B : Fin (4*k-8) → Finset (Fin (4*k)),
       (∀ i, (B i).card = 2*k) ∧
       (∀ i j, i ≠ j → ((B i) ∩ (B j)).card = k)
 
-/-- Balanced blocks supply the required codimension-six partial sign matrix. -/
+/-- Balanced blocks supply the required codimension-seven partial sign matrix. -/
 theorem partial_of_balanced_blocks (k : ℕ) (hk : 2 ≤ k)
-    (B : Fin (4*k-7) → Finset (Fin (4*k)))
+    (B : Fin (4*k-8) → Finset (Fin (4*k)))
     (hsize : ∀ i, (B i).card = 2*k)
     (hinter : ∀ i j, i ≠ j → ((B i) ∩ (B j)).card = k) :
-    ∃ A : Matrix (Fin (4*k-6)) (Fin ((4*k-6)+6)) ℝ,
-      (∀ i j, A i j = 1 ∨ A i j = -1) ∧ A*A.transpose = ↑((4*k-6)+6 : ℕ) := by
+    ∃ A : Matrix (Fin (4*k-7)) (Fin ((4*k-7)+7)) ℝ,
+      (∀ i j, A i j = 1 ∨ A i j = -1) ∧ A*A.transpose = ↑((4*k-7)+7 : ℕ) := by
   classical
   let indicator (C : Finset (Fin (4*k))) (x : Fin (4*k)) : ℝ := if x ∈ C then 1 else 0
   let sign (C : Finset (Fin (4*k))) (x : Fin (4*k)) : ℝ := 2 * indicator C x - 1
@@ -75,13 +74,13 @@ theorem partial_of_balanced_blocks (k : ℕ) (hk : 2 ≤ k)
     simp_rw [h, indicator_mul, Finset.sum_add_distrib, Finset.sum_sub_distrib,
       ← Finset.mul_sum, sum_indicator]
     simp
-  let R : Option (Fin (4*k-7)) → Fin (4*k) → ℝ := fun i x =>
+  let R : Option (Fin (4*k-8)) → Fin (4*k) → ℝ := fun i x =>
     match i with | none => 1 | some j => sign (B j) x
-  have signs (i : Option (Fin (4*k-7))) (x : Fin (4*k)) : R i x = 1 ∨ R i x = -1 := by
+  have signs (i : Option (Fin (4*k-8))) (x : Fin (4*k)) : R i x = 1 ∨ R i x = -1 := by
     cases i with
     | none => exact Or.inl rfl
     | some i => by_cases h : x ∈ B i <;> norm_num [R, sign, indicator, h]
-  have dot (i j : Option (Fin (4*k-7))) :
+  have dot (i j : Option (Fin (4*k-8))) :
       (∑ x, R i x * R j x) = if i = j then ((4*k : ℕ) : ℝ) else 0 := by
     cases i with
     | none =>
@@ -97,11 +96,11 @@ theorem partial_of_balanced_blocks (k : ℕ) (hk : 2 ≤ k)
         by_cases he : i = j
         · subst j; simp [hsize]; ring
         · rw [if_neg he, hinter _ _ he]; push_cast; ring
-  have hcard : Fintype.card (Option (Fin (4*k-7))) = 4*k-6 := by simp; omega
-  let e : Fin (4*k-6) ≃ Option (Fin (4*k-7)) := (Fintype.equivFinOfCardEq hcard).symm
-  have hc : (4*k-6)+6 = 4*k := by omega
-  let f : Fin ((4*k-6)+6) ≃ Fin (4*k) := finCongr hc
-  let A : Matrix (Fin (4*k-6)) (Fin ((4*k-6)+6)) ℝ := fun i j => R (e i) (f j)
+  have hcard : Fintype.card (Option (Fin (4*k-8))) = 4*k-7 := by simp; omega
+  let e : Fin (4*k-7) ≃ Option (Fin (4*k-8)) := (Fintype.equivFinOfCardEq hcard).symm
+  have hc : (4*k-7)+7 = 4*k := by omega
+  let f : Fin ((4*k-7)+7) ≃ Fin (4*k) := finCongr hc
+  let A : Matrix (Fin (4*k-7)) (Fin ((4*k-7)+7)) ℝ := fun i j => R (e i) (f j)
   refine ⟨A, fun i j => signs (e i) (f j), ?_⟩
   ext i j
   simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.natCast_apply]
@@ -110,7 +109,7 @@ theorem partial_of_balanced_blocks (k : ℕ) (hk : 2 ≤ k)
   simp [e.injective.eq_iff, hc]
 
 theorem main : H1 → H2 → H3 → OMA.R_Hadamard_HadamardConjecture_R1_H3_R1.H3 := by
-  intro construct mathon rest k odd h23 h29 h4 h2
+  intro construct complete rest k odd h23 h29 h4 h2
   have hk : 2 ≤ k := by
     have pos := odd.pos
     by_contra hn
@@ -131,9 +130,8 @@ theorem main : H1 → H2 → H3 → OMA.R_Hadamard_HadamardConjecture_R1_H3_R1.H
     · exact construct k odd hk (.inl (.inr (.inl h)))
     · exact construct k odd hk (.inl (.inr (.inr (.inl h))))
     · exact construct k odd hk (.inl (.inr (.inr (.inr h))))
-    · rw [he]
-      exact mathon m hm
+    · exact construct k odd hk (.inr ⟨m,hm,he⟩)
   · obtain ⟨B,hs,hi⟩ := rest k odd hk h23 h29 h4 h2 family
-    exact construct k odd hk (.inr (partial_of_balanced_blocks k hk B hs hi))
+    exact complete k odd hk (partial_of_balanced_blocks k hk B hs hi)
 
 end OMA.R_Hadamard_HadamardConjecture_R1_H3_R1_H3_R2
