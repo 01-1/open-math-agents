@@ -46,7 +46,9 @@ build_open_paths() {
   # fetch what this checkout does not have yet, 50 heads at a time, while the budget lasts
   while read -r sha ref; do
     n=${ref#refs/pull/}; n=${n%/head}
-    if git -C "$WS" cat-file -e "$sha^{commit}" 2>/dev/null; then git -C "$WS" update-ref "refs/batch/open/$n" "$sha"; continue; fi
+    # GIT_NO_LAZY_FETCH: $WS is a partial clone, where a missing object makes git fetch it from origin one by one, with
+    # no time limit (37 silent minutes on 1 Dec, ~950 heads); a head not here is fetched below, in chunks, under the budget
+    if GIT_NO_LAZY_FETCH=1 git -C "$WS" cat-file -e "$sha^{commit}" 2>/dev/null; then git -C "$WS" update-ref "refs/batch/open/$n" "$sha"; continue; fi
     chunk+=("+$ref:refs/batch/open/$n")
     if (( ${#chunk[@]} >= 50 )); then
       left=$(( deadline - $(date +%s) )); (( left > 10 )) || break
@@ -64,9 +66,9 @@ build_open_paths() {
     [[ $n =~ ^[1-9][0-9]*$ ]] || continue
     if (( $(date +%s) > deadline + 120 )); then echo "$n" >> "$out.missing"; continue; fi   # out of time: not covered
     sha=$(awk -v r="refs/pull/$n/head" '$2 == r { print $1; exit }' "$out.heads")
-    if [[ -z $sha ]] || ! git -C "$WS" cat-file -e "$sha^{commit}" 2>/dev/null; then echo "$n" >> "$out.missing"; continue; fi
-    mb=$(git -C "$WS" merge-base refs/batch/main "$sha") || { echo "$n" >> "$out.missing"; continue; }
-    git -C "$WS" diff --name-only --no-renames "$mb" "$sha" | awk -v n="$n" -v a="$a" '{ print $0 "\t" n "\t" a }' >> "$out" || return 1
+    if [[ -z $sha ]] || ! GIT_NO_LAZY_FETCH=1 git -C "$WS" cat-file -e "$sha^{commit}" 2>/dev/null; then echo "$n" >> "$out.missing"; continue; fi
+    mb=$(GIT_NO_LAZY_FETCH=1 timeout 60 git -C "$WS" merge-base refs/batch/main "$sha") || { echo "$n" >> "$out.missing"; continue; }
+    GIT_NO_LAZY_FETCH=1 timeout 60 git -C "$WS" diff --name-only --no-renames "$mb" "$sha" | awk -v n="$n" -v a="$a" '{ print $0 "\t" n "\t" a }' >> "$out" || return 1
   done < "$queue"
   [[ -s $out.missing ]] && echo "open batches not in the map this pass (no head on GitHub, or not fetched in time): $(wc -l < "$out.missing")" >&2
   return 0
