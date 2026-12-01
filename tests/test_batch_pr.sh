@@ -46,6 +46,8 @@ if [[ -n $pre && " ${FC_IDS:-} " != *" $id "* ]] && ! git -C "$WS" cat-file -e "
 echo '{"verdict":"accepted","reason":""}'
 EOF
 export CHECK="$fx/check.sh" PR_JSON="$fx/pr.json"
+# the site's list of open pull requests (filing order): none waiting, unless a test says otherwise
+echo '{"asOf": "2099-01-01T00:00:00Z", "earliest": {}}' > "$fx/order.json"; export BATCH_ORDER_FILE="$fx/order.json"
 
 setup() {  # main: statements/old.lean, statements/s2.lean, a stub credit; PR 7 head: the batch
   rm -rf "$fx/origin.git" "$fx/seed" "$fx/ws" "$fx/bc" "$fx/comment.json" "$fx/closed" "$fx/credits.log" "$fx/pending"
@@ -221,7 +223,7 @@ mkdir -p "$fx/seed/proofs"; echo "eight" > "$fx/seed/statements/eight.lean"; ech
 git -C "$fx/seed" add -A && git -C "$fx/seed" commit -qm batch8 && git -C "$fx/seed" push -q "file://$fx/origin.git" "HEAD:refs/pull/8/head"
 head8=$(git -C "$fx/seed" rev-parse HEAD)
 jq -n --arg h "$head8" '{number: 8, state: "open", title: "[batch] eight", user: {login: "Bob"}, base: {ref: "main"}, head: {sha: $h}, html_url: "https://github.com/o/r/pull/8", created_at: "2026-12-01T00:00:00Z", body: ""}' > "$fx/pr8.json"
-printf '7\n8\n' > "$fx/search.txt"
+printf '7 Alice\n8 Bob\n' > "$fx/search.txt"
 printf '#!/bin/sh\nn=$(cat "%s/pushes" 2>/dev/null || echo 0); echo $((n + 1)) > "%s/pushes"\n' "$fx" "$fx" > "$fx/origin.git/hooks/pre-receive"
 chmod +x "$fx/origin.git/hooks/pre-receive"; rm -f "$fx/pushes"
 WS="$fx/ws" BC="$fx/bc" BATCH_LOOP_SECONDS=3 BATCH_IDLE_SLEEP=1 \
@@ -234,7 +236,7 @@ tip=$(git --git-dir="$fx/origin.git" rev-parse main)
 [[ $(git --git-dir="$fx/origin.git" show "$tip:proofs/s2.lean") == "proof of s2" ]] || fail "the second batch's copy of a file replaced the first's"
 git --git-dir="$fx/origin.git" cat-file -e "$tip:statements/eight.lean" || fail "the second batch's own file did not land"
 jq -r .body "$fx/comment.json" | grep -qF '3 merged in' || fail "group: report of #7"
-jq -r .body "$fx/comment.8.json" | grep -qF '`proofs/s2.lean` | rejected | another batch landing in the same push has this file' || fail "group: report of #8: $(jq -r .body "$fx/comment.8.json" 2>/dev/null | head -8)"
+jq -r .body "$fx/comment.8.json" | grep -qF '`proofs/s2.lean` | rejected | an earlier open batch from another author (#7) has this file' || fail "group: report of #8: $(jq -r .body "$fx/comment.8.json" 2>/dev/null | head -8)"
 grep -qF "8 statements/eight.lean https://github.com/o/r/pull/8#statements/eight.lean $tip" "$fx/credits.log" || fail "group: credit of #8: $(cat "$fx/credits.log")"
 git -C "$fx/seed" checkout -q batch
 # 12d. The group's push fails every time: nothing lands, and neither pull request is closed (not even #8, whose shared
@@ -244,8 +246,8 @@ git -C "$fx/seed" checkout -q -b batch8b main
 mkdir -p "$fx/seed/proofs"; echo "another proof of s2" > "$fx/seed/proofs/s2.lean"
 git -C "$fx/seed" add -A && git -C "$fx/seed" commit -qm batch8b && git -C "$fx/seed" push -q "file://$fx/origin.git" "HEAD:refs/pull/8/head"
 head8=$(git -C "$fx/seed" rev-parse HEAD)
-jq -n --arg h "$head8" '{number: 8, state: "open", title: "[batch] eight", user: {login: "Bob"}, base: {ref: "main"}, head: {sha: $h}, html_url: "https://github.com/o/r/pull/8", created_at: "2026-12-01T00:00:00Z", body: ""}' > "$fx/pr8.json"
-printf '7\n8\n' > "$fx/search.txt"
+jq -n --arg h "$head8" '{number: 8, state: "open", title: "[batch] eight", user: {login: "Alice"}, base: {ref: "main"}, head: {sha: $h}, html_url: "https://github.com/o/r/pull/8", created_at: "2026-12-01T00:00:00Z", body: ""}' > "$fx/pr8.json"
+printf '7 Alice\n8 Alice\n' > "$fx/search.txt"
 printf '#!/bin/sh\necho "remote: internal error" >&2; exit 1\n' > "$fx/origin.git/hooks/pre-receive"; chmod +x "$fx/origin.git/hooks/pre-receive"
 sleep() { :; }; export -f sleep
 WS="$fx/ws" BC="$fx/bc" BATCH_LOOP_SECONDS=2 BATCH_IDLE_SLEEP=1 \
@@ -254,6 +256,31 @@ unset -f sleep; rm -f "$fx/origin.git/hooks/pre-receive" "$fx/search.txt"
 [[ $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" ]] || fail "a failed group changed main"
 [[ ! -e $fx/closed ]] || fail "a failed group closed a pull request: $(cat "$fx/closed")"
 git -C "$fx/seed" checkout -q batch
+# 12e. Filing order with single pull requests: an earlier open one from another author keeps its problem's file out of
+# the batch; the same author's, or a later one, does not; without the site's list nothing is checked (tried later).
+setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
+echo '{"asOf": "2099-01-01T00:00:00Z", "earliest": {"proofs/s2.lean": {"pr": 5, "by": "Carol"}, "proofs/orphan.lean": {"pr": 9, "by": "Dan"}}}' > "$fx/order.json"
+run || fail "filing order: $(tail -5 "$fx/err")"
+jq -r .body "$fx/comment.json" | grep -qF '`proofs/s2.lean` | rejected | an earlier open pull request from another author (#5)' || fail "filing order: s2 not held back: $(jq -r .body "$fx/comment.json" | head -12)"
+jq -r .body "$fx/comment.json" | grep -qF '`statements/new.lean` | merged' || fail "filing order: a file nobody else has was held back"
+! git --git-dir="$fx/origin.git" cat-file -e "$(git --git-dir="$fx/origin.git" rev-parse main):proofs/s2.lean" 2>/dev/null || fail "filing order: s2 landed"
+echo '{"asOf": "2099-01-01T00:00:00Z", "earliest": {}}' > "$fx/order.json"
+setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main); rc=0
+BATCH_ORDER_FILE="$fx/no-such-file" run || rc=$?
+[[ $rc == 4 && $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" && ! -e $fx/comment.json ]] || fail "filing order unreadable: rc $rc"
+echo '{"asOf": "2026-11-30T00:00:00Z", "earliest": {}}' > "$fx/stale.json"; rc=0
+BATCH_ORDER_FILE="$fx/stale.json" run || rc=$?
+[[ $rc == 4 && $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" ]] || fail "a list older than the batch was trusted: rc $rc"
+# 12f. Review flags that cannot be read: nothing lands, nothing is closed (never read as "nothing flagged").
+setup
+d=$(mktemp -d); git clone -q "file://$fx/origin.git" "$d/c"; mkdir -p "$d/c/content"
+echo '{"flagged": ' > "$d/c/content/open_review.json"
+git -C "$d/c" add -A && git -C "$d/c" commit -qm "broken flags" && git -C "$d/c" push -q origin main; rm -rf "$d"
+main0=$(git --git-dir="$fx/origin.git" rev-parse main)
+sleep() { :; }; export -f sleep; rc=0
+run || rc=$?
+unset -f sleep
+[[ $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" && ! -e $fx/closed ]] || fail "unreadable flags: something landed or was closed (rc $rc)"
 # 13. A proof of a statement already flagged on main is not merged (as the merger holds it).
 setup
 d=$(mktemp -d); git clone -q "file://$fx/origin.git" "$d/c"; mkdir -p "$d/c/content"

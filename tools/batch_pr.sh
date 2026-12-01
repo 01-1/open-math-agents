@@ -29,6 +29,27 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 REPO="${REPO:?}"; WS="${WS:?}"; BC="${BC:?}"
 LANES="${LANES:-2}"; BATCH_MAX="${BATCH_MAX:-200}"; DRY_RUN="${DRY_RUN:-0}"; CREDIT_ONLY="${CREDIT_ONLY:-0}"
 HOLD_HOURS="${HOLD_HOURS:-48}"; SWEEP="${SWEEP:-0}"
+# Every open batch's files, for the filing order between batches: "<path> <number> <author>" lines in $2, from the queue
+# file $1 ("<number> <author>" lines), with one git fetch of their heads. Fails when anything cannot be read.
+build_open_paths() {
+  local queue=$1 out=$2 specs=() n a h mb
+  [[ -r $queue ]] || return 1
+  : > "$out" || return 1
+  while read -r n a; do [[ $n =~ ^[1-9][0-9]*$ ]] && specs+=("+refs/pull/$n/head:refs/batch/open/$n"); done < "$queue"
+  (( ${#specs[@]} )) || return 0
+  timeout 300 git -C "$WS" fetch -q --no-tags origin "+refs/heads/main:refs/batch/main" "${specs[@]}" || return 1
+  while read -r n a; do
+    [[ $n =~ ^[1-9][0-9]*$ ]] || continue
+    h=$(git -C "$WS" rev-parse -q --verify "refs/batch/open/$n^{commit}") || return 1
+    mb=$(git -C "$WS" merge-base refs/batch/main "$h") || return 1
+    git -C "$WS" diff --name-only --no-renames "$mb" "$h" | awk -v n="$n" -v a="$a" '{ print $0 "\t" n "\t" a }' >> "$out" || return 1
+  done < "$queue"
+}
+list_open_batches() {  # $1 file: "<number> <author>" of every open batch, oldest first; fails unless complete
+  timeout 120 gh api -X GET search/issues --paginate -f q="repo:$REPO is:pr is:open base:main in:title \"[batch]\"" -f sort=created \
+    -f order=asc -f per_page=100 --jq 'if .incomplete_results or .total_count > 1000 then error("incomplete search")
+      else (.items[] | select(.title | test("^\\s*\\[batch\\]"; "i")) | "\(.number) \(.user.login)") end' > "$1"
+}
 gap_wait_for() {  # $1 main as fetched: seconds before a landing may push (BATCH_PUSH_GAP after the last batch landing,
                   # this job's or another's: the last batch commit on main)
   local last on w
@@ -75,11 +96,13 @@ case "${1:-}" in
     [[ $shards =~ ^[1-9][0-9]*$ && $shard =~ ^[0-9]+$ ]] && (( shard < shards )) || { echo "bad BATCH_SHARD/BATCH_SHARDS" >&2; exit 2; }
     while (( $(date +%s) < end )); do
       maybe_sweep
-      timeout 60 gh api -X GET search/issues -f q="repo:$REPO is:pr is:open base:main in:title \"[batch]\"" -f sort=created \
-        -f order=asc -f per_page=50 --jq '.items[] | select(.title | test("^\\s*\\[batch\\]"; "i")) | .number' > "$BC.queue" 2>/dev/null ||
-        : > "$BC.queue"
+      list_open_batches "$BC.queue" 2>/dev/null || : > "$BC.queue"
+      # every open batch's files (one git fetch), for the filing order between batches: an earlier batch from someone
+      # else with the same file goes first. Unreadable: the batches of this pass wait (BATCH_OPEN_PATHS=unavailable).
+      export BATCH_OPEN_PATHS="$BC.open-paths"
+      build_open_paths "$BC.queue" "$BC.open-paths" || BATCH_OPEN_PATHS=unavailable
       did=0
-      while read -r n; do
+      while read -r n author; do
         [[ $n =~ ^[1-9][0-9]*$ ]] && (( n % shards == shard )) || continue
         (( $(date +%s) - ${tried[$n]:-0} >= ${BATCH_RETRY_MINUTES:-20} * 60 )) || continue
         (( $(date +%s) < end )) || break
@@ -214,6 +237,65 @@ else
     fi
   done
 fi
+
+# --- filing order (as the merger: the oldest open pull request for a problem goes first) ------------------------------
+# A file of this batch whose problem an EARLIER open pull request from another author is waiting with (not rejected)
+# is not merged from this batch: single pull requests from the site's list of open pull requests (the merger publishes
+# it every 15 minutes; /api/pending?view=earliest), other batches from the loop's map (BATCH_OPEN_PATHS). If either
+# cannot be read, nothing is checked now: the batch is tried again later. (Otherwise a copy of someone's open pull
+# request sent in a batch would land first and take its credit.)
+if (( ! TOO_MANY && ! CREDIT_ONLY )); then
+  # the open batches: the loop's map, or built here (a maintainer's run of one batch)
+  if [[ -z ${BATCH_OPEN_PATHS:-} ]]; then
+    list_open_batches "$BC/open-queue" && build_open_paths "$BC/open-queue" "$BC/open-paths" ||
+      die "cannot read the open batches (filing order): tried again later" 4
+    BATCH_OPEN_PATHS="$BC/open-paths"
+  fi
+  [[ $BATCH_OPEN_PATHS != unavailable && -r $BATCH_OPEN_PATHS ]] || die "cannot read the open batches (filing order): tried again later" 4
+  # the single pull requests: the site's list, taken after this batch was opened (a pull request opened before the batch
+  # is then on it); older, and the batch waits for the next one (the merger publishes it every 15 minutes)
+  : > "$BC/earliest.tsv"
+  # The list is published when the merger's listing ends, which takes minutes: it must be ORDER_MARGIN (30 min) newer
+  # than the batch, so that its listing began after the batch was opened.
+  t=$(jq -r '.created_at // empty' "$BC/pr.json"); [[ -n $t ]] && opened=$(date -u -d "$t" +%s 2>/dev/null) || die "cannot read when #$PR was opened" 4
+  by_q=$(jq -rn --arg a "$AUTHOR" '$a | @uri')
+  ask_site() {  # $1: paths, comma-joined and encoded
+    local json as_of t
+    if [[ -n ${BATCH_ORDER_FILE:-} ]]; then json=$(cat "$BATCH_ORDER_FILE") || die "cannot read BATCH_ORDER_FILE" 4
+    else
+      json=$(curl -sS -m 30 --fail "${OMA_SITE:-https://lefttosolve.com}/api/pending?view=earliest&paths=$1&by=$by_q") ||
+        die "cannot read the site's list of open pull requests (filing order): tried again later" 4
+    fi
+    t=$(jq -r '.asOf // empty' <<< "$json"); [[ -n $t ]] && as_of=$(date -u -d "$t" +%s 2>/dev/null) ||
+      die "the site's list of open pull requests has no time (filing order): tried again later" 4
+    (( as_of >= opened + ${ORDER_MARGIN:-1800} )) || die "the site's list of open pull requests is not yet newer than #$PR: tried again later" 4
+    jq -r '.earliest | to_entries[] | [.key, (.value.pr | tostring), .value.by] | @tsv' <<< "$json" >> "$BC/earliest.tsv" ||
+      die "the site's list of open pull requests is unreadable (filing order): tried again later" 4
+  }
+  q=""; nq=0
+  for (( i = 0; i < N; i++ )); do   # queries of at most ~6,000 characters (Cloudflare refuses URLs over 16 KB)
+    [[ -n ${KIND[$i]} && -z ${VERDICT[$i]} ]] || continue
+    enc=$(jq -rn --arg p "${PATHS[$i]}" '$p | @uri')
+    if (( nq > 0 && ( ${#q} + ${#enc} > 6000 || nq >= 200 ) )); then ask_site "$q"; q=""; nq=0; fi
+    q="${q:+$q,}$enc"; nq=$(( nq + 1 ))
+  done
+  (( nq == 0 )) || ask_site "$q"
+  me=${AUTHOR,,}
+  for (( i = 0; i < N; i++ )); do
+    [[ -n ${KIND[$i]} && -z ${VERDICT[$i]} ]] || continue
+    p=${PATHS[$i]}; e_pr=""; b_pr=""
+    read -r e_pr e_by < <(awk -F'\t' -v p="$p" '$1 == p { print $2, $3; exit }' "$BC/earliest.tsv") || true
+    if [[ $e_pr =~ ^[0-9]+$ ]] && (( e_pr < PR )); then
+      VERDICT[$i]=rejected; REASON[$i]="an earlier open pull request from another author (#$e_pr) is waiting with this problem: it goes first. Send this file again if that one is not merged"
+      continue
+    fi
+    b_pr=$(awk -F'\t' -v p="$p" -v pr="$PR" -v me="$me" '$1 == p && $2 + 0 < pr + 0 && tolower($3) != me { print $2; exit }' "$BATCH_OPEN_PATHS") ||
+      die "cannot read the open batches (filing order): tried again later" 4
+    if [[ $b_pr =~ ^[0-9]+$ ]]; then
+      VERDICT[$i]=rejected; REASON[$i]="an earlier open batch from another author (#$b_pr) has this file: it goes first. Send this file again if that one does not merge it"
+    fi
+  done
+fi
 fi   # (not SAVED)
 
 # --- checks, one phase per kind --------------------------------------------------------------------------------------
@@ -279,12 +361,28 @@ if (( ! TOO_MANY && ! CREDIT_ONLY && ! SAVED )); then
 fi
 
 
-flagged_on() {  # $1 commit, $2 statement id: flagged in the review files the merger reads (tools/flagged_hold.sh)
-  local src json
+# The ids flagged in the review files the merger reads (tools/flagged_hold.sh) at commit $1, one per line, in a file
+# (cached per commit). Fails when a review file is in that tree but cannot be read: the batch job's blob-less clone reads
+# file contents from GitHub, which fails under load, and an unreadable file must never count as "nothing flagged".
+flags_of() {
+  local c out src entry json
+  c=$("${G[@]}" rev-parse -q --verify "$1^{commit}") || return 1
+  out="$BC/flags.$c"
+  [[ -f $out ]] && { printf '%s\n' "$out"; return 0; }
+  : > "$out.tmp" || return 1
   for src in content/open_review.json content/community_review.json; do
-    json=$("${G[@]}" show "$1:$src" 2>/dev/null) || continue
-    jq -e --arg id "$2" '(.flagged // {}) | type == "object" and has($id)' <<< "$json" >/dev/null 2>&1 && return 0
+    entry=$("${G[@]}" ls-tree "$c" -- "$src") || { rm -f "$out.tmp"; return 1; }
+    [[ -n $entry ]] || continue   # not in that tree: nothing flagged there
+    json=$("${G[@]}" cat-file blob "$(awk '{ print $3 }' <<< "$entry")") || { rm -f "$out.tmp"; return 1; }
+    jq -r '(.flagged // {}) | if type == "object" then keys[] else error("flagged is not an object") end' <<< "$json" >> "$out.tmp" ||
+      { rm -f "$out.tmp"; return 1; }
   done
+  mv -f "$out.tmp" "$out" && printf '%s\n' "$out"
+}
+flagged_on() {  # $1 commit, $2 statement id: 0 flagged, 1 not flagged, 2 unknown (the review files could not be read)
+  local f
+  f=$(flags_of "$1") || return 2
+  grep -qxF -- "$2" "$f" && return 0
   return 1
 }
 
@@ -323,7 +421,7 @@ head_still_checked() {
 # Which accepted files land on main as fetched ($1), in phase order: a file lands only if its statement or reduction is
 # on main unchanged since the checks, or lands with it in this batch (so leaving out a reduction leaves out the proofs
 # of its steps too); with $2, a file listing what earlier batches of the same push land, those paths are left out.
-declare -A LAND=()
+declare -A LAND=(); FLAGS_UNKNOWN=0
 plan_landing() {
   local live=$1 chain=${2:-/dev/null} changed kind i p pre j
   changed=$("${G[@]}" diff --name-only "$START" "$live")
@@ -338,9 +436,14 @@ plan_landing() {
       if grep -qxF -- "$p" "$chain" 2>/dev/null; then
         VERDICT[$i]=rejected; REASON[$i]="another batch landing in the same push has this file"; continue
       fi
-      # As the merger: a new proof of a statement flagged in review is not merged while the flag stands.
-      if [[ $p == proofs/* && ${STATUS[$i]} == A ]] && flagged_on "$live" "$(basename "$p" .lean)"; then
-        VERDICT[$i]=rejected; REASON[$i]="its statement is flagged in review (content/open_review.json or community_review.json): send it again once the flag is resolved"; continue
+      # As the merger: a new proof of a statement flagged in review is not merged while the flag stands. Flags that
+      # cannot be read: nothing of this batch lands now (FLAGS_UNKNOWN), it is tried again.
+      if [[ $p == proofs/* && ${STATUS[$i]} == A ]]; then
+        flagged_on "$live" "$(basename "$p" .lean)"; fr=$?
+        if (( fr == 2 )); then FLAGS_UNKNOWN=1; LANDED=(); return 0; fi
+        if (( fr == 0 )); then
+          VERDICT[$i]=rejected; REASON[$i]="its statement is flagged in review (content/open_review.json or community_review.json): send it again once the flag is resolved"; continue
+        fi
       fi
       if pre=$(prerequisite_of "$p"); then
         if [[ -n ${LAND[$pre]:-} ]]; then NEWPRE[$i]=1
@@ -377,6 +480,7 @@ if [[ -n $LAND_ONE ]]; then   # one member of a group: its commit on the chain s
   if (( hs == 1 )); then log "#$PR: closed, or its head moved since the checks"
   else
     plan_landing "$L_LIVE" "$L_CHAIN"
+    if (( FLAGS_UNKNOWN )); then log "#$PR: the review flags could not be read: not landed this time"; echo none; exit 0; fi
     if (( ${#LANDED[@]} )); then
       C=$(batch_commit "$L_PARENT") || die "cannot commit the batch"
       for i in "${LANDED[@]}"; do printf '%s\n' "${PATHS[$i]}" >> "$L_CHAIN"; done
@@ -406,6 +510,9 @@ if (( accepted_any && ! DRY_RUN && ! CREDIT_ONLY && ! SAVED )); then
       sleep "$gap_wait"; continue
     fi
     plan_landing "$LIVE"
+    if (( FLAGS_UNKNOWN )); then
+      FLAGS_UNKNOWN=0; log "the review flags could not be read: again"; sleep $(( 5 + 5 * (try % 4) )); continue
+    fi
     (( ${#LANDED[@]} )) || { NOTHING_LEFT=1; break; }
     C=$(batch_commit "$LIVE") || die "cannot commit the batch"
     auth=()
@@ -470,7 +577,9 @@ if [[ -n $MERGED ]]; then
     fi
     if (( held )); then
       if (( now < due )); then CREDIT[$i]="held until $(date -u -d "@$due" +%Y-%m-%dT%H:%MZ)"; continue; fi
-      if flagged "$root"; then CREDIT[$i]="withheld: statements/$root.lean is flagged"; continue; fi
+      flagged "$root"; fr=$?
+      if (( fr == 0 )); then CREDIT[$i]="withheld: statements/$root.lean is flagged"; continue; fi
+      if (( fr == 2 )); then CREDIT[$i]="held: the review flags could not be read, tried again later"; continue; fi
     elif (( SWEEP )); then
       CREDIT[$i]="credited at merge"; continue
     fi
