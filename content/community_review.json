@@ -2712,6 +2712,19 @@
     "tox5tox5"
    ],
    "issue": 115859
+  },
+  "oeis-a275011": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/116658"
+   ],
+   "reason": "Community review (issue 116658): Entry: \"I conjecture that the sequence is infinite (in fact for any initial term)\", followed by \"Theorem: The sequence is infinite … By the Chinese Remainder Theorem and Dirichlet's theorem … - Robert Israel\". `main : ∀ t, 1 ≤ t → ∀ n, ∃ p, Admissible (terms t n) p`. The same argument covers any initial term, so the claim is already settled in the entry. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 116658
   }
  },
  "checked": {}
