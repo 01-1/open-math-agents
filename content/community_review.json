@@ -3735,6 +3735,22 @@
     "tox5tox5"
    ],
    "issue": 127762
+  },
+  "oeis-a030057": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A030057",
+    "https://oeis.org/A002093:",
+    "https://11011110.github.io/blog/2015/02/26/highly-abundant-numbers.html.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/128720"
+   ],
+   "reason": "Community review (issue 128720): **Statement: faithful.** I compared `statements/oeis-a030057.lean` with https://oeis.org/A030057 and https://oeis.org/A002093: - The A030057 comment (Amiram Eldar, Jun 2020) refers to \"Jaycob Coleman's conjecture at A002093 that all these numbers are practical numbers (A005153)\", excluding 3 and 10. At A002093 (Oct 16 2013) it reads: \"Every highly abundant number 10 is practical\". - Lean: `IsHighlyAbundant n := 0 n ∧ ∀ m, 0 m → m n → σ m σ n`, which matches A002093's definition. `IsPractical n := 0 n ∧ ∀ k, 1 ≤ k ≤ n → ∃ s ⊆ divisors n, Σ s = k`, which matches A005153. The theorem is `IsHighlyAbundant n → n ≠ 3 → n ≠ 10 → IsPractical n`. - This also covers the highly abundant numbers 1, 2, 4, 6, 8, which are practical, so it is equivalent to Coleman's statement. No degenerate case: σ is only applied to positive n. **Prior proof.** D. Eppstein, \"Highly abundant numbers are practical\", blog post, Feb 26 2015, https://11011110.github.io/blog/2015/02/26/highly-abundant-numbers.html. It proves Coleman's conjecture and that 3 and 10 are the only exceptions. The argument: - Stewart–Sierpiński criterion: n is practical iff every prime factor p of n is at most 1 + σ(the part of n made of pr…",
+   "reporter": "dereksix",
+   "confirmed_by": [
+    "guiwi",
+    "ivanstambuk"
+   ],
+   "issue": 128720
   }
  },
  "checked": {}
