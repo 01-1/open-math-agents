@@ -3766,6 +3766,20 @@
     "ivanstambuk"
    ],
    "issue": 128720
+  },
+  "oeis-a079559": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://arxiv.org/abs/1605.02361,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/129726"
+   ],
+   "reason": "Community review (issue 129726): **Fidelity (no problem found).** The A079559 comment (M. F. Hasler, 2007) reads: \"A006697(k) gives number of distinct subwords of length k, conjectured to be equal to A094913(k)+1.\" The Lean statement is `∀ k : ℕ, A006697 k = A094913 k + 1`, where: - `A006697 k` counts the length-`k` lists that are infixes of some `σ^[m] [true]`, with `σ` the morphism `a ↦ aab, b ↦ b` (`a = true`). These are the length-`k` factors of the fixed point, since the iterates are nested prefixes. - `A094913 k` is the `sSup` over binary lists of length `k` of the number of distinct *nonempty* infixes. This is a finite, nonempty, bounded set, so `sSup` is a genuine maximum. The offsets match: A006697 has offset 0 with a(0) = 1, and A094913 has offset 0 with a(0) = 0. A quick check in Python agrees: the factor counts of the fixed point (from a prefix of length 2^25 − 1) equal A094913(k) + 1 for k = 0..23, and a brute-force maximum over all binary strings gives A094913(k) for k = 0..16. **Prior art.** J.-P. Allouche and J. Shallit, *On the subword complexity of the fixed point of a → aab, b → b, and generalizations*, arXiv:1605.02361 (v1, 2016-05-08), https://arxiv.org/abs/1605.02361, proves exactly this iden…",
+   "reporter": "dereksix",
+   "confirmed_by": [
+    "guiwi",
+    "ivanstambuk"
+   ],
+   "issue": 129726
   }
  },
  "checked": {}
