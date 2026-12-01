@@ -845,6 +845,19 @@
     "tox5tox5"
    ],
    "issue": 117022
+  },
+  "oeis-a289174": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/117312"
+   ],
+   "reason": "Community review (issue 117312): The conjecture: the length of the n-th iterate is A289177(n). The statement defines `a289177 n := (word n).length`, and `main` says `count false + count true = a289177 n`, which is true by definition. A289177's own definition is not used. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 117312
   }
  },
  "known": {
