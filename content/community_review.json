@@ -2387,6 +2387,20 @@
     "tox5tox5"
    ],
    "issue": 115444
+  },
+  "mo-352752": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/352752",
+    "https://github.com/lefttosolve2/open-math-agents/issues/115609"
+   ],
+   "reason": "Community review (issue 115609): **Checkable core.** Comments under https://mathoverflow.net/questions/352752 (all dated 15 Feb 2020): - Dongyang Chen (the asker): \"Indeed, Q*_M B_(X/M)* is equal to the closed unit ball of the annilator of M. If we take A with nonempty interior, then M=0.\" - Nate Eldredge: \"What happens when X = R^n? Suppose A is any closed convex balanced set with nonempty interior, other than the ball itself. If M ≠ 0 then Q_M^* has rank less than n and so its image cannot cover A, and if M = 0 then Q_M^* is the identity map and it maps the ball to itself.\" **Which instance the proof uses.** X = ℝ, A = closedBall 0 (1/2) in the dual. That is Eldredge's example with n = 1: A has nonempty interior and is not the unit ball. The Lean lemma `halfBall_counterexample` runs the same two steps: (1) if the image equals the half ball then M = ⊥ (a functional of norm 1/2 that does not vanish on x ∈ M cannot factor through X/M), (2) for M = ⊥ the image contains a norm-1 functional, which is not in the half ball. **Line by line (statement vs source).** - Source: X Banach, A closed, convex, balanced subset of B_X*; is there a closed subspace M with Q_M^*(B_(X/M)*) = A? - Lean: `X` real Banach, `A : Set (Strong…",
+   "reporter": "matthewalbert-tech",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 115609
   }
  },
  "checked": {}
