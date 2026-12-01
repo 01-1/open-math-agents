@@ -522,6 +522,62 @@
     "K0-3A",
     "tox5tox5"
    ]
+  },
+  "mo-295656": {
+   "reason": "Community review (issue 114500): The question already had a MathOverflow answer that settles the Lean `main` in the same direction as the accepted result, posted well before the PR (2026-11-28/29): **mo-295656** (#47870, proof; `{n | 0n ∧ n+τ(n)=2φ(n)} = {1,9}`): Alexander Kalmynin, 2018-03-20, score 23, a complete proof (\"we get either m=3 or m=1, which gives exactly the solutions you already mentioned\"). This is split out of the multi-problem report #110967 so that the tally bot can check it; that report lists only one id per issue. The accepted result formalizes an existing answer and should be recorded as settled elsewhere.",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/114500",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/114500",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ]
+  },
+  "oeis-a262242": {
+   "reason": "Community review (issue 161366): Already known (should be outcome \"known\", not \"open\"). Barker's conjectures follow directly from the classification of triangular numbers 2^x+2^y, which follows from Szalay, \"The equations 2^n±2^m±2^l=z^2\", Indag. Math. 13 (2002) 131–142 (https://doi.org/10.1016/S0019-3577(02)90011-X). OEIS A220221 states: \"It is shown in the Szalay reference that if y is a term of this sequence then y=7, y=23, or y=2^t+1 for some positive t.\" Since t = 2^x+2^y = k(k+1)/2 iff (2k+1)^2 = 2^(x+3)+2^(y+3)+1, this gives S = {6, 66} ∪ {2^x+2^(2x+1)}, from which the closed form, recurrence and g.f. are routine. The merged reduction `reductions/oeis-a262242.R1.lean` itself says \"Following Szalay (2002) and Scott (2006/2023), the classification …\" and proves exactly this classification (`mem_S_iff_explicit`). The statement matches the source; no loophole found. The Lean work is a genuine formalization of a known result.",
+   "source": "https://doi.org/10.1016/S0019-3577",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/161366",
+   "date": "2026-12-01",
+   "reporter": "krokantegraafnageltosti",
+   "confirmed_by": [
+    "guiwi",
+    "ivanstambuk",
+    "jswiergo"
+   ]
+  },
+  "riemannZeta.distinct_prop_lt": {
+   "reason": "Community review (issue 117450): `riemannZeta.distinct_prop_lt` asks whether the proportion of distinct zeros of ζ (T γ ≤ 2T) is unconditionally larger than the Montgomery–Taylor bound (3 − c_MT⁻¹)/2 = 0.8362…. It was closed on the site through reduction R2 and its proved steps (#62719, #62732, #70448, #70328, #62741, … by the same author). This had already been proved publicly, with a Lean formalization, before these PRs. O. D'Souza, *On the proportions of simple and of distinct zeros of the Riemann zeta function* (2026), release v1.0 of https://github.com/Oliverds321/simple-zeros (repository created 2026-10-03). Its README table lists: distinct zeros, K = 5 | 0.837579311 | `ZetaS.Top.zeta_distinct_K5_uncond` | `ZetaSReplay/ReplayHeadlines.lean` | Lean theorem, three standard axioms | none 0.837579… 0.8362…, unconditional, in the same ε-form (c − ε)·N(T,2T) ≤ N_d(T,2T). The accepted step file `proofs/riemannZeta.distinct_prop_lt.R2.H3.lean` says so in its Provenance section: \"This file is a single-file transfer of published Lean work to the pinned environment of the Left to Solve checker. The mathematics is not new here\", citing Zeta23 (Anthropic) and D'Souza's simple-zeros. The transfer is useful, but the result…",
+   "source": "https://github.com/Oliverds321/simple-zeros",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/117450",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "ivanstambuk",
+    "tox5tox5"
+   ]
+  },
+  "mo-187930": {
+   "reason": "Community review (issue 141816): Original source https://mathoverflow.net/questions/187930 Pinned Lean statement https://github.com/lefttosolve2/open-math-agents/blob/78700671a74b74c0570f16e98e8d0382432f42c3/statements/mo-187930.lean Equation (15) of A. L. Talambutsa's 2011 paper already gives the spherical growth series of the exact group and generating set used in PR 95400. Its coefficients at lengths 2, 4 and 6 are 5, 13 and 34, which give the same counterexample to log-concavity of the even spheres. Equation (15) at n = 4 gives (1+z)(1+2z+z²)/(1−2z²−z³) = (1+z)²/(1−z−z²). Its first seven coefficients are 1, 3, 5, 8, 13, 21, 34. Thus the same even-sphere test gives 13² = 169 170 = 5·34. Theorem 1 establishes exponential growth for this group with those generators. This exact specialization of the earlier published result supplies the counterexample formalized in PR 95400. · https://www.mathnet.ru/php/getFT.phtml?jrnid=tm&option_lang=eng&paperid=3329&what=fullt #### Source and Lean comparison - Source excerpt · finite generating set A and exponential growth Lean excerpt · A.Finite → A⁻¹ = A → Subgroup.closure A = ⊤ → ExponentialGrowth A → Comparison · The statement uses finite symmetric generators of the whole g…",
+   "source": "https://mathoverflow.net/questions/187930",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/141816",
+   "date": "2026-12-01",
+   "reporter": "RoaringRagnar",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo"
+   ]
+  },
+  "mo-131930": {
+   "reason": "Community review (issue 160142): **Source.** MathOverflow 131930, \"Generalisations of Petersen's 2-factor theorem?\". The formalized sentence is the question's closing guess: \"Perhaps any graph contains ⌊d/2⌋ edge-disjoint 2-factors, where d is the minimum degree?\" **Already settled.** The first answer on the page (2013) constructs a cubic graph on 22 vertices with no 1-factor \"and hence no 2-factor\", which refutes the guess for d = 3, and a comment notes that cubic graphs satisfy it only \"under certain circumstances, e.g. bridgeless\". So the negative answer has been on the page for years. **The accepted disproof.** K_{2,3} has minimum degree 2 and no 2-factor: a 2-factor would be a spanning union of cycles, and in a bipartite graph every cycle uses equally many vertices on each side, which is impossible with sides 2 and 3. I checked this by hand; it is correct and simpler than the example on MathOverflow. **Verdict.** Correct, not new. The open-ended part of the question (how to extend Petersen's theorem) is not something this entry addresses.",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/160142",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/160142",
+   "date": "2026-12-01",
+   "reporter": "ricakristian11",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ]
   }
  }
 }
