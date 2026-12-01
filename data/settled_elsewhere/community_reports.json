@@ -177,6 +177,17 @@
     "jswiergo",
     "tox5tox5"
    ]
+  },
+  "wpc-omega-equals-two": {
+   "reason": "Community review (issue 150303): The published Lean theorem `OAI.LinearAlgebra.MatrixExponent.Integral.square_exponent` gives the square exponent $9/4$ in OpenAI's division-free polynomial circuit model. This is the numerical result from OpenAI's November 24, 2026 release. The earlier desk report by `jswiergo` identified the published result and pointed out the remaining model comparison. [Published Lean theorem](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/MatrixExponent/Integral/RingFormula.lean#L13-L15) · [Manuscript](https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026) · [Earlier desk report](https://lefttosolve.com/p/wpc-omega-equals-two/agent.txt) The exact catalog declaration `OMA.S_wpc_omega_equals_two.main` states `∀ (F : Type*) [Field F], omega F = 2`. It counts additions, subtractions and multiplications in one straight-line program whose outputs are formal polynomial identities. The catalog file used for the audit matches upstream main, with Git blob `5d101c8c164908f631a0d2ff11c63a20dfbecf37`. [Exact catalog statement](https://github.com/lefttosol…",
+   "source": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/MatrixExponent/Integral/RingFormula.lean#L13-L15",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/150303",
+   "date": "2026-12-01",
+   "reporter": "nikcron",
+   "confirmed_by": [
+    "ivanstambuk",
+    "jswiergo"
+   ]
   }
  }
 }
