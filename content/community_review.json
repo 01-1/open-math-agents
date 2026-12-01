@@ -1136,6 +1136,21 @@
     "tox5tox5"
    ],
    "issue": 114615
+  },
+  "mo-402252": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/402252",
+    "https://github.com/lefttosolve2/open-math-agents/issues/115796"
+   ],
+   "reason": "Community review (issue 115796): The question (https://mathoverflow.net/questions/402252) asks whether the symmetric power (X^K/∼, ρ), with ρ the minimum over permutations of Σ d(α_i, β_τ(i)), is compact for compact metric X. Answer 402447 (2021-08-24) proves it directly: \"Since X^K is compact, let y_n be a subsequence converging to x ∈ X^K. I claim [y_n] converges to [x] … ρ([y_n],[x]) ≤ Σ_i d(y_n(i),x(i)) ε\". `statements/mo-402252.lean` states that sequential compactness. The accepted proof (PR #73748) is the same argument: `isCompact_univ` gives a convergent subsequence in X^K, and ρ is bounded by the identity permutation. Suggested outcome: known (answer 402447, 2021).",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 115796
   }
  },
  "checked": {}
