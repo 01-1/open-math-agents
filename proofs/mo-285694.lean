@@ -4,6 +4,13 @@ import OMAStatements.S_mo_285694
 Proof of MathOverflow 285694:
 Number of unrestricted C-edge-colorings of an unlabeled complete graph K_n,
 via Burnside's lemma and cycle-orbit decomposition of unordered pairs.
+
+Original formal proof by Ben McIlwain (CydeWeys), using Antigravity/Gemini,
+PR #170286. This version replaces the explicit construction of cycle coordinates
+with Mathlib's equivariant identification of an orbit with a cyclic group, and
+uses the cyclic subgroup's fixed-point theorem to descend colorings to its orbits.
+Nontrivial cycles are counted directly through their supports. Simultaneous
+coordinate shifts follow from the generalized Chinese remainder theorem.
 -/
 
 namespace OMA.P_mo_285694
@@ -22,89 +29,48 @@ private instance edgeMulAction (n : ℕ) : MulAction (Equiv.Perm (Fin n)) (Edge 
     change Sym2.map (⇑(σ * τ)) e.1 = Sym2.map (⇑σ) (Sym2.map (⇑τ) e.1)
     simp [Equiv.Perm.coe_mul, Sym2.map_map]
 
+private lemma cyclic_orbit_iff {G X : Type*} [Group G] [MulAction G X] (g : G) (x y : X) :
+    MulAction.orbitRel (Subgroup.zpowers g) X x y ↔ ∃ k : ℤ, (g ^ k) • x = y := by
+  let R := MulAction.orbitRel (Subgroup.zpowers g) X
+  constructor
+  · intro h
+    obtain ⟨⟨_, k, rfl⟩, hk⟩ := R.symm h
+    exact ⟨k, hk⟩
+  · rintro ⟨k, hk⟩
+    exact R.symm ⟨⟨_, k, rfl⟩, hk⟩
+
 private lemma orbitRel_edge_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) (e₁ e₂ : Edge n) :
     MulAction.orbitRel (Subgroup.zpowers σ) (Edge n) e₁ e₂ ↔
-      ∃ k : ℤ, edgeAct (σ ^ k) e₁ = e₂ := by
-  rw [MulAction.orbitRel_apply, MulAction.mem_orbit_iff]
-  constructor
-  · rintro ⟨⟨g, m, hm⟩, hg⟩
-    refine ⟨-m, ?_⟩
-    rw [← hg]
-    change edgeAct (σ ^ (-m)) (edgeAct g e₂) = e₂
-    rw [← hm]
-    apply Subtype.ext
-    simp only [edgeAct, Sym2.map_map]
-    have hmul : (⇑(σ ^ (-m)) : Fin n → Fin n) ∘ ⇑(σ ^ m) = id := by
-      ext x
-      rw [Function.comp_apply, ← Equiv.Perm.mul_apply, ← zpow_add]
-      simp
-    rw [hmul]
-    simp
-  · rintro ⟨m, rfl⟩
-    refine ⟨⟨σ ^ (-m), -m, rfl⟩, ?_⟩
-    change edgeAct (σ ^ (-m)) (edgeAct (σ ^ m) e₁) = e₁
-    apply Subtype.ext
-    simp only [edgeAct, Sym2.map_map]
-    have hmul : (⇑(σ ^ (-m)) : Fin n → Fin n) ∘ ⇑(σ ^ m) = id := by
-      ext x
-      rw [Function.comp_apply, ← Equiv.Perm.mul_apply, ← zpow_add]
-      simp
-    rw [hmul]
-    simp
+      ∃ k : ℤ, edgeAct (σ ^ k) e₁ = e₂ :=
+  cyclic_orbit_iff σ e₁ e₂
 
 private lemma card_fixedBy_coloring (n C : ℕ) (σ : Equiv.Perm (Fin n)) :
     Fintype.card (MulAction.fixedBy (Edge n → Fin C) σ) =
       C ^ Fintype.card (Quotient (MulAction.orbitRel (Subgroup.zpowers σ) (Edge n))) := by
-  have edgeAct_mul : ∀ (a b : Equiv.Perm (Fin n)) (e : Edge n),
-      edgeAct (a * b) e = edgeAct a (edgeAct b e) := by
-    intro a b e
-    apply Subtype.ext
-    simp [edgeAct, Equiv.Perm.coe_mul, Sym2.map_map]
-  have hfix : ∀ f : Edge n → Fin C,
-      f ∈ MulAction.fixedBy (Edge n → Fin C) σ ↔
-        ∀ e₁ e₂ : Edge n, MulAction.orbitRel (Subgroup.zpowers σ) (Edge n) e₁ e₂ → f e₁ = f e₂ := by
-    intro f
-    rw [MulAction.mem_fixedBy]
-    constructor
-    · intro h e₁ e₂ hrel
-      rw [orbitRel_edge_iff] at hrel
-      rcases hrel with ⟨k, rfl⟩
-      have hstep : ∀ e : Edge n, f (edgeAct σ e) = f e := by
-        intro e
-        have h1 := congrFun h (edgeAct σ e)
-        have hact : edgeAct σ⁻¹ (edgeAct σ e) = e := by
-          apply Subtype.ext
-          simp [edgeAct, Sym2.map_map]
-        change f (edgeAct σ⁻¹ (edgeAct σ e)) = f (edgeAct σ e) at h1
-        rw [hact] at h1
-        exact h1.symm
-      have hstep_inv : ∀ e : Edge n, f (edgeAct σ⁻¹ e) = f e := fun e => congrFun h e
-      induction k using Int.induction_on generalizing e₁ with
-      | zero =>
-        change f e₁ = f (edgeAct 1 e₁)
-        rw [show edgeAct 1 e₁ = e₁ by apply Subtype.ext; simp [edgeAct]]
-      | succ k ih =>
-        rw [zpow_add, zpow_one, edgeAct_mul]
-        exact (hstep e₁).symm.trans (ih (edgeAct σ e₁))
-      | pred k ih =>
-        rw [sub_eq_add_neg, zpow_add, zpow_neg_one, edgeAct_mul]
-        exact (hstep_inv e₁).symm.trans (ih (edgeAct σ⁻¹ e₁))
-    · intro h
-      funext e
-      change f (edgeAct σ⁻¹ e) = f e
-      refine h _ _ ?_
-      rw [orbitRel_edge_iff]
-      exact ⟨1, by
-        apply Subtype.ext
-        simp [edgeAct, Sym2.map_map]⟩
-  let eEquiv : MulAction.fixedBy (Edge n → Fin C) σ ≃
-      (Quotient (MulAction.orbitRel (Subgroup.zpowers σ) (Edge n)) → Fin C) :=
-    { toFun := fun f q => Quotient.liftOn q f.1 (fun _ _ hrel => (hfix f.1).mp f.2 _ _ hrel)
-      invFun := fun g => ⟨fun e => g ⟦e⟧, (hfix _).mpr fun _ _ hrel =>
-        congrArg g (Quotient.sound hrel)⟩
-      left_inv := fun f => Subtype.ext rfl
-      right_inv := fun g => funext fun q => Quotient.inductionOn q fun _ => rfl }
-  rw [Fintype.card_congr eEquiv, Fintype.card_fun, Fintype.card_fin]
+  classical
+  let G := Subgroup.zpowers σ
+  have invariant (f : MulAction.fixedBy (Edge n → Fin C) σ) (g : G) (e : Edge n) :
+      f.1 (g • e) = f.1 e := by
+    obtain ⟨j, hj⟩ := g.property
+    have hg : f.1 ∈ MulAction.fixedBy (Edge n → Fin C) g.val := by
+      rw [← hj]
+      exact MulAction.mem_fixedBy_zpow f.property j
+    have h := congrFun hg (g.val • e)
+    change f.1 (g.val⁻¹ • g.val • e) = f.1 (g.val • e) at h
+    change f.1 (g.val • e) = f.1 e
+    simpa using h.symm
+  let equiv : MulAction.fixedBy (Edge n → Fin C) σ ≃
+      (Quotient (MulAction.orbitRel G (Edge n)) → Fin C) :=
+    { toFun := fun f => Quotient.lift f.val (by
+        rintro a b ⟨g, rfl⟩
+        exact invariant f g b)
+      invFun := fun h => ⟨fun e => h ⟦e⟧, by
+        funext e
+        change h ⟦σ⁻¹ • e⟧ = h ⟦e⟧
+        exact congrArg h (Quotient.sound ⟨⟨σ⁻¹, G.inv_mem (Subgroup.mem_zpowers σ)⟩, rfl⟩)⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => funext fun q => Quotient.inductionOn q fun _ => rfl }
+  rw [Fintype.card_congr equiv, Fintype.card_fun, Fintype.card_fin]
 
 private abbrev VertOrb {n : ℕ} (σ : Equiv.Perm (Fin n)) : Type :=
   Quotient (MulAction.orbitRel (Subgroup.zpowers σ) (Fin n))
@@ -114,19 +80,7 @@ private noncomputable def orbLen {n : ℕ} (σ : Equiv.Perm (Fin n)) (o : VertOr
 
 private lemma orbitRel_fin_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) (x y : Fin n) :
     MulAction.orbitRel (Subgroup.zpowers σ) (Fin n) x y ↔ σ.SameCycle x y := by
-  rw [MulAction.orbitRel_apply, MulAction.mem_orbit_iff]
-  constructor
-  · rintro ⟨⟨g, m, hm⟩, hg⟩
-    refine ⟨-m, ?_⟩
-    rw [← hg]
-    change (σ ^ (-m)) (g y) = y
-    rw [← hm, ← Equiv.Perm.mul_apply, ← zpow_add]
-    simp
-  · rintro ⟨m, rfl⟩
-    refine ⟨⟨σ ^ (-m), -m, rfl⟩, ?_⟩
-    change (σ ^ (-m)) ((σ ^ m) x) = x
-    rw [← Equiv.Perm.mul_apply, ← zpow_add]
-    simp
+  exact cyclic_orbit_iff σ x y
 
 private lemma orbLen_pos {n : ℕ} (σ : Equiv.Perm (Fin n)) (o : VertOrb σ) :
     0 < orbLen σ o := by
@@ -149,19 +103,8 @@ private lemma orbLen_eq_one_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) (x : Fin n) 
       Subsingleton.elim _ _
     exact congrArg Subtype.val heq
   · intro hfix
-    have hfix_zpow : ∀ m : ℤ, (σ ^ m) x = x := by
-      intro m
-      induction m using Int.induction_on with
-      | zero => simp
-      | succ k ih => rw [zpow_add, zpow_one, Equiv.Perm.mul_apply, hfix, ih]
-      | pred k ih =>
-        rw [sub_eq_add_neg, zpow_add, zpow_neg_one, Equiv.Perm.mul_apply,
-          Equiv.Perm.inv_eq_iff_eq.mpr hfix.symm, ih]
-    have heq : ∀ y : {y : Fin n // (⟦y⟧ : VertOrb σ) = ⟦x⟧}, y = ⟨x, rfl⟩ := by
-      rintro ⟨y, hy⟩
-      have hsc := (orbitRel_fin_iff σ y x).mp (Quotient.exact hy)
-      rcases hsc.symm with ⟨m, rfl⟩
-      exact Subtype.ext (hfix_zpow m)
+    have heq : ∀ y : {y : Fin n // (⟦y⟧ : VertOrb σ) = ⟦x⟧}, y = ⟨x, rfl⟩ :=
+      fun y => Subtype.ext (((orbitRel_fin_iff σ y.1 x).mp (Quotient.exact y.2)).eq_of_right hfix)
     rw [orbLen]
     convert Fintype.card_eq_one_iff.mpr ⟨⟨x, rfl⟩, heq⟩
 
@@ -180,217 +123,71 @@ private lemma orbLen_count {n : ℕ} (σ : Equiv.Perm (Fin n)) (k : ℕ) (hk : 1
       if k = 1 then Fintype.card {x : Fin n // σ x = x} else σ.cycleType.count k := by
   classical
   split_ifs with hk1
-  · subst hk1
-    let e : {o : VertOrb σ // orbLen σ o = 1} ≃ {x : Fin n // σ x = x} :=
-      { toFun := fun o => ⟨Quotient.out o.1,
-          (orbLen_eq_one_iff σ (Quotient.out o.1)).mp (by rw [Quotient.out_eq]; exact o.2)⟩
-        invFun := fun x => ⟨⟦x.1⟧, (orbLen_eq_one_iff σ x.1).mpr x.2⟩
+  · subst k
+    rw [← Fintype.card_subtype]
+    apply Fintype.card_congr
+    exact
+      { toFun := fun o => ⟨o.1.out, (orbLen_eq_one_iff σ _).mp (by rw [Quotient.out_eq]; exact o.2)⟩
+        invFun := fun x => ⟨⟦x.val⟧, (orbLen_eq_one_iff σ _).mpr x.2⟩
         left_inv := fun o => Subtype.ext (Quotient.out_eq o.1)
-        right_inv := fun x => by
-          apply Subtype.ext
-          dsimp
-          have hx : (⟦Quotient.out (⟦x.1⟧ : VertOrb σ)⟧ : VertOrb σ) = ⟦x.1⟧ := Quotient.out_eq _
-          have h1 : orbLen σ (⟦x.1⟧ : VertOrb σ) = 1 := (orbLen_eq_one_iff σ x.1).mpr x.2
-          have hsub : Subsingleton {y : Fin n // (⟦y⟧ : VertOrb σ) = ⟦x.1⟧} :=
-            Fintype.card_le_one_iff_subsingleton.mp (by simpa [orbLen] using h1.le)
-          have heq : (⟨Quotient.out (⟦x.1⟧ : VertOrb σ), hx⟩ :
-              {y : Fin n // (⟦y⟧ : VertOrb σ) = ⟦x.1⟧}) = ⟨x.1, rfl⟩ :=
-            @Subsingleton.elim _ hsub _ _
-          exact congrArg Subtype.val heq }
-    rw [← Fintype.card_coe]
-    exact Fintype.card_congr ((Equiv.subtypeEquivRight (by simp)).trans e)
-  · have hk2 : 2 ≤ k := by omega
-    rw [Equiv.Perm.cycleType_def]
-    have hcount : (Multiset.map (Finset.card ∘ Equiv.Perm.support) σ.cycleFactorsFinset.val).count k =
-        (σ.cycleFactorsFinset.filter (fun p => p.support.card = k)).card := by
-      rw [← Finset.card_val, Finset.filter_val]
-      induction σ.cycleFactorsFinset.val using Multiset.induction_on with
-      | empty => simp
-      | cons p s ih =>
-        have ih' : Multiset.count k (Multiset.map (fun x : Equiv.Perm (Fin n) => x.support.card) s) =
-            (Multiset.filter (fun p => p.support.card = k) s).card := ih
-        simp only [Multiset.map_cons, Function.comp_apply, Multiset.filter_cons]
-        by_cases hp : p.support.card = k
-        · simp [hp, ih']
-        · simp [hp, Ne.symm hp, ih']
-    have hbij : {o : VertOrb σ // orbLen σ o = k} ≃
-        {p : Equiv.Perm (Fin n) // p ∈ σ.cycleFactorsFinset ∧ p.support.card = k} :=
-      { toFun := fun o => by
-          have hx_ne : σ (Quotient.out o.1) ≠ Quotient.out o.1 := by
-            intro hfix
-            have h1 := (orbLen_eq_one_iff σ (Quotient.out o.1)).mpr hfix
-            rw [Quotient.out_eq] at h1
-            omega
-          refine ⟨σ.cycleOf (Quotient.out o.1),
-            Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.mpr (Equiv.Perm.mem_support.mpr hx_ne), ?_⟩
-          have heq : Finset.univ.filter (fun y : Fin n => (⟦y⟧ : VertOrb σ) = o.1) =
-              (σ.cycleOf (Quotient.out o.1)).support := by
-            ext y
-            simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-            conv_lhs => rw [← Quotient.out_eq o.1]
-            exact mem_orbit_iff_mem_cycleOf_support σ (Quotient.out o.1) hx_ne y
-          rw [← heq]
-          simpa [orbLen, Fintype.card_subtype] using o.2
-        invFun := fun p => by
-          have hcyc := (Equiv.Perm.mem_cycleFactorsFinset_iff.mp p.2.1).1
-          let x₀ := Classical.choose hcyc.nonempty_support
-          have hx₀ : x₀ ∈ p.1.support := Classical.choose_spec hcyc.nonempty_support
-          have hp_eq : p.1 = σ.cycleOf x₀ :=
-            (Equiv.Perm.eq_cycleOf_of_mem_cycleFactorsFinset_iff σ p.1 p.2.1 x₀).mpr hx₀
-          have hx₀_ne : σ x₀ ≠ x₀ := by
-            rw [← Equiv.Perm.mem_support]
-            exact Equiv.Perm.mem_cycleFactorsFinset_support_le p.2.1 hx₀
-          refine ⟨⟦x₀⟧, ?_⟩
-          have heq : Finset.univ.filter (fun y : Fin n => (⟦y⟧ : VertOrb σ) = ⟦x₀⟧) = p.1.support := by
-            ext y
-            simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-            rw [mem_orbit_iff_mem_cycleOf_support σ x₀ hx₀_ne y, ← hp_eq]
-          rw [orbLen, Fintype.card_subtype, heq]
-          exact p.2.2
-        left_inv := fun o => by
-          apply Subtype.ext
-          dsimp
-          have hx_ne : σ (Quotient.out o.1) ≠ Quotient.out o.1 := by
-            intro hfix
-            have h1 := (orbLen_eq_one_iff σ (Quotient.out o.1)).mpr hfix
-            rw [Quotient.out_eq] at h1
-            omega
-          set p := σ.cycleOf (Quotient.out o.1)
-          have hp_mem : p ∈ σ.cycleFactorsFinset :=
-            Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.mpr (Equiv.Perm.mem_support.mpr hx_ne)
-          have hcyc := (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hp_mem).1
-          let x₀ := Classical.choose hcyc.nonempty_support
-          have hx₀ : x₀ ∈ p.support := Classical.choose_spec hcyc.nonempty_support
-          exact ((mem_orbit_iff_mem_cycleOf_support σ (Quotient.out o.1) hx_ne x₀).mpr hx₀).trans
-            (Quotient.out_eq o.1)
-        right_inv := fun p => by
-          apply Subtype.ext
-          dsimp
-          have hcyc := (Equiv.Perm.mem_cycleFactorsFinset_iff.mp p.2.1).1
-          let x₀ := Classical.choose hcyc.nonempty_support
-          have hx₀ : x₀ ∈ p.1.support := Classical.choose_spec hcyc.nonempty_support
-          have hp_eq : p.1 = σ.cycleOf x₀ :=
-            (Equiv.Perm.eq_cycleOf_of_mem_cycleFactorsFinset_iff σ p.1 p.2.1 x₀).mpr hx₀
-          have hmem : Quotient.out (⟦x₀⟧ : VertOrb σ) ∈ p.1.support := by
-            have hx₀_ne : σ x₀ ≠ x₀ :=
-              Equiv.Perm.mem_support.mp (Equiv.Perm.mem_cycleFactorsFinset_support_le p.2.1 hx₀)
-            rw [hp_eq, ← mem_orbit_iff_mem_cycleOf_support σ x₀ hx₀_ne]
-            exact Quotient.out_eq _
-          exact ((Equiv.Perm.eq_cycleOf_of_mem_cycleFactorsFinset_iff σ p.1 p.2.1 _).mpr hmem).symm }
-    rw [hcount]
-    rw [← Fintype.card_coe (Finset.univ.filter _), ← Fintype.card_coe (σ.cycleFactorsFinset.filter _)]
-    have e1 : {o : VertOrb σ // o ∈ Finset.univ.filter (fun o : VertOrb σ => orbLen σ o = k)} ≃
-        {o : VertOrb σ // orbLen σ o = k} :=
-      Equiv.subtypeEquivRight (by simp)
-    have e2 : {p : Equiv.Perm (Fin n) //
-          p ∈ σ.cycleFactorsFinset.filter (fun p => p.support.card = k)} ≃
-        {p : Equiv.Perm (Fin n) // p ∈ σ.cycleFactorsFinset ∧ p.support.card = k} :=
-      Equiv.subtypeEquivRight (by simp)
-    exact Fintype.card_congr (e1.trans (hbij.trans e2.symm))
-
+        right_inv := fun x => Subtype.ext (((orbitRel_fin_iff σ _ x.val).mp
+          (Quotient.exact (Quotient.out_eq (⟦x.val⟧ : VertOrb σ)))).eq_of_right x.2) }
+  · have moved (o : VertOrb σ) (h : orbLen σ o = k) : o.out ∈ σ.support := by
+      apply Equiv.Perm.mem_support.mpr
+      intro hx
+      have h1 := (orbLen_eq_one_iff σ o.out).mpr hx
+      rw [Quotient.out_eq, h] at h1
+      exact hk1 h1
+    have length_eq {x : Fin n} (hx : x ∈ σ.support) :
+        orbLen σ ⟦x⟧ = (σ.cycleOf x).support.card := by
+      rw [orbLen, Fintype.card_subtype]
+      congr 1
+      ext y
+      simpa only [Finset.mem_filter, Finset.mem_univ, true_and] using
+        mem_orbit_iff_mem_cycleOf_support σ x (Equiv.Perm.mem_support.mp hx) y
+    have cycle_eq (o : VertOrb σ) (x : Fin n) (hx : (⟦x⟧ : VertOrb σ) = o) :
+        σ.cycleOf o.out = σ.cycleOf x :=
+      ((orbitRel_fin_iff σ _ _).mp (Quotient.exact ((Quotient.out_eq o).trans hx.symm))).cycleOf_eq
+    rw [Equiv.Perm.cycleType_def, Multiset.count_map]
+    change _ = (σ.cycleFactorsFinset.filter (fun p => k = p.support.card)).card
+    apply Finset.card_bij (fun o _ => σ.cycleOf o.out)
+    · intro o ho
+      have h := (Finset.mem_filter.mp ho).2
+      have hm := moved o h
+      exact Finset.mem_filter.mpr ⟨Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.mpr hm,
+        by simpa only [Quotient.out_eq, h] using length_eq hm⟩
+    · intro a ha b hb heq
+      have hsc := (Equiv.Perm.sameCycle_iff_cycleOf_eq_of_mem_support
+        (moved a (Finset.mem_filter.mp ha).2) (moved b (Finset.mem_filter.mp hb).2)).mpr heq
+      simpa only [Quotient.out_eq] using Quotient.sound ((orbitRel_fin_iff σ _ _).mpr hsc)
+    · intro p hp
+      obtain ⟨hp, hcard⟩ := Finset.mem_filter.mp hp
+      obtain ⟨x, hx⟩ := (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hp).1.nonempty_support
+      have heq := (Equiv.Perm.eq_cycleOf_of_mem_cycleFactorsFinset_iff σ p hp x).mpr hx
+      refine ⟨⟦x⟧, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, (cycle_eq _ x rfl).trans heq.symm⟩
+      rw [length_eq (Equiv.Perm.mem_cycleFactorsFinset_support_le hp hx), ← heq, ← hcard]
 
 private lemma orb_equiv_zmod {n : ℕ} (σ : Equiv.Perm (Fin n)) (o : VertOrb σ) :
     ∃ e : ZMod (orbLen σ o) ≃ {x : Fin n // (⟦x⟧ : VertOrb σ) = o},
       ∀ (a : ZMod (orbLen σ o)) (k : ℤ), (e (a + (k : ZMod (orbLen σ o)))).1 = (σ ^ k) (e a).1 := by
   classical
-  let x₀ : Fin n := Quotient.out o
-  have hx₀ : (⟦x₀⟧ : VertOrb σ) = o := Quotient.out_eq o
-  let S : Set ℕ := {m : ℕ | 0 < m ∧ (σ ^ m) x₀ = x₀}
-  have hS_ne : S.Nonempty := by
-    have hnot : ¬ Function.Injective (fun m : ℕ => (σ ^ m) x₀) :=
-      not_injective_infinite_finite _
-    rw [Function.Injective] at hnot
-    push Not at hnot
-    rcases hnot with ⟨i, j, hij, hne⟩
-    rcases lt_or_gt_of_ne hne with hlt | hgt
-    · refine ⟨j - i, Nat.sub_pos_of_lt hlt, ?_⟩
-      have heq : (σ ^ j) x₀ = (σ ^ (i + (j - i))) x₀ := by rw [Nat.add_sub_of_le hlt.le]
-      rw [heq, pow_add, Equiv.Perm.mul_apply] at hij
-      exact (σ ^ i).injective hij.symm
-    · refine ⟨i - j, Nat.sub_pos_of_lt hgt, ?_⟩
-      have heq : (σ ^ i) x₀ = (σ ^ (j + (i - j))) x₀ := by rw [Nat.add_sub_of_le hgt.le]
-      rw [heq, pow_add, Equiv.Perm.mul_apply] at hij
-      exact (σ ^ j).injective hij
-  let m := Nat.find hS_ne
-  have hm_pos : 0 < m := (Nat.find_spec hS_ne).1
-  have hm_pow : (σ ^ m) x₀ = x₀ := (Nat.find_spec hS_ne).2
-  have hm_min : ∀ k, 0 < k → k < m → (σ ^ k) x₀ ≠ x₀ :=
-    fun k hk hlt heq => Nat.find_min hS_ne hlt ⟨hk, heq⟩
-  have hmem : ∀ k : ℕ, (⟦(σ ^ k) x₀⟧ : VertOrb σ) = o := by
-    intro k
-    rw [← hx₀]
-    refine Quotient.sound ((orbitRel_fin_iff σ _ _).mpr ⟨-(k : ℤ), ?_⟩)
-    rw [zpow_neg, zpow_natCast]
-    exact (σ ^ k).symm_apply_apply x₀
-  have hzpow_mod : ∀ k : ℤ, (σ ^ k) x₀ = (σ ^ (k % (m : ℤ)).toNat) x₀ := by
-    intro k
-    have hm0 : (0 : ℤ) < m := Int.natCast_pos.mpr hm_pos
-    have hmod_nonneg : 0 ≤ k % (m : ℤ) := Int.emod_nonneg k hm0.ne'
-    have hpow_m : ∀ q : ℤ, (σ ^ ((m : ℤ) * q)) x₀ = x₀ := by
-      intro q
-      rw [zpow_mul]
-      have hz : (σ ^ (m : ℤ)) x₀ = x₀ := by simpa using hm_pow
-      induction q using Int.induction_on with
-      | zero => simp
-      | succ t ih => rw [zpow_add, zpow_one, Equiv.Perm.mul_apply, hz, ih]
-      | pred t ih =>
-        rw [sub_eq_add_neg, zpow_add, zpow_neg_one, Equiv.Perm.mul_apply,
-          Equiv.Perm.inv_eq_iff_eq.mpr hz.symm, ih]
-    calc (σ ^ k) x₀ = (σ ^ ((k % (m : ℤ)) + (m : ℤ) * (k / (m : ℤ)))) x₀ := by
-          conv_lhs => rw [← Int.emod_add_mul_ediv k m]
-      _ = (σ ^ (k % (m : ℤ))) ((σ ^ ((m : ℤ) * (k / (m : ℤ)))) x₀) := by
-          rw [zpow_add, Equiv.Perm.mul_apply]
-      _ = (σ ^ (k % (m : ℤ))) x₀ := by rw [hpow_m]
-      _ = (σ ^ (k % (m : ℤ)).toNat) x₀ := by
-          rw [← zpow_natCast, Int.toNat_of_nonneg hmod_nonneg]
-  have : NeZero m := ⟨hm_pos.ne'⟩
-  let f : ZMod m → {x : Fin n // (⟦x⟧ : VertOrb σ) = o} :=
-    fun a => ⟨(σ ^ a.val) x₀, hmem a.val⟩
-  have hf_inj : Function.Injective f := by
-    intro a b hab
-    have hab' : (σ ^ a.val) x₀ = (σ ^ b.val) x₀ := congrArg Subtype.val hab
-    rcases lt_trichotomy a.val b.val with hlt | heq | hgt
-    · have heq' : (σ ^ b.val) x₀ = (σ ^ (a.val + (b.val - a.val))) x₀ := by
-        rw [Nat.add_sub_of_le hlt.le]
-      rw [heq', pow_add, Equiv.Perm.mul_apply] at hab'
-      have hcontr := (σ ^ a.val).injective hab'.symm
-      exfalso
-      exact hm_min (b.val - a.val) (Nat.sub_pos_of_lt hlt)
-        (lt_of_le_of_lt (Nat.sub_le _ _) (ZMod.val_lt b)) hcontr
-    · exact ZMod.val_injective m heq
-    · have heq' : (σ ^ a.val) x₀ = (σ ^ (b.val + (a.val - b.val))) x₀ := by
-        rw [Nat.add_sub_of_le hgt.le]
-      rw [heq', pow_add, Equiv.Perm.mul_apply] at hab'
-      have hcontr := (σ ^ b.val).injective hab'
-      exfalso
-      exact hm_min (a.val - b.val) (Nat.sub_pos_of_lt hgt)
-        (lt_of_le_of_lt (Nat.sub_le _ _) (ZMod.val_lt a)) hcontr
-  have hf_surj : Function.Surjective f := by
-    rintro ⟨y, hy⟩
-    rw [← hx₀] at hy
-    rcases (orbitRel_fin_iff σ x₀ y).mp (Quotient.exact hy.symm) with ⟨k, rfl⟩
-    have hm0 : (0 : ℤ) < m := Int.natCast_pos.mpr hm_pos
-    have hlt : (k % (m : ℤ)).toNat < m := by
-      have := Int.emod_lt_of_pos k hm0
-      omega
-    refine ⟨((k % (m : ℤ)).toNat : ZMod m), Subtype.ext ?_⟩
-    dsimp [f]
-    rw [ZMod.val_natCast_of_lt hlt, ← hzpow_mod k]
-  let e₀ : ZMod m ≃ {x : Fin n // (⟦x⟧ : VertOrb σ) = o} :=
-    Equiv.ofBijective f ⟨hf_inj, hf_surj⟩
-  have hm_eq : orbLen σ o = m := by
-    have hc := Fintype.card_congr e₀.symm
-    rw [ZMod.card m] at hc
-    rw [orbLen, ← hc]
-  rw [hm_eq]
-  refine ⟨e₀, fun a k => ?_⟩
-  change (σ ^ (a + (k : ZMod m)).val) x₀ = (σ ^ k) ((σ ^ a.val) x₀)
-  have hcast : ((a + (k : ZMod m)).val : ℤ) % (m : ℤ) = ((a.val : ℤ) + k) % (m : ℤ) := by
-    exact (ZMod.intCast_eq_intCast_iff ((a + (k : ZMod m)).val : ℤ) ((a.val : ℤ) + k) m).mp
-      (by push_cast; simp)
-  have h1 : (σ ^ (a + (k : ZMod m)).val) x₀ = (σ ^ ((a.val : ℤ) + k)) x₀ := by
-    rw [← zpow_natCast, hzpow_mod, hzpow_mod ((a.val : ℤ) + k), hcast]
-  rw [h1, add_comm (a.val : ℤ) k, zpow_add, Equiv.Perm.mul_apply, zpow_natCast]
+  let x := Quotient.out o
+  let G := Subgroup.zpowers σ
+  let e : MulAction.orbit G x ≃ {y : Fin n // (⟦y⟧ : VertOrb σ) = o} :=
+    Equiv.subtypeEquivRight fun y => by
+      change MulAction.orbitRel G (Fin n) y x ↔ _
+      rw [← Quotient.eq, Quotient.out_eq]
+  have h : orbLen σ o = Function.minimalPeriod (σ • ·) x := by
+    rw [MulAction.minimalPeriod_eq_card, orbLen]
+    exact Fintype.card_congr e.symm
+  rw [h]
+  refine ⟨(MulAction.orbitZPowersEquiv σ x).symm.trans e, ?_⟩
+  intro a k
+  obtain ⟨j, rfl⟩ := ZMod.intCast_surjective a
+  rw [← Int.cast_add]
+  simp only [Equiv.trans_apply, MulAction.orbitZPowersEquiv_symm_apply']
+  change (σ ^ (j + k)) x = (σ ^ k) ((σ ^ j) x)
+  rw [add_comm, zpow_add, Equiv.Perm.mul_apply]
 
 private noncomputable def edgeProj {n : ℕ} (σ : Equiv.Perm (Fin n)) (e : Edge n) :
     Sym2 (VertOrb σ) :=
@@ -426,15 +223,9 @@ private lemma card_diag_fiber {n : ℕ} (σ : Equiv.Perm (Fin n)) (o : VertOrb �
     omega
   have hneg_sum : ∀ x : ZMod l, x ≠ 0 → x.val + (-x).val = l := by
     intro x hx
-    have hx0 : 0 < x.val := Nat.pos_of_ne_zero fun hz => hx ((ZMod.val_eq_zero _).mp hz)
-    have h1 : x.val < l := ZMod.val_lt x
-    have h2 : (-x).val < l := ZMod.val_lt (-x)
-    have hcast : ((x.val + (-x).val : ℕ) : ZMod l) = 0 := by
-      push_cast
-      rw [ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, add_neg_cancel]
-    obtain ⟨k, hk⟩ := (CharP.cast_eq_zero_iff (ZMod l) l (x.val + (-x).val)).mp hcast
-    have hk1 : k = 1 := by nlinarith
-    rw [hk, hk1, mul_one]
+    have : NeZero x := ⟨hx⟩
+    rw [ZMod.val_neg_of_ne_zero]
+    exact Nat.add_sub_of_le (ZMod.val_lt x).le
   have hl2 : fib → 2 ≤ l := fun e => by
     rcases e with ⟨⟨p, hp_diag⟩, hp_proj⟩
     induction p using Sym2.ind with
@@ -635,6 +426,17 @@ private lemma card_diag_fiber {n : ℕ} (σ : Equiv.Perm (Fin n)) (o : VertOrb �
     congr 1; exact Subsingleton.elim _ _
   rw [hcard, Fintype.card_congr qEquiv, hD_card]
 
+private lemma lift_shifts {a b : ℕ} [NeZero a] [NeZero b] (x : ZMod a) (y : ZMod b)
+    (hx : ZMod.castHom (Nat.gcd_dvd_left a b) (ZMod (Nat.gcd a b)) x =
+      ZMod.castHom (Nat.gcd_dvd_right a b) (ZMod (Nat.gcd a b)) y) :
+    ∃ k : ℤ, (k : ZMod a) = x ∧ (k : ZMod b) = y := by
+  obtain ⟨i, rfl⟩ := ZMod.natCast_zmod_surjective x
+  obtain ⟨j, rfl⟩ := ZMod.natCast_zmod_surjective y
+  simp only [map_natCast] at hx
+  obtain ⟨k, hi, hj⟩ := Nat.chineseRemainder' ((ZMod.natCast_eq_natCast_iff i j _).mp hx)
+  exact ⟨k, by simpa using (ZMod.natCast_eq_natCast_iff k i a).mpr hi,
+    by simpa using (ZMod.natCast_eq_natCast_iff k j b).mpr hj⟩
+
 private lemma card_offdiag_fiber {n : ℕ} (σ : Equiv.Perm (Fin n)) (o₁ o₂ : VertOrb σ)
     (ho : o₁ ≠ o₂) :
     let fib := {e : Edge n // edgeProj σ e = s(o₁, o₂)}
@@ -725,33 +527,7 @@ private lemma card_offdiag_fiber {n : ℕ} (σ : Equiv.Perm (Fin n)) (o₁ o₂ 
         have h' : c₁ a₁ - c₂ b₁ = c₁ a₂ - c₂ b₂ := by simpa [toG, hx, hy] using hxy
         rw [map_sub, map_sub]
         linear_combination -h'
-      have hdvd : (g : ℤ) ∣ (((a₂ - a₁).val : ℤ) - ((b₂ - b₁).val : ℤ)) := by
-        have hmod : (((a₂ - a₁).val : ℤ) : ZMod g) = (((b₂ - b₁).val : ℤ) : ZMod g) := by
-          have hc1 : c₁ (a₂ - a₁) = (((a₂ - a₁).val : ℤ) : ZMod g) := by
-            conv_lhs => rw [← ZMod.natCast_zmod_val (a₂ - a₁), map_natCast]
-            rw [Int.cast_natCast]
-          have hc2 : c₂ (b₂ - b₁) = (((b₂ - b₁).val : ℤ) : ZMod g) := by
-            conv_lhs => rw [← ZMod.natCast_zmod_val (b₂ - b₁), map_natCast]
-            rw [Int.cast_natCast]
-          rw [← hc1, ← hc2, hdiff]
-        rw [← sub_eq_zero] at hmod
-        rw [← Int.cast_sub] at hmod
-        exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ g).mp hmod
-      rcases hdvd with ⟨m, hm⟩
-      have hbez : (g : ℤ) = (l₁ : ℤ) * Nat.gcdA l₁ l₂ + (l₂ : ℤ) * Nat.gcdB l₁ l₂ :=
-        Nat.gcd_eq_gcd_ab l₁ l₂
-      let k : ℤ := ((a₂ - a₁).val : ℤ) - m * (l₁ : ℤ) * Nat.gcdA l₁ l₂
-      have hk1 : (k : ZMod l₁) = a₂ - a₁ := by
-        dsimp [k]
-        push_cast
-        simp
-      have hk2 : (k : ZMod l₂) = b₂ - b₁ := by
-        have hk_alt : k = ((b₂ - b₁).val : ℤ) + m * (l₂ : ℤ) * Nat.gcdB l₁ l₂ := by
-          dsimp [k]
-          linear_combination hm + m * hbez
-        rw [hk_alt]
-        push_cast
-        simp
+      obtain ⟨k, hk1, hk2⟩ := lift_shifts (a₂ - a₁) (b₂ - b₁) hdiff
       refine ⟨⟨σ ^ (-k), -k, rfl⟩, toPair.injective ?_⟩
       rw [hact_pair, hx, hy]
       simp only [Int.cast_neg]
