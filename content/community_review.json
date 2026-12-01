@@ -1032,6 +1032,21 @@
     "tox5tox5"
    ],
    "issue": 114580
+  },
+  "mo-423295": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/114589"
+   ],
+   "reason": "Community review (issue 114589): The question already had a MathOverflow answer that settles the Lean `main` in the same direction as the accepted result, posted well before the PR (2026-11-28/29): mo-423295, #76185, disproof: Ilya Bogdanov, 2022-05-30: H = [[1,i],[−i,1]] forces p·pᵀ = 0 for a kernel row. Checked. This is split out of the multi-problem report #111132 so that the tally bot can check it; that report lists only one id per issue. The accepted result formalizes an existing answer and should be recorded as settled elsewhere.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "guiwi",
+    "ivanstambuk",
+    "tox5tox5"
+   ],
+   "issue": 114589
   }
  },
  "checked": {}
