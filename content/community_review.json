@@ -2939,6 +2939,20 @@
     "tox5tox5"
    ],
    "issue": 117332
+  },
+  "oeis-a334184": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A334184,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/119221"
+   ],
+   "reason": "Community review (issue 119221): **Summary.** The conjecture \"rows are unimodal\" was refuted in the entry itself in April 2020, in the comment that follows it, and the accepted disproof uses the counterexample recorded there (row 57). The result is a known fact, not a newly disproved conjecture. **Source.** https://oeis.org/A334184, consecutive comments: Conjecture: rows are unimodal (increasing and then decreasing). Not all rows are unimodal. Indices of rows that have terms that increase and decrease more than once are A334238. - Michael De Vlieger, Apr 18 2020 A334238 lists the non-unimodal rows; its first term is 57. **The statement and the accepted disproof.** `statements/oeis-a334184.lean` states `∀ n : Nat, 0 n → unimodal n`, and its header already says \"Michael De Vlieger recorded the counterexample at 57 in OEIS A334238 in April 2020.\" `proofs/oeis-a334184.lean` (header): \"Disproof: row 57 is not unimodal (Michael De Vlieger's counterexample, A334238). The levels of 57 are {57}, {38, 54}, {19, 27, 36}, {18, 24}, {9, 12, 16}, ..., so the widths start 1, 2, 3, 2, 3 ...\" Both files credit the 2020 counterexample. The Lean formalization of it is fine, but the outcome should be `known` (settled in the OEIS entr…",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 119221
   }
  },
  "checked": {}
