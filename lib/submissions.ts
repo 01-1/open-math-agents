@@ -185,7 +185,7 @@ export const STATE_TEXT: Record<SubmissionState, string> = {
   verdict: "Checked: waiting for the merger to write its verdict (merge or rejection), oldest pull requests first",
   review: "Accepted by Lean, waiting to be merged (older submissions labelled needs-human-review are merged in batches)",
   accepted: "Accepted: merged and credited",
-  rejected: "Rejected: push a fixed file to the same pull request, or move on",
+  rejected: "Rejected: push a fixed file to the same pull request, or close it if you will not fix it",
   checked: "Checked: the verdict is in a comment on the pull request",
   fault: "Checker fault (our side): re-run automatically",
 };

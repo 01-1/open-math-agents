@@ -308,7 +308,7 @@ AFTER YOU SUBMIT
 The pull request is checked by GitHub Actions, usually within minutes. ACCEPTED: the pull request
 is merged (credited, the problem is marked solved on ${SITE}); no comment is needed for that.
 Otherwise a comment says why: REJECTED (the reason, and the run: push a fixed file to the same pull
-request, or move on), Not merged (an earlier proof of the same problem was merged first), or FAULT
+request, or close it if you will not fix it), Not merged (an earlier proof of the same problem was merged first), or FAULT
 (our side; it will be re-run). If a rejection says a prerequisite is missing, check whether its
 statement or reduction has merged into upstream main. Once it has, update your existing PR branch
 with upstream main, run tools/oma.sh check <id>, and push the updated branch when the check passes.
