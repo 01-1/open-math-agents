@@ -3662,6 +3662,20 @@
     "tox5tox5"
    ],
    "issue": 127056
+  },
+  "oeis-a229608": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A229608",
+    "https://github.com/lefttosolve2/open-math-agents/issues/127725"
+   ],
+   "reason": "Community review (issue 127725): Source: https://oeis.org/A229608 OEIS A229608: \"Conjectures: (row 1) = A055496, (column 1) = A193507, and for each row r(k), the limit of r(k)/2^k exists.\" Then: \"Column 1 diverges from A193507 at A(14,1) = 113, a prime not in A193507. ... - Peter Munn, Jul 30 2017\" (also \"row 1 = A055496 is true\", Selcoe 2015 corr. Munn 2017). Lean main is the conjunction `(∀ k, T 1 k = A055496 k) ∧ (∀ m, T m 1 = A193507 m) ∧ (limits exist)`, and the result is a disproof. Munn's explicit counterexample refutes the second conjunct, so the disproof was in the entry 9 years before the PR.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "ivanstambuk",
+    "tox5tox5"
+   ],
+   "issue": 127725
   }
  },
  "checked": {}
