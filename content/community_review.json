@@ -1199,6 +1199,21 @@
     "jswiergo"
    ],
    "issue": 122728
+  },
+  "oeis-a306600": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A306600",
+    "https://github.com/lefttosolve2/open-math-agents/issues/137120"
+   ],
+   "reason": "Community review (issue 137120): Source: https://oeis.org/A306600 A306600 says: \"For all n, all numbers m A306599(n) will reach a palindrome within a(n) Reverse and Add! steps, or otherwise it is conjectured never to reach a palindrome.\" The merged statement defines `def A306599 (_n : ℕ) : ℕ := 0`, and its main line is `∀ n m : ℕ, m A306599 n → reachesPalindromeWithin m (a n) ∨ ¬ ∃ steps, reachesPalindromeWithin m steps`. PR #88121 (opened 2026-11-29) proves it with `exact False.elim (Nat.not_lt_zero _ h)`. The hypothesis m 0 is never satisfiable, so nothing about base-8 Lychrel numbers is tested.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 137120
   }
  },
  "known": {
