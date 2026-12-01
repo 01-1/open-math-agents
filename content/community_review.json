@@ -1531,6 +1531,19 @@
     "tox5tox5"
    ],
    "issue": 160245
+  },
+  "oeis-a095415": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/111371"
+   ],
+   "reason": "Community review (issue 111371): The conjecture (Chai Wah Wu, 2019): except for 9 and 27, every term of A095415 is prime. The terms are the lengths n ≥ 1 of repunits whose distinct prime factors have, in total, exactly n digits. The sequence starts 2, 3, 5, 7, 9, 11, … (offset 1). The statement defines `repunit n := (10 ^ n - 1) / 9` and `IsTerm n := digitExcess n = 0`, with no n ≥ 1. The accepted disproof is `h 0`: repunit 0 = 0, `(0).primeFactors = ∅`, so the excess is 0 − 0 = 0, `IsTerm 0` holds, and 0 is not prime. This is a junk-value artifact (Mathlib's `primeFactors 0 = ∅`) at an index outside the sequence. The conjecture about repunit lengths n ≥ 1 is untouched. A faithful statement adds `1 ≤ n` to `IsTerm`.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ],
+   "issue": 111371
   }
  },
  "known": {
