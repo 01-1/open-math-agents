@@ -75,6 +75,17 @@
     "jswiergo",
     "tox5tox5"
    ]
+  },
+  "mo-262518": {
+   "reason": "Community review (issue 115050): The asker's own edit on the question page already says the statement is false. The question (https://mathoverflow.net/questions/262518) claims that rank M(x) ≤ 2 near 0 implies {A, B, C} is linearly dependent. Revision 4 of the question (2017-02-21, \"improved known results\") adds: \"Edit: The result fails without symmetry of the matrices, and holds for m symmetric matrices\". `statements/mo-262518.lean` states the negation for general (non-symmetric) real 2×2 matrices, and the docstring itself says it is false \"as the asker's later edit notes\". The accepted disproof (PR #59129) uses A = I, B = diag(2,1), C = [[1,1],[0,1]]. So the result was recorded on the source page years before the PR, and the open part of the question (the general phenomenon in the symmetric case) is not addressed. Suggested outcome: known.",
+   "source": "https://mathoverflow.net/questions/262518",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/115050",
+   "date": "2026-12-01",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ]
   }
  }
 }
