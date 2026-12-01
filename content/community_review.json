@@ -4071,6 +4071,20 @@
     "tox5tox5"
    ],
    "issue": 127716
+  },
+  "oeis-a035363": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A035363",
+    "https://github.com/lefttosolve2/open-math-agents/issues/127720"
+   ],
+   "reason": "Community review (issue 127720): Source: https://oeis.org/A035363 OEIS A035363: \"Empirical: Sum_{n=0} a(n) / exp(n*Pi) = exp(-Pi/12) * sqrt(2) * Gamma(3/4) / Pi^(1/4) = A388406. - Simon Plouffe, Sep 15 2025\", then \"The above conjecture follows easily from the known value eta(i) = Gamma(1/4)/(2*Pi^(3/4)), where eta(t) is the Dedekind eta function. - Peter Bala, Jun 09 2026\". Lean main: `∑' n, a n / exp(n*π) = exp(-π/12) * sqrt 2 * Gamma(3/4) / π^(1/4)`, which is Plouffe's identity exactly. Bala's note (5 months before the PR) reduces it to the classical value of eta(i), using the g.f. 1/prod(1-q^(2k)) at q = e^(-π).",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 127720
   }
  },
  "checked": {
