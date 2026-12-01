@@ -1475,6 +1475,23 @@
     "jswiergo"
    ],
    "issue": 158073
+  },
+  "oeis-a251621": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/e1e3974e62b13ddff05e513da213c93c653509bf/statements/oeis-a251621.lean",
+    "https://oeis.org/A249943/b249943.txt",
+    "https://oeis.org/A251621/internal",
+    "https://github.com/lefttosolve2/open-math-agents/issues/158551"
+   ],
+   "reason": "Community review (issue 158551): The merged comment describes `bnd (r+1)` as the last index of a maximal block of equal A249943 values. Its recurrence actually takes the first index with a new value. It then uses one past that first index as the reference for the next search, which can skip a boundary. For example, A249943(1)=1 and A249943(2)=2, so the end of its first block is 1, while the merged recurrence gives `bnd 1 = 2`. [Merged statement](https://github.com/lefttosolve2/open-math-agents/blob/e1e3974e62b13ddff05e513da213c93c653509bf/statements/oeis-a251621.lean) The error reaches the quantified range. Using the published A249943 values through index 43, the merged recurrence gives `bnd(0..13) = [0,2,4,6,10,13,17,19,23,29,31,37,41,43]`. Thus the merged left side at 13 is `43 - 41 = 2`. But the true thirteenth block is indices 19 through 22, where A249943 is 43, so its length is 4, as the original entry's worked example says. This agrees with the conjectured prime gap `23 - 19`. [A249943 table](https://oeis.org/A249943/b249943.txt) · [A251621, source revision #61](https://oeis.org/A251621/internal) With the existing last-index convention, the natural correction is to subtract one from the first differing index…",
+   "reporter": "Air-crypto",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 158551
   }
  },
  "known": {
