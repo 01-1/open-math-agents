@@ -12,13 +12,18 @@ Nobody who authored the proof file counts for a check. It writes only two small 
 
 An issue titled "Review: ..." made with the form is applied when
   - its problem id is in the catalogue and not already reviewed by a maintainer (content/open_review.json);
-  - at least CONFIRMS other people posted a comment line "/confirm", each with a GitHub account at least
-    MIN_ACCOUNT_DAYS old and a merged pull request in this repository (or write access), none of them the reporter;
-  - no such person's latest command is "/object" (an objection blocks until that person posts /confirm);
+  - at least CONFIRMS other people posted a comment line "/confirm", each qualified to vote (tools/proposal_vote.py
+    qualifies(): an account at least MIN_ACCOUNT_DAYS old with pull requests merged here on MIN_MERGED_DAYS different
+    days, the first MIN_FIRST_MERGE_DAYS ago, or a maintainer, or listed in .github/trusted-reviewers), none of them
+    the reporter;
+  - no person qualified to object has "/object" as their latest command (an objection blocks until that person posts
+    /confirm). Objecting needs only the lighter rule, qualifies(login, strict=False): one merged pull request here is
+    enough, so the stricter rule for confirmations never lets a contested report through;
   - it has been open at least MIN_OPEN_HOURS, and has no "review-hold" label (maintainer veto).
 Reporter and confirmers are credited in the entry. The bot comments a tally on each issue and closes applied ones.
 
-Env: GH_TOKEN, REPO. Optional: DRY_RUN=1, CONFIRMS (2), MIN_ACCOUNT_DAYS (60), MIN_OPEN_HOURS (24),
+Env: GH_TOKEN, REPO. Optional: DRY_RUN=1, CONFIRMS (2), MIN_ACCOUNT_DAYS (60), MIN_MERGED_DAYS (2),
+MIN_FIRST_MERGE_DAYS (3) (both read by tools/proposal_vote.py), MIN_OPEN_HOURS (24),
 REVIEW_VOTE_STATE (a JSON file kept between passes: reports unchanged since the last pass are skipped),
 REVISIT_HOURS (6: re-read an unchanged report anyway, e.g. a confirmer's account got old enough),
 WRITE_GAP (1.0 s between two writes), MAX_WRITES (200 writes per pass; GitHub's secondary limit on content
@@ -361,7 +366,7 @@ def process(issue, ids, reviewed):
     finding = sec.get("finding", "").lower()
     evidence = sec.get("evidence", "")
     head = [MARK, "**Community check of this review report**\n"]
-    how = ("How it works: established contributors (GitHub account at least 60 days old with a merged pull request here, "
+    how = (f"How it works: established contributors ({pv.rule_text()}; "
            "other than the reporter) check the evidence and post a comment whose line starts with `/confirm` (then what you "
            "checked), or `/object` with a reason. Open reports needing a check: https://github.com/" + REPO +
            "/issues?q=is%3Aissue+is%3Aopen+in%3Atitle+%22Review%3A%22 . "
@@ -429,7 +434,8 @@ def process(issue, ids, reviewed):
         if login.lower() in authors:
             ignored.append(f"@{login} (authored the proof)")
             continue
-        ok, why = pv.qualifies(login)
+        # an /object needs only the lighter rule: a stricter rule must not let a contested report through
+        ok, why = pv.qualifies(login, strict=cmd == "/confirm")
         if not ok:
             ignored.append(f"@{login} ({why})")
         elif cmd == "/confirm":

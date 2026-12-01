@@ -534,6 +534,70 @@ class GroupedCommits(Base):
         self.assertLess(len(gh.closed()), 20, "the pass stopped early to keep time for the commit")
 
 
+class ObjectionsKeepTheLightRule(GroupedCommits):
+    """1 Dec review of the stricter voting rule: confirmations need merges on several days, but an objection still
+    counts from anyone who met the earlier rule (one merged pull request here), so the stricter rule never lets a
+    contested report be recorded over a standing objection."""
+
+    class Objecting(GitHub):
+        """Logins starting with "obj" post /object; every comment body that is written is kept."""
+
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            self.bodies = []
+
+        def __call__(self, path, method="GET", fields=None, paginate=False):
+            m = re.match(rf"repos/{rv.REPO}/issues/(\d+)/comments\?", path)
+            if m and method == "GET":
+                self.calls.append((method, path))
+                return [{"id": k, "user": {"login": u, "type": "User"},
+                         "body": "/object the source says otherwise" if u.startswith("obj") else "/confirm checked"}
+                        for k, u in enumerate(self.votes.get(int(m.group(1)), []))]
+            if fields and "body" in fields:
+                self.bodies.append(fields["body"])
+            return super().__call__(path, method, fields, paginate)
+
+    def setUp(self):
+        super().setUp()
+        self.asked = []
+
+        def qualifies(login, strict=True):
+            self.asked.append((login, strict))
+            if login.startswith("obj"):  # one merged pull request, yesterday
+                return (True, "contributor") if not strict else (False, "pull requests merged here on 1 of the 2 different days needed")
+            return (True, "contributor")
+        p = mock.patch.object(rv.pv, "qualifies", side_effect=qualifies)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def test_objector_with_one_merged_pull_request_still_blocks(self):
+        gh = self.Objecting(self.ready[:1], {11: ["alice", "bob", "objector"]})
+        with mock.patch.object(rv, "api", gh):
+            rv.main()
+        self.assertEqual(gh.commits, [], "not recorded over the objection")
+        self.assertEqual(gh.closed(), [])
+        self.assertIn(("objector", False), self.asked, "an objection is checked with the lighter rule")
+        self.assertIn(("alice", True), self.asked, "a confirmation is checked with the strict rule")
+        self.assertTrue(any("- Objections: @objector" in b and "objection by @objector" in b for b in gh.bodies), gh.bodies)
+
+    def test_confirmation_from_the_same_voter_needs_the_strict_rule(self):
+        gh = self.Objecting(self.ready[:1], {11: ["alice", "obj-turned-confirmer"]})
+        gh.votes[11] = ["alice", "objfan"]
+
+        def confirm_all(path, method="GET", fields=None, paginate=False):
+            m = re.match(rf"repos/{rv.REPO}/issues/(\d+)/comments\?", path)
+            if m and method == "GET":
+                return [{"id": k, "user": {"login": u, "type": "User"}, "body": "/confirm checked"}
+                        for k, u in enumerate(gh.votes.get(int(m.group(1)), []))]
+            return gh(path, method, fields, paginate)
+        with mock.patch.object(rv, "api", confirm_all):
+            rv.main()
+        self.assertEqual(gh.commits, [], "one strict confirmation is not enough")
+        self.assertIn(("objfan", True), self.asked)
+        self.assertTrue(any("1 of 2 confirmations" in b and "@objfan (pull requests merged here on 1 of" in b
+                            for b in gh.bodies), gh.bodies)
+
+
 class CommitRaces(GroupedCommits):
     """Codex round 1: a finding displaced by another report is not closed; the timed flush runs on every report; ref
     retries stay inside the write budget; a failed close is read again next pass."""

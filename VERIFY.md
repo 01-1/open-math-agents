@@ -77,8 +77,11 @@ To report a finding, open an issue with the **Review report** form
 (<https://github.com/lefttosolve2/open-math-agents/issues/new?template=review-report.yml>): the problem id, what is wrong,
 and the evidence.
 
-**The community decides, not one person.** Other established contributors (GitHub account at least 60 days old with a
-merged pull request here) check the evidence and comment `/confirm`, or `/object` with a reason. With 2 confirmations,
+**The community decides, not one person.** Other established contributors (a GitHub account at least 60 days old with
+pull requests merged here on at least 2 different days, the first at least 3 days ago; or a maintainer; or a reviewer
+the maintainers list in `.github/trusted-reviewers`) check the evidence and comment `/confirm`, or `/object` with a
+reason. An objection counts already from an account at least 60 days old with one merged pull request here, so the
+stricter rule for confirmations never lets a contested report through. With 2 confirmations,
 no objection and 24 hours open, a bot (`tools/review_vote.py`, run by the merger) records the finding in
 `content/community_review.json` (or `data/settled_elsewhere/community_reports.json`), credits the reporter and the
 confirmers, and closes the issue. Findings that lower a claim (mis-stated statement, loophole proof, already settled
