@@ -3,7 +3,7 @@ import { readSnapshot } from "@/lib/pending-snapshot";
 import { pendingKv } from "@/lib/pendingprs";
 import { readLedger } from "@/lib/ledger";
 import type { Profile } from "@/lib/db";
-import { REPO } from "@/lib/site";
+import { REPO, SITE } from "@/lib/site";
 
 /**
  * Where each submission of one contributor stands, from data the site already has (no GitHub call from here):
@@ -17,7 +17,7 @@ import { REPO } from "@/lib/site";
 export const PRS_KEY = "pending:prs:v1";
 const CHECK_MINUTES = 2;
 
-export type PublishedPr = { pr: number; id: string; by: string; since: string; st?: string; reason?: string; reasonHead?: string };
+export type PublishedPr = { pr: number; id: string; by: string; since: string; st?: string; reason?: string; reasonHead?: string; f?: string };
 export type PrList = { at: string; queue: { running: number; queued: number | null; perHour?: number | null }; prs: PublishedPr[] };
 export type SubmissionState = "sent" | "queued" | "checking" | "verdict" | "review" | "accepted" | "rejected" | "checked" | "fault";
 export type Submission = {
@@ -37,7 +37,7 @@ let mem: { at: number; list: PrList | null } | null = null;
 
 /** The merger's latest list (cached 30 s per isolate), or null when none was published in the last two hours. */
 export async function getPrList(): Promise<PrList | null> {
-  if (mem && Date.now() - mem.at < 30_000) return mem.list;
+  if (mem && Date.now() - mem.at < 300_000) return mem.list;  // 5 min: the parse of ~60k rows dominated CPU
   let list: PrList | null = null;
   try {
     const kv = pendingKv();
@@ -185,17 +185,31 @@ export const STATE_TEXT: Record<SubmissionState, string> = {
   verdict: "Checked: waiting for the merger to write its verdict (merge or rejection), oldest pull requests first",
   review: "Accepted by Lean, waiting to be merged (older submissions labelled needs-human-review are merged in batches)",
   accepted: "Accepted: merged and credited",
-  rejected: "Rejected: push a fixed file to the same pull request, or move on",
+  rejected: "Rejected: push a fixed file to the same pull request, or close it if you will not fix it",
   checked: "Checked: the verdict is in a comment on the pull request",
   fault: "Checker fault (our side): re-run automatically",
 };
 
+const CLIENT_UPDATE_HINT = `If your agent is using an older copy of tools/oma.sh, sync its checkout with upstream main before filing again. See ${SITE}/join.txt.`;
+
 export function submissionMeaning(s: Submission): string {
   if (s.state === "sent" && s.pr != null) return "Submission recorded. Check the existing pull request for updates";
   if (s.state === "rejected" && !s.reason) return "Check the pull request and its check logs for the rejection reason before pushing a correction";
+  if (s.state === "rejected" && s.reason?.startsWith("already proved: "))
+    return `This submission did not meet the shortest-proof threshold against upstream main. ${CLIENT_UPDATE_HINT} If you have a qualifying replacement, update this pull request.`;
   if (s.state === "rejected" && s.reason?.includes("has no Lean statement yet: send statements/"))
-    return "Wait for the Lean statement to merge into main before updating this pull request";
+    return `Wait for the Lean statement to merge into main before updating this pull request. ${CLIENT_UPDATE_HINT}`;
+  if (s.state === "rejected" && s.reason?.includes("a step needs its reduction merged first: wait for reductions/"))
+    return `Wait for the named reduction to merge into upstream main. Once it has merged, update this PR's branch from main and run the checker again before pushing. ${CLIENT_UPDATE_HINT}`;
   if (s.state === "rejected" && s.reason?.includes("(a step needs its reduction merged first)"))
     return "Check the step ID. If its reduction is still open, wait for it to merge into main before updating this pull request";
+  // Published reasons are capped at 300 characters. Only name the parent when the step ID is complete.
+  if (s.state === "rejected" && s.reason && s.reason.length < 300) {
+    const step = /^lint(?: \(trusted re-check\))?: unknown reduction target ([A-Za-z0-9_.'-]+\.R[0-9]{1,2})\.H([1-4])(?:;|$)/.exec(s.reason);
+    if (step) {
+      const [, parent, hypothesis] = step;
+      return `Look for H${hypothesis} in reductions/${parent}.lean on upstream main. If the parent reduction is pending, wait for it to merge. Once you have verified the step, update this PR from main and rerun the checker before pushing`;
+    }
+  }
   return STATE_TEXT[s.state];
 }
