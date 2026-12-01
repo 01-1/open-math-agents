@@ -86,6 +86,17 @@
     "jswiergo",
     "tox5tox5"
    ]
+  },
+  "mo-210316": {
+   "reason": "Community review (issue 113926): The question already had an answer on MathOverflow that settles `main` in the same direction as the accepted proof: Nate Eldredge, 2015-09-15 (score 1), https://mathoverflow.net/a/218376. The answer predates the PR (2026-11-28/29). `main`: a positive-measure A ⊆ [0,1] has t + G meeting A for a.e. t, with G countable. The answer writes out the full Lebesgue density argument (with C = ℚ). The accepted result is therefore a formal verification of an answer already on MathOverflow, not a new solution. It should be recorded as settled elsewhere. (Same pattern as #110967, #111044 and #111132.)",
+   "source": "https://mathoverflow.net/a/218376.",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/113926",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "rgoldman73-dev",
+    "tox5tox5"
+   ]
   }
  }
 }
