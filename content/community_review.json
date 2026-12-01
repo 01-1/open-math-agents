@@ -280,6 +280,20 @@
     "tox5tox5"
    ],
    "issue": 114080
+  },
+  "oeis-a257706": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/113359"
+   ],
+   "reason": "Community review (issue 113359): Core, checkable: the entry's DATA and its %e lines give a(3) = 1, d(3) = -1 (from a(2) = 2, h = -1). Under the Lean rule (Step 1 needs `1 - x h`, so from x = 2 it needs -1 h 0, which is empty) a(3) = 5. So the Lean sequence is not A257706. Line by line: - The %C text of A257706 says Step 1 uses \"an integer h such that 1 - a(k) h 0\". Lean `step` copies that literally: `1 - x h ∧ h 0`. - The entry's own Mathematica program uses `s[k_] := Intersection[Range[-a[k], -1], c[k], T[k]]` with `T[k_] := -a[k] + Complement[Range[z], A[k]]`, and Range[z] = 1..z. So a(k) + h ≥ 1, i.e. the real condition is 1 - a(k) ≤ h (non-strict), not strict. - The %e lines say \"a(3) = 1, d(3) = -1\": h = -1 = 1 - a(2). That is excluded by the strict inequality. - I recomputed both rules (python). Strict (Lean): 0, 2, 5, 4, 8, 6, 3, 9, 14, 10, 17, 12, 20, 13, 7, 16, 26, 18, 29, 19. Non-strict (Mathematica): 0, 2, 1, 4, 8, 6, 3, 9, 5, 10, 17, 12, 20, 14, 7, 16, 26, 18, 29, 19, which matches DATA term for term. Why the proof goes through: `hist_invariant` shows that every move lands on a value 1 (Step 1 because h 1 - a(k); Step 2 because h = 1 is already used as d(1)). So the value 1 is never hit and `a` is not…",
+   "reporter": "matthewalbert-tech",
+   "confirmed_by": [
+    "K0-3A",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 113359
   }
  },
  "known": {
