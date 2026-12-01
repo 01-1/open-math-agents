@@ -184,15 +184,40 @@ def comment(num, body, cs=None, reserved=False):
         write(f"repos/{REPO}/issues/{num}/comments", "POST", {"body": body}, reserved)
 
 
-def file_at(path, ref):
-    """The JSON of a small file at a commit, or {} when it does not exist there."""
-    try:
-        r = api(f"repos/{REPO}/contents/{urllib.parse.quote(path)}?ref={ref}")
-    except RuntimeError as e:
-        if "404" in str(e) or "Not Found" in str(e):
-            return {}
-        raise
-    return json.loads(base64.b64decode(r["content"]).decode("utf-8"))
+def files_in(tree, paths):
+    """{path: its JSON} for the given small files in the git tree `tree` ({} for a file that tree does not have). Whether
+    a file exists is read from the tree itself (the trees of its directories), never inferred from a 404: a spurious
+    404 used to read as "absent", and the commit then wrote a fresh file over the real one, wiping its flags and
+    reviewer credits. Any error raises, and the attempt is made again."""
+    listings, out = {}, {}
+
+    def entries(sha):
+        if sha not in listings:
+            t = api(f"repos/{REPO}/git/trees/{sha}")
+            if not isinstance(t, dict) or not isinstance(t.get("tree"), list) or t.get("truncated"):
+                raise RuntimeError(f"tree {sha}: unreadable or truncated")
+            listings[sha] = {e["path"]: e for e in t["tree"]}
+        return listings[sha]
+
+    for path in paths:
+        sha, data, parts = tree, {}, path.split("/")
+        for i, name in enumerate(parts):
+            e = entries(sha).get(name)
+            if e is None:
+                break   # not in this tree: the file does not exist yet
+            if i < len(parts) - 1:
+                if e.get("type") != "tree":
+                    raise RuntimeError(f"{'/'.join(parts[:i + 1])} is not a directory")
+                sha = e["sha"]
+            else:
+                if e.get("type") != "blob":
+                    raise RuntimeError(f"{path} is not a file")
+                b = api(f"repos/{REPO}/git/blobs/{e['sha']}")
+                data = json.loads(base64.b64decode(b["content"]).decode("utf-8"))
+                if not isinstance(data, dict):
+                    raise RuntimeError(f"{path} is not a JSON object")
+        out[path] = data
+    return out
 
 
 def own_entry(e, f):
@@ -247,8 +272,10 @@ def commit_findings(found):
             head = api(f"repos/{REPO}/git/ref/heads/main")["object"]["sha"]
             tree = api(f"repos/{REPO}/git/commits/{head}")["tree"]["sha"]
             entries, standing, added = [], [], []
-            for path in sorted({f["path"] for f in found}):
-                data, changed = file_at(path, head), False
+            paths = sorted({f["path"] for f in found})
+            current = files_in(tree, paths)   # read from the very tree the commit is built on
+            for path in paths:
+                data, changed = current[path], False
                 for f in found:
                     if f["path"] != path:
                         continue

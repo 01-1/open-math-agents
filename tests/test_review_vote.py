@@ -233,6 +233,7 @@ class GitHub:
     def __init__(self, labeled, votes, files=None, race=0, mover=None):
         self.labeled, self.votes, self.calls, self.written = labeled, votes, [], []
         self.files, self.race, self.mover, self.head, self.commits = dict(files or {}), race, mover, 1, []
+        self.blob_fail = 0   # GET git/blobs answers a spurious 404 this many times
         self._staged = None
 
     def __call__(self, path, method="GET", fields=None, paginate=False):
@@ -241,6 +242,21 @@ class GitHub:
             return {"object": {"sha": f"c{self.head}"}}
         if path.startswith(f"repos/{rv.REPO}/git/commits/") and method == "GET":
             return {"tree": {"sha": f"t{self.head}"}}
+        m = re.match(rf"repos/{rv.REPO}/git/trees/(.+)$", path)
+        if m and method == "GET":   # main's tree: its directories, then each directory's files
+            sha = m.group(1)
+            if sha.startswith("tdir:"):
+                d = sha[5:]
+                return {"tree": [{"path": k[len(d) + 1:], "type": "blob", "sha": "blob:" + k}
+                                 for k in self.files if k.startswith(d + "/") and "/" not in k[len(d) + 1:]]}
+            dirs = sorted({k.split("/")[0] for k in self.files if "/" in k} | {"content"})
+            return {"tree": [{"path": d, "type": "tree", "sha": "tdir:" + d} for d in dirs]}
+        m = re.match(rf"repos/{rv.REPO}/git/blobs/blob:(.+)$", path)
+        if m and method == "GET":
+            if self.blob_fail:
+                self.blob_fail -= 1
+                raise RuntimeError("GET git/blobs: HTTP 404 Not Found")
+            return {"content": base64.b64encode(json.dumps(self.files[m.group(1)]).encode()).decode()}
         if path == f"repos/{rv.REPO}/git/trees" and method == "POST":
             self._staged = {e["path"]: json.loads(e["content"]) for e in fields["tree"]}
             return {"sha": "tnew"}
@@ -416,6 +432,29 @@ class GroupedCommits(Base):
         self.assertEqual(len(gh.commits), 1)
         self.assertEqual(sorted(gh.files[rv.CR_PATH]["flagged"]), ["p-11", "p-12", "p-13", "p-50"])
         self.assertEqual(len(gh.closed()), 3)
+
+    def test_spurious_404_never_overwrites_the_file(self):
+        """A spurious 404 on reading community_review.json must not read as "absent": the existing flags and credits stay."""
+        existing = {"flagged": {"p-50": {"issue": 50, "reviewers": ["carol"]}}, "known": {"p-60": {"issue": 60}}}
+        gh = GitHub(self.ready, self.votes, files={rv.CR_PATH: existing})
+        gh.blob_fail = 1
+        with mock.patch.object(rv, "api", gh):
+            rv.main()
+        self.assertEqual(len(gh.commits), 1)
+        cr = gh.files[rv.CR_PATH]
+        self.assertEqual(sorted(cr["flagged"]), ["p-11", "p-12", "p-13", "p-50"])
+        self.assertEqual(cr["flagged"]["p-50"]["reviewers"], ["carol"])
+        self.assertIn("p-60", cr["known"])
+
+    def test_unreadable_file_commits_nothing(self):
+        existing = {"flagged": {"p-50": {"issue": 50}}, "known": {}}
+        gh = GitHub(self.ready, self.votes, files={rv.CR_PATH: existing})
+        gh.blob_fail = 99
+        with mock.patch.object(rv, "api", gh):
+            rv.main()
+        self.assertEqual(gh.commits, [])
+        self.assertEqual(gh.files[rv.CR_PATH], existing)
+        self.assertEqual(gh.closed(), [])
 
     def test_commit_failing_records_nothing_and_tells_nobody(self):
         gh = GitHub(self.ready, self.votes, race=99)
