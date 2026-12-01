@@ -1583,6 +1583,20 @@
     "tox5tox5"
    ],
    "issue": 116122
+  },
+  "mo-140056": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/140056",
+    "https://github.com/lefttosolve2/open-math-agents/issues/116264"
+   ],
+   "reason": "Community review (issue 116264): The question (https://mathoverflow.net/questions/140056) quotes the claim from Steele's book that E min |X_i − X_j| ≥ c/√n for n uniform points in [0,1]², and suspects the right order is c/n. Answer 140058 (2013-08-21) gives the tubular-neighbourhood computation: the probability that the minimum is below x is of order n²x², so the expected minimum is of order 1/n. The statement's docstring says \"The answer to the question … shows that the expected minimum distance is of order 1/n, so it is o(1/√n) and the claim is false\", and the accepted disproof (PR #79373) refutes the quoted claim accordingly. Suggested outcome: known (answer 140058, 2013).",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 116264
   }
  },
  "checked": {}
