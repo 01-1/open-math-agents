@@ -59,7 +59,8 @@ class Base(unittest.TestCase):
         for p in patches:
             p.start()
             self.addCleanup(p.stop)
-        rv._writes.update(n=0, last=0.0)
+        rv._writes.update(n=0, last=0.0, reserve=0)
+        rv.PENDING.clear()
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -225,15 +226,39 @@ def report(n, *, created, updated=None, comments=1, finding="The formal statemen
 
 
 class GitHub:
-    """A mocked API for whole passes through the real process(): listing, comments, contents, writes."""
+    """A mocked API for whole passes through the real process(): listing, comments, contents, the Git Data API
+    (main is a commit counter; `files` holds the JSON files at main), writes. `race` ref updates fail as if main had
+    moved, after `mover` (if given) changed the files."""
 
-    def __init__(self, labeled, votes):
+    def __init__(self, labeled, votes, files=None, race=0, mover=None):
         self.labeled, self.votes, self.calls, self.written = labeled, votes, [], []
+        self.files, self.race, self.mover, self.head, self.commits = dict(files or {}), race, mover, 1, []
+        self._staged = None
 
     def __call__(self, path, method="GET", fields=None, paginate=False):
         self.calls.append((method, path))
-        if method == "PUT":
-            self.written.append(json.loads(base64.b64decode(fields["content"])))
+        if path == f"repos/{rv.REPO}/git/ref/heads/main":
+            return {"object": {"sha": f"c{self.head}"}}
+        if path.startswith(f"repos/{rv.REPO}/git/commits/") and method == "GET":
+            return {"tree": {"sha": f"t{self.head}"}}
+        if path == f"repos/{rv.REPO}/git/trees" and method == "POST":
+            self._staged = {e["path"]: json.loads(e["content"]) for e in fields["tree"]}
+            return {"sha": "tnew"}
+        if path == f"repos/{rv.REPO}/git/commits" and method == "POST":
+            self._message = fields["message"]
+            return {"sha": "cnew"}
+        if path == f"repos/{rv.REPO}/git/refs/heads/main" and method == "PATCH":
+            if self.race:
+                self.race -= 1
+                if self.mover:
+                    self.mover(self.files)
+                self.head += 1
+                raise RuntimeError("PATCH git/refs/heads/main: HTTP 422 Update is not a fast forward")
+            self.files.update(self._staged)
+            self.written += list(self._staged.values())
+            self.commits.append((self._message, sorted(self._staged)))
+            self.head += 1
+            return {}
         if path.startswith("search/issues"):
             return {"items": []}
         if path.startswith(f"repos/{rv.REPO}/issues?"):
@@ -243,13 +268,16 @@ class GitHub:
             return [{"id": k, "user": {"login": u, "type": "User"}, "body": "/confirm checked"}
                     for k, u in enumerate(self.votes.get(int(m.group(1)), []))]
         if path.startswith(f"repos/{rv.REPO}/contents/") and method == "GET":
-            if "community_review" in path:
+            for name, data in self.files.items():
+                if f"/contents/{name.replace('/', '%2F')}?" in path or f"/contents/{name}?" in path:
+                    return {"content": base64.b64encode(json.dumps(data).encode()).decode(), "sha": "s1"}
+            if "community_review" in path or "settled_elsewhere" in path:
                 return {"content": base64.b64encode(b"{}").decode(), "sha": "s1"}
             return {"sha": "p"}  # proofs/<id>.lean exists
         return {}
 
     def recorded(self):
-        return [p for m, p in self.calls if m == "PUT" and "community_review" in p]
+        return self.commits
 
     def closed(self):
         return [p for m, p in self.calls if m == "PATCH" and re.search(r"/issues/\d+$", p)]
@@ -282,8 +310,8 @@ class DecidableFirst(Base):
         self.assertEqual(list(gh.written[0]["flagged"]), ["p-88"])
         self.assertEqual(gh.closed(), [f"repos/{rv.REPO}/issues/88"])
         writes = [c for c in gh.calls if c[0] in ("POST", "PATCH", "PUT") and "/dispatches" not in c[1]]
-        self.assertEqual(len(writes), 5)  # record, comment, close, then two tallies before the cap
-        self.assertIn("/contents/", writes[0][1])
+        self.assertEqual(len(writes), 5)  # tree, commit, main, comment, close: the five writes kept for the finding
+        self.assertIn("/git/trees", writes[0][1])
         self.assertIn(("POST", f"repos/{rv.REPO}/actions/workflows/deploy-cloudflare.yml/dispatches"), gh.calls)
 
     def test_eligible_report_is_recorded_when_the_time_budget_cuts_the_round_robin(self):
@@ -343,6 +371,187 @@ class DecidableFirst(Base):
                                                                    "t": iso(NOW - dt.timedelta(hours=2))}})
         self.assertEqual([i["number"] for i in found], [88, 50, 3, 1, 2])
         self.assertEqual((skipped, n_now), (0, 1))
+
+
+class GroupedCommits(Base):
+    """1 Dec: one commit per finding made ~90 pushes an hour to main. The findings of a pass go into one commit."""
+
+    def setUp(self):
+        super().setUp()
+        for p in [mock.patch.object(rv.pv, "qualifies", return_value=(True, "contributor")),
+                  mock.patch.object(rv.proposal_check, "known_catalogue",
+                                    return_value=({f"p-{n}" for n in range(1, 100)}, None))]:
+            p.start()
+            self.addCleanup(p.stop)
+        Path(self.state).unlink(missing_ok=True)
+        old = NOW - dt.timedelta(hours=30)
+        self.ready = [report(n, created=old - dt.timedelta(minutes=n), comments=3) for n in (11, 12, 13)]
+        self.votes = {n: ["alice", "bob"] for n in (11, 12, 13)}
+
+    def test_several_findings_one_commit(self):
+        gh = GitHub(self.ready, self.votes)
+        with mock.patch.object(rv, "api", gh):
+            rv.main()
+        self.assertEqual(len(gh.commits), 1)
+        message, paths = gh.commits[0]
+        self.assertTrue(message.startswith("Community review: 3 outcomes (issues "), message)
+        self.assertEqual(paths, [rv.CR_PATH])
+        self.assertEqual(sorted(gh.files[rv.CR_PATH]["flagged"]), ["p-11", "p-12", "p-13"])
+        self.assertEqual(sorted(gh.closed()), [f"repos/{rv.REPO}/issues/{n}" for n in (11, 12, 13)])
+        self.assertFalse([c for c in gh.calls if c[0] == "PUT"], "no contents-API write any more")
+        self.assertEqual(set(self.saved()), {"11", "12", "13"})
+
+    def test_one_finding_keeps_the_old_message(self):
+        gh = GitHub(self.ready[:1], self.votes)
+        with mock.patch.object(rv, "api", gh):
+            rv.main()
+        self.assertEqual(gh.commits[0][0], "Community review: p-11 recorded as mis-stated (the proof does not solve the problem) (issue 11)")
+
+    def test_main_moved_files_read_again_others_kept(self):
+        def someone_else(files):
+            files[rv.CR_PATH] = {"flagged": {"p-50": {"issue": 50}}, "known": {}}
+        gh = GitHub(self.ready, self.votes, race=1, mover=someone_else)
+        with mock.patch.object(rv, "api", gh):
+            rv.main()
+        self.assertEqual(len(gh.commits), 1)
+        self.assertEqual(sorted(gh.files[rv.CR_PATH]["flagged"]), ["p-11", "p-12", "p-13", "p-50"])
+        self.assertEqual(len(gh.closed()), 3)
+
+    def test_commit_failing_records_nothing_and_tells_nobody(self):
+        gh = GitHub(self.ready, self.votes, race=99)
+        with mock.patch.object(rv, "api", gh):
+            rv.main()
+        self.assertEqual(gh.commits, [])
+        self.assertEqual(gh.closed(), [])
+        recorded_comments = [c for c in gh.calls if c[0] == "POST" and c[1].endswith("/comments")]
+        self.assertEqual(recorded_comments, [])
+        self.assertEqual(set(self.saved()), set(), "decided again next pass")
+        self.assertNotIn(("POST", f"repos/{rv.REPO}/actions/workflows/deploy-cloudflare.yml/dispatches"), gh.calls)
+
+    def test_no_finding_no_commit(self):
+        gh = GitHub(self.ready, {n: ["alice"] for n in (11, 12, 13)})  # one confirmation each: all wait
+        with mock.patch.object(rv, "api", gh):
+            rv.main()
+        self.assertEqual(gh.commits, [])
+        self.assertFalse([c for c in gh.calls if "/git/" in c[1]])
+
+    def test_flush_every(self):
+        gh = GitHub(self.ready, self.votes)
+        with mock.patch.object(rv, "api", gh), mock.patch.object(rv, "FLUSH_EVERY", 2):
+            rv.main()
+        self.assertEqual([len(json.loads(json.dumps(m))) > 0 for m, _ in gh.commits], [True, True])
+        self.assertEqual(len(gh.commits), 2)
+        self.assertEqual(len(gh.closed()), 3)
+
+    def test_recorded_but_left_open_is_told_and_closed(self):
+        files = {rv.CR_PATH: {"flagged": {"p-11": {"issue": 11}}, "known": {}}}
+        gh = GitHub(self.ready[:1], self.votes, files=files)
+        with mock.patch.object(rv, "api", gh):
+            rv.main()
+        self.assertEqual(gh.commits, [])
+        self.assertEqual(gh.closed(), [f"repos/{rv.REPO}/issues/11"])
+
+    def test_someone_elses_finding_is_not_closed_here(self):
+        files = {rv.CR_PATH: {"flagged": {"p-11": {"issue": 999}}, "known": {}}}
+        gh = GitHub(self.ready[:1], self.votes, files=files)
+        with mock.patch.object(rv, "api", gh):
+            rv.main()
+        self.assertEqual(gh.commits, [])
+        self.assertEqual(gh.closed(), [])
+
+    def test_settled_elsewhere_goes_in_the_same_commit(self):
+        settled = report(14, created=NOW - dt.timedelta(hours=40), comments=3,
+                         finding="The problem is already settled elsewhere")
+        votes = {**self.votes, 14: ["alice", "bob"]}
+
+        class NoProof(GitHub):
+            def __call__(s, path, method="GET", fields=None, paginate=False):
+                if "/contents/proofs" in path:
+                    s.calls.append((method, path))
+                    raise RuntimeError("404 Not Found")
+                return super().__call__(path, method, fields, paginate)
+        gh = NoProof(self.ready + [settled], votes)
+        with mock.patch.object(rv, "api", gh):
+            rv.main()
+        self.assertEqual(len(gh.commits), 1)
+        self.assertEqual(gh.commits[0][1], sorted([rv.CR_PATH, rv.SE_PATH]))
+        self.assertIn("p-14", gh.files[rv.SE_PATH]["entries"])
+        self.assertEqual(len(gh.closed()), 4)
+
+    def test_time_budget_keeps_room_for_the_commit(self):
+        clock = {"t": 0.0}
+
+        def tick():
+            clock["t"] += 10
+            return clock["t"]
+        many = [report(n, created=NOW - dt.timedelta(hours=40, minutes=n), comments=3) for n in range(20, 40)]
+        gh = GitHub(many, {n: ["alice", "bob"] for n in range(20, 40)})
+        with mock.patch.object(rv, "api", gh), mock.patch.object(rv, "MAX_SECONDS", 200), \
+                mock.patch.object(rv.time, "monotonic", tick):
+            rv.main()
+        self.assertEqual(len(gh.commits), 1)
+        self.assertEqual(len(gh.closed()), len(gh.files[rv.CR_PATH]["flagged"]))
+        self.assertLess(len(gh.closed()), 20, "the pass stopped early to keep time for the commit")
+
+
+class CommitRaces(GroupedCommits):
+    """Codex round 1: a finding displaced by another report is not closed; the timed flush runs on every report; ref
+    retries stay inside the write budget; a failed close is read again next pass."""
+
+    def test_displaced_finding_is_not_closed(self):
+        def other_report(files):
+            files[rv.CR_PATH] = {"flagged": {"p-11": {"issue": 999}}, "known": {}}
+        gh = GitHub(self.ready, self.votes, race=1, mover=other_report)
+        with mock.patch.object(rv, "api", gh):
+            rv.main()
+        self.assertEqual(gh.files[rv.CR_PATH]["flagged"]["p-11"], {"issue": 999})
+        self.assertNotIn(f"repos/{rv.REPO}/issues/11", gh.closed())
+        self.assertEqual(sorted(gh.closed()), [f"repos/{rv.REPO}/issues/{n}" for n in (12, 13)])
+        self.assertNotIn("11", self.saved(), "read again next pass")
+        self.assertNotIn("issue 11", gh.commits[0][0])
+
+    def test_timed_flush_without_new_findings(self):
+        clock = {"t": 0.0}
+
+        def tick():
+            clock["t"] += 100
+            return clock["t"]
+        waiting = [report(n, created=NOW - dt.timedelta(hours=26, minutes=n), comments=3) for n in range(60, 66)]  # newer: read after 11
+        gh = GitHub(self.ready[:1] + waiting, {11: ["alice", "bob"], **{n: ["alice"] for n in range(60, 66)}})
+        commits_when = []
+        real = rv.commit_findings
+
+        def spy(found):
+            commits_when.append(clock["t"])
+            return real(found)
+        with mock.patch.object(rv, "api", gh), mock.patch.object(rv.time, "monotonic", tick), \
+                mock.patch.object(rv, "FLUSH_SECONDS", 300), mock.patch.object(rv, "commit_findings", spy):
+            rv.main()
+        self.assertEqual(len(gh.commits), 1)
+        self.assertLess(commits_when[0], 100 * 9, "committed after FLUSH_SECONDS, not only at the end of the pass")
+
+    def test_ref_retries_stay_in_the_budget(self):
+        gh = GitHub(self.ready[:1], self.votes, race=99)
+        with mock.patch.object(rv, "api", gh), mock.patch.object(rv, "MAX_WRITES", 8):
+            rv.main()
+        writes = [c for c in gh.calls if c[0] in ("POST", "PATCH", "PUT") and "/dispatches" not in c[1]]
+        self.assertLessEqual(len(writes), 8)
+        self.assertEqual(gh.closed(), [])
+
+    def test_failed_close_is_read_again(self):
+        class CloseFails(GitHub):
+            def __call__(s, path, method="GET", fields=None, paginate=False):
+                if method == "PATCH" and re.search(r"/issues/11$", path):
+                    s.calls.append((method, path))
+                    raise RuntimeError("502")
+                return super().__call__(path, method, fields, paginate)
+        self.put({"11": {"u": "old", "t": iso(NOW - dt.timedelta(hours=1))}})
+        gh = CloseFails(self.ready, self.votes)
+        with mock.patch.object(rv, "api", gh):
+            rv.main()
+        self.assertIn("p-11", gh.files[rv.CR_PATH]["flagged"])
+        self.assertNotIn("11", self.saved(), "a report not closed is read again next pass")
+        self.assertIn("12", self.saved())
 
 
 if __name__ == "__main__":
