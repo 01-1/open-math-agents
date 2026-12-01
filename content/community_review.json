@@ -665,6 +665,19 @@
     "tox5tox5"
    ],
    "issue": 112778
+  },
+  "mo-407533": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/113368"
+   ],
+   "reason": "Community review (issue 113368): Core, checkable: MO 407533 has a comment by the asker oliverkn (2021-11-03): \"This question was answered on MSE: math.stackexchange.com/a/4293928/805879\". That accepted MSE answer by Eric Wofsey (2021-11-01, score 4) says \"(ii) can fail\". A = diagonal 5×5 matrices with diagonal (a,a,b,b,a), B = diagonal (c,d,c,d,c). Then A ∨ B = diagonal matrices (a,b,c,d,a) ≅ A ⊗ B, but Tr(AB) = 2ac+ad+bc+bd is not proportional to Tr(A)Tr(B) = (3a+2b)(3c+2d). Comparison: - Lean `main` is: there exists some ℂ-algebra isomorphism A ⊗ B ≃ A ⊔ B → (i) ∧ (ii). The reading \"any isomorphism\" matches the asker. On MSE (comment of 2021-10-29) the asker says \"I assume the existence of an isomorphism, does not matter which one exactly.\" So the statement is a faithful translation. - Wofsey's example (which even respects the inclusions) satisfies the Lean hypothesis and breaks (ii), so it already refutes `main`. The accepted proof uses a different instance: V = ℂ^4, A = M2 ⊗ I, B = U(I ⊗ M2)U⁻¹ with U = I + E_{(0,0),(0,1)}. Here A ⊔ B = M4 ≅ M2 ⊗ M2 abstractly, and it breaks (i). That is a new observation only for the \"abstract isomorphism\" reading of (i). The conjunction it refutes was already known false. -…",
+   "reporter": "matthewalbert-tech",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 113368
   }
  },
  "checked": {}
