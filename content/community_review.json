@@ -4768,6 +4768,20 @@
     "tox5tox5"
    ],
    "issue": 113662
+  },
+  "mo-150492": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/346536.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/113958"
+   ],
+   "reason": "Community review (issue 113958): The question already had an answer on MathOverflow that settles `main` in the same direction as the accepted proof: Max Alekseyev, 2019-11-20 (score 1), https://mathoverflow.net/a/346536. The answer predates the PR (2026-11-28/29). `main` is the generating-function identity. The answer derives it: \"The given g.f. directly follows from the sequence definition … partitions of vector (n,m) … Each possible vector (i,j) is encoded by the term 1/(1−x^i y^j)\". The accepted result is therefore a formal verification of an answer already on MathOverflow, not a new solution. It should be recorded as settled elsewhere. (Same pattern as #110967, #111044 and #111132.)",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "596050",
+    "tox5tox5"
+   ],
+   "issue": 113958
   }
  },
  "checked": {
