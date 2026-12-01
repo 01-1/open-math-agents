@@ -4782,6 +4782,20 @@
     "tox5tox5"
    ],
    "issue": 113958
+  },
+  "mo-289425": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/515981",
+    "https://github.com/lefttosolve2/open-math-agents/issues/114003"
+   ],
+   "reason": "Community review (issue 114003): The accepted result is a disproof of `main` (the claimed edge bound for graphs of minimum degree n). The answer by a1ph, 2026-10-12 (https://mathoverflow.net/a/515981), says: \"The conjecture is false, even if G is required to be 2-connected. Take n = 4, and let H be the Chvátal graph, which is a connected, triangle-free, 4-regular, 4-chromatic graph on 12 vertices …\", an explicit counterexample. This predates the PR (2026-11-28/29). The result is a formalization of a published refutation; record it as settled elsewhere.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "596050",
+    "tox5tox5"
+   ],
+   "issue": 114003
   }
  },
  "checked": {
