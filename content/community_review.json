@@ -4323,6 +4323,19 @@
     "tox5tox5"
    ],
    "issue": 144124
+  },
+  "arxiv-2308.00850": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/144317"
+   ],
+   "reason": "Community review (issue 144317): **Source.** Dvořáková, Hendrychová, Pelantová, \"String attractors of Rote sequences\", arXiv:2308.00850v5. Abstract: \"We conjecture that the pseudopalindromic prefixes of any binary generalized pseudostandard sequence have a minimal string attractor of size at most four.\" Introduction: \"Based on computer experiments, we conjecture that the minimum size of string attractors of pseudopalindromic prefixes of binary generalized pseudostandard sequences is at most four.\" **Fidelity.** `IsPseudostandardPrefixes Δ Θ w` builds w_{n+1} as the shortest palindrome (Θ_n = R) or antipalindrome (Θ_n = E) with prefix w_n δ_n; `IsStringAttractor` is the usual definition (every factor has an occurrence crossing a position of Γ). `main` asserts an attractor of size at most 4 for every w_n. This matches the conjecture. **Independent check of the witness (my own code, not Lean).** With Δ = 0, 0, 1, 1, 1, 0 and Θ = R, R, R, E, E, R, I recomputed the closures: the lengths of w_0, …, w_6 are 0, 1, 2, 5, 10, 22, 39 and w_6 = 001001101110001001101100100011101100100. An exhaustive search over all position sets of size at most 4 (about 92,000 sets, each tested against every factor) finds no string attractor;…",
+   "reporter": "ricakristian11",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 144317
   }
  }
 }
