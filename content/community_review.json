@@ -2752,6 +2752,19 @@
     "tox5tox5"
    ],
    "issue": 116699
+  },
+  "oeis-a358820": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/116991"
+   ],
+   "reason": "Community review (issue 116991): OEIS: \"Conjectured to be a permutation … so … (2) this sequence is a permutation of the positive integers. – Greathouse\". `main : Set.BijOn a (Set.Ioi 0) (Set.Ioi 0)` is exactly the proved statement. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 116991
   }
  },
  "checked": {}
