@@ -547,6 +547,21 @@
     "tox5tox5"
    ],
    "issue": 119405
+  },
+  "oeis-a325629": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A325629",
+    "https://github.com/lefttosolve2/open-math-agents/issues/111267"
+   ],
+   "reason": "Community review (issue 111267): statements/oeis-a325629.lean defines `a` by a `match` listing 13 copied terms and `| _ = 0`, and states `theorem main : a 13 = 0`. It holds by `rfl` only because of the catch-all branch: #76972 and #98366 prove it with `rfl`. The file's own docstring says the entry conjectures that the peak value occurs at n = 20626 (near 64800/pi), and that the displayed terms do not define the sequence for general n. `a 13 = 0` is an artifact of the encoding, not of the sequence (the floor of the number of n-dimensional degrees in an n-sphere). A faithful statement would define that quantity for every n, and state that its maximum is attained at n = 20626. Source: https://oeis.org/A325629",
+   "reporter": "Alexander39t51",
+   "confirmed_by": [
+    "Valentinhse",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 111267
   }
  },
  "known": {
