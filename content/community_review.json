@@ -1505,6 +1505,19 @@
     "tox5tox5"
    ],
    "issue": 159359
+  },
+  "oeis-a375265": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/160228"
+   ],
+   "reason": "Community review (issue 160228): OEIS A375265: \"a(n) = n/3 if n mod 3 = 0; otherwise a(n) = n/2 if n mod 2 = 0; otherwise a(n) = 3*n + 1.\" Comment: \"Anderson (1987) reformulates the 3x+1 conjecture using this function.\" The statement defines `def a (n : ℕ) : ℕ := if n % 3 = 0 then n / 3 else if n % 2 = 0 then n / 2 else 3 * n + 1` and states `theorem main : ∀ n : ℕ, a n = if n % 3 = 0 then n / 3 else if n % 2 = 0 then n / 2 else 3 * n + 1` i.e. the definition again. Accepted proof: `open OMA.S_oeis_a375265 in theorem OMA.solution : type_of% @OMA.S_oeis_a375265.main := by simp [a]`. The only open content of the entry (the Anderson 3x+1 reformulation, i.e. that iterates reach the 1-cycle) is not stated; main is a definitional tautology.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "mrmario2202",
+    "tox5tox5"
+   ],
+   "issue": 160228
   }
  },
  "known": {
