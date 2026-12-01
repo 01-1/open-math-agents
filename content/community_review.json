@@ -1625,6 +1625,20 @@
     "tox5tox5"
    ],
    "issue": 116304
+  },
+  "mo-159415": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/159415",
+    "https://github.com/lefttosolve2/open-math-agents/issues/116720"
+   ],
+   "reason": "Community review (issue 116720): The question (https://mathoverflow.net/questions/159415) asks whether (I+J) ∩ K = (I∩K) + (J∩K) for ideals of any subring of a number field. Answer 159757 (2014-03-08) says that distributivity of the ideal lattice is equivalent to the ring being Prüfer (Dedekind), \"So, for a counter-example which is not even integrally closed, in a quadratic extension of the rational numbers take the 'naive integers' … (for example, cubic roots of 1)\". The accepted disproof (PR #45261) works in `Zsqrtd (-3)` = ℤ[√−3], the naive integers of ℚ(√−3), which is exactly the answer's counterexample. Suggested outcome: known (answer 159757, 2014).",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 116720
   }
  },
  "checked": {}
