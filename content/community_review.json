@@ -1239,6 +1239,19 @@
     "tox5tox5"
    ],
    "issue": 111112
+  },
+  "mo-296181": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/111174"
+   ],
+   "reason": "Community review (issue 111174): `main`: `(ℵ₁ 2^ℵ₀) ↔ AlephZeroRegular 4 ![1, 1, -1, -1]`. The statement docstring says: \"Claim (Erdős–Kakutani, Theorem 1): 2^aleph_0 aleph_1 holds if and only if the equation x1 + x2 - x3 - x4 = 0 is aleph_0-regular\". The MathOverflow question (296181, 2018-03-25, \"On Erdős–Kakutani like Equivalents of the Failure of Continuum Hypothesis\") quotes this as a known theorem: \"there is an algebraic combinatorial equivalent of ¬CH in Erdös and Kakutani - On non-denumerable graphs (MR0008136) [...] Theorem 1. (Erdös – Kakutani) The followings are equivalent: (a) 2^ℵ₀ ℵ₁. (b) The equation x₁+x₂−x₃−x₄=0 is ℵ₀-regular.\" It then recalls Fox's generalization (Theorem 2, MR2360680). The open questions of the post are about further equivalents, not about Theorem 1. So `main` is a 1943 theorem (Erdős–Kakutani, Bull. AMS 49), which the source itself presents as background. Suggested outcome: **known** (a formalization of a classical result, which is valuable, but no open problem was settled).",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 111174
   }
  },
  "checked": {}
