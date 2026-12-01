@@ -792,6 +792,20 @@
     "tox5tox5"
    ],
    "issue": 116710
+  },
+  "oeis-a245778": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A245778",
+    "https://github.com/lefttosolve2/open-math-agents/issues/117071"
+   ],
+   "reason": "Community review (issue 117071): OEIS A245778 (https://oeis.org/A245778) records \"Conjecture: subsequence of A216793.\" followed by \"This conjecture does not hold as A009194(a(19)) A009194(a(18)). - _Max Alekseyev_, Jul 28 2026\". `main` is that subsequence conjecture. The accepted disproof (PR #44325) says itself: \"The conjecture fails at n = a(19) = 2805112815395742720 … (Max Alekseyev, OEIS A245778: A009194(a(19)) A009194(a(18)))\", which is the counterexample recorded in the entry four months before the PR. Suggested outcome: known.",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 117071
   }
  },
  "checked": {}
