@@ -4336,6 +4336,19 @@
     "tox5tox5"
    ],
    "issue": 144317
+  },
+  "arxiv-2507.14473": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/144525"
+   ],
+   "reason": "Community review (issue 144525): **Source.** Sheffield and Xi, \"Graphs with the same edge count in each neighborhood\", arXiv:2507.14473v1. A graph is (r, c)-triangle-regular if every vertex has r neighbours and every neighbourhood spans exactly c edges. \"Conjecture 1. If there exists an (r, c)-triangle-regular graph, then there exists an (r, c)-triangle-regular abelian Cayley graph.\" **Fidelity.** The Lean statement uses finite non-empty graphs, and Cayley graphs of finite abelian groups with a symmetric connection set not containing 0 (not required to generate, so disconnected Cayley graphs are allowed, which only makes the conjecture easier to satisfy). No discrepancy found. **The counterexample.** (r, c) = (5, 5). The icosahedron is 5-regular and every neighbourhood is a 5-cycle; I confirmed this with networkx. **No abelian Cayley graph is (5, 5)-triangle-regular: my own proof.** Let S be the connection set, |S| = 5. The neighbourhood of 0 spans c edges, and 2c equals the number N of triples (u, v, w) in S³ with u + v + w = 0 (send an ordered pair x, y of adjacent neighbours to (x, −y, y − x)). So we need N = 10. - Rotating a triple cyclically shows N ≡ #{u ∈ S : 3u = 0} (mod 3). Since 10 ≡ 1, that number is 1…",
+   "reporter": "ricakristian11",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 144525
   }
  }
 }
