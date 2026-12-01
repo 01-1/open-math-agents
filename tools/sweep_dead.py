@@ -396,7 +396,7 @@ def judge(pr, files_on_main, base, ref, thorough):
         return "skip", "", "draft"
     if HOLD_LABELS & {lb.get("name") for lb in pr.get("labels") or []}:
         return "skip", "", "label needs-human-review"
-    if re.match(r"^\s*\[infra\]", title, re.I):
+    if re.match(r"^\s*\[(infra|batch)\]", title, re.I):
         return "skip", "", "infrastructure proposal"
     if (pr.get("base") or {}).get("ref") != "main":
         return "skip", "", "not into main"
@@ -506,7 +506,7 @@ def protected_pr(pr):
     return (not isinstance(base, dict) or base.get("ref") != "main"
             or pr.get("draft") is not False or pr.get("changed_files") != 1
             or not isinstance(pr.get("author_association"), str) or pr["author_association"] in STAFF
-            or not isinstance(pr.get("title"), str) or re.match(r"^\s*\[infra\]", pr["title"], re.I)
+            or not isinstance(pr.get("title"), str) or re.match(r"^\s*\[(infra|batch)\]", pr["title"], re.I)
             or not isinstance(labels, list)
             or any(not isinstance(lb, dict) or lb.get("name") in HOLD_LABELS for lb in labels))
 

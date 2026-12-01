@@ -978,12 +978,21 @@ once() {  # $1 PR
   python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]));d.pop("log",None);print(json.dumps(d))' "$BC/w0/verdict.json"
 }
 
+# One commit's single added file through the same check (tools/batch_pr.sh: each file of a [batch] pull request, as a
+# commit of main plus that file). $2 work dir, $3 PR, $4 commit. Prints the verdict without its log.
+commit_check() {
+  local W="$1" P="$2" C="$3"
+  prepare "$W" "$P" "$C" || sandbox "$W"
+  python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]));d.pop("log",None);print(json.dumps(d))' "$W/verdict.json"
+}
+
 case "$CMD" in
   worker) worker ;;
+  commit) commit_check "${2:?work dir}" "${3:?pull request number}" "${4:?commit}" ;;
   early) early_check "$2" "$3" ;;
   discover) discover "$2" "$3" "$4" "$5" ;;
   once) once "${2:?pull request number}" ;;
   publish) publish ;;
   stop) stop ;;
-  *) echo "usage: batch_check.sh worker|early <seed> <output>|publish|stop|once <pr>" >&2; exit 2 ;;
+  *) echo "usage: batch_check.sh worker|early <seed> <output>|publish|stop|once <pr>|commit <dir> <pr> <commit>" >&2; exit 2 ;;
 esac

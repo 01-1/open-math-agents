@@ -13,8 +13,9 @@ export const OIDC_AUDIENCE = "lefttosolve.com";
 // does not break the merger's calls, and nobody can impersonate it by taking the old name.
 const REPO_ID = "1471973920";
 void REPO;
-// The two trusted workflows that merge and credit (neither ever runs pull request code).
-const WORKFLOW_FILES = ["verdict.yml", "backlog.yml"];
+// The trusted workflows that merge and credit (none ever runs pull request code); batch-pr.yml credits each file of a
+// [batch] pull request it merged (tools/batch_pr.sh).
+const WORKFLOW_FILES = ["verdict.yml", "backlog.yml", "batch-pr.yml"];
 
 const unb64u = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
 const keys = new Map<string, CryptoKey>();

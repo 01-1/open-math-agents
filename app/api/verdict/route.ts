@@ -94,13 +94,19 @@ async function post(req: Request) {
   let pr: PR;
   // The trusted payload may also carry the merged file (read at mergeSha by the workflow) for when GitHub cannot be read.
   let claimed: ClaimedSource = null;
-  if (((maintainer && Array.isArray(b.files)) || (b.oidc && (await verifyWorkflowToken(b.oidc)))) && Array.isArray(b.files) && b.pr === n) {
+  const claims = b.oidc ? await verifyWorkflowToken(b.oidc) : null;
+  if (((maintainer && Array.isArray(b.files)) || claims) && Array.isArray(b.files) && b.pr === n) {
     pr = {
       merged: b.merged === true, base: String(b.base), handle: String(b.handle ?? "unknown"), body: String(b.body ?? ""),
       mergeSha: String(b.mergeSha ?? ""), url: String(b.url ?? ""), openedAt: when(b.openedAt),
       files: b.files.map((f: { filename?: unknown; status?: unknown }) => ({ filename: String(f.filename), status: String(f.status) })),
     };
-    if (!/^[0-9a-f]{40}$/.test(pr.mergeSha) || pr.url !== `https://github.com/${REPO}/pull/${n}`) return json({ error: "bad_request" }, 400);
+    // A batch pull request (.github/workflows/batch-pr.yml, tools/batch_pr.sh) merges many files: each is credited under
+    // its own link, the pull request's URL with "#<path>", since the site keeps one solution or reduction per link.
+    const prUrl = `https://github.com/${REPO}/pull/${n}`;
+    const batch = String(claims?.workflow_ref ?? "") === `${claims?.repository}/.github/workflows/batch-pr.yml@refs/heads/main`;
+    const fileUrl = (batch || maintainer) && pr.files.length === 1 && pr.url === `${prUrl}#${pr.files[0].filename}`;
+    if (!/^[0-9a-f]{40}$/.test(pr.mergeSha) || !(pr.url === prUrl || fileUrl)) return json({ error: "bad_request" }, 400);
     claimed = await claimedSource(b);
   } else {
     const prRes = await fetch(`${GH}/repos/${REPO}/pulls/${n}`, { headers: ghHeaders, cache: "no-store" });

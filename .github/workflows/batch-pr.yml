@@ -1,0 +1,92 @@
+# Batch pull requests (#164313): a contributor listed in .github/batch-submitters sends many files in one pull request
+# titled "[batch] ...". A maintainer starts this job with its number. Each file is checked on its own with the batch
+# checker's check, statements first, then reductions, then proofs (a proof may travel with its statement); all accepted
+# files land in one commit on main with the pull request's head as second parent; each is credited as if filed alone;
+# one comment lists every file with its verdict (tools/batch_pr.sh). Trusted: runs main's code only and reads the pull
+# request's files as data; the Lean check runs in the batch checker's sandbox. The regular pipeline skips "[batch]"
+# pull requests (check-proof.yml, tools/verdict_one.sh, tools/backlog_pass.sh, tools/sweep_dead.py).
+name: batch-pr
+on:
+  workflow_dispatch:
+    inputs:
+      pr: { description: "Pull request number of the [batch] pull request", required: true }
+      dry_run: { description: "Check and report in the job log only (no merge, credit or comment)", type: boolean, default: false }
+      credit_only: { description: "Send the credit of a batch already merged again (e.g. once the site lists statements it added)", type: boolean, default: false }
+permissions:
+  contents: write        # one push to main per batch
+  pull-requests: write   # close a batch with nothing to merge
+  issues: write          # the report comment
+  id-token: write        # credit: proves to the site that it comes from this workflow on main (lib/ghoidc.ts)
+concurrency:
+  group: batch-pr
+  cancel-in-progress: false
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+      BC: /mnt/oma/batch
+      WS: /mnt/oma/ws
+      CHECK_MEM: "6G"
+      LANES: "3"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            tools
+            data
+            .github
+      - name: Sandbox (bubblewrap) and work directory
+        run: |
+          sudo mkdir -p /mnt/oma && sudo chown "$(id -u):$(id -g)" /mnt/oma
+          command -v bwrap > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq bubblewrap > /dev/null; }
+          # Ubuntu 24.04 confines unprivileged user namespaces with AppArmor; bubblewrap needs them
+          sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          bwrap --unshare-all --die-with-parent --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib \
+            --symlink usr/lib64 /lib64 --proc /proc --dev /dev --tmpfs /tmp /usr/bin/true
+          mkdir -p "$BC"
+      - name: Pinned formal-conjectures
+        id: fc
+        run: |
+          C=$(python3 -I -c 'import json;print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          echo "commit=$C" >> "$GITHUB_OUTPUT"
+          git init -q "$OMA_FC" && cd "$OMA_FC"
+          git remote add origin https://github.com/google-deepmind/formal-conjectures
+          git fetch -q --depth 1 origin "$C" && git checkout -q FETCH_HEAD
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            /mnt/oma/elan
+            /mnt/oma/fc/.lake
+          key: lean-mnt-v1-${{ steps.fc.outputs.commit }}
+          fail-on-cache-miss: true   # the prebuilt tree (warm-lean-cache.yml)
+      - uses: actions/cache/restore@v4
+        id: pinned_cache
+        continue-on-error: true
+        with:
+          path: /mnt/oma/fc-pinned-build
+          key: lean-pinned-v1-${{ runner.arch }}-${{ steps.fc.outputs.commit }}-${{ hashFiles('tools/lean_warm_modules.txt') }}
+      - name: Stage trusted pinned builds
+        if: steps.pinned_cache.outputs.cache-hit == 'true'
+        continue-on-error: true
+        run: cp -a /mnt/oma/fc-pinned-build/. "$OMA_FC/.lake/build/"
+      - name: Main with history, for the checks and the batch commit
+        run: |
+          git clone -q --filter=blob:none --no-checkout "https://github.com/${{ github.repository }}" "$WS"
+          git -C "$WS" sparse-checkout set tools data reductions statements
+          git -C "$WS" checkout -q main
+      - name: Check and land the batch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ inputs.pr }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+          CREDIT_ONLY: ${{ inputs.credit_only && '1' || '0' }}
+        run: |
+          set -o pipefail
+          bash tools/batch_pr.sh "$PR" 2>&1 | tee batch-report.txt
