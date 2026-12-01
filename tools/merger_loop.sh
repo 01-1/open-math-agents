@@ -1030,7 +1030,7 @@ slow_poll() {
     if [ -n "${GITHUB_RUN_ID:-}" ] && [ $(( NOW - LAST_BCHK )) -ge 300 ]; then
       LAST_BCHK=$NOW; request_batch_check "$NOW" | tee -a "$ROOT/vlog.txt"
     fi
-    if [ -f base/tools/batch_verdicts.sh ] && [ $(( NOW - LAST_BATCH )) -ge 90 ]; then
+    if [ -f base/tools/batch_verdicts.sh ] && [ $(( NOW - LAST_BATCH )) -ge 300 ]; then
       # three hours back even after a hand-over: a queue lost with the previous merger is found again (cheaply: verdicts
       # of pull requests merged or closed since are dropped without an API call)
       LAST_BATCH=$NOW; ROOT="$ROOT" START="$START" FLOOR=$(( START - 10800 )) timeout 240 bash base/tools/batch_verdicts.sh 2>> batchv.log | spool || true
