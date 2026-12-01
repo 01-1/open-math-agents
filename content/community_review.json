@@ -1097,6 +1097,21 @@
     "jswiergo"
    ],
    "issue": 131823
+  },
+  "oeis-a133787": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A133787",
+    "https://github.com/lefttosolve2/open-math-agents/issues/136044"
+   ],
+   "reason": "Community review (issue 136044): Source: https://oeis.org/A133787 The OEIS comment states the special case of Rota's Basis Conjecture: \"there is a diagram - a Young Tableaux such that you see 1 through n in each row of size n and at most one of each digit in each column - if and only if the partition is wide\". The merged statement does not mention partitions, tableaux or wideness. Its main line is `theorem main : ∀ n : ℕ, (∃ _diagram : ℕ, True) ↔ (∃ _tableau : ℕ, True)`, which holds for any n. PR #86241 (opened 2026-11-29) proves it by taking the same witness in each direction (`exact ⟨d, trivial⟩`). The definition `a` is a hard-coded list of the 15 DATA terms and is never used in `main`. The Chow–Fan–Goemans–Vondrák conjecture on wide partitions and Latin tableaux is not stated at all.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 136044
   }
  },
  "known": {
