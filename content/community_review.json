@@ -2765,6 +2765,19 @@
     "tox5tox5"
    ],
    "issue": 116991
+  },
+  "oeis-a365436": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/116992"
+   ],
+   "reason": "Community review (issue 116992): OEIS: \"From Corneth: This is a permutation … To prove this we'll show …\", followed by a full proof. `main : Set.BijOn a (Set.Ioi 0) (Set.Ioi 0)`. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 116992
   }
  },
  "checked": {}
