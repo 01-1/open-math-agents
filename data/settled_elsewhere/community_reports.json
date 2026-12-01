@@ -41,6 +41,17 @@
     "jswiergo",
     "tox5tox5"
    ]
+  },
+  "mo-232829": {
+   "reason": "Community review (issue 116705): The question (https://mathoverflow.net/questions/232829) asks for the maximal length of an I-filter regular M-sequence. Answer 234706 (2016-03-28) says: \"There is no maximal length. See 'Some results on associated primes of local cohomology modules', J. Asadollahi and P. Schenzel, Japan J. Math. 29 (2003), 285–296. Proposition 2.2 in this paper establishes that for every n ∈ ℕ, there is an I-filter regular M-sequence of length n.\" `main` states exactly that, sequences of every length n exist, which is Asadollahi–Schenzel 2003, Prop. 2.2. Suggested outcome: known.",
+   "source": "https://mathoverflow.net/questions/232829",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/116705",
+   "date": "2026-12-01",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ]
   }
  }
 }
