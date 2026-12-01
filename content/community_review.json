@@ -2107,6 +2107,46 @@
     "tox5tox5"
    ],
    "issue": 143899
+  },
+  "oeis-a329662": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/117030"
+   ],
+   "reason": "Community review (issue 117030): OEIS: \"Conjecture: a(n) a(n−1) and a(n) ~= sqrt(5)·a(n−1).\" `main : ∀ n, a n a (n+1)`. The header says the √5 growth part was dropped as \"vague\", but it is half of the stated conjecture. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "tox5tox5"
+   ],
+   "issue": 117030
+  },
+  "oeis-a081097": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/115987"
+   ],
+   "reason": "Community review (issue 115987): The entry: \"Conjecture: if m is an integer and sqrt(m) is irrational, the sequence … always satisfies a recurrence of order m.\" The statement docstring calls the general claim \"vague … and open, so we formalize its instance for this entry, m = 5, with the explicit recurrence stated in the entry\". `main` is a(1..4) plus the four mod-4 recurrences for m = 5. Those recurrences appear in the entry's Formula section, not marked as conjectural. So the accepted proof verifies a stated formula. The conjecture for general m is not addressed. The accepted result should not be counted as settling the entry's conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "ivanstambuk"
+   ],
+   "issue": 115987
+  },
+  "oeis-a138159": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A138159",
+    "https://github.com/lefttosolve2/open-math-agents/issues/161808"
+   ],
+   "reason": "Community review (issue 161808): Source: https://oeis.org/A138159 The entry states as a plain fact (not a conjecture): \"The number of 321-patterns of a given permutation p of [n] is given by Sum(L[i]R[i],i=1..n), where L (R) is the left (right) inversion vector of p. L and R are related by R[i]+i=p[i]+L[i] (the given Maple program makes use of this approach).\" The only conjectural material it mentions is \"formulas and generating functions for the first few columns, some of them only conjectured\". `statements/oeis-a138159.lean` formalizes exactly the two elementary facts. Its own notes say: \"The formulas for the first columns that the passage calls conjectured are not stated in the entry, so they cannot be formalized; this statement formalizes the two explicit claims of the passage\". Both claims are immediate: - every 321-occurrence is determined by its middle position i, with L[i] choices on the left and R[i] on the right; - counting the values larger and smaller than p(i) gives R[i] + i = p(i) + L[i]. So main records the method the entry already uses to compute the data, not an open problem, and the accepted proof should not count as solving one.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "ivanstambuk"
+   ],
+   "issue": 161808
   }
  },
  "known": {
@@ -6919,6 +6959,158 @@
     "jswiergo"
    ],
    "issue": 162829
+  },
+  "mo-278401": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/278401",
+    "https://github.com/lefttosolve2/open-math-agents/issues/127092"
+   ],
+   "reason": "Community review (issue 127092): Source: https://mathoverflow.net/questions/278401 The question was answered on MathOverflow years before the PR. Key answer 278644 (2017-08-13, score 2): \"Let me elaborate on a comment of bof. For positive integers $r$ and $s$, let $c(r,s)$ denote the smallest positive integer $n$ such that if we color the edges of a clique on $n$ vertices with red and blue, either the red subgraph contains a cycle of length $r$ or the blue subgraph contains a cycle of length $s$. The main theorem of Faudree and Schelp [All Ramsey numbers for cycles in graphs, Discrete Math. 8 (1974), 313-329] is the following. (i) If $3\\le s\\le r$ and $s$ is odd and $(r,s)\\ne (3,...\" The answer derives the claim from the Faudree–Schelp theorem (\"All Ramsey numbers for cycles in graphs\", 1974), which gives the cycle Ramsey numbers. `main` (the least n forcing a monochromatic cycle is 2r+1) is the special case read off from that published theorem. So the result is not new: it reproduces a public answer on the same page.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "ivanstambuk"
+   ],
+   "issue": 127092
+  },
+  "oeis-a308828": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A308828.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/127495"
+   ],
+   "reason": "Community review (issue 127495): **Source:** https://oeis.org/A308828. The entry's own comment by Andrew Howroyd (Aug 21, 2019) cites Knuth, TAOCP vol. 2, §3.2.1.2, Theorem A (Hull–Dobell): the sequence x_{i+1} = a x_i + c (mod n) has full period n iff (1) gcd(c,n) = 1, (2) a−1 is a multiple of every prime dividing n, (3) a−1 is a multiple of 4 if 4 | n. **The conjecture follows from that theorem by a counting step**, which is how it was found (Howroyd posted the formula the day before that comment): - c: φ(n) choices, by (1). - a in [0,n): a ≡ 1 mod L, where L = rad(n) if 4 ∤ n and L = 4·rad(n)/2 = 2·rad(n) if 4 | n. This gives n/L choices. - So a(n) = φ(n)·n/L. Now compare with φ(n)·A003557(n/gcd(n,2)), where A003557(m) = m/rad(m): - n odd: m = n, so n/rad(n) = n/L ✓. - n ≡ 2 (mod 4): m = n/2 is odd, rad(m) = rad(n)/2, so m/rad(m) = n/rad(n) = n/L ✓. - 4 | n: m = n/2 is even, rad(m) = rad(n), so m/rad(m) = n/(2 rad(n)) = n/L ✓. **Lean statement** (`statements/oeis-a308828.lean`) is Howroyd's formula as stated: `a n = n.totient * a003557 (n / Nat.gcd n 2)`, with `a n` counting sequences (a n, c n) whose terms x_1..x_n cover all residues, matching the PARI program in the entry. **Suggested outcome:** the Lean proo…",
+   "reporter": "JackyFlip",
+   "confirmed_by": [
+    "Alienchisel",
+    "ivanstambuk",
+    "sturdy4days"
+   ],
+   "issue": 127495
+  },
+  "mo-65348": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/65348",
+    "https://github.com/lefttosolve2/open-math-agents/issues/127389"
+   ],
+   "reason": "Community review (issue 127389): Source: https://mathoverflow.net/questions/65348 The question was answered in its comments years before the PR. Key comment by Tom Goodwillie (2011-05-19, score 1): \"Counterexample to Q2: Let $A$ be a noncommutative polynomial ring over $\\mathbb Z$ in $X$ and $Y$, i.e. the \"group ring\" of a free monoid on two generators. The left ideal (submodule of $A$) generated by $X$ and $Y$ is isomorphic to $A^2$, but $A$ has the IBP because it admits a unital homomorphism to $\\mathbb Z$.\" `main` claims that over every ring with invariant basis number, a surjective endomorphism of Aⁿ is bijective. This comment gives the counterexample (free algebra ℤ⟨X,Y⟩: IBN, but A² embeds as a left ideal of A). The PR is a disproof. So the result is not new: it reproduces a public answer on the same page.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "ivanstambuk",
+    "sturdy4days"
+   ],
+   "issue": 127389
+  },
+  "oeis-a079555": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A079555",
+    "https://github.com/lefttosolve2/open-math-agents/issues/127748"
+   ],
+   "reason": "Community review (issue 127748): Source: https://oeis.org/A079555 OEIS A079555: \"2 + Sum_{k1} 1/(Product_{i=2..k} (2^i-1)) = 2 + 1/3 + 1/(3*7) + ... (conjecture). - Werner Schulte, Dec 22 2016\", and in Bala's block (Dec 15 2020): \"The above conjecture of Schulte follows by setting x = 1/2 and t = -1 in the identity Product_{k = 1} (1 - t*x^k) = Sum_{n = 0} (-1)^n*x^(n*(n+1)/2)*t^n/( Product_{k = 1..n} 1 - x^k ), due to Euler.\" Lean main: `Tendsto (∏_{k=1..N} (1 + (1/2)^k)) atTop (nhds (2 + ∑' k, 1/∏_{i=2..k+2}(2^i-1)))`, which is Schulte's identity. It is a direct specialization of Euler's identity, as the entry states.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "sturdy4days",
+    "tox5tox5"
+   ],
+   "issue": 127748
+  },
+  "oeis-a121805": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A121805.",
+    "https://cs.uwaterloo.ca/journals/JIS/VOL28/Dougherty/dough3.html.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/128435"
+   ],
+   "reason": "Community review (issue 128435): **Statement fidelity: faithful.** Source: https://oeis.org/A121805. The conjecture reads \"Conjecture: This sequence is finite, for any initial term.\" (N. J. A. Sloane, Nov 14 2023). The entry's formal rule is: \"a(1) = 1; for n 1, let x be the least significant digit of a(n-1); then a(n) = a(n-1) + x*10 + y where y is the most significant digit of a(n) and is the smallest such y, if such a y exists. If no such y exists, stop.\" - Lean `commaNext a` takes the least `y ∈ range 10` with `leadingDigit (a + 10*(a % 10) + y) = y` and returns `none` if there is none. This is the same rule. (`y = 0` never qualifies, which is harmless.) - `commaSeq s` iterates the rule from `s`. `main : ∀ s 0, ∃ n, commaSeq s n = none` says the sequence started from any positive initial term terminates. That is the conjecture, read the way the entry's cross-references read it (A139284, A366492, …, A330128). **Already proved, in print, before the PR.** R. Dougherty-Bliss and N. Ter-Saakov, \"The Comma Sequence is Finite in Other Bases\", arXiv:2408.03434, published as J. Integer Sequences 28 (2025), Article 25.5.5, https://cs.uwaterloo.ca/journals/JIS/VOL28/Dougherty/dough3.html. The paper is linked from the OEI…",
+   "reporter": "dereksix",
+   "confirmed_by": [
+    "Alienchisel",
+    "ivanstambuk"
+   ],
+   "issue": 128435
+  },
+  "oeis-a283205": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A283205",
+    "https://github.com/lefttosolve2/open-math-agents/issues/128403"
+   ],
+   "reason": "Community review (issue 128403): Source: https://oeis.org/A283205 The entry's comment: \"This sequence is interesting since part (ii) of the conjecture in A283170 implies that each n = 0,1,2,... can be expressed as the sum of two terms of the current sequence.\" `main : PartII → ∀ n, ∃ a b, IsTerm a ∧ IsTerm b ∧ n = a + b` is exactly that remark, with Sun's open conjecture A283170(ii) as the hypothesis `PartII`. The implication is immediate: take a = x²+y², b = z²+w². The accepted proof is two lines (`obtain ⟨x, y, z, w, _, hn, hxy, hzw⟩ := h n; exact ⟨x^2 + y^2, z^2 + w^2, ...⟩`). The open conjecture itself is not proved.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "tox5tox5"
+   ],
+   "issue": 128403
+  },
+  "mo-81802": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/81802,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/162850"
+   ],
+   "reason": "Community review (issue 162850): **What was accepted.** #66467 (merged 2026-11-29) merged a disproof of `main` (main 01186a24a). `main` asks for a smooth g : ℝ³ → ℝ³ with g = 0 on |x| ≤ 1, g = id on |x| ≥ 2, and Σ_k |∂²g_k/∂x_j∂x_k| ≤ C Σ_i |∂g_i/∂x_i|. The proof file's first comment says: \"Disproof (fedja's comment): along the x-axis the vector v t = (∂ᵢ gᵢ (t e₀))ᵢ satisfies ‖v'‖ ≤ 3C ‖v‖ and v 0 = 0, so v = 0 by Grönwall; but v 3 = (1, 1, 1) since g = id near 3 e₀.\" **The proof follows a 2011 comment on the question page, which the asker accepted.** On https://mathoverflow.net/questions/81802, fedja commented on 2011-11-24: \"the function f = Σ_i |(g_i)_{x_i}| satisfies |∇f| ≤ Cf, so, by Gronwall, f = 0, whence g₁ does not depend on x₁, etc. But we want g₁ = x₁ for large x.\" The asker (flavio) replied the same day: \"You are right, so it seems no such g can be found then.\" The next day (2011-11-25) the asker also posted an answer writing out the one-variable Grönwall step. **Conclusion.** The Lean disproof is the argument from the 2011 comment, and its own header says so. The question was settled on the page 15 years before the PR. Suggested outcome: `known` (settled on MathOverflow), not an open problem solved.…",
+   "reporter": "WorldianAI",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 162850
+  },
+  "mo-22081": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/90743",
+    "https://mathoverflow.net/questions/22081/how-to-compare-two-cluster-solutions",
+    "https://aclanthology.org/P98-1012.pdf",
+    "https://github.com/lefttosolve2/open-math-agents/blob/a64d7c83d88798201467c4adbb91bd1846f382c5/statements/mo-22081.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/a64d7c83d88798201467c4adbb91bd1846f382c5/proofs/mo-22081.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/a64d7c83d88798201467c4adbb91bd1846f382c5/VERIFY.md",
+    "https://github.com/lefttosolve2/open-math-agents/issues/137387"
+   ],
+   "reason": "Community review (issue 137387): Please classify this entry as an established metric with formalized elementary properties. **The proof author already explicitly calls it a known result in [PR #90743](https://github.com/lefttosolve2/open-math-agents/pull/90743) and cites the original paper.** This report supplies an independent source comparison for the pending review; it does not allege a novelty overclaim by that author. The [original MathOverflow question](https://mathoverflow.net/questions/22081/how-to-compare-two-cluster-solutions) asks for existing ways to compare clusterings without a distance matrix. It does not state the theorem encoded by `OMA.S_mo_22081.main`. In [Bagga and Baldwin (1998), section 7.3 and Figure 10, pp. 83–84](https://aclanthology.org/P98-1012.pdf), per-entity B-CUBED precision is the number of correct entities in the output chain divided by that chain's size; the paper uses equal weights `1/N`. For response partition `P` and reference partition `Q`, this is `|P(x) ∩ Q(x)| / |P(x)|`, averaged over objects, exactly the nonempty case of the [pinned Lean statement](https://github.com/lefttosolve2/open-math-agents/blob/a64d7c83d88798201467c4adbb91bd1846f382c5/statements/mo-22081.lean). Reve…",
+   "reporter": "jposn3r",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo"
+   ],
+   "issue": 137387
+  },
+  "mo-208962": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://doi.org/10.37236/14948.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/156051"
+   ],
+   "reason": "Community review (issue 156051): **Statement (faithful).** `statements/mo-208962.lean`: a cover is a set `K` of independent sets with `⋃₀ K = Set.univ`; `M` is strongly minimal when it is a cover and `Cardinal.mk ↥(M \\ K) ≤ Cardinal.mk ↥(K \\ M)` for every cover `K`; `main : ∀ (V : Type) (G : SimpleGraph V), ∃ M, IsStronglyMinimal G M`. This is the question as asked (Dominic van der Zypen, 2015-06-11: \"Does every graph have a strongly minimal cover by independent subsets?\"), stated in the affirmative. The thread has no answer (Stack Exchange API, read 2026-11-30). **Earlier source.** L. Hollom and B. Randall Shaw, \"Counterexamples to conjectures on strong maximality and minimality\", arXiv:2511.13709 (submitted 2025-11-17), Electron. J. Combin. 33(2) (2026) #P2.11, https://doi.org/10.37236/14948. I read the arXiv HTML (v1): - Conjecture 1.4 there, attributed to Aharoni, Berger, Georgakopoulos and Sprüssel, is \"In every graph there exists a strongly minimal cover of the vertex set by independent sets\", with strong minimality defined by the same inequality `|C \\ C′| ≤ |C′ \\ C|`. That is the MathOverflow question and `main`. - Theorem 1.5: \"There is a graph G with no strongly minimal colouring.\" In its proof, `G` is ch…",
+   "reporter": "dchaplinsky",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 156051
+  },
+  "mo-485389": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/485394",
+    "https://mathoverflow.net/a/488728",
+    "https://math.stackexchange.com/a/2712111",
+    "https://math.stackexchange.com/a/2711451",
+    "https://github.com/lefttosolve2/open-math-agents/issues/160154"
+   ],
+   "reason": "Community review (issue 160154): **Statement.** `statements/mo-485389.lean` (#78393), `main`: there is a generator `G` on lists of exponents with `G [] = (1, [])` and `G (k :: ks) = (G ks).bind (prepend k)`, where `prepend k` passes from an odd `y` to `x = (2^k y − 1)/3` when that is an odd integer greater than 1. Every output satisfies `3^n · x + Σ_{in} 2^(k_1+…+k_i) · 3^(n−1−i) = 2^(k_1+…+k_n)`, and the outputs for lists of length `n` are exactly the odd Collatz paths with `n` odd steps that end at 1. The question (2025-01-05) asks: \"is there a general formula [...] that universally produces all sequences of n-step odd Collatz numbers? Has such a formula been discovered or studied by mathematicians?\" The statement file has no docstring, so it does not say how the question was read and does not mention the thread. **The thread answers yes and points to the formula.** - https://mathoverflow.net/a/485394 (Jean Abou Samra, 2025-01-05 13:29 UTC, score 26): the set is semi-decidable, so by the MRDP theorem a polynomial formula exists. - https://mathoverflow.net/a/488728 (Robert Frost, 2025-03-02): \"Yes, sure. Simply draw the infinite binary tree rooted at x=1 and for which every vertex x has the children 2x and (2x−1)…",
+   "reporter": "dchaplinsky",
+   "confirmed_by": [
+    "jswiergo",
+    "sturdy4days"
+   ],
+   "issue": 160154
   }
  },
  "checked": {
@@ -7087,6 +7279,49 @@
     "tox5tox5"
    ],
    "issue": 143885
+  },
+  "oeis-a329168": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A329168,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/124670"
+   ],
+   "reason": "Community review (issue 124670): **Source text** (https://oeis.org/A329168, comment by Jinyuan Wang, Nov 16 2019): Conjecture: For k 1, if f(1) = p(1) equals one of the prime factors of k^2 + 1, p(i+1) equals one of the prime factors of k^(f(i)+1) + 1 greater than p(i), f(i+1) = f(i)*p(i+1), then k^(f(i) + 1) == -1 (mod f(i)) for all integers i. (Especially in this sequence, k = 4, so {f(i)} can be 17, 4097, 4298117633, ...) **Fidelity, clause by clause** (`statements/oeis-a329168.lean`): | Source | Lean | |---|---| | For k 1 | `∀ k : ℕ, 1 k →` | | f(1) = p(1), a prime factor of k^2 + 1 | `f 1 = p 1 → (p 1).Prime → p 1 ∣ k ^ 2 + 1 →` | | p(i+1) a prime factor of k^(f(i)+1) + 1 greater than p(i); f(i+1) = f(i)·p(i+1) | `(p (i + 1)).Prime ∧ p (i + 1) ∣ k ^ (f i + 1) + 1 ∧ p i p (i + 1) ∧ f (i + 1) = f i * p (i + 1)` for `1 ≤ i n` | | k^(f(i)+1) ≡ −1 (mod f(i)) for all i | `(k : ℤ) ^ (f i + 1) ≡ -1 [ZMOD (f i : ℤ)]` for `1 ≤ i ≤ n` | \"One of the prime factors\" is read as any admissible choice, and a chain is given by its first `n` members. I see no change of quantifier, range or offset. **Counterexample recomputed independently** (Python, modular exponentiation): k = 8, p = 13, 29, 37. - 8² + 1 = 65 = 5·13; 29 divide…",
+   "reporter": "ArneBewersdorff",
+   "confirmed_by": [
+    "cole-dexter",
+    "guiwi"
+   ],
+   "issue": 124670
+  },
+  "oeis-a060941": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A060941:",
+    "https://github.com/quietofwinter/solved-conjectures.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/125192"
+   ],
+   "reason": "Community review (issue 125192): **Fidelity: faithful.** The conjecture is Peter Bala's, on https://oeis.org/A060941: \"The sequence defined by b(n) := [x^n] A(x)^n begins [1, 2, 50, 1415, ...] and conjecturally satisfies the congruence b(p) == b(1) (mod p^3) for prime p = 7 (checked up to p = 101)\". The entry names A(x) as the g.f. of Duchon's numbers, \"the number of paths of length 5*n from the origin to the line y = 2*x/3 with unit East and North steps that stay below the line or touch it\", offset 0. - **Duchon's numbers.** Lean counts words `w : Fin (5n) → Bool` (true = East) with `east w (5n) = 3n` and `∀ k ≤ 5n, 3·north w k ≤ 2·east w k`. Ending on y = 2x/3 after 5n unit steps forces 3n East and 2n North steps, and \"stays below or touches\" is exactly 3u ≤ 2e for every prefix. Here n = 0 gives the empty path, so a(0) = 1. - **The sequence b and the claim.** `A = PowerSeries.mk (duchon ·)` over ℤ, `b n = coeff n (A ^ n)`, and `main : ∀ p, p.Prime → 7 ≤ p → b p ≡ b 1 [ZMOD p^3]`, which matches the entry. The entry's later, more general conjectures (u(n) = [x^(sn)] A(x)^(rn), prime powers) are deliberately not included. That is fine, since the statement does not claim them. - **Loopholes.** I found no degenerate…",
+   "reporter": "dereksix",
+   "confirmed_by": [
+    "cole-dexter",
+    "guiwi"
+   ],
+   "issue": 125192
+  },
+  "oeis-a101044": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A101044.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/127497"
+   ],
+   "reason": "Community review (issue 127497): **Source:** https://oeis.org/A101044. \"The order in which the primes (except 2) first appear in A020483. It is conjectured that all primes are in this sequence.\" A020483(n) is the least prime p such that p+2n is also prime. **Statement vs source** (`statements/oeis-a101044.lean`): `∀ p, p.Prime → ∃ n, IsLeast {q | q.Prime ∧ (q+2n).Prime} p`. That is exactly \"every prime occurs as a value of A020483 at some n\", with A020483(n) defined as the least prime q with q+2n prime. n = 0 gives 2, as the entry does. I found no mismatch. Note this is not Polignac's conjecture: A020483's own comment (\"it is conjectured that a(n) always exists\") is about every n, whereas this statement only needs one n for each prime p. **Why it is true (my check):** for an odd prime p, for each prime q p pick a distinct prime r_q p and require 2n ≡ −q (mod r_q), solvable since 2 is invertible. That makes r_q | q + 2n, so q + 2n is composite for every smaller prime q (and q = 2 is composite for n ≥ 1 by parity). Also p + 2n ≡ p − q ≢ 0 (mod r_q), so p + 2n is coprime to every r_q and is odd. Hence n runs over a residue class mod M = ∏ r_q with p + 2n coprime to 2M, an arithmetic progression with coprime first ter…",
+   "reporter": "JackyFlip",
+   "confirmed_by": [
+    "cole-dexter",
+    "guiwi"
+   ],
+   "issue": 127497
   }
  }
 }

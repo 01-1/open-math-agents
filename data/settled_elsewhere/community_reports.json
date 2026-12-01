@@ -578,6 +578,18 @@
     "jswiergo",
     "tox5tox5"
    ]
+  },
+  "wp-how-many-unit-distances-can-be-determined-by-a-set-of-points-in-the-euclidean-pl": {
+   "reason": "Community review (issue 162739): **The formal target** (`statements/wp-how-many-unit-distances-can-be-determined-by-a-set-of-points-in-the-euclidean-pl.lean`, decl `OMA.S_wp_how_many_unit_distances_can_be_determined_by_a_set_of_points_in_the_euclidean_pl.main`): [code] i.e. Erdős's conjectured bound `g(n) = O(n^{1+ε})` for every `ε 0`, where `g n` is the maximum number of unit-distance pairs among `n` points of the Euclidean plane. This is the statement Wikipedia states as Erdős's conjecture (`Unit distance graph#Number of edges`, the entry's `ref`), and the statement file's own docstring says: *\"the expected submission is an `OMA.disproof`.\"* **The refutation.** W. Sawin, *An explicit lower bound for the unit distance problem*, arXiv:2605.20579 (submitted 20 May 2026): \"We show that there are sets of n points in the plane with n arbitrarily large that contain more than n^1.014 pairs of points separated by a distance exactly 1. This ... drastically improv[es] on the best previous lower bound and disproves a conjecture of Erdős.\" So there are arbitrarily large `n` with `g(n) ≥ n^{1.014114} / K` for an absolute constant `K` (Theorem 1; this explicit exponent is exactly what formal-conjectures records as the variant…",
+   "source": "https://arxiv.org/abs/2605.20579",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/162739",
+   "date": "2026-12-01",
+   "reporter": "cappuch",
+   "confirmed_by": [
+    "ivanstambuk",
+    "jswiergo",
+    "tox5tox5"
+   ]
   }
  }
 }
