@@ -504,6 +504,20 @@
     "tox5tox5"
    ],
    "issue": 114224
+  },
+  "oeis-a221077": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A221077",
+    "https://github.com/lefttosolve2/open-math-agents/issues/115694"
+   ],
+   "reason": "Community review (issue 115694): **Summary.** The accepted disproof refutes Bala's periodicity conjecture only for the prime `p = 2` (at n = 1). For the odd primes p = 3, 5, 7, 11, 13 the conjectured period p - 1 is confirmed by every listed term. Only the degenerate prime 2 is used, which is the degenerate-case loophole of VERIFY.md, section 3. **Source.** https://oeis.org/A221077 (offset 0), comment: Conjecture: Let p be prime. The sequence obtained by reducing a(n) modulo p for n = 1 is purely periodic with period p - 1. For example, modulo 7 the sequence becomes [1, 1, 6, 1, 0, 4, 1, 1, 6, 1, 0, 4, 1, 1, 6, 1, 0, 4 ...], with an apparent period of 6. - Peter Bala, Jun 01 2022 DATA: 1, 1, 8, 160, 5888, 345856, 29677568, 3502489600, ... (17 terms). **Check on the data.** For p = 2 the claim would be that a(n) mod 2 is constant for n ≥ 1; it is 1, 0, 0, 0, ... (a(1) = 1, all later listed terms are even), so it fails at n = 1 and only there. For p = 3, 5, 7, 11, 13 the congruence a(n + p - 1) ≡ a(n) (mod p) holds for every n ≥ 1 for which both terms are listed. **The statement and the accepted disproof.** `statements/oeis-a221077.lean`: [code] `proofs/oeis-a221077.lean` uses `p = 2`, `n = 1` only: [code] The Lean…",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 115694
   }
  },
  "known": {
