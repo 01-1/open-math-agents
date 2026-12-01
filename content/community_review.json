@@ -1597,6 +1597,20 @@
     "tox5tox5"
    ],
    "issue": 116264
+  },
+  "mo-337473": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/337473",
+    "https://github.com/lefttosolve2/open-math-agents/issues/116289"
+   ],
+   "reason": "Community review (issue 116289): The question (https://mathoverflow.net/questions/337473) asks whether, for a process with a.s. continuous paths and finite expectations, some non-null Y makes t ↦ E_{Q_Y}[X_t] continuous a.e. Answer 337487 (2019-08-02) says: \"Since you do mean continuous sample path, the answer is 'yes', take Y = {max |X_t| A} which can be made to be of positive probability by the continuity of X_t. Then, by dominated convergence …\". `main` states this yes-answer, and the docstring calls it the answer on MathOverflow. Suggested outcome: known (answer 337487, 2019).",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 116289
   }
  },
  "checked": {}
