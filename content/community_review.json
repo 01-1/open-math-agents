@@ -294,6 +294,21 @@
     "tox5tox5"
    ],
    "issue": 113359
+  },
+  "oeis-a077202": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A077202",
+    "https://github.com/lefttosolve2/open-math-agents/issues/122629"
+   ],
+   "reason": "Community review (issue 122629): **Summary.** The accepted disproof uses only the prime 5. A term a(n) = 5 with n 1 would make the concatenation of a(n-1) and 5 a prime ending in the digit 5, which is impossible; so 5 never occurs after the first term for a trivial reason of decimal notation, exactly as the even prime 2, which the conjecture already excludes by saying \"odd prime\". For every other odd prime the conjecture is untouched, and the simulation supports it: among the first 4000 terms each of 3, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47 occurs between 40 and 61 times. This is the degenerate-case loophole of VERIFY.md, section 3. **Source.** https://oeis.org/A077202 (\"a(1) = 1, a(n) = smallest number such that the concatenation of two successive terms gives a prime which has not occurred earlier\": 1, 1, 3, 1, 7, 1, 9, 7, 3, 7, 9, 11, 3, 11, 17, 3, 13, 1, 27, ...), comment: Conjecture: Every odd prime occurs in this sequence infinitely many times. A term other than the first is the last block of digits of a prime with at least two digits, so it is odd and not divisible by 5 (unless it ends in a digit that makes the whole number 2 or 5, which is impossible with two or more digits). The primes 2 and 5 are…",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 122629
   }
  },
  "known": {
