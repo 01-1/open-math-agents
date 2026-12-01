@@ -1385,6 +1385,22 @@
     "jswiergo"
    ],
    "issue": 156854
+  },
+  "oeis-a029766": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/7e228d4c8598e0047de9953845de10a9845ebc8f/statements/oeis-a029766.lean#L5-L22",
+    "https://oeis.org/A029766",
+    "https://dmtcs.episciences.org/articles/2824/download#page=9",
+    "https://github.com/lefttosolve2/open-math-agents/issues/157239"
+   ],
+   "reason": "Community review (issue 157239): The merged `UnaryBinary` declaration uses a labelled simple graph, a chosen root, and an undirected degree bound. It has no order on the children and permits the root to have three children. On three vertices, a tree has two of the three possible edges, giving three possible graphs and nine root choices in total. The formal right-hand side is `3! * A040039(2) = 12`. This is the mismatch exploited by the two open disproofs. [Merged definition and theorem](https://github.com/lefttosolve2/open-math-agents/blob/7e228d4c8598e0047de9953845de10a9845ebc8f/statements/oeis-a029766.lean#L5-L22) The OEIS record already gives `a(3) = 12` and conjectures `a(n) = n! * A040039(n-1)`. Its prose about undirected degree conflicts with the data and with Labelle's species distinction. Labelle §4.2, pp. 853–854, uses `R = 1 + X + X²` for unary-binary rooted trees, and `R = 1 + X + E₂` for the unoriented version. Ordered children give six rooted paths and six binary-root trees on three labels, recovering the tabulated 12. [OEIS A029766](https://oeis.org/A029766) · [Gilbert Labelle, §4.2](https://dmtcs.episciences.org/articles/2824/download#page=9) There is also an inconsistency one term later. With Label…",
+   "reporter": "Air-crypto",
+   "confirmed_by": [
+    "ivanstambuk",
+    "jswiergo"
+   ],
+   "issue": 157239
   }
  },
  "known": {
