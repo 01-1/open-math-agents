@@ -376,6 +376,21 @@
     "tox5tox5"
    ],
    "issue": 130371
+  },
+  "oeis-a002376": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A002376",
+    "https://github.com/lefttosolve2/open-math-agents/issues/144014"
+   ],
+   "reason": "Community review (issue 144014): **Summary.** The statement is the generating function that Simon Plouffe conjectured for this sequence in his 1992 dissertation. The OEIS entry itself records that this g.f. is wrong. The accepted disproof establishes the fact already stated in the source; it is not a new result. **Source.** https://oeis.org/A002376 (\"Least number of positive cubes needed to sum to n.\"). The entry says of the g.f. conjectured by Simon Plouffe in his 1992 dissertation that it \"is incorrect: the first wrong coefficient is that of z^26\". **The statement and the accepted disproof.** `statements/oeis-a002376.lean` states exactly this g.f. (as an identity of formal power series), and `proofs/oeis-a002376.lean` refutes this identity for the sequence as the statement defines it. The Lean proof is correct, but the falsity of this conjectured g.f. was already known and recorded in the OEIS entry (VERIFY.md, section 2, prior art: \"the source itself (OEIS comments and formula lines ...)\"). The result should be classified as known, not as a newly disproved conjecture. Report prepared with the help of Claude Code.",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 144014
   }
  },
  "checked": {}
