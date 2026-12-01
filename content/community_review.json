@@ -1557,6 +1557,19 @@
     "tox5tox5"
    ],
    "issue": 111604
+  },
+  "oeis-a365060": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/111612"
+   ],
+   "reason": "Community review (issue 111612): A365060: \"a(n) is the smallest positive number that has not yet appeared and shares a factor with sopf(a(n−1))\"; \"conjectured to be a permutation of the integers ≥ 2\". Data: 2, 4, 6, 10, … The statement's `next l := sInf {m | m ∉ l ∧ 1 Nat.gcd m (sopf (l.headD 0))}` drops \"positive\". Since gcd 0 x = x, m = 0 qualifies, and the proof's `a_two : a 2 = 0` follows. The disproof then shows that 0 is in the range, refuting the bijection onto {m ≥ 2}. The formal sequence is not A365060 (a(2) = 4 in the DATA). The permutation conjecture is untouched. A faithful definition needs `0 m` in `next`.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ],
+   "issue": 111612
   }
  },
  "known": {
