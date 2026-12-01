@@ -1127,6 +1127,21 @@
     "tox5tox5"
    ],
    "issue": 136283
+  },
+  "mo-135671": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/135671",
+    "https://github.com/lefttosolve2/open-math-agents/issues/136286"
+   ],
+   "reason": "Community review (issue 136286): Source: https://mathoverflow.net/questions/135671 `main` states `HasSum (fun n = (t*q)^n * poch q q n) (phi21 q q 0 q (t*q)) ↔ ‖t*q‖ 1`. Here `phi21 a b c q z := ∑' n, poch a q n * poch b q n / (poch c q n * poch q q n) * z^n`, and `poch 0 q n = 1` (`h0`). So `phi21 q q 0 q (tq)` is literally the `tsum` of the same series. The proof's forward direction just shows that the terms tend to zero only when ‖tq‖ 1. The reverse direction is `convert hs.hasSum` after `rw [h0, one_mul, mul_div_cancel_right₀ _ (hn n)]`. So the statement is \"a series has sum equal to its own tsum iff it converges\", plus a geometric comparison. No evaluation of the q-series is given.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "ivanstambuk",
+    "tox5tox5"
+   ],
+   "issue": 136286
   }
  },
  "known": {
