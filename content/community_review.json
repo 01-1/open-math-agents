@@ -56,6 +56,20 @@
     "tox5tox5"
    ],
    "issue": 113414
+  },
+  "oeis-a247308": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/116759"
+   ],
+   "reason": "Community review (issue 116759): In `statements/oeis-a247308.lean`, `a n = nextTerm (terms n)`, where `nextTerm` returns the 17 seed terms and then applies exactly the 17-term recurrence `3 a(d+16) + 2 a(d+15) + 7 a(d+14) + …`. `main` asserts that same recurrence: [code] so it holds by unfolding the definition. The entry conjectures the recurrence for the *layer counting sequence of the order-5 cubic honeycomb*, which does not appear in the file. This is the \"sequence defined by the very formula the statement claims to prove\" case of VERIFY.md; the accepted proof (#69702) settles nothing.",
+   "reporter": "ThomasRbr",
+   "confirmed_by": [
+    "K0-3A",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 116759
   }
  },
  "known": {
