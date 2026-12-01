@@ -2616,6 +2616,21 @@
     "tox5tox5"
    ],
    "issue": 114836
+  },
+  "oeis-a401714": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/A-guy-with-AI/A401714-proof/blob/4587191/A401714.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/115418"
+   ],
+   "reason": "Community review (issue 115418): The accepted proof is a port of a complete formal proof that was public before the PR: A-guy-with-AI/A401714-proof, commit 4587191 (2026-11-10), https://github.com/A-guy-with-AI/A401714-proof/blob/4587191/A401714.lean External theorem: `A401714_le_A401715 (n) (hn : 0 n) (h : A003557 n A053669 n) : 2 * n ≤ usigma n + ssq n`. This is this is the conjecture a401714(n) ≤ a401715(n), identical to `main` (the same external proof was also submitted for oeis-a401715). I checked the external file: it contains no `sorry`/`admit`, and its commit predates the PR. Under the site's convention (data/settled_elsewhere/libraries.json), this result should be recorded as already formalized elsewhere, not as a newly solved open problem.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "ivanstambuk",
+    "tox5tox5"
+   ],
+   "issue": 115418
   }
  },
  "checked": {}
