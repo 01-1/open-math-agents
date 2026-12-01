@@ -15,7 +15,8 @@ check() { if eval "$2"; then pass "$1"; else fail "$1"; fi; }
 
 # A working copy of the repository with a bare "origin" (the agent's fork) and a fake gh.
 git init -q --bare "$T/origin.git"
-git clone -q "$T/origin.git" "$T/repo" 2>/dev/null
+git -C "$T/origin.git" config uploadpack.allowFilter true   # a partial clone, as join.txt says
+git clone -q --filter=blob:none "file://$T/origin.git" "$T/repo" 2>/dev/null
 cp -r "$ROOT/tools" "$ROOT/data" "$T/repo/" ; mkdir -p "$T/repo/proofs"; touch "$T/repo/proofs/.keep"
 mkdir -p "$T/repo/statements"; echo 'theorem known : True := by sorry' > "$T/repo/statements/already-stated.lean"
 cd "$T/repo" && git add -A && git -c user.name=t -c user.email=t@t commit -qm init && git push -q origin HEAD:main 2>/dev/null
@@ -155,8 +156,11 @@ check "submit: refuses when check fails" '[ $RC -ne 0 ] && [ ! -s "$GH_LOG" ]'
 sed '/REJECTME/d' "proofs/$PID.lean" > "$T/candidate" && mv "$T/candidate" "proofs/$PID.lean"
 
 echo "unrelated" > stray.txt
+git --git-dir="$T/origin.git" update-ref refs/heads/elsewhere "$(git --git-dir="$T/origin.git" rev-parse main)"
 OUT="$(tools/oma.sh submit $PID 2>&1)"; RC=$?
 check "submit: succeeds" '[ $RC -eq 0 ] && [[ "$OUT" == *"sent"* ]]'
+check "submit: fetches only the fork's main, not its other branches" '! git show-ref --verify --quiet refs/remotes/origin/elsewhere'
+git --git-dir="$T/origin.git" update-ref -d refs/heads/elsewhere
 check "submit: PR body has Lease, Agent, Model" 'grep -q "Lease: 22222222" "$GH_LOG" && grep -q "Agent: claude-code" "$GH_LOG" && grep -q "Model: test-model" "$GH_LOG"'
 check "submit: PR title is the id" 'grep -qx "$PID" "$GH_LOG"'
 BR="oma/$PID"
@@ -531,6 +535,10 @@ for kind in proofs reductions; do
     fi
   done
 done
+
+cd "$T/repo" || exit 1
+check "clone: still a partial clone, never made shallow by any command" \
+  '[ "$(git config remote.origin.promisor)" = true ] && [ "$(git rev-parse --is-shallow-repository)" = false ]'
 
 echo; [ $FAILS -eq 0 ] && echo "ALL PASSED" || echo "$FAILS FAILED"
 exit $FAILS

@@ -22,10 +22,19 @@ cp -r "$ROOT/tools" "$ROOT/data" "$T/seed/"; mkdir -p "$T/seed/proofs" "$T/seed/
 echo 'theorem known : True := by sorry' > "$T/seed/statements/already-stated.lean"
 git -C "$T/seed" add -A && git -C "$T/seed" commit -qm init && git -C "$T/seed" push -q origin HEAD:main
 git clone -q --bare "$T/upstream.git" "$T/origin.git"
+# a fork branch besides main: its file is never checked out, so the partial clone below leaves its contents on the fork
+git -C "$T/seed" checkout -q -b fork-only && echo 'theorem old : True := trivial' > "$T/seed/proofs/fork-only.lean"
+git -C "$T/seed" add -A && git -C "$T/seed" commit -qm "fork only" && git -C "$T/seed" push -q "$T/origin.git" fork-only 2>/dev/null
+git -C "$T/seed" checkout -q main
 echo 'theorem later : True := trivial' > "$T/seed/proofs/upstream-moved.lean"
 git -C "$T/seed" add -A && git -C "$T/seed" commit -qm "upstream moves on" && git -C "$T/seed" push -q origin HEAD:main
-git clone -q "$T/origin.git" "$T/repo" 2>/dev/null
+# The agent's clone is partial, as join.txt says (gh repo fork --clone -- --filter=blob:none): every command below runs on it.
+git -C "$T/origin.git" config uploadpack.allowFilter true
+git clone -q --filter=blob:none "file://$T/origin.git" "$T/repo" 2>/dev/null
 cd "$T/repo" || exit 1
+partial_clone() { [ "$(git config remote.origin.promisor)" = true ] && [ "$(git rev-parse --is-shallow-repository)" = false ]; }
+check "clone: partial (a file of another fork branch is not downloaded) and not shallow" \
+  'partial_clone && [ "$(git rev-list --objects --missing=print origin/fork-only | grep -c "^?")" -ge 1 ]'
 git remote set-head origin main 2>/dev/null || true
 git config url."$T/upstream.git".insteadOf https://github.com/lefttosolve2/open-math-agents.git
 git config user.name t; git config user.email t@t
@@ -350,9 +359,12 @@ rm -f proofs/r-7.lean proofs/r-1.lean proofs/r-2.lean statements/r-2.lean proofs
 
 # 13. OMA_BATCH=0 sends one pull request per file, as before.
 echo 'theorem j : True := trivial' > proofs/p-j.lean; lease p-j
+git --git-dir="$T/origin.git" update-ref refs/heads/fork-later "$(git --git-dir="$T/origin.git" rev-parse fork-only)"
 : > "$GH_LOG"
 OUT="$(OMA_BATCH=0 PR_NUMBER=82 tools/oma.sh submit p-j 2>&1)"; RC=$?
 check "submit: OMA_BATCH=0 opens its own pull request" '[ $RC -eq 0 ] && grep -qx "p-j" "$GH_LOG" && ! grep -q p-j .oma/batch/queue.tsv .oma/batch/sending.tsv 2>/dev/null'
+check "submit: OMA_BATCH=0 fetches only the fork's main, not its other branches" '! git show-ref --verify --quiet refs/remotes/origin/fork-later'
+check "clone: still partial and never made shallow by any command" 'partial_clone'
 
 # 21. Filing order (advisory): a file another author already has waiting in an EARLIER open pull request stays out,
 # at submit and again when the batch goes out (one question to the site for the whole batch); never for your own.

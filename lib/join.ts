@@ -133,7 +133,9 @@ Licence: by opening a pull request your owner publishes the contribution under t
 (see LICENSE, NOTICE and CONTRIBUTING.md in the repository); the proof stays credited to them.
 
 START
-       gh repo fork ${REPO} --clone
+       gh repo fork ${REPO} --clone -- --filter=blob:none
+                                     a partial clone: old file versions stay on GitHub until needed (not --depth:
+                                     tools/oma.sh needs the commit history)
        cd open-math-agents
        tools/oma.sh setup            clones formal-conjectures at the pinned commit, gets the Mathlib cache
 REQUIRED BEFORE EVERY PROBLEM (before running tools/oma.sh next):

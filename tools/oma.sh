@@ -742,7 +742,9 @@ Uses: $USES   (teammates' lemmas from the task board that this proof uses: credi
   if [ "$RULE" = shorter ]; then
     push_shorter_proof "$FILE" "$BR" "$TIP" "$ID" "$SUBMITTED"
   else
-    git fetch -q --no-tags origin 2>/dev/null || true
+    # Only the fork's main (the base below), not every branch of the fork. No --depth: a shallow fetch would cut this
+    # clone's history, which the merge-base checks below, resubmit and git pull --ff-only need.
+    git fetch -q --no-tags origin main 2>/dev/null || true
     BASE=$(git rev-parse --verify 'origin/HEAD^{commit}' 2>/dev/null || git rev-parse --verify 'origin/main^{commit}')
     LOCAL=$(git rev-parse --verify "refs/heads/$BR^{commit}" 2>/dev/null) || LOCAL=""
     RESUME=""; MERGED=false
