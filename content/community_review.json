@@ -467,6 +467,21 @@
     "tox5tox5"
    ],
    "issue": 111175
+  },
+  "mo-485899": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/485899,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/116296"
+   ],
+   "reason": "Community review (issue 116296): `statements/mo-485899.lean` (https://mathoverflow.net/questions/485899, conjecture CC_GEN) says itself: \"The source already records a negative answer to CC_GEN using the classical pseudosimilar-vertex phenomenon; no new mathematical discovery is claimed.\" The accepted disproof (PR #44037) therefore formalizes a counterexample that was already known on the source page, built from classical pseudosimilar vertices. Answer 486218 (2025-01-19) on the page treats the companion conjecture CC_ONE in the same way. Formalizing it is fine, but it should not count as an open problem solved. Suggested outcome: known.",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "K0-3A",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 116296
   }
  },
  "checked": {}
