@@ -2110,6 +2110,20 @@
     "tox5tox5"
    ],
    "issue": 120834
+  },
+  "oeis-a011553": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/120837"
+   ],
+   "reason": "Community review (issue 120837): `main` is R. J. Mathar's 2023 conjecture in A011553: the order-3 polynomial recurrence 6(n+2)(n+1)²a(n) − (n+1)(164n²−179n+51)a(n−1) + ... = 0. It was settled before the PR, in T. Niu, \"The first descent in a standard Young tableau of shape (n,n,n)\" (submitted 2026-10-02), arXiv:2610.03038. The abstract says: \"A creative telescoping certificate shows that a satisfies a linear recurrence of order two with polynomial coefficients; the order-three recurrence conjectured by R. J. Mathar in 2023 is a left multiple of it, with explicit cofactor (4S^{−1}−3)/(7n−9).\" The abstract also says the paper settles \"both of the conjectures the entry records\". The PR was opened on 2026-11-28/29, after the preprint. Checked against `main` in `statements/oeis-a011553.lean` (upstream main 025d2f0) and the arXiv abstract. Suggested outcome: **known**.",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 120837
   }
  },
  "checked": {}
