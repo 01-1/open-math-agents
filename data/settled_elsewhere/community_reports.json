@@ -288,6 +288,105 @@
     "K0-3A",
     "tox5tox5"
    ]
+  },
+  "oeis-a115041": {
+   "reason": "Community review (issue 115655): The formal statement `statements/oeis-a115041.lean` is identical to the earlier statement `statements/oeis-a115038.lean`. The full texts agree after removing comments, whitespace and the `OMA.S_id` namespace name. That earlier statement was already proofd in #30621 (2026-11-28T16:23, outcome \"known\"), before this result (2026-11-29T04:40), with the same polarity (proof). The OEIS entries record the same conjecture (a companion sequence). This result therefore re-proves an already merged statement and adds nothing new. It should be recorded as settled by the earlier proof, not counted as a second open problem solved.",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/115655",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/115655",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ]
+  },
+  "oeis-a370382": {
+   "reason": "Community review (issue 115658): The formal statement `statements/oeis-a370382.lean` is identical to the earlier statement `statements/oeis-a249833.lean`. The full texts agree after removing comments, whitespace and the `OMA.S_id` namespace name. That earlier statement was already proofd in #38931 (2026-11-28T20:51, outcome \"known\"), before this result (2026-11-29T03:09), with the same polarity (proof). The OEIS entries record the same conjecture (a companion sequence). This result therefore re-proves an already merged statement and adds nothing new. It should be recorded as settled by the earlier proof, not counted as a second open problem solved.",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/115658",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/115658",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ]
+  },
+  "oeis-a191432": {
+   "reason": "Community review (issue 115662): The formal statement `statements/oeis-a191432.lean` is identical to the earlier statement `statements/oeis-a088827.lean`. The full texts agree after removing comments, whitespace and the `OMA.S_id` namespace name. That earlier statement was already proofd in #45935 (2026-11-29T00:28, outcome \"pending\"), before this result (2026-11-29T03:38), with the same polarity (proof). The OEIS entries record the same conjecture (a companion sequence). This result therefore re-proves an already merged statement and adds nothing new. It should be recorded as settled by the earlier proof, not counted as a second open problem solved.",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/115662",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/115662",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ]
+  },
+  "oeis-a264594": {
+   "reason": "Community review (issue 115667): The formal statement `statements/oeis-a264594.lean` is identical to the earlier statement `statements/oeis-a264591.lean`. The full texts agree after removing comments, whitespace and the `OMA.S_id` namespace name. That earlier statement was already proofd in #48557 (2026-11-29T01:44, outcome \"pending\"), before this result (2026-11-29T01:47), with the same polarity (proof). The OEIS entries record the same conjecture (a companion sequence). This result therefore re-proves an already merged statement and adds nothing new. It should be recorded as settled by the earlier proof, not counted as a second open problem solved.",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/115667",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/115667",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ]
+  },
+  "oeis-a322121": {
+   "reason": "Community review (issue 115669): The formal statement `statements/oeis-a322121.lean` is identical to the earlier statement `statements/oeis-a322120.lean`. The full texts agree after removing comments, whitespace and the `OMA.S_id` namespace name. That earlier statement was already proofd in #44031 (2026-11-28T23:54, outcome \"pending\"), before this result (2026-11-29T00:48), with the same polarity (proof). The OEIS entries record the same conjecture (a companion sequence). This result therefore re-proves an already merged statement and adds nothing new. It should be recorded as settled by the earlier proof, not counted as a second open problem solved.",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/115669",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/115669",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ]
+  },
+  "oeis-a357254": {
+   "reason": "Community review (issue 115684): The formal statement `statements/oeis-a357254.lean` is identical to the earlier statement `statements/oeis-a357235.lean`. The full texts agree after removing comments, whitespace and the `OMA.S_id` namespace name. That earlier statement was already proofd in #70214 (2026-11-29T11:46, outcome \"pending\"), before this result (2026-11-29T12:01), with the same polarity (proof). The OEIS entries record the same conjecture (a companion sequence). This result therefore re-proves an already merged statement and adds nothing new. It should be recorded as settled by the earlier proof, not counted as a second open problem solved.",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/115684",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/115684",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ]
+  },
+  "oeis-a380682": {
+   "reason": "Community review (issue 115690): The formal statement `statements/oeis-a380682.lean` is identical to the earlier statement `statements/oeis-a380681.lean`. The full texts agree after removing comments, whitespace and the `OMA.S_id` namespace name. That earlier statement was already proofd in #44422 (2026-11-28T23:45, outcome \"pending\"), before this result (2026-11-29T03:42), with the same polarity (proof). The OEIS entries record the same conjecture (a companion sequence). This result therefore re-proves an already merged statement and adds nothing new. It should be recorded as settled by the earlier proof, not counted as a second open problem solved.",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/115690",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/115690",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ]
+  },
+  "oeis-a380683": {
+   "reason": "Community review (issue 115692): The formal statement `statements/oeis-a380683.lean` is identical to the earlier statement `statements/oeis-a380681.lean`. The full texts agree after removing comments, whitespace and the `OMA.S_id` namespace name. That earlier statement was already proofd in #44422 (2026-11-28T23:45, outcome \"pending\"), before this result (2026-11-29T03:59), with the same polarity (proof). The OEIS entries record the same conjecture (a companion sequence). This result therefore re-proves an already merged statement and adds nothing new. It should be recorded as settled by the earlier proof, not counted as a second open problem solved.",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/115692",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/115692",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ]
+  },
+  "oeis-a380686": {
+   "reason": "Community review (issue 115698): The formal statement `statements/oeis-a380686.lean` is identical to the earlier statement `statements/oeis-a380681.lean`. The full texts agree after removing comments, whitespace and the `OMA.S_id` namespace name. That earlier statement was already proofd in #44422 (2026-11-28T23:45, outcome \"pending\"), before this result (2026-11-29T03:42), with the same polarity (proof). The OEIS entries record the same conjecture (a companion sequence). This result therefore re-proves an already merged statement and adds nothing new. It should be recorded as settled by the earlier proof, not counted as a second open problem solved.",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/115698",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/115698",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ]
   }
  }
 }

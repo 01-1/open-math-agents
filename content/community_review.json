@@ -1570,6 +1570,97 @@
     "tox5tox5"
    ],
    "issue": 111612
+  },
+  "oeis-a262708": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/115981"
+   ],
+   "reason": "Community review (issue 115981): The OEIS entry's conjecture is: \"The sequence lists Fibonacci indices q that are conjectured to produce Fibonacci numbers divisible by p², where p is a Fibonacci-Wieferich prime.\" The statement docstring substitutes its own \"Conjecture: a(n) − prime(n) is in {−1, 0, 1}\". With `a` defined as p − (p/5), i.e. p − 1, p or p + 1, `main : ∀ n ≥ 4, a n + 1 = nthPrime n ∨ a n = nthPrime n ∨ a n = nthPrime n + 1` holds by unfolding the definition. The accepted proof is `unfold …; split_ifs ; omega`. Nothing about Fibonacci numbers or Wieferich primes is formalized. The accepted result should not be counted as settling the entry's conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ],
+   "issue": 115981
+  },
+  "oeis-a145050": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/116331"
+   ],
+   "reason": "Community review (issue 116331): Entry comment: \"For all primes of the form 4*k+1 not exceeding 10000 the least integer s takes only values: 1, 2, 5, 10, 13, 17, 26 … (see our conjecture at A145047)\". A145047: \"Conjecture: The least positive integer s can take values only from A008784\". `main` bounds p ≤ 10000 explicitly, so it is a decidable finite check of the recorded computation. The conjecture for all primes p ≡ 1 (mod 4) is not addressed. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ],
+   "issue": 116331
+  },
+  "oeis-a174350": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/116334"
+   ],
+   "reason": "Community review (issue 116334): `main : ∀ i, 1 i → 1 ≤ (prime (i+1) − prime i)/2 ∧ prime i ∈ row (…)` formalizes the entry's remark \"Every odd prime … occurs in this array\", which holds by construction. The only open problem the entry mentions is Polignac's conjecture, and the docstring excludes it. No conjecture is settled. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ],
+   "issue": 116334
+  },
+  "oeis-a187873": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/116337"
+   ],
+   "reason": "Community review (issue 116337): Entry: \"For n 1, a(n) = n^2 + 3, with equality for n in A080149\" is stated as a fact (Robert Israel), and `main` is exactly that. The only conjecture-related content, the Oppermann implication, is not formalized. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ],
+   "issue": 116337
+  },
+  "oeis-a147799": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/116338"
+   ],
+   "reason": "Community review (issue 116338): `main : ∀ n, 1 ≤ n → Even (a n)`. The entry states \"All terms of this sequence are even\" as a fact, and it is trivial: one of m and 7^n − m is even. The docstring admits that the abc-related remark is \"NOT formalized\". No open conjecture is addressed. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ],
+   "issue": 116338
+  },
+  "oeis-a147800": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/116339"
+   ],
+   "reason": "Community review (issue 116339): Same as oeis-a147799, with 5^n: `main : ∀ n, 1 ≤ n → Even (a n)` is the entry's stated fact (one of m and 5^n − m is even). The abc-related remark is not formalized. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ],
+   "issue": 116339
+  },
+  "oeis-a147804": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/116342"
+   ],
+   "reason": "Community review (issue 116342): `main : radical (m*(7^n-m)*7^n) = 7 * radical (m*(7^n-m))`. The entry gives this identity together with its proof (\"Since m is coprime to 7 …\"). It is not a conjecture. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ],
+   "issue": 116342
   }
  },
  "known": {
@@ -5168,6 +5259,123 @@
     "tox5tox5"
    ],
    "issue": 115646
+  },
+  "oeis-a293238": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/115629"
+   ],
+   "reason": "Community review (issue 115629): The formal statement `statements/oeis-a293238.lean` is identical to the earlier statement `statements/oeis-a004405.lean`. The full texts agree after removing comments, whitespace and the `OMA.S_id` namespace name. That earlier statement was already proofd in #44651 (2026-11-28T23:50, outcome \"pending\"), before this result (2026-11-29T05:00), with the same polarity (proof). The OEIS entries record the same conjecture (a companion sequence). This result therefore re-proves an already merged statement and adds nothing new. It should be recorded as settled by the earlier proof, not counted as a second open problem solved. (The only difference is that the definition is named `A004405` instead of `a`.)",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ],
+   "issue": 115629
+  },
+  "oeis-a360042": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/115647"
+   ],
+   "reason": "Community review (issue 115647): The formal statement `statements/oeis-a360042.lean` is identical to the earlier statement `statements/oeis-a005598.lean`. The full texts agree after removing comments, whitespace and the `OMA.S_id` namespace name. That earlier statement was already proofd in #32314 (2026-11-28T17:21, outcome \"known\"), before this result (2026-11-29T03:58), with the same polarity (proof). The OEIS entries record the same conjecture (a companion sequence). This result therefore re-proves an already merged statement and adds nothing new. It should be recorded as settled by the earlier proof, not counted as a second open problem solved.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ],
+   "issue": 115647
+  },
+  "oeis-a288670": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/115659"
+   ],
+   "reason": "Community review (issue 115659): The formal statement `statements/oeis-a288670.lean` is identical to the earlier statement `statements/oeis-a288668.lean`. The full texts agree after removing comments, whitespace and the `OMA.S_id` namespace name. That earlier statement was already proofd in #22113 (2026-11-28T12:11, outcome \"known\"), before this result (2026-11-29T04:37), with the same polarity (proof). The OEIS entries record the same conjecture (a companion sequence). This result therefore re-proves an already merged statement and adds nothing new. It should be recorded as settled by the earlier proof, not counted as a second open problem solved.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ],
+   "issue": 115659
+  },
+  "oeis-a229616": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/115663"
+   ],
+   "reason": "Community review (issue 115663): The formal statement `statements/oeis-a229616.lean` is identical to the earlier statement `statements/oeis-a282031.lean`. The full texts agree after removing comments, whitespace and the `OMA.S_id` namespace name. That earlier statement was already proofd in #43323 (2026-11-28T23:16, outcome \"pending\"), before this result (2026-11-29T03:38), with the same polarity (proof). The OEIS entries record the same conjecture (a companion sequence). This result therefore re-proves an already merged statement and adds nothing new. It should be recorded as settled by the earlier proof, not counted as a second open problem solved.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ],
+   "issue": 115663
+  },
+  "oeis-a264593": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/115666"
+   ],
+   "reason": "Community review (issue 115666): The formal statement `statements/oeis-a264593.lean` is identical to the earlier statement `statements/oeis-a264591.lean`. The full texts agree after removing comments, whitespace and the `OMA.S_id` namespace name. That earlier statement was already proofd in #48557 (2026-11-29T01:44, outcome \"pending\"), before this result (2026-11-29T01:47), with the same polarity (proof). The OEIS entries record the same conjecture (a companion sequence). This result therefore re-proves an already merged statement and adds nothing new. It should be recorded as settled by the earlier proof, not counted as a second open problem solved.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 115666
+  },
+  "oeis-a264595": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/115668"
+   ],
+   "reason": "Community review (issue 115668): The formal statement `statements/oeis-a264595.lean` is identical to the earlier statement `statements/oeis-a264591.lean`. The full texts agree after removing comments, whitespace and the `OMA.S_id` namespace name. That earlier statement was already proofd in #48557 (2026-11-29T01:44, outcome \"pending\"), before this result (2026-11-29T01:47), with the same polarity (proof). The OEIS entries record the same conjecture (a companion sequence). This result therefore re-proves an already merged statement and adds nothing new. It should be recorded as settled by the earlier proof, not counted as a second open problem solved.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 115668
+  },
+  "oeis-a328611": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/115671"
+   ],
+   "reason": "Community review (issue 115671): The formal statement `statements/oeis-a328611.lean` is identical to the earlier statement `statements/oeis-a328610.lean`. The full texts agree after removing comments, whitespace and the `OMA.S_id` namespace name. That earlier statement was already proofd in #65102 (2026-11-29T08:15, outcome \"pending\"), before this result (2026-11-29T08:23), with the same polarity (proof). The OEIS entries record the same conjecture (a companion sequence). This result therefore re-proves an already merged statement and adds nothing new. It should be recorded as settled by the earlier proof, not counted as a second open problem solved.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 115671
+  },
+  "oeis-a334110": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/115674"
+   ],
+   "reason": "Community review (issue 115674): The formal statement `statements/oeis-a334110.lean` is identical to the earlier statement `statements/oeis-a334109.lean`. The full texts agree after removing comments, whitespace and the `OMA.S_id` namespace name. That earlier statement was already proofd in #46004 (2026-11-29T00:29, outcome \"pending\"), before this result (2026-11-29T03:40), with the same polarity (proof). The OEIS entries record the same conjecture (a companion sequence). This result therefore re-proves an already merged statement and adds nothing new. It should be recorded as settled by the earlier proof, not counted as a second open problem solved.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ],
+   "issue": 115674
+  },
+  "oeis-a349825": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/115680"
+   ],
+   "reason": "Community review (issue 115680): The formal statement `statements/oeis-a349825.lean` is identical to the earlier statement `statements/oeis-a349826.lean`. The full texts agree after removing comments, whitespace and the `OMA.S_id` namespace name. That earlier statement was already proofd in #54444 (2026-11-29T03:57, outcome \"pending\"), before this result (2026-11-29T04:00), with the same polarity (proof). The OEIS entries record the same conjecture (a companion sequence). This result therefore re-proves an already merged statement and adds nothing new. It should be recorded as settled by the earlier proof, not counted as a second open problem solved.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 115680
   }
  },
  "checked": {
