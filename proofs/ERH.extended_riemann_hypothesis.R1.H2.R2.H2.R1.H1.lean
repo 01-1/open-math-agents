@@ -30,7 +30,7 @@ import Mathlib.NumberTheory.NumberField.Discriminant.Basic
 import Mathlib.NumberTheory.NumberField.Discriminant.Different
 import Mathlib.NumberTheory.NumberField.Ideal.Asymptotics
 
-/-! Euler-side grid certificates. The analytic continuation and uniform Taylor tail below are from our earlier critical-tail certificate for ERH R1.H2.R2.H1. The final argument uses nonvanishing on the closed Euler half-plane and bounds the mesh error on each compact subdisk. -/
+/-! Grid certificates inside a positive-width collar of the Euler half-plane. The analytic continuation and uniform Taylor tail below are from our earlier critical-tail certificate for ERH R1.H2.R2.H1. Compactness extends the zero-free region a positive distance to the left on each fixed subdisk. An integer inequality recognizes all grid nodes in the chosen collar. -/
 
 namespace OMA.ThetaAux
 
@@ -4224,119 +4224,141 @@ theorem slope_le (l : ℕ) : slope (a K) l ≤ (∑' j, ‖a K j‖)*(l:ℝ) := 
 
 end OMA.CayleyCertificates
 
-namespace OMA.EulerDisk
-
-/-- The closed Euler half-plane pulls back to a disk tangent to the unit circle at 1. -/
-theorem euler_disk_iff {w : ℂ} (hw : w ≠ 1) :
-    1 ≤ ((2 + w) / (1 - w)).re ↔ ‖w - ((1 / 4 : ℝ) : ℂ)‖ ≤ (3 / 4 : ℝ) := by
-  have hd : 0 < Complex.normSq (1 - w) := Complex.normSq_pos.mpr (sub_ne_zero.mpr hw.symm)
-  rw [Complex.div_re, ← add_div, le_div_iff₀ hd,
-      ← sq_le_sq₀ (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 3 / 4), Complex.sq_norm]
-  norm_num [Complex.normSq_apply, Complex.add_re, Complex.add_im, Complex.sub_re, Complex.sub_im]
-  constructor <;> intro h <;> nlinarith only [h]
-
-/-- Determine the safe side of the circle using integer arithmetic on the grid indices. -/
-theorem integer_grid_iff (j k : ℤ) {D : ℕ} (hD : 0 < D)
-    (hw : (⟨(j : ℝ) / D, (k : ℝ) / D⟩ : ℂ) ≠ 1) :
-    let w : ℂ := ⟨(j : ℝ) / D, (k : ℝ) / D⟩
-    1 ≤ ((2 + w) / (1 - w)).re ↔ (4*j - (D : ℤ))^2 + (4*k)^2 ≤ 9*(D : ℤ)^2 := by
-  let w : ℂ := ⟨(j : ℝ) / D, (k : ℝ) / D⟩
-  change 1 ≤ ((2 + w) / (1 - w)).re ↔ _
-  have dpos : (0 : ℝ) < D := by exact_mod_cast hD
-  have scaled : 16 * (D : ℝ)^2 * ‖w - ((1/4 : ℝ) : ℂ)‖^2 =
-      (4*(j : ℝ) - D)^2 + (4*(k : ℝ))^2 := by
-    rw [Complex.sq_norm, Complex.normSq_apply]
-    simp only [w, Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im, sub_zero]
-    field_simp
-    ring
-  rw [euler_disk_iff (w := w) hw,
-      ← sq_le_sq₀ (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 3 / 4)]
-  have hs : (0 : ℝ) < 16 * (D : ℝ)^2 := by positivity
-  have he : 16 * (D : ℝ)^2 * (3/4 : ℝ)^2 = 9 * (D : ℝ)^2 := by ring
-  constructor
-  · intro h
-    have h' := mul_le_mul_of_nonneg_left h hs.le
-    rw [scaled, he] at h'
-    exact_mod_cast h'
-  · intro h
-    have h' : (4*(j : ℝ) - D)^2 + (4*(k : ℝ))^2 ≤ 9 * (D : ℝ)^2 := by exact_mod_cast h
-    rw [← scaled, ← he] at h'
-    exact (le_of_mul_le_mul_left h' hs)
-
-end OMA.EulerDisk
-
-namespace OMA.RightGrid
-open Complex Set Filter Metric NumberField CayleyCritical CayleyCertificates CayleyFiniteGrid
-open CayleySections ExactRadius
+namespace OMA.CollarGrid
+open Complex Set Filter Metric NumberField CayleyCritical CayleyCertificates
+open CayleyFiniteGrid CayleySections ExactRadius
 open scoped Topology
-
-theorem right_iff {w : ℂ} (hw : ‖w‖ < 1) :
-    1 ≤ (criticalPoint w).re ↔ 2 * ‖w‖ ^ 2 ≤ 1 + w.re := by
-  have hne : 1 - w ≠ 0 := sub_ne_zero.mpr (fun e => by rw [← e, norm_one] at hw; exact lt_irrefl _ hw)
-  rw [critical_formula hw, Complex.div_re, ← add_div, le_div_iff₀ (Complex.normSq_pos.mpr hne),
-    Complex.sq_norm]
-  simp only [Complex.normSq_apply, add_re, add_im, sub_re, sub_im, Complex.one_re,
-    Complex.one_im, show (2 : ℂ).re = 2 from rfl, show (2 : ℂ).im = 0 from rfl,
-    zero_add, zero_sub, one_mul]
-  constructor <;> intro h <;> nlinarith only [h]
 
 variable (K : Type*) [Field K] [NumberField K]
 
-private theorem regularized_continuous : ContinuousOn (H K) (ball 0 1) := by
-  intro w hw
-  have hp := CayleyDifference.point_analytic (mem_ball_zero_iff.mp hw)
+private theorem coordinate_cont {w : ℂ} (hw : ‖w‖ < 1) :
+    ContinuousAt criticalPoint w := by
   have ha : AnalyticAt ℂ affine (CayleyBounds.point w) :=
     ((analyticAt_const.mul analyticAt_id).sub analyticAt_const).div_const
-  have he := (entireReg_diff K).continuous.continuousAt (x := criticalPoint w)
-  exact (((continuousAt_const.sub continuousAt_id).pow _).mul
-    (he.comp (ha.comp hp).continuousAt)).continuousWithinAt
+  exact (ha.comp (CayleyDifference.point_analytic hw)).continuousAt
 
-private theorem mesh_bound (n : ℕ) :
-    2 * slope (a K) (length n) / (mesh n : ℝ) ≤ (2 * ∑' j, ‖a K j‖) / ((n : ℝ) + 1) := by
-  have hl : 0 < (length n : ℝ) := by unfold length; positivity
-  have hn : 0 < (n : ℝ) + 1 := by positivity
-  rw [mesh, Nat.cast_mul, Nat.cast_add, Nat.cast_one, div_le_div_iff₀ (mul_pos hl hn) hn]
-  nlinarith only [mul_le_mul_of_nonneg_right (slope_le K (length n)) hn.le]
+/-- The lower bound and the collar width are uniform in w on the chosen subdisk. -/
+theorem exists_margin {r : ℝ} (hr : 0 ≤ r) (hr1 : r < 1) :
+    ∃ δ c : ℝ, 0 < δ ∧ δ ≤ 1/4 ∧ 0 < c ∧
+      ∀ w : ℂ, ‖w‖ ≤ r → 1-δ ≤ (criticalPoint w).re → c ≤ ‖H K w‖ := by
+  let f (w : ℂ) := max (1 - (criticalPoint w).re) ‖H K w‖
+  have hcont : ContinuousOn f (closedBall 0 r) := by
+    intro w hw
+    have hT := coordinate_cont ((mem_closedBall_zero_iff.mp hw).trans_lt hr1)
+    have hH : ContinuousAt (H K) w :=
+      ((continuousAt_const.sub continuousAt_id).pow _).mul
+        (((entireReg_diff K).continuous.continuousAt (x := criticalPoint w)).comp hT)
+    have hf : ContinuousAt f w :=
+      (continuousAt_const.sub (Complex.continuous_re.continuousAt.comp hT)).max hH.norm
+    exact hf.continuousWithinAt
+  obtain ⟨v,hv,hmin⟩ := (isCompact_closedBall (0 : ℂ) r).exists_isMinOn
+    ⟨0,mem_closedBall_self hr⟩ hcont
+  have hm : 0 < f v := by
+    by_cases hright : 1 ≤ (criticalPoint v).re
+    · have hv1 := (mem_closedBall_zero_iff.mp hv).trans_lt hr1
+      have hne : 1 - v ≠ 0 := sub_ne_zero.mpr (fun e => by rw [← e, norm_one] at hv1; exact lt_irrefl _ hv1)
+      have hval := (CayleyFields.boundary K).2 (criticalPoint v) hright
+      have hH : H K v ≠ 0 := mul_ne_zero (pow_ne_zero _ hne) hval
+      exact (norm_pos_iff.mpr hH).trans_le (le_max_right _ _)
+    · exact (sub_pos.mpr (lt_of_not_ge hright)).trans_le (le_max_left _ _)
+  refine ⟨min (1/4) (f v/2), f v, lt_min (by norm_num) (half_pos hm),
+    min_le_left _ _, hm, ?_⟩
+  intro w hw hright
+  have hlow := isMinOn_iff.mp hmin w (mem_closedBall_zero_iff.mpr hw)
+  have hwidth := min_le_right (1/4 : ℝ) (f v/2)
+  change f v ≤ max (1 - (criticalPoint w).re) ‖H K w‖ at hlow
+  rcases le_max_iff.mp hlow with h | h
+  · linarith only [h,hright,hwidth,hm]
+  · exact h
 
-/-- Every sufficiently late prescribed mesh works, uniformly even between its nodes. -/
-theorem eventual_right {r : ℝ} (hr : 0 ≤ r) (hr1 : r < 1) :
-    ∀ᶠ n : ℕ in atTop, ∀ w : ℂ, ‖w‖ ≤ r → 1 ≤ (criticalPoint w).re →
-      1 / ((n : ℝ) + 1) + 2 * slope (a K) (length n) / (mesh n : ℝ) <
-        ‖taylorPoly (a K) (length n) w‖ := by
-  let s := closedBall (0 : ℂ) r ∩ {w : ℂ | 2 * ‖w‖ ^ 2 ≤ 1 + w.re}
-  have hs : IsCompact s := (isCompact_closedBall (0 : ℂ) r).inter_right
-    (isClosed_le (by fun_prop) (by fun_prop))
-  have hs0 : (0 : ℂ) ∈ s := ⟨mem_closedBall_self hr, by norm_num⟩
-  have hball : s ⊆ ball 0 1 := fun w hw => closedBall_subset_ball hr1 hw.1
-  have hc := ((regularized_continuous K).mono hball).norm
-  obtain ⟨v,hv,hmin⟩ := hs.exists_isMinOn ⟨0,hs0⟩ hc
-  have hv1 := mem_ball_zero_iff.mp (hball hv)
-  have hn : 1 - v ≠ 0 := sub_ne_zero.mpr (fun e => by rw [← e, norm_one] at hv1; exact lt_irrefl _ hv1)
-  have hval := (CayleyFields.boundary K).2 (criticalPoint v) ((right_iff hv1).mpr hv.2)
-  have hpos : 0 < ‖H K v‖ := norm_pos_iff.mpr (mul_ne_zero (pow_ne_zero _ hn) hval)
+/-- One threshold works for all points, including every node of each late mesh. -/
+theorem eventual_collar {r : ℝ} (hr : 0 ≤ r) (hr1 : r < 1) :
+    ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1/4 ∧
+      ∀ᶠ n : ℕ in atTop, ∀ w : ℂ, ‖w‖ ≤ r → 1-δ ≤ (criticalPoint w).re →
+        1 / ((n : ℝ) + 1) + 2 * slope (a K) (length n) / (mesh n : ℝ) <
+          ‖taylorPoly (a K) (length n) w‖ := by
+  obtain ⟨δ,c,hδ,hδ4,hc,hlow⟩ := exists_margin K hr hr1
+  refine ⟨δ,hδ,hδ4,?_⟩
   let S := ∑' j, ‖a K j‖
-  have tend : Tendsto (fun n : ℕ => (1 + 2*S + major K) / ((n : ℝ) + 1)) atTop (𝓝 0) := by
+  have ht : Tendsto (fun n : ℕ => (1+2*S+major K)/((n:ℝ)+1)) atTop (𝓝 0) := by
     simpa only [mul_zero, mul_one_div] using
-      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul (1 + 2*S + major K)
-  filter_upwards [tend.eventually_lt_const hpos] with n margin
-  intro w hw right
-  have hw1 := hw.trans_lt hr1
-  have low : ‖H K v‖ ≤ ‖H K w‖ :=
-    isMinOn_iff.mp hmin _ ⟨mem_closedBall_zero_iff.mpr hw, (right_iff hw1).mp right⟩
-  have err := critical_tail K ((n+1)^2) hw1
-  have hk : (n : ℝ) + 1 ≤ (((n+1)^2 : ℕ) : ℝ) + 1 := by
+      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul (1+2*S+major K)
+  filter_upwards [ht.eventually_lt_const hc] with n hsmall
+  intro w hw hrw
+  have hs : 2 * slope (a K) (length n) / (mesh n : ℝ) ≤ (2*S)/((n:ℝ)+1) := by
+    have hl : 0 < (length n : ℝ) := by unfold length; positivity
+    have hn : 0 < (n : ℝ) + 1 := by positivity
+    rw [mesh, Nat.cast_mul, Nat.cast_add, Nat.cast_one, div_le_div_iff₀ (mul_pos hl hn) hn]
+    nlinarith only [mul_le_mul_of_nonneg_right (slope_le K (length n)) hn.le]
+  have hN : (n:ℝ)+1 ≤ (((n+1)^2 : ℕ) : ℝ)+1 := by
     push_cast
-    nlinarith only [sq_nonneg (n : ℝ), Nat.cast_nonneg (α := ℝ) n]
-  have he : ‖H K w - taylorPoly (a K) (length n) w‖ ≤ major K / ((n : ℝ)+1) :=
-    err.trans (div_le_div_of_nonneg_left (critical_decay K).choose_spec.1 (by positivity) hk)
-  have tri := norm_add_le (H K w - taylorPoly (a K) (length n) w) (taylorPoly (a K) (length n) w)
-  rw [sub_add_cancel] at tri
-  change (1 + 2*S + major K) / ((n : ℝ)+1) < ‖H K v‖ at margin
-  rw [add_div,add_div] at margin
-  have hm := mesh_bound K n
-  change 2 * slope (a K) (length n) / (mesh n : ℝ) ≤ (2*S) / ((n : ℝ)+1) at hm
-  linarith only [margin,hm,low,he,tri]
-end OMA.RightGrid
+    nlinarith only [sq_nonneg (n:ℝ), Nat.cast_nonneg (α := ℝ) n]
+  have he : ‖H K w - taylorPoly (a K) (length n) w‖ ≤ major K / ((n:ℝ)+1) :=
+    (critical_tail K ((n+1)^2) (hw.trans_lt hr1)).trans
+      (div_le_div_of_nonneg_left (critical_decay K).choose_spec.1 (by positivity) hN)
+  have htri := norm_add_le (H K w - taylorPoly (a K) (length n) w) (taylorPoly (a K) (length n) w)
+  rw [sub_add_cancel] at htri
+  change (1+2*S+major K)/((n:ℝ)+1) < c at hsmall
+  rw [add_div,add_div] at hsmall
+  linarith only [hsmall,hs,he,htri,hlow w hw hrw]
+end OMA.CollarGrid
+
+namespace OMA.CollarGeometry
+
+/-- Choose an integer parameter whose reciprocal fits within the given positive width. -/
+theorem choose_parameter {δ : ℝ} (hδ : 0 < δ) :
+    ∃ q : ℕ, 2 ≤ q ∧ 1 / (q : ℝ) ≤ δ := by
+  obtain ⟨n, hn⟩ := exists_nat_gt (1 / δ)
+  refine ⟨n+2, by omega, ?_⟩
+  have h : 1 / δ ≤ ((n+2 : ℕ) : ℝ) := by push_cast; linarith
+  exact (div_le_iff₀ (by positivity)).mpr (by
+    simpa only [mul_comm] using (div_le_iff₀ hδ).mp h)
+
+/-- Exact closed collar test, including boundary nodes; the excluded grid point is the pole. -/
+theorem integer_grid_iff (j k : ℤ) {D q : ℕ} (hD : 0 < D) (hq : 0 < q)
+    (hne : (⟨(j : ℝ)/D, (k : ℝ)/D⟩ : ℂ) ≠ 1) :
+    let w : ℂ := ⟨(j : ℝ)/D, (k : ℝ)/D⟩
+    1 - 1/(q : ℝ) ≤ ((2+w)/(1-w)).re ↔
+      0 ≤ (q : ℤ)*((D : ℤ)^2 + D*j - 2*(j^2+k^2)) + ((D : ℤ)-j)^2 + k^2 := by
+  let w : ℂ := ⟨(j : ℝ)/D, (k : ℝ)/D⟩
+  let A : ℝ := (D : ℝ)^2 + (D : ℝ)*j - 2*((j : ℝ)^2+(k : ℝ)^2)
+  let B : ℝ := ((D : ℝ)-j)^2+(k : ℝ)^2
+  let x : ℝ := ((2+w)/(1-w)).re
+  have hd : 0 < (D : ℝ) := by exact_mod_cast hD
+  have hq' : 0 < (q : ℝ) := by exact_mod_cast hq
+  have hz : 0 < Complex.normSq (1-w) := Complex.normSq_pos.mpr (sub_ne_zero.mpr hne.symm)
+  have den : Complex.normSq (1-w) * (D : ℝ)^2 = B := by
+    simp [B, w, Complex.normSq_apply]
+    field_simp
+  have bpos : 0 < B := by rw [← den]; positivity
+  have num : ((2+w).re*(1-w).re+(2+w).im*(1-w).im-Complex.normSq (1-w)) *
+      (D : ℝ)^2 = A := by
+    simp [A, w, Complex.normSq_apply]
+    field_simp
+    ring
+  have re_mul : x * Complex.normSq (1-w) = (2+w).re*(1-w).re+(2+w).im*(1-w).im := by
+    dsimp only [x]
+    rw [Complex.div_re, ← add_div, div_mul_cancel₀ _ hz.ne']
+  have shift : (x-1)*B = A := by
+    rw [← den, ← num]
+    linear_combination (D : ℝ)^2 * re_mul
+  have test : 1 - 1/(q : ℝ) ≤ x ↔ 0 ≤ (q : ℝ)*A + B := by
+    rw [← shift, show (q:ℝ)*((x-1)*B)+B = ((q:ℝ)*(x-1)+1)*B by ring,
+        mul_nonneg_iff_of_pos_right bpos]
+    constructor
+    · intro h
+      have g : 1-x ≤ 1/(q : ℝ) := by linarith
+      nlinarith only [(le_div_iff₀ hq').mp g]
+    · intro h
+      have g : 1-x ≤ 1/(q : ℝ) := (le_div_iff₀ hq').mpr (by nlinarith only [h])
+      linarith
+  change 1 - 1/(q : ℝ) ≤ x ↔ _
+  rw [test]
+  dsimp only [A,B]
+  rw [← add_assoc]
+  exact_mod_cast Iff.rfl
+
+end OMA.CollarGeometry
 
 namespace OMA.EulerNodeCertificate
 open Complex Filter NumberField OMA.CayleyCritical OMA.CayleyCertificates OMA.CayleyHigher
@@ -4368,9 +4390,11 @@ theorem OMA.solution : OMA.R_ERH_extended_riemann_hypothesis_R1_H2_R2_H2_R1.H1 :
   let r := (m:ℝ)/(m+1)
   have hr : 0 ≤ r := by dsimp [r]; positivity
   have hr1 : r < 1 := (div_lt_one (by positivity)).mpr (by linarith)
-  obtain ⟨N,hN⟩ := eventually_atTop.mp (RightGrid.eventual_right K hr hr1)
-  refine ⟨N,?_⟩
-  intro n hn j hj k hk hdisk hv
+  obtain ⟨δ,hδ,_,hcollar⟩ := CollarGrid.eventual_collar K hr hr1
+  obtain ⟨q,hq,hwidth⟩ := CollarGeometry.choose_parameter hδ
+  obtain ⟨N,hN⟩ := eventually_atTop.mp hcollar
+  refine ⟨q,hq,N,?_⟩
+  intro n hn j hj k hk hscore hv
   let v : ℂ := ⟨(j:ℝ)/mesh n, (k:ℝ)/mesh n⟩
   have hvr : ‖v‖ ≤ r := hv
   have hv1 := hvr.trans_lt hr1
@@ -4379,9 +4403,9 @@ theorem OMA.solution : OMA.R_ERH_extended_riemann_hypothesis_R1_H2_R2_H2_R1.H1 :
     rw [he,norm_one] at hv1
     exact lt_irrefl _ hv1
   have hmesh : 0 < mesh n := by unfold mesh length; positivity
-  have right : 1 ≤ (criticalPoint v).re := by
+  have hright : 1-1/(q:ℝ) ≤ (criticalPoint v).re := by
     rw [critical_formula hv1]
-    exact (EulerDisk.integer_grid_iff j k hmesh hvne).mpr hdisk
-  have pass := hN n hn v hvr right
+    exact (CollarGeometry.integer_grid_iff j k hmesh (by omega : 0 < q) hvne).mpr hscore
+  have pass := hN n hn v hvr ((sub_le_sub_left hwidth 1).trans hright)
   rw [coeff_eq K] at pass
   exact pass
