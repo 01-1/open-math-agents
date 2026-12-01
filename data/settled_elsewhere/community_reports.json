@@ -200,6 +200,17 @@
     "ivanstambuk",
     "tox5tox5"
    ]
+  },
+  "arxiv-2009.03418": {
+   "reason": "Community review (issue 111375): The result closes `main : ∀ n, ordinaryCrossingNumber (completeGraph n) = hill n` (Hill's conjecture). It does so through the reduction #21050 and its tree of steps (#27342, #27343, #32343, #32348, #37854, #37980, #42241, #42248). Every file in that tree says it is adapted from OpenAI's public repository: \"Interfaces adapted from OpenAI, openai/math, lean/OAI/Combinatorics/CompleteCrossing/Main.lean, revision 3344da59991ed94f9ba711217b29c1d760badfa6 (Apache-2.0)\". At that revision (committed 2026-11-25), `lean/OAI/Combinatorics/CompleteCrossing/Main.lean` contains, with no `sorry`: [code] It is listed in `lean/formalization.yaml` as the comparator challenge `CompleteCrossing.json` → `OAI.Paper170.complete_graph_crossing_number`, with the preprint \"The crossing number of complete graphs\" (OpenAI, September 23, 2026). The site's drawing definitions are those of the same challenge file (`lean/ComparatorChallenges/CompleteCrossing.lean`), and the reduction hypotheses mirror OpenAI's lemma structure (H1/H2 = upper/lower bound, then the odd case through the tensor `J` and deletion). So the conjecture was already settled, publicly and formally, before these PRs (all from 2026-11-28/29). I…",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/111375",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/111375",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ]
   }
  }
 }
