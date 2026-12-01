@@ -112,6 +112,21 @@
     "tox5tox5"
    ],
    "issue": 132960
+  },
+  "oeis-a108946": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A108946",
+    "https://github.com/lefttosolve2/open-math-agents/issues/113436"
+   ],
+   "reason": "Community review (issue 113436): The accepted disproof (PR #43307) only uses an off-by-one index in conjecture II. With the index shifted by one, all four of Dement's identities hold on every term I computed. **Source.** A108946 (https://oeis.org/A108946) defines c(n) = a(n) − 4a(n+1) − a(n+2) and d(n) = −a(n) − 4a(n+1) − a(n+2). It conjectures: - I: c(2n) = 24·A076139(n); - II: c(2n+1) = −A011943(n+1); - III: d(2n) = −2; - IV: d(2n+1) = −1. A011943 now has offset 1 and data 1, 7, 97, 1351, 18817, …. **Statement.** `statements/oeis-a108946.lean` encodes A011943(n) as `deviation n := coeff (n-1) deviationSeries`, with deviationSeries = (1−7x)/(1−14x+x²), so `deviation 1 = 1`. `main` asserts all four identities for every n. The disproof is `have := (h 0).2.1`: conjecture II at n = 0, c(1) = −A011943(1) = −1. **Check.** I computed exact power-series coefficients for a = (x²+x+1)/((1−x)(1+x)(x²+4x+1)), which reproduces the data 1, −3, 13, −48, 181, …: | n | c(2n+1) | −A011943(n+1) (as printed) | −A011943(n+2) | |---|---|---|---| | 0 | −7 | −1 | −7 | | 1 | −97 | −7 | −97 | | 2 | −1351 | −97 | −1351 | | 3 | −18817 | −1351 | −18817 | | 4 | −262087 | −18817 | −262087 | | 5 | −3650401 | −262087 | −3650401 | I, III and IV h…",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "K0-3A",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 113436
   }
  },
  "known": {
