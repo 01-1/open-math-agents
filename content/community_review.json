@@ -3093,6 +3093,20 @@
     "tox5tox5"
    ],
    "issue": 120055
+  },
+  "mo-467261": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/515799",
+    "https://github.com/lefttosolve2/open-math-agents/issues/120061"
+   ],
+   "reason": "Community review (issue 120061): Split out of the multi-problem report #111213 so that the tally bot can check it (the bot reads one id per issue). Source page answer: [answer 515799](https://mathoverflow.net/a/515799) (2026-10-07, jvvk, score 0) \"Yes. For every ℓ ≥ 1 and every 1 ≤ i ≤ n−1 [...] Ψ_{i,n} is strictly increasing on (1,∞)\", followed by a full proof (convexity of a ratio of consecutive orthogonal polynomials). PR opened 2026-11-28. I read `main` (`statements/mo-467261.lean`, upstream main 025d2f0) and the answer text (Stack Exchange API). The answer predates the PR. Suggested outcome: **known**.",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "PRabahy",
+    "tox5tox5"
+   ],
+   "issue": 120061
   }
  },
  "checked": {}
