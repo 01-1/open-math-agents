@@ -4404,6 +4404,19 @@
     "tox5tox5"
    ],
    "issue": 151973
+  },
+  "oeis-a099940": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/156057"
+   ],
+   "reason": "Community review (issue 156057): **Statement (faithful).** `statements/oeis-a099940.lean`: `totatives n` are the `k ∈ [1, n]` coprime to `n`, `a056855 n = ∑ k ∈ totatives n, ∏ j ∈ (totatives n).erase k, j`, and `main : ∀ n, 1 ≤ n → (Nat.totient n * n) ∣ (2 * a056855 n)`. That is the integrality of `a(n) = 2*A056855(n)/(phi(n)*n)`. A direct recomputation gives `a(1..12) = 2, 1, 1, 1, 5, 1, 84, 11, 184, 15, 193248, 23`, as in the entry, and the divisibility holds for every `n ≤ 400`. **OEIS records the result.** A099940, read from the OEIS data mirror (`oeis/oeisdata`; the file has not changed since the export of 2025-03-03): \"Conjecture: this sequence consists completely of integers.\" and, on the next line, \"From Leudesdorf's theorem this is an integer sequence. - Benoit Cloitre, Nov 13 2004\". The entry is dated Nov 12 2004, cites Hardy and Wright pp. 100-102, and links MathWorld's page on Leudesdorf's theorem. The statement file quotes the conjecture but not Cloitre's line. **Accepted result.** #43682 (opened 2026-11-28T21:28:46Z, merged 23:26:44Z), 893 lines. Its header says: \"A formalization of the known Leudesdorf consequence recorded in OEIS A099940.\" **Qualification.** The OEIS line names the theorem and give…",
+   "reporter": "dchaplinsky",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo"
+   ],
+   "issue": 156057
   }
  },
  "checked": {
