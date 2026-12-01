@@ -1569,6 +1569,20 @@
     "tox5tox5"
    ],
    "issue": 116085
+  },
+  "mo-154090": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/154090",
+    "https://github.com/lefttosolve2/open-math-agents/issues/116122"
+   ],
+   "reason": "Community review (issue 116122): The question (https://mathoverflow.net/questions/154090) asks whether ∫∫ f(y) p(x,dy) μ(dx) = ∫ f dμ for an invariant probability μ of a Markov kernel p, beyond bounded f. Answer 154267 (2014-01-11) proves it for f ∈ L¹(μ). It reduces to f ≥ 0, truncates with g_n(x) = ∫ f(y)χ_{f(y)≥n} p(x,dy), and uses invariance to control the tail. `main` states the identity for f ∈ L^q(μ), 1 ≤ q ∞. Since μ is a probability measure, L^q ⊆ L¹, so this is a special case of the answer. Suggested outcome: known (answer 154267, 2014).",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 116122
   }
  },
  "checked": {}
