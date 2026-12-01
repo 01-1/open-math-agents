@@ -1358,6 +1358,20 @@
     "tox5tox5"
    ],
    "issue": 152056
+  },
+  "oeis-a143226": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A143226",
+    "https://github.com/lefttosolve2/open-math-agents/issues/155213"
+   ],
+   "reason": "Community review (issue 155213): **1. The merged Lean statement is Legendre's conjecture, not A143226's conjecture.** `statements/oeis-a143226.lean` has: [code] **2. A143226's own conjecture is that this sequence is finite.** The entry (https://oeis.org/A143226) is *\"Numbers n such that there are more primes between n and 2n than between n^2 and (n+1)^2\"*, data `42, 55, 56, 58, 69, 77, 80, 119, ...`. Its comments say: \"It appears that this sequence is finite; searching up to 10^5, the last n appears to be 48717. — T. D. Noe, Aug 01 2008\" \"No other n = 10^6. The plot of A143223 shows that it is quite likely that there are no additional terms. — T. D. Noe, Aug 04 2008\" So the entry's conjecture is a **finiteness claim about a specific set**, not Legendre's conjecture. **3. The docstring misattributes a conditional implication as \"the conjecture\".** The module docstring says: \"Formalizes the conjecture recorded in OEIS A143226 (Jonathan Sondow, Jul 31 2008), Legendre conjecture quoted in the first comment\" But Sondow's comment is a **derived implication**, not a conjecture about this sequence: \"If the sequence is finite, then, by Bertrand's postulate, Legendre's conjecture is true for sufficiently large n. — Jonathan…",
+   "reporter": "yizhizhangxiu",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo"
+   ],
+   "issue": 155213
   }
  },
  "known": {
