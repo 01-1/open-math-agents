@@ -3795,6 +3795,21 @@
     "tox5tox5"
    ],
    "issue": 130373
+  },
+  "oeis-a347599": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://arxiv.org/abs/2109.11506",
+    "https://arxiv.org/abs/2109.11506,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/131713"
+   ],
+   "reason": "Community review (issue 131713): **Statement** (`statements/oeis-a347599.lean`): `P m` = number of permutations σ of {1..m} with every entry `⌊(2k - σ(k))/m⌋ ≠ 0` (Genocchi permutations); `main : ∀ n ≥ 2, P (n-1) = |G n|` with `G` the Genocchi numbers A036968 (e.g.f. 2x/(eˣ+1)). This is the conjecture recorded in OEIS A347599: \"Zhi-Wei Sun conjectured, using permanents, that P(n - 1) = G(n)\" (MathOverflow 403386, Sep 2021). **Prior result.** S. Fu, Z. Lin, Z.-W. Sun, *Permanent identities, combinatorial sequences, and permutation statistics*, arXiv:2109.11506, v1 submitted **23 Sep 2021** (https://arxiv.org/abs/2109.11506). The abstract states that they \"confirm six conjectures\", including `per[⌊(2j-k)/n⌋]_{1≤j,k≤n} = 2(2^{n+1}-1) B_{n+1}`. In §2.1 (\"Proof of Conjecture …\", HTML version v4) they show that, when the permanent is expanded, the non-zero terms are forced row by row and all have the same sign (Fact 2.1). After extracting signs they reduce to a 0/1 matrix whose permanent counts exactly the permutations with all entries non-zero, and prove `|per(L_{2m+1})| = (-1)^{m+1} G_{2m+2}`. That is the count `P(n-1) = |G(n)|` stated here. **Attribution in the accepted proof.** The header of `proofs/oeis-a347599.lea…",
+   "reporter": "Ezio99",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 131713
   }
  },
  "checked": {}
