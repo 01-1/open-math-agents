@@ -3578,6 +3578,20 @@
     "tox5tox5"
    ],
    "issue": 125816
+  },
+  "mo-321766": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/321766",
+    "https://github.com/lefttosolve2/open-math-agents/issues/125818"
+   ],
+   "reason": "Community review (issue 125818): **The criterion in `main` is the first comment on the source page.** https://mathoverflow.net/questions/321766 asks: \"Are there any other similar sufficient criteria (similar in the sense that they involve quadratic forms) which ideally cover a larger subset of composites?\" Comment by Wojowu (2019): Replace a^2+b^2 with a^2+nb^2 for any fixed n0. Then every prime has at most one representation with a,b≥0. A further comment by Will Jagy links a PDF named `Brillhart_Euler_factoring_2009.pdf` (I did not read it). **What `main` states.** `statements/mo-321766.lean`: if `N = a² + m b² = c² + m d²` with `m 1` and `(a, b) ≠ (c, d)` then `1 N` and `N` is not prime; and 18 has two such representations while it has only one as a sum of two squares. The first part is Wojowu's comment. The second part is a finite check: 18 = 0² + 2·3² = 4² + 2·1², and 18 = 3² + 3² is its only representation as a sum of two squares (I recomputed both). **The question is open-ended.** It asks for \"any other similar sufficient criteria\"; it makes no claim of its own. `main` therefore records a criterion chosen by the formalizer, and that criterion was already supplied in the comments. **Conclusion.** The mathemat…",
+   "reporter": "ArneBewersdorff",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 125818
   }
  },
  "checked": {}
