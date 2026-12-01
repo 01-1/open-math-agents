@@ -1518,6 +1518,19 @@
     "tox5tox5"
    ],
    "issue": 160228
+  },
+  "oeis-a242165": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/160245"
+   ],
+   "reason": "Community review (issue 160245): OEIS A242165, \"Smallest k=0, such that n+/-k are both Fermi-Dirac primes\", comment: \"The existence of a(n)=0 for all n = 2 is equivalent to the Goldbach conjecture in Fermi-Dirac arithmetic ... (it is slightly weaker than Goldbach conjecture for primes).\" The statement formalizes only this remark: `theorem main : ((∀ n : ℕ, 2 ≤ n → Exists_a n) ↔ FDGoldbach) ∧ (Goldbach → FDGoldbach)` and its docstring says \"Neither Goldbach statement is asserted.\" Both parts are immediate: n-k and n+k sum to 2n, and a prime p is p^(2^0). The accepted proof (11 lines) is exactly that: `refine ⟨⟨fun h m hm ⟨n, e⟩ = ?_, fun h n hn = ?_⟩, fun h m hm he = ?_⟩` `· obtain ⟨k, _, h1, h2⟩ := h n (by omega); exact ⟨n - k, n + k, h1, h2, by omega⟩` `· obtain ⟨x, y, hx, hy, e⟩ := h (n + n) (by omega) ⟨n, rfl⟩; rcases le_total x y with l | l` ... `exact ⟨n - x, by omega, ...⟩` / `⟨n - y, ...⟩` `· obtain ⟨x, y, hx, hy, e⟩ := h m hm he; exact ⟨x, y, ⟨x, 0, hx, by simp⟩, ⟨y, 0, hy, by simp⟩, e⟩`. The only open content (that a(n) exists for all n, i.e. FD-Goldbach) is not stated. main is a reformulation the source already states as fact.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "mrmario2202",
+    "tox5tox5"
+   ],
+   "issue": 160245
   }
  },
  "known": {
