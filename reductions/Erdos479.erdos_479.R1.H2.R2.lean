@@ -11,8 +11,8 @@ A new family of residues for the congruence `2 ^ n ≡ k [ZMOD n]` (Erdős 479)
 
 For an integer `k`, let `A(k)` be the set of the natural numbers `n` with `2 ^ n ≡ k [ZMOD n]`.
 The step `Erdos479.erdos_479.R1.H2` says that `A(k)` is infinite for each integer `k` that is not
-`1`, `0`, `-1`, `-2` or a power `2 ^ i` with `i ≥ 1`. For those five types the set is infinite, and the
-merged step `Erdos479.erdos_479.R1.H1` proves it.
+`1`, `0`, `-1`, `-2` or a power `2 ^ i` with `i ≥ 1`. For the last four types the set is infinite.
+The merged step `Erdos479.erdos_479.R1.H1` proves it.
 
 Call `L` a seed when `L % 4 = 2`, `L ∣ 2 ^ L + 2` and `L - 1 ∣ 2 ^ L + 1`. The numbers `2`, `6`, `66` and
 `2 ^ 66 + 2` are seeds: if `L` is a seed, then `2 ^ L + 2` is a seed.
@@ -20,7 +20,7 @@ Call `L` a seed when `L % 4 = 2`, `L ∣ 2 ^ L + 2` and `L - 1 ∣ 2 ^ L + 1`. T
 * `H1` (a new family): `A(-2 ^ (5 * D))` is infinite for each odd `D` with `D ∣ 2 ^ (2 * L) + 1` for a
   seed `L`. `D = 1` gives `k = -32`. The divisors `17`, `241`, `353` and `7393` of `2 ^ 132 + 1` give
   `k = -2 ^ 85`, `k = -2 ^ 1205`, `k = -2 ^ 1765` and `k = -2 ^ 36965`. No value of the family has one of
-  the five known types.
+  the four known types.
 * `H2` (open): `A(k)` is infinite for each other `k`.
 
 The proof of `H1` has three parts. Let `n = 2 * L`.
