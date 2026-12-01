@@ -239,9 +239,14 @@ past_deadline() {
 # The workflow may already have loaded these routes. Read the same trusted
 # census once for any additional shards enabled in this worker version.
 load_worker_routes() {
-  local routes="${BATCH_CENSUS:-/mnt/oma/census}/routes.tsv"
+  local census="${BATCH_CENSUS:-/mnt/oma/census}" routes
+  routes="$census/routes.tsv"
   if uses_pinned_refs && [[ ! -e "$BC/other_routes.tsv" && -s "$routes" ]]; then
     python3 -I "$WS/tools/batch_routes.py" load "$routes" "$BC/other_routes.tsv" "$SHARD" "$SHARDS" || rm -f "$BC/other_routes.tsv"
+  fi
+  if uses_pinned_refs && [[ -s "$census/discovery.tsv" ]]; then
+    python3 -I "$WS/tools/batch_routes.py" load-exact "$census/discovery.tsv" "$BC/other_exact.tsv" "$SHARD" "$SHARDS" ||
+      rm -f "$BC/other_exact.tsv"
   fi
 }
 
@@ -250,19 +255,22 @@ load_worker_routes() {
 # chunk. describe() always checks what arrived against the original listing.
 fetch_batch_refs() {
   local offset spec
-  local -a refs=() chunk=() named=()
+  local -a refs=() chunk=() named=() filter=()
+  # The census derives routes from trees, with rename detection disabled.
+  # Leave fetching the submitted blobs to the worker that checks them.
+  if [[ $CMD == discover ]]; then filter=(--filter=blob:none); fi
   mapfile -t refs < <(awk '$1 ~ /^[0-9]+$/ && length($3) == 40 && $3 ~ /^[0-9a-f]+$/ {
     print "+" $3 ":refs/oma/m/" $1
   }' "$BC/missing.txt")
   for (( offset=0; offset<${#refs[@]}; offset+=400 )); do
     if past_deadline; then log "batch: deadline reached, $(( ${#refs[@]} - offset )) merge refs left unfetched"; return 0; fi
     chunk=("${refs[@]:offset:400}")
-    if git -C "$WS" fetch -q --no-tags --depth 2 origin "${chunk[@]}" 2>/dev/null; then continue; fi
+    if git -C "$WS" fetch -q --no-tags --depth 2 "${filter[@]}" origin "${chunk[@]}" 2>/dev/null; then continue; fi
     named=()
     for spec in "${chunk[@]}"; do
       named+=("+refs/pull/${spec##*/}/merge:${spec#*:}")
     done
-    printf '%s\n' "${named[@]}" | xargs -r -n 100 git -C "$WS" fetch -q --no-tags --depth 2 origin 2>/dev/null || true
+    printf '%s\n' "${named[@]}" | xargs -r -n 100 git -C "$WS" fetch -q --no-tags --depth 2 "${filter[@]}" origin 2>/dev/null || true
   done
 }
 
@@ -289,26 +297,32 @@ describe() {
   # pick() already skips these exact PR + head pairs. Exclude them before
   # every shard fetches their merge commits. Keep open.txt intact for
   # publication, and leave historical batch receipts to the recovery rules.
-  local reviewed="$BC/reviewed.tsv" other="$BC/other_routes.tsv" report=""
+  local reviewed="$BC/reviewed.tsv" other="$BC/other_routes.tsv" exact="$BC/other_exact.tsv" report=""
   # A route is usable only for the same merge and submitted head. Its owner
   # still fetches the ref and derives the full diff locally before selection.
-  if [[ -s "$other" && ! -e "$BC/routes.logged" ]]; then report=1; fi
+  if [[ ( -s "$other" || -s "$exact" ) && ! -e "$BC/routes.logged" ]]; then report=1; fi
   [[ -r "$reviewed" ]] || reviewed=/dev/null
   [[ -r "$other" ]] || other=/dev/null
+  [[ -r "$exact" ]] || exact=/dev/null
   awk -v report="$report" 'FILENAME == ARGV[1] || FILENAME == ARGV[2] {if (NF >= 2) answered[$1, $2] = 1; next}
        FILENAME == ARGV[3] {seen[$1] = 1; next}
        FILENAME == ARGV[4] {elsewhere[$1, $2] = 1; next}
+       FILENAME == ARGV[5] {routed[$1, $2, $3] = 1; next}
        !(($1, $2) in answered) && !($3 in seen) {
-         if (($3, $2) in elsewhere) skipped++; else print
+         if (($3, $2) in elsewhere || ($1, $2, $3) in routed) skipped++; else print
        }
        END {if (report) print "batch: left " skipped+0 " verified merge refs to their owning shards" > "/dev/stderr"}' \
-    "$reviewed" "$BC/rej.tsv" "$BC/meta.tsv" "$other" "$BC/open.txt" > "$BC/new.txt"
+    "$reviewed" "$BC/rej.tsv" "$BC/meta.tsv" "$other" "$exact" "$BC/open.txt" > "$BC/new.txt"
   if [[ -n "$report" ]]; then touch "$BC/routes.logged"; fi
+  describe_pending
+}
+
+describe_pending() {
   [ -s "$BC/new.txt" ] || return 0
   # merge commits not held yet (refs are compared, not objects: asking a partial clone for a missing object fetches it)
   git -C "$WS" for-each-ref --format='%(refname:lstrip=3) %(objectname)' refs/oma/m/ > "$BC/fetched.txt"
   awk 'FILENAME == ARGV[1] {f[$1] = $2; next} f[$1] != $3' "$BC/fetched.txt" "$BC/new.txt" > "$BC/missing.txt"
-  if uses_pinned_refs; then
+  if [[ $CMD == discover ]] || uses_pinned_refs; then
     fetch_batch_refs
   else
     local -a named=()
@@ -350,6 +364,37 @@ for m, h in parents.items():
     touch = any(re.match(r"(proofs|reductions|statements)/", x) for x in ps)
     print("\t".join([m, h, times[h], str(len(ps)), ps[0] if len(ps) == 1 else "", "1" if touch else "0"]))
 PY
+}
+
+read_open_refs() {
+  git -C "$WS" ls-remote origin 'refs/pull/*/head' 'refs/pull/*/merge' > "$BC/refs.txt" 2>/dev/null || return 1
+  awk '{split($2, a, "/"); if (a[4] == "head") h[a[3]] = $1; else m[a[3]] = $1} END {for (p in m) if (p in h) print p, h[p], m[p]}' \
+    "$BC/refs.txt" | sort -n > "$BC/open.txt"
+}
+
+# Make the expensive first pass once while the census reads individual runs.
+# Workers still use their own current ref listing and verify each local pick;
+# missing or stale routes leave the existing discovery path available.
+discover() {  # $1 historical routes, $2 answered heads, $3 previous discovery, $4 output
+  local historical="$1" done="$2" previous="$3" output="$4"
+  read_open_refs || return 1
+  python3 -I "$WS/tools/batch_routes.py" known "$historical" "$BC/known.tsv" || return 1
+  python3 -I "$WS/tools/batch_routes.py" filter-exact "$previous" "$BC/previous.tsv" "$BC/open.txt" || return 1
+  cat "$BC/previous.tsv" >> "$output" || return 1
+  awk 'FILENAME == ARGV[1] {known[$1, $2] = 1; next}
+       FILENAME == ARGV[2] {routed[$1, $2, $3] = 1; next}
+       FILENAME == ARGV[3] {answered[$1, $2] = 1; next}
+       !(($3, $2) in known) && !(($1, $2, $3) in routed) && !(($1, $2) in answered)' \
+    "$BC/known.tsv" "$BC/previous.tsv" "$done" "$BC/open.txt" > "$BC/pending.txt" || return 1
+  log "discovery: $(wc -l < "$BC/pending.txt") unknown revisions, $(wc -l < "$BC/previous.tsv") exact routes reused"
+  local -a refs
+  while ! past_deadline && mapfile -t -n 400 refs && (( ${#refs[@]} )); do
+    printf '%s\n' "${refs[@]}" > "$BC/new.txt"
+    : > "$BC/meta.tsv"
+    describe_pending
+    python3 -I "$WS/tools/batch_routes.py" publish-exact "$BC/new.txt" "$BC/meta.tsv" >> "$output"
+  done < "$BC/pending.txt"
+  log "discovery: $(wc -l < "$output") exact routes ready"
 }
 
 # pick(): the next pull request for this shard, or nothing
@@ -557,11 +602,7 @@ worker() {
     # every 15 seconds
     if [ $(( NOW - LAST_REFS )) -ge 15 ]; then
       LAST_REFS=$NOW
-      if git -C "$WS" ls-remote origin 'refs/pull/*/head' 'refs/pull/*/merge' > "$BC/refs.txt" 2>/dev/null; then
-        awk '{split($2, a, "/"); if (a[4] == "head") h[a[3]] = $1; else m[a[3]] = $1} END {for (p in m) if (p in h) print p, h[p], m[p]}' \
-          "$BC/refs.txt" | sort -n > "$BC/open.txt"
-        describe
-      fi
+      if read_open_refs; then describe; fi
     fi
     local PICK P H M
     PICK=$(pick "$PICKS")
@@ -687,6 +728,7 @@ once() {  # $1 PR
 
 case "$CMD" in
   worker) worker ;;
+  discover) discover "$2" "$3" "$4" "$5" ;;
   once) once "${2:?pull request number}" ;;
   publish) publish ;;
   stop) stop ;;

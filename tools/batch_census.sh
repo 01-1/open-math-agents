@@ -90,6 +90,16 @@ for K in $(seq 0 $(( MAX_SHARDS - 1 ))); do
     if [[ -s "$T/s$K/routes.tsv" ]]; then cat "$T/s$K/routes.tsv" >> "$OUT/routes.tsv"; fi
   fi
 done
+DISCOVERY_PID=""
+if (( ${CENSUS_DISCOVERY_BUDGET:-0} > 0 )); then
+  OLD_DISCOVERY="$T/prev/discovery.tsv"
+  [[ -f "$OLD_DISCOVERY" ]] || OLD_DISCOVERY=/dev/null
+  : > "$T/discovery.tsv"
+  WS="$GITHUB_WORKSPACE" BC="$T/discovery" timeout -k 5 "$CENSUS_DISCOVERY_BUDGET" \
+    bash "$GITHUB_WORKSPACE/tools/batch_check.sh" discover \
+    "$OUT/routes.tsv" "$T/done.tsv" "$OLD_DISCOVERY" "$T/discovery.tsv" &
+  DISCOVERY_PID=$!
+fi
 # check-proof rejections, from the cursor minus 6 hours (the first time: from the start, in 6-hour slices). GitHub
 # lists at most 1,000 runs per query and check-proof rejects ~700 heads an hour (30 Nov), so a 6-hour slice dropped
 # three rejections in four, which the shards then checked again: 15-minute slices after the first census.
@@ -305,5 +315,11 @@ if (( CURSOR > 0 )) || [[ ! -s "$T/rejection-gaps.tsv" ]]; then
 fi
 if [[ "$REJECTION_FILE" == rej-partial.tsv ]]; then
   mv "$T/rejection-gaps.tsv" "$OUT/rejection-gaps.tsv" || exit 1
+fi
+if [[ -n "$DISCOVERY_PID" ]]; then
+  kill -TERM "$DISCOVERY_PID" 2>/dev/null || true
+  wait "$DISCOVERY_PID" 2>/dev/null || true
+  mv "$T/discovery.tsv" "$OUT/discovery.tsv" || exit 1
+  echo "census: $(wc -l < "$OUT/discovery.tsv") shared exact routes"
 fi
 rm -rf "$T"

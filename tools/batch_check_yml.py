@@ -60,6 +60,7 @@ jobs:
           REPO: ${{{{ github.repository }}}}
           OUT: ${{{{ runner.temp }}}}/bcensus
           MAX_SHARDS: "{MAX_SHARDS}"
+          CENSUS_DISCOVERY_BUDGET: "420"
         run: bash tools/batch_census.sh
       - uses: actions/upload-artifact@v4
         with:
