@@ -248,6 +248,20 @@
     "tox5tox5"
    ],
    "issue": 114858
+  },
+  "mo-208151": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/208151",
+    "https://github.com/lefttosolve2/open-math-agents/issues/115834"
+   ],
+   "reason": "Community review (issue 115834): The question (https://mathoverflow.net/questions/208151) asks to show ‖f̂_m − χ_[−π,π]‖_{L²} → 0 for the normalized B-spline transforms. Answer 211801 (2015-07-17) shows the opposite: \"I think the sequence does not converge in L². We have |f̂_{4m−1}(x)| = e^{i2xm} f̂_{4m−1}(x) …\", and derives a contradiction from the oscillating phase. `statements/mo-208151.lean` states the convergence, and the accepted disproof (PR #74536) refutes it, which is the answer's conclusion. Suggested outcome: known (answer 211801, 2015).",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 115834
   }
  },
  "checked": {}
