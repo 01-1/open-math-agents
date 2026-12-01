@@ -4016,5 +4016,23 @@
    "issue": 122215
   }
  },
- "checked": {}
+ "checked": {
+  "oeis-a006351": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A006351:",
+    "https://oeis.org/A379459",
+    "https://oeis.org/A379460",
+    "https://github.com/the-omega-institute/trureturing/issues/27785.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/122236"
+   ],
+   "reason": "Community review (issue 122236): **Fidelity: faithful.** The conjecture is Mikhail Kurkov's (Jan 16 2025) on https://oeis.org/A006351: \"a(n) = A379459(n-2,0) = A379460(n-1,0) for n 1 with a(1) = 1\". The arrays' own entries state it the same way: https://oeis.org/A379459 has \"Conjecture: A(n,0) = A006351(n+2)\" and https://oeis.org/A379460 has \"Conjecture: A(n,0) = A006351(n+1)\", both by Kurkov, Dec 23 2024. Lean: `∀ n, 1 n → A379459 (n - 2) 0 = (a n : ℚ) ∧ A379460 (n - 1) 0 = a n`. I compared each part: - **A379459** (\"A(n,k) = A(n-1,k+1) + 2*(k+1)!*Sum_{j=0..k} A(n-1,j)/j! with A(0,k) = 2*(k+1)!\"). Lean has the same recurrence and initial row, computed in ℚ, so the j! division is exact. - **A379460** (\"A(n,k) = A(n,k-1) + (k+1)*(A(n-1,k) + A(n-1,k+1)) with A(n,0) = A(n-1,0) + A(n-1,1), A(0,k) = 1\"). Lean has the same recurrence and boundary values. - **A006351.** Lean uses the recurrence a(1) = 1, a(m+1) = a(m) + Σ_{k=1..m} C(m,k)·a(k)·a(m+1-k). I re-derived it from the entry's e.g.f.: A is the reversion of 2·log(1+x) - x, so dx/dA = (1-A)/(1+A), i.e. A' = 1 + A + A·A'. Taking the coefficient of x^m/m! gives the recurrence. It reproduces the data 1, 2, 8, 52, 472, 5504, 78416, 1320064, 25637824. - **Numbers and lo…",
+   "reporter": "dereksix",
+   "confirmed_by": [
+    "PRabahy",
+    "cole-dexter"
+   ],
+   "issue": 122236
+  }
+ }
 }
