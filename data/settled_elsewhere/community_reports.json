@@ -30,6 +30,17 @@
     "ivanstambuk",
     "tox5tox5"
    ]
+  },
+  "mo-180114": {
+   "reason": "Community review (issue 115850): The question (https://mathoverflow.net/questions/180114) asks whether Ω = ℝ₊ × 𝒞(ℝ₊), with d((t,f),(t′,f′)) = |t−t′| + ‖f_t − f′_{t′}‖, is separable. Answer 180123 (2014-09-04): \"Sure, consider the set of pairs (q,r) where q is rational and r is a piecewise linear continuous function with rational break-points … such that the rightmost piece is a constant. This set is countable and dense.\" `statements/mo-180114.lean` states the separability, so the result is the answer. Suggested outcome: known (answer 180123, 2014).",
+   "source": "https://mathoverflow.net/questions/180114",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/115850",
+   "date": "2026-12-01",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ]
   }
  }
 }
