@@ -3926,6 +3926,20 @@
     "tox5tox5"
    ],
    "issue": 158940
+  },
+  "arxiv-2606.19742": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/115199"
+   ],
+   "reason": "Community review (issue 115199): Five accepted results in the review queue (each 89–92 points) whose own proof files say the mathematics comes from an earlier paper or an existing public Lean library. The proofs may well be correct; my point is novelty, not correctness: - **arxiv-2606.19742** (#75287): Source paper arXiv:2606.19742 conjectures that λ_max(L_k^up) is non-increasing in k. The proof uses \"the vertex localization of Bartmann and Keller (arXiv:2608.11170)\", whose abstract (11 Aug 2026) says it \"confirm[s] a conjecture of O on the dimensional monotonicity of the largest eigenvalue\", i.e. the same conjecture. This is split out of the multi-problem report #110420 so that the tally bot can check it; that report lists only one id per issue. The full context is in #110420.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "ivanstambuk",
+    "tox5tox5"
+   ],
+   "issue": 115199
   }
  },
  "checked": {}
