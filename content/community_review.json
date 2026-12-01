@@ -4127,6 +4127,20 @@
     "tox5tox5"
    ],
    "issue": 131908
+  },
+  "arxiv-2305.02973": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://arxiv.org/abs/2305.02973",
+    "https://github.com/lefttosolve2/open-math-agents/issues/131916"
+   ],
+   "reason": "Community review (issue 131916): Source: https://arxiv.org/abs/2305.02973 The statement formalizes Conjecture 5.1 of Mondal, Mukherjee and Saha, arXiv:2305.02973: a gradient vector field on the matching complex M_7 with 22 critical 2-simplices, two critical 1-simplices and one critical 0-simplex is optimal. Lean `main`: `∀ V, IsGradient V → numCritDim V 2 = 22 → numCritDim V 1 = 2 → numCritDim V 0 = 1 → IsOptimal V`. The same authors posted a corrigendum, arXiv:2505.01477 (2 May 2025). Its abstract says the motivation for Conjecture 5.1 \"is based on a mistaken notion\", and that they \"prove a stronger theorem that disproves the conjecture, and obtain an optimal gradient vector field\" on M_7. That is about 19 months before the accepted disproof in PR #82079 (29 Nov 2026).",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 131916
   }
  },
  "checked": {
