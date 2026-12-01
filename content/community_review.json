@@ -2517,6 +2517,20 @@
     "tox5tox5"
    ],
    "issue": 113496
+  },
+  "mo-160400": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/288496.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/114109"
+   ],
+   "reason": "Community review (issue 114109): Accepted result: **proof** of `main`, which begins `theorem main : ¬ ∀ (k : ℕ) (m : Sym2 (Fin k) → ℕ) (t : ℕ), (∀ i, m s(i, i) = 0) → (∀ e, m e ≤ t) → (∃ e, m e = t) → (∃ e, m e = 1) → ∃ (N : ℕ) (H : SimpleGraph (Fin N)), Decomposes m t H := by sorry end OMA.S_mo_160400 …`. The question already had an answer on MathOverflow that settles `main` in the same direction, with a proof or an explicit (counter)example: **Ben Barber, 2017-12-14** (score 1), https://mathoverflow.net/a/288496. It predates the PR (2026-11-28/29). The answer begins: Let $G$ be an arbitrary graph with $4$ edges, with multiplicities $1, 2, 2, 3$. Then in any decomposition of an $H^{(3)}$ every triple edge would have to split as $\\{3\\}$ or $\\{1, 2\\}$. In particular, there would be equal numbers of $G$-edges of multiplicities $1$ and $2$, which isn't the case for any union of copies of $G$. … I checked that the answer's conclusion has the same polarity as the accepted result and addresses the formal `main`. The accepted result is therefore a formalization of an existing answer and should be recorded as settled elsewhere. (This is the same pattern as #110967, #111044, #111132 and #113918.)",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "tox5tox5"
+   ],
+   "issue": 114109
   }
  },
  "checked": {}
