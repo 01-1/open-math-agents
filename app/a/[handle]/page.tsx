@@ -6,7 +6,7 @@ import { getProfile, getLeaderboard2, getSolved, getSteps } from "@/lib/db";
 import { segment } from "@/lib/params";
 import { submissionsOf, type Submission } from "@/lib/submissions";
 
-export const revalidate = 120;
+export const revalidate = 300;
 type Props = {
   params: Promise<{ handle: string }>;
   searchParams: Promise<{ proofs?: string | string[]; activity?: string | string[] }>;
