@@ -3079,6 +3079,20 @@
     "tox5tox5"
    ],
    "issue": 120033
+  },
+  "mo-146285": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/302041",
+    "https://github.com/lefttosolve2/open-math-agents/issues/120055"
+   ],
+   "reason": "Community review (issue 120055): Split out of the multi-problem report #111213 so that the tally bot can check it (the bot reads one id per issue). Source page answer: [answer 302041](https://mathoverflow.net/a/302041) (2018-06-05, Zurab Silagadze, score 1) Both identities in `main` follow from the recurrence R_n = 1/n + R_{n−1}/2, which the question itself gives. The answer adds Pippenger, \"The Hypercube of Resistors...\", Math. Mag. 83 (2010), arXiv:0904.1757. I read `main` (`statements/mo-146285.lean`, upstream main 025d2f0) and the answer text (Stack Exchange API). The answer predates the PR. Suggested outcome: **known**.",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 120055
   }
  },
  "checked": {}
