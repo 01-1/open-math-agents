@@ -310,7 +310,13 @@ if (( ! TOO_MANY && ! CREDIT_ONLY )); then
     fi
     t=$(jq -r '.asOf // empty' <<< "$json"); [[ -n $t ]] && as_of=$(date -u -d "$t" +%s 2>/dev/null) ||
       die "the site's list of open pull requests has no time (filing order): tried again later" 4
-    (( as_of >= opened + ${ORDER_MARGIN:-1800} )) || die "the site's list of open pull requests is not yet newer than #$PR: tried again later" 4
+    # listedFrom (when the merger says when its listing began): every pull request opened before then is listed
+    t=$(jq -r '.listedFrom // empty' <<< "$json")
+    if [[ -n $t ]] && from=$(date -u -d "$t" +%s 2>/dev/null) && (( from <= as_of )); then   # (never later than the list)
+      (( from > opened )) || die "the site's list of open pull requests began before #$PR was opened: tried again later" 4   # (seconds: strictly after)
+    else
+      (( as_of >= opened + ${ORDER_MARGIN:-1800} )) || die "the site's list of open pull requests is not yet newer than #$PR: tried again later" 4
+    fi
     jq -r '.earliest | to_entries[] | [.key, (.value.pr | tostring), .value.by] | @tsv' <<< "$json" >> "$BC/earliest.tsv" ||
       die "the site's list of open pull requests is unreadable (filing order): tried again later" 4
   }

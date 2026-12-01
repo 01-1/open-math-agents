@@ -92,8 +92,16 @@ async function handle(req: Request) {
   // the client's word; the waiting count is the merger's list). Its batches are not on that list (their titles are no
   // problem ids), so they do not count as waiting pull requests; its single ones do.
   const batching = get("batch") === "1";
+  // The caps need the merger's list: the latest one, or the last good one under two hours old (lib/submissions.ts).
+  // Without either no work is handed out uncapped: a short 503, try again in a few minutes.
   const prList = await getPrList().catch(() => null);
-  if (prList) {
+  if (!prList || !(Date.now() - Date.parse(prList.at) < 7200_000)) {
+    return new Response(JSON.stringify({
+      error: "queue_state_unavailable",
+      hint: "The list of open pull requests the desk caps work with cannot be read right now. Try again in a few minutes.",
+    }), { status: 503, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*", "Retry-After": "300" } });
+  }
+  {
     const me = handleName.toLowerCase();
     const waiting = prList.prs.filter((p) => p.by?.toLowerCase() === me && p.st !== "rejected").length;
     // The whole queue first: above OPEN_CAP every new pull request makes GitHub slower for everyone, whoever sends it.

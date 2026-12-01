@@ -307,6 +307,17 @@ BATCH_ORDER_FILE="$fx/no-such-file" run || rc=$?
 echo '{"asOf": "2026-11-30T00:00:00Z", "earliest": {}}' > "$fx/stale.json"; rc=0
 BATCH_ORDER_FILE="$fx/stale.json" run || rc=$?
 [[ $rc == 4 && $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" ]] || fail "a list older than the batch was trusted: rc $rc"
+# listedFrom: a list whose listing began after the batch was opened is enough (no 30-minute wait); one that began
+# before it is not, however recent
+echo '{"asOf": "2026-12-01T00:10:00Z", "listedFrom": "2026-12-01T00:05:00Z", "earliest": {}}' > "$fx/listed.json"; rc=0
+BATCH_ORDER_FILE="$fx/listed.json" run || rc=$?
+[[ $rc == 0 && $(git --git-dir="$fx/origin.git" rev-parse main) != "$main0" ]] || fail "a list whose listing began after the batch was refused: rc $rc"
+setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
+for began in 2026-11-30T23:00:00Z 2026-12-01T00:00:00Z; do   # before the batch was opened, and the same second
+  echo "{\"asOf\": \"2099-01-01T00:00:00Z\", \"listedFrom\": \"$began\", \"earliest\": {}}" > "$fx/listed.json"; rc=0
+  BATCH_ORDER_FILE="$fx/listed.json" run || rc=$?
+  [[ $rc == 4 && $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" ]] || fail "a list whose listing began at $began was trusted: rc $rc"
+done
 # 12e2. An open batch whose head GitHub does not have (#9 here) is left out of the map; the others land.
 setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
 printf '7 Alice\n9 Bob\n' > "$fx/search.txt"
