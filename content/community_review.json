@@ -7190,6 +7190,60 @@
     "ivanstambuk"
    ],
    "issue": 121971
+  },
+  "oeis-a347313": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A347313",
+    "https://oeis.org/A347113,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/158932"
+   ],
+   "reason": "Community review (issue 158932): Source: https://oeis.org/A347313 The entry says, verbatim: \"It is now known that A347113 is a permutation of the positive integers (see the links there), so a(n) is never -1. - _Alper Ferudun_, Nov 08 2026\" Main = every prime and every positive integer appears in A347113 (surjectivity). A347113 says: 'This is a permutation of the positive integers: N. J. A. Sloane outlined a proof on the SeqFan list on Nov 14 2021, Robert Gerbicz completed it there on Nov 15 2021, and the Ferudun link gives another proof.' (https://oeis.org/A347113, Alper Ferudun, Nov 07 2026). PR created 2026-11-29. **Lean `main`:** [code] The accepted result is the OMA.solution, which matches the known result. So the problem was already settled before the PR.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "tox5tox5"
+   ],
+   "issue": 158932
+  },
+  "oeis-a385124": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/121965"
+   ],
+   "reason": "Community review (issue 121965): The entry: \"This follows from Dickson's conjecture. – Robert Israel\"; `main` is Dickson → Infinite. `main` formalizes exactly this conditional (or equivalence) statement, which the entry records as an observation or derived fact, with a published source where cited. No open conjecture is settled: the hypothesis (Dickson, Schanuel, k-tuple, Goldbach, …) remains open, and the implication was already known.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "sturdy4days"
+   ],
+   "issue": 121965
+  },
+  "oeis-a320926": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/117368"
+   ],
+   "reason": "Community review (issue 117368): OEIS: \"It can be proved that rho* = 3/2 - sqrt(2)\". `main` is that equality. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "R-Dson",
+    "sturdy4days"
+   ],
+   "issue": 117368
+  },
+  "oeis-a342701": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/121969"
+   ],
+   "reason": "Community review (issue 121969): The entry: \"Schinzel (1958) observed that under the prime k-tuple conjecture there is a second solution for all even n\". `main` formalizes exactly this conditional (or equivalence) statement, which the entry records as an observation or derived fact, with a published source where cited. No open conjecture is settled: the hypothesis (Dickson, Schanuel, k-tuple, Goldbach, …) remains open, and the implication was already known.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "sturdy4days"
+   ],
+   "issue": 121969
   }
  },
  "checked": {
@@ -7401,6 +7455,20 @@
     "guiwi"
    ],
    "issue": 127497
+  },
+  "mo-497105": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/497105",
+    "https://github.com/lefttosolve2/open-math-agents/issues/106734"
+   ],
+   "reason": "Community review (issue 106734): **Statement vs source.** MathOverflow 497105 (https://mathoverflow.net/questions/497105), title: \"Is $\\gcd(2^n - 5, 3^n - 7) = 1$ for all $n$?\". Lean (`statements/mo-497105.lean`): [code] Faithful: the question is about positive n. Excluding n = 0 is right, because gcd(-4, -6) = 2 there. The gcd is taken over ℤ, so the small n where 2^n - 5 or 3^n - 7 is negative are handled correctly. The accepted file proves `OMA.disproof : ¬ (type_of% @OMA.S_mo_497105.main)`. **Counterexample checked independently.** n = 591403862, p = 1040942311. In Python, `pow(2, n, p) == 5` and `pow(3, n, p) == 7`, and p is prime by trial division up to sqrt(p). So p divides both 2^n - 5 and 3^n - 7. The Lean proof certifies the two congruences with a verified square-and-multiply `powMod` (proved equal to `a ^ e % p`) and `decide +kernel`; it does not use `native_decide`. **Novelty.** The question has 0 answers. In the comments (latest 2025-09-30) people verified gcd = 1 for n ≤ 10^7 and heuristically expected the first example to be very large. Web searches for the pair and for p = 1040942311 found no earlier counterexample. Related but different sequences: OEIS A109768 (gcd(3^n-2, 2^n-3)) and A196627.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "596050",
+    "tox5tox5"
+   ],
+   "issue": 106734
   }
  }
 }
