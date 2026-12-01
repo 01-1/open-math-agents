@@ -519,7 +519,9 @@ discover_heads() {  # $1 answered heads, $2 previous head cache, $3 head cache o
   local done="$1" previous="$2" cache="$3" routes="$4" main
   local -a rows=()
   python3 -I "$WS/tools/batch_heads.py" open "$BC/refs.txt" "${REPO:-${GITHUB_REPOSITORY:-}}" > "$BC/heads_open.txt" || return 1
-  awk 'FILENAME == ARGV[1] {answered[$1, $2] = 1; next} !(($1, $2) in answered)' "$done" "$BC/heads_open.txt" > "$BC/heads_todo.txt"
+  # oldest first: when the time budget runs out, the earliest filings have been described (filing order, as the
+  # merge-ref path keeps it); the listing itself is newest first so it can stop at the old PRs that have merge refs
+  awk 'FILENAME == ARGV[1] {answered[$1, $2] = 1; next} !(($1, $2) in answered)' "$done" "$BC/heads_open.txt" | sort -n -k1,1 > "$BC/heads_todo.txt"
   # main after the listing: whatever merge GitHub computes for these heads has main at least this new as first parent
   git -C "$WS" fetch -q --no-tags --depth 1 --filter=blob:none origin +refs/heads/main:refs/oma/main 2>/dev/null &&
     main=$(git -C "$WS" rev-parse refs/oma/main) && head_graph "$main" || return 1

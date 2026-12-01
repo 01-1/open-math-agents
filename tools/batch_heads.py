@@ -47,8 +47,22 @@ def raw_parents(repo, heads):
         body = out[i:i + size]
         i += size + 1
         if header[1] == b"commit":
+            # Parents as git reads them: the "parent" lines right after the first line ("tree"). A malformed header (a
+            # stray "parent" line later, a bare "parent", bytes that are not an object id) makes the head unprovable
+            # (two fake parents), never an exception that would drop a whole chunk of heads.
             lines = body.split(b"\n\n", 1)[0].split(b"\n")
-            found[header[0].decode()] = [l.split()[1].decode() for l in lines if l.startswith(b"parent ")]
+            parents, ok = [], bool(lines) and lines[0].startswith(b"tree ")
+            k = 1
+            while ok and k < len(lines) and lines[k].startswith(b"parent "):
+                oid = lines[k][7:].strip()
+                if re.fullmatch(rb"[0-9a-f]{40}", oid):
+                    parents.append(oid.decode())
+                else:
+                    ok = False
+                k += 1
+            if ok and any(l.startswith(b"parent") for l in lines[k:]):
+                ok = False
+            found[header[0].decode()] = parents if ok else ["-", "-"]
     return found
 
 
@@ -177,6 +191,8 @@ def list_open(refs_path, repo, pages=int(os.environ.get("HEAD_LIST_PAGES", "80")
             break
         found = 0
         for node in page["nodes"]:
+            if not isinstance(node, dict):
+                continue
             pr = str(node.get("number"))
             head = node.get("headRefOid")
             # the listing and the refs must name the same head; a merge ref (even a stale one) leaves today's path
