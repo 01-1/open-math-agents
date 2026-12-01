@@ -1696,6 +1696,21 @@
     "tox5tox5"
    ],
    "issue": 116918
+  },
+  "mo-116176": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/116260",
+    "https://github.com/lefttosolve2/open-math-agents/issues/120012"
+   ],
+   "reason": "Community review (issue 120012): Split out of the multi-problem report #111183 so that the tally bot can check it (the bot reads one id per issue). Source page answer: [answer 116260](https://mathoverflow.net/a/116260) (2012-12-13, Andreas Caranti, score 2) `main`: a finite nilpotent group is principal (every normal subgroup is a normal closure of one element) iff cyclic. The answer states \"It has been shown above that all the normal subgroups of G are principal if and only if G is cyclic\" for finite p-groups (the community-wiki answer 116187 collects the argument). A finite nilpotent group is the product of its Sylow subgroups, and quotients of principal groups are principal, which gives `main`. I read `main` (`statements/mo-116176.lean`, upstream main 025d2f0) and the answer text (Stack Exchange API). The answer predates the PR. Suggested outcome: **known**.",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 120012
   }
  },
  "checked": {}
