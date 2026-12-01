@@ -1295,6 +1295,20 @@
     "tox5tox5"
    ],
    "issue": 111174
+  },
+  "mo-401842": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/401972.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/113940"
+   ],
+   "reason": "Community review (issue 113940): The question already had an answer on MathOverflow that settles `main` in the same direction as the accepted proof: Tony Huynh, 2021-08-18 (score 1), https://mathoverflow.net/a/401972. The answer predates the PR (2026-11-28/29). `main` asks for infinitely many d-regular bipartite multigraphs with exactly d² perfect matchings. The answer: \"here is a way to construct an infinite number of counterexamples for all d\", via the half graph construction. The accepted result is therefore a formal verification of an answer already on MathOverflow, not a new solution. It should be recorded as settled elsewhere. (Same pattern as #110967, #111044 and #111132.)",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "tox5tox5"
+   ],
+   "issue": 113940
   }
  },
  "checked": {}
