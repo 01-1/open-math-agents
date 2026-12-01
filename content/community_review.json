@@ -3051,6 +3051,20 @@
     "tox5tox5"
    ],
    "issue": 120016
+  },
+  "mo-234266": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/234362",
+    "https://github.com/lefttosolve2/open-math-agents/issues/120029"
+   ],
+   "reason": "Community review (issue 120029): Split out of the multi-problem report #111183 so that the tally bot can check it (the bot reads one id per issue). Source page answer: [answer 234362](https://mathoverflow.net/a/234362) (2016-03-23, Douglas Zare, score 2) `main` asks for a nontrivial example with k n. The answer gives one: \"[abababa]² is a prefix of [abababaab]² and [abababaab]³\". Here n = 7, the appended word has length 4 7, and all letters come from {a, b}. I read `main` (`statements/mo-234266.lean`, upstream main 025d2f0) and the answer text (Stack Exchange API). The answer predates the PR. Suggested outcome: **known**.",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 120029
   }
  },
  "checked": {}
