@@ -159,4 +159,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a290251.main := by
     rw [e]
     unfold o at h1 h2
     omega
--- oma: re-armed for check-proof (#171500) 1796160428
+-- oma: re-armed for check-proof (#171500) 1796161196
