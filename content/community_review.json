@@ -386,6 +386,20 @@
     "tox5tox5"
    ],
    "issue": 114229
+  },
+  "oeis-a290959": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A290959",
+    "https://github.com/lefttosolve2/open-math-agents/issues/122234"
+   ],
+   "reason": "Community review (issue 122234): **Summary.** The comment of the entry is inconsistent with itself: it writes \"a(n+1) - a(n) = A000005(n+2), the number of divisors of n\". On the DATA neither index is right, and the one in between is: a(n+1) - a(n) = A000005(n+1) holds for every listed n 3, that is for n = 4, ..., 25 (22 of 22), while the printed n+2 holds at only four of these n. The accepted disproof refutes the printed index at n = 4. VERIFY.md, section 3: a disproof that only exploits a misprint or an index shift in the source. **Source.** https://oeis.org/A290959 (\"Matrix rank of the number of dots in the pairwise intersections of Ferrers diagrams\", offset 1): 1, 2, 3, 5, 7, 11, 13, 17, 20, 24, 26, 32, 34, 38, 42, 47, 49, 55, 57, 63, 67, 71, 73, 81, 84, 88. Comment: Conjecture: For n 3, a(n+1) - a(n) = A000005(n+2), the number of divisors of n. The same is true empirically for the union, complement, and set difference. Note that A000005 count rectangular partitions. **Check on the data.** First differences a(n+1) - a(n), n = 1, ..., 25: 1, 1, 2, 2, 4, 2, 4, 3, 4, 2, 6, 2, 4, 4, 5, 2, 6, 2, 6, 4, 4, 2, 8, 3, 4. With d = A000005: - d(n+1) for n = 4, ..., 25: 2, 4, 2, 4, 3, 4, 2, 6, 2, 4, 4, 5, 2, 6, 2, 6, 4, 4,…",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "PRabahy",
+    "jswiergo"
+   ],
+   "issue": 122234
   }
  },
  "known": {
