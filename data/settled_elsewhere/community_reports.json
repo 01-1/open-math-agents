@@ -108,6 +108,19 @@
     "jswiergo",
     "tox5tox5"
    ]
+  },
+  "mo-512655": {
+   "reason": "Community review (issue 115245): `data/settled_elsewhere/libraries.json` (scan of 28 Nov 2026) lists catalogue problems \"already proved or refuted in a public proof library or source (trureturing, …)\". The pending results below are not in that file, but their accepted proof files say they are ports of complete proofs from such public libraries. Typical header: \"Source of the Lean proof: the-omega-institute/trureturing, file … at commit 2f6852af52bff80c0ef75470fe248a9cc2b8e2b6. Copyright the trureturing contributors. Used and adapted under the Apache License …\". Others say \"Adapted from … Epoch Research's … solution: https://github.com/epoch-research/LeanOpenProblems-results/…\" or \"adapted from … the OpenAI Math repository\". Under the site's own convention these problems were already settled in a public library before the PR, so the results should be recorded as known (already formalized) rather than as newly solved open problems. Please cross-check each against the library commit cited in the file. | id | PR | polarity | library cited as the source of the proof | |---|---|---|---| | mo-512655 | #63860 | proof | trureturing | This is split out of the multi-problem report #110851 so that the tally bot can check it;…",
+   "source": "https://github.com/epoch-research/LeanOpenProblems-results/…",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/115245",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "guiwi",
+    "ivanstambuk",
+    "tox5tox5"
+   ]
   }
  }
 }
