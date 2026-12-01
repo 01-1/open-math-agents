@@ -871,6 +871,19 @@
     "tox5tox5"
    ],
    "issue": 117316
+  },
+  "oeis-a144637": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/117318"
+   ],
+   "reason": "Community review (issue 117318): Conjectures in the entry: \"(1/18)*6^n*a(n)/n! is odd iff n = 2^k\" and \"appears to be an integral series\". `main` is the P-recursive formula, which is stated as fact. The conjectures are not formalized. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 117318
   }
  },
  "known": {
