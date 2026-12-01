@@ -3065,6 +3065,20 @@
     "tox5tox5"
    ],
    "issue": 120029
+  },
+  "mo-149163": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/149723",
+    "https://github.com/lefttosolve2/open-math-agents/issues/120033"
+   ],
+   "reason": "Community review (issue 120033): Split out of the multi-problem report #111183 so that the tally bot can check it (the bot reads one id per issue). Source page answer: [answer 149723](https://mathoverflow.net/a/149723) (2013-11-23, Carlo Beenakker, score 2) `main`: charpoly(XᵀX) = X^{T−n}·charpoly(XXᵀ), and for each μ 0 the μ-eigenspaces of XXᵀ and XᵀX correspond via v ↦ μ^{−1/2} Xᵀv, isometrically. This is standard linear algebra (Sylvester's determinant identity / the singular value decomposition), not an open problem. The question asked for a physical interpretation, which the answer discusses. I read `main` (`statements/mo-149163.lean`, upstream main 025d2f0) and the answer text (Stack Exchange API). The answer predates the PR. Suggested outcome: **known**.",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 120033
   }
  },
  "checked": {}
