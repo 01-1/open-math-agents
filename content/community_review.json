@@ -3009,6 +3009,20 @@
     "tox5tox5"
    ],
    "issue": 119221
+  },
+  "mo-8184": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/8735",
+    "https://github.com/lefttosolve2/open-math-agents/issues/119996"
+   ],
+   "reason": "Community review (issue 119996): Split out of the multi-problem report #111183 so that the tally bot can check it (the bot reads one id per issue). Source page answer: [answer 8735](https://mathoverflow.net/a/8735) (2009-12-13, Ewan Delanoy, score 2) `main` = the asker's guesses 1) and 2): every minimal join from α to β lies in the normal closure of ℚ(α,β), and there are finitely many. The answer opens \"Finally my guesses seem to be correct\" and proves them by extending the d embeddings of K(α) and solving for the coefficients of P with P(α) = β. I read `main` (`statements/mo-8184.lean`, upstream main 025d2f0) and the answer text (Stack Exchange API). The answer predates the PR. Suggested outcome: **known**.",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 119996
   }
  },
  "checked": {}
