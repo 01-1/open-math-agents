@@ -48,12 +48,20 @@ newest() {  # $1 artifact name, $2 directory: unpack its newest trusted copy the
     sleep $(( ${CENSUS_RETRY_PAUSE:-10} * TRY ))
   done
   while IFS=$'\t' read -r AID RID; do
+    if [[ ${EARLY_SEED:-0} == 1 && $RID == "${GITHUB_RUN_ID:-}" ]]; then continue; fi
     [ -n "$AID" ] && trusted "$RID" || continue
     rm -rf "$2"; mkdir -p "$2"
     timeout 120 gh api "repos/$REPO/actions/artifacts/$AID/zip" > "$2/a.zip" && (cd "$2" && unzip -o -q a.zip) && { echo "$1: run $RID"; return 0; }
   done <<< "$A"
   return 1
 }
+if [[ ${1:-} == --early-seed ]]; then
+  EARLY_SEED=1
+  newest bcensus "$OUT/census" && newest bv-0 "$OUT/shard" &&
+    [[ -f "$OUT/census/done.tsv" && -f "$OUT/shard/done.tsv" &&
+       ( -f "$OUT/census/rej.tsv" || -f "$OUT/census/rej-partial.tsv" ) ]]
+  exit $?
+fi
 CURSOR=0
 declare -A PREVIOUS_GAP=()
 iso() { date -u -d "@$1" +%FT%TZ; }
@@ -90,6 +98,23 @@ for K in $(seq 0 $(( MAX_SHARDS - 1 ))); do
     if [[ -s "$T/s$K/routes.tsv" ]]; then cat "$T/s$K/routes.tsv" >> "$OUT/routes.tsv"; fi
   fi
 done
+DISCOVERY_PID=""
+if (( ${CENSUS_DISCOVERY_BUDGET:-0} > 0 )); then
+  OLD_DISCOVERY="$T/prev/discovery.tsv"
+  [[ -f "$OLD_DISCOVERY" ]] || OLD_DISCOVERY=/dev/null
+  : > "$T/discovery.tsv"
+  # Pull requests with no merge ref are described from their heads first (batch_check.sh discover_heads, its own
+  # budget on top), each head once: heads.tsv carries the answers to the next census.
+  HEAD_CACHE="$T/prev/heads.tsv"
+  [[ -f "$HEAD_CACHE" ]] || HEAD_CACHE=/dev/null
+  : > "$T/heads.tsv"; : > "$T/head-routes.tsv"
+  WS="$GITHUB_WORKSPACE" BC="$T/discovery" HEAD_CACHE="$HEAD_CACHE" HEAD_CACHE_OUT="$T/heads.tsv" \
+    HEAD_ROUTES_OUT="$T/head-routes.tsv" HEAD_BUDGET="${CENSUS_HEAD_BUDGET:-300}" \
+    timeout -k 5 $(( CENSUS_DISCOVERY_BUDGET + ${CENSUS_HEAD_BUDGET:-300} )) \
+    bash "$GITHUB_WORKSPACE/tools/batch_check.sh" discover \
+    "$OUT/routes.tsv" "$T/done.tsv" "$OLD_DISCOVERY" "$T/discovery.tsv" &
+  DISCOVERY_PID=$!
+fi
 # check-proof rejections, from the cursor minus 6 hours (the first time: from the start, in 6-hour slices). GitHub
 # lists at most 1,000 runs per query and check-proof rejects ~700 heads an hour (30 Nov), so a 6-hour slice dropped
 # three rejections in four, which the shards then checked again: 15-minute slices after the first census.
@@ -305,5 +330,13 @@ if (( CURSOR > 0 )) || [[ ! -s "$T/rejection-gaps.tsv" ]]; then
 fi
 if [[ "$REJECTION_FILE" == rej-partial.tsv ]]; then
   mv "$T/rejection-gaps.tsv" "$OUT/rejection-gaps.tsv" || exit 1
+fi
+if [[ -n "$DISCOVERY_PID" ]]; then
+  kill -TERM "$DISCOVERY_PID" 2>/dev/null || true
+  wait "$DISCOVERY_PID" 2>/dev/null || true
+  mv "$T/discovery.tsv" "$OUT/discovery.tsv" || exit 1
+  echo "census: $(wc -l < "$OUT/discovery.tsv") shared exact routes"
+  mv "$T/heads.tsv" "$OUT/heads.tsv" && mv "$T/head-routes.tsv" "$OUT/head-routes.tsv" || exit 1
+  echo "census: $(wc -l < "$OUT/head-routes.tsv") pull requests with no merge ref described from their heads"
 fi
 rm -rf "$T"

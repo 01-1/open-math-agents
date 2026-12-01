@@ -201,7 +201,8 @@ echo 'Passed merger queue selection, fallback and checkpoint checks.'
   ROOT=$(mktemp -d); trap 'rm -rf -- "$ROOT"' EXIT
   export ROOT REPO=fixture/repository
   cd "$ROOT"; mkdir -p base_1/tools base_1/data done remerge batch/b7-example
-  cp "$repo/tools/verdict_one.sh" base_1/tools/
+  cp "$repo/tools/verdict_one.sh" "$repo/tools/gh_get.sh" base_1/tools/
+  export GH_GET_PAUSE=0
   printf '{"problems":[]}\n' > base_1/data/catalog.json
   echo 7 > batch/b7-example/pr.txt
   printf '{"verdict":"rejected","reason":"invalid proof"}\n' > batch/b7-example/verdict.json

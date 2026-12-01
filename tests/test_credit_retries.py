@@ -125,6 +125,74 @@ class RetryRecovery(unittest.TestCase):
             subprocess.run(cmd, cwd=root, env=env, check=True, capture_output=True)
             self.assertEqual(json.loads(posted.read_text())["mergeSha"], sha)
 
+    def test_default_credit_needs_the_pull_requests_own_merge_commit(self):
+        # Default mode (verdict.yml, backlog_pass.sh): GitHub's merged flag follows the head commit, so a pull request
+        # that only reuses the head of another merged one is "merged" too. Only its own merge commit earns a credit.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "gh").write_text('#!/bin/sh\necho "$2" >> "$CALLS"\n'
+                                     'case "$2" in */files) cat "$FILES";; */commits/*) cat "$COMMIT" || exit 1;;\n'
+                                     '*/compare/*) cat "$COMPARE" || exit 1;; *) cat "$PULL";; esac\n')
+            (root / "curl").write_text("#!/bin/sh\ncp credit.json \"$POSTED\"\necho '{\"ok\":true}'\n")
+            for name in ("gh", "curl"):
+                (root / name).chmod(0o755)
+            pull, files, commit, compare, posted, calls, retry = (
+                root / name for name in ("pull", "files", "commit", "compare", "posted", "calls", "retry"))
+            files.write_text('[{"filename":"proofs/Demo.lean","status":"modified"}]')
+            head, sha, main = "a" * 40, "b" * 40, "c" * 40
+            pr = dict(number=17, merged=True, base={"ref": "main"}, head={"sha": head}, merge_commit_sha=sha,
+                      changed_files=1, user={"login": "author"}, html_url="https://github.com/owner/repo/pull/17")
+            pull.write_text(json.dumps(pr))
+            env = {**os.environ, "PATH": f"{root}:{os.environ['PATH']}", "REPO": "owner/repo",
+                   "CREDIT_RETRY_FILE": str(retry), "PULL": str(pull), "FILES": str(files), "COMMIT": str(commit),
+                   "COMPARE": str(compare), "POSTED": str(posted), "CALLS": str(calls)}
+            for name in ("CREDIT_PR", "CREDIT_FILES", "MERGE_SHA", "CREDIT_EXPECT_HEAD", "CREDIT_EXPECT_MERGE",
+                         "LEDGER_FILE", "ACTIONS_ID_TOKEN_REQUEST_URL"):
+                env.pop(name, None)
+
+            def run(parents, subject, status="behind", merge=sha):
+                for path in (posted, retry, commit, compare):
+                    path.unlink(missing_ok=True)
+                calls.write_text("")
+                if parents is not None:
+                    commit.write_text(json.dumps({"sha": merge, "parents": [{"sha": p} for p in parents],
+                                                  "commit": {"message": subject + "\n\nbody"}}))
+                if status is not None:
+                    compare.write_text(status + "\n")
+                return subprocess.run(["bash", HELPER.with_name("credit.sh"), "17"], cwd=root, env=env,
+                                      capture_output=True, text=True)
+
+            # its own merge: a squash, a merge commit by tools/git_merge.sh, a merge by GitHub's button
+            for parents, subject in (([main], "Demo proof (#17)"), ([main, head], "proofs/Demo.lean (#17)"),
+                                     ([main, head], "Merge pull request #17 from someone/branch")):
+                with self.subTest(subject=subject):
+                    self.assertEqual(run(parents, subject).returncode, 0)
+                    self.assertEqual(json.loads(posted.read_text())["mergeSha"], sha)
+                    self.assertFalse(retry.exists())
+                    self.assertNotIn("/compare/", calls.read_text())   # no extra read when the check passes
+            # the head reused from #16, whose merge commit (on main) GitHub names: final, nothing sent, not retried
+            for parents, subject in (([main, head], "Other proof (#16)"), ([main, head], "Merge pull request #16 from x/y"),
+                                     ([main, head], "Other proof (#170)"), ([main, "d" * 40], "Demo proof (#17)"),
+                                     ([main], "Demo proof"), ([main, head, "e" * 40], "Demo proof (#17)")):
+                with self.subTest(subject=subject, parents=len(parents)):
+                    result = run(parents, subject)
+                    self.assertEqual(result.returncode, 0)
+                    self.assertIn("not credited", result.stdout)
+                    self.assertFalse(posted.exists())
+                    self.assertFalse(retry.exists())
+            # GitHub names the head itself as the merge (a fast-forward): not this pull request's own merge either
+            pull.write_text(json.dumps({**pr, "merge_commit_sha": head}))
+            self.assertEqual(run([main], "Demo proof (#17)", merge=head).returncode, 0)
+            self.assertFalse(posted.exists())
+            pull.write_text(json.dumps(pr))
+            # not on main yet (a provisional merge commit), or GitHub unreadable: retried, nothing sent
+            for parents, status in (([main, head], "diverged"), ([main, head], None), (None, "behind")):
+                with self.subTest(parents=parents, status=status):
+                    result = run(parents, "Merge %s into %s" % (head, main), status=status)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertFalse(posted.exists())
+                    self.assertEqual(retry.read_text(), "17\n")
+
     def test_credit_survives_failing_file_list_and_sends_checked_source(self):
         # GitHub answers /pulls/N/files with 500/502 (30 Nov): the file list and the merged file come from the merge
         # commit, and the source is sent only when it hashes to the blob id GitHub gives for it.

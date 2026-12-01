@@ -127,14 +127,15 @@ done
   done
 )
 # A deleted pull request answers 404 on pulls/<n> and issues/<n> for good while the repository answers: dropped like a
-# closed one (exit 0). Any other failure, or a 404 that does not repeat, keeps exit 1 so the row is retried.
+# closed one (exit 0), but only at a second 404 sighting OMA_GONE_AFTER after the first (tests/test_merger_gone.sh).
+# Any other failure, a first or early sighting, or a 404 that does not repeat keeps exit 1 so the row is retried.
 (
   cd "$ROOT"
   mkdir -p work_3/artifact
   cd work_3
   echo 12 > artifact/pr.txt
   echo '{"verdict":"accepted"}' > artifact/verdict.json
-  export GITHUB_WORKSPACE="$ROOT" REPO=owner/repo OMA_GONE_PAUSE=0 HEAD_SHA=$head
+  export GITHUB_WORKSPACE="$ROOT" REPO=owner/repo OMA_GONE_AFTER=600 GH_GET_PAUSE=0 HEAD_SHA=$head
   unset OMA_ORDER_TICKET OMA_ORDER_MODE
   gh() {
     echo "$*" >> calls
@@ -154,15 +155,20 @@ done
     bash "$root/tools/verdict_one.sh" > out 2> err || rc=$?
     [[ $rc == "$1" ]]
   }
+  seen_long_ago() { mkdir -p "$ROOT/gone-prs"; echo $(( $(date -u +%s) - 700 )) > "$ROOT/gone-prs/12"; }
   echo 'Not Found' > pull.err; echo 404 > pull.code
+  rm -f "$ROOT/gone-prs/12"; gone_case 1; [[ -s "$ROOT/gone-prs/12" && $(grep -c 'issues/12' calls) == 0 ]]
+  gone_case 1; [[ $(grep -c 'issues/12' calls) == 0 ]]
+  : > calls; seen_long_ago
   gone_case 0; grep -q 'skip: pull request #12 not found (deleted)' out
-  [[ $(grep -c 'pulls/12' calls) == 2 && $(grep -c 'issues/12' calls) == 1 ]]
-  touch issue.ok; gone_case 1; rm issue.ok
+  [[ $(grep -c 'pulls/12' calls) == 1 && $(grep -c 'issues/12' calls) == 1 && ! -e "$ROOT/gone-prs/12" ]]
+  seen_long_ago; touch issue.ok; gone_case 1; rm issue.ok
   touch repo.bad; gone_case 1; rm repo.bad
-  touch pull.once; gone_case 1; rm -f pull.once pull.ok
+  touch pull.ok; gone_case 0; rm -f pull.ok; [[ ! -e "$ROOT/gone-prs/12" ]]
   : > calls; echo 'Server Error' > pull.err; echo 502 > pull.code
   gone_case 1; grep -q 'HTTP 502' err
-  [[ $(cat calls) == 'api repos/owner/repo/pulls/12' ]]
+  # gh_get retries a 5xx in place (three reads), then the row is left for a retry; no gone check, no sighting
+  [[ $(grep -cx 'api repos/owner/repo/pulls/12' calls) == 3 && $(awk 'END {print NR}' calls) == 3 && ! -e "$ROOT/gone-prs/12" ]]
 )
 # A saved batch row without its trusted verdict file (issue #150007). The real verdict() from merger_loop.sh decides:
 # acknowledged when the head is given, released to the census when no artifact can reach this runner, kept otherwise.
