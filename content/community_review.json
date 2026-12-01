@@ -205,6 +205,22 @@
     "tox5tox5"
    ],
    "issue": 121504
+  },
+  "mo-261948": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/261948",
+    "https://mathoverflow.net/questions/261948#comment646316_261948",
+    "https://github.com/lefttosolve2/open-math-agents/blob/f1bbd352429206c78b023f1dbec2d42e72e47252/statements/mo-261948.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/111304"
+   ],
+   "reason": "Community review (issue 111304): The submitted Lean target is: ∀ (A : Type*) [CommRing A], IsNoetherianRing (PowerSeries A) → IsNoetherianRing (Polynomial A) The [MathOverflow question](https://mathoverflow.net/questions/261948) already proves this implication using the constant-coefficient map followed by Hilbert’s basis theorem. It asks for a way to pass from power series to polynomials without invoking that theorem or repeating a similar argument. [The author clarifies the exposition goal in the comments](https://mathoverflow.net/questions/261948#comment646316_261948). I checked that this exact Lean target admits the existing argument: intro A _ h have : IsNoetherianRing A := isNoetherianRing_of_surjective (PowerSeries A) A (PowerSeries.constantCoeff (R := A)) (fun a = ⟨PowerSeries.C a, by simp⟩) infer_instance A kernel-accepted proof of the submitted target can therefore repeat the argument supplied in the question. [Lean file at the reviewed head](https://github.com/lefttosolve2/open-math-agents/blob/f1bbd352429206c78b023f1dbec2d42e72e47252/statements/mo-261948.lean)",
+   "reporter": "machinelearning-guy",
+   "confirmed_by": [
+    "PRabahy",
+    "tox5tox5"
+   ],
+   "issue": 111304
   }
  },
  "known": {
