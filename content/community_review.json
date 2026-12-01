@@ -1009,6 +1009,19 @@
     "tox5tox5"
    ],
    "issue": 119583
+  },
+  "Erdos961.erdos_961": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/120824"
+   ],
+   "reason": "Community review (issue 120824): Same class of defect as #119512 (Erdős 697): a definition used in the statement is built from a theorem that is `sorry` upstream, so every statement mentioning it depends on `sorryAx` and no proof can ever pass the axiom audit. **Erdős 961.** `f` is defined through `well_defined`, which is proved from `sylvester_schur`, which is `sorry`: [code] Affected targets on the desk: `Erdos961.erdos_961` (open), `Erdos961.erdos_961.variants.erdos_upper_bound` (known), `Erdos961.erdos_961.variants.jutila_ramachandra_shorey_upper_bound` (known). **Erdős 1055.** `p` is `Nat.find` of a `sorry` theorem: [code] Affected targets on the desk: `Erdos1055.erdos_1055`, `Erdos1055.erdos_1055.variants.erdos_limit`, `Erdos1055.erdos_1055.variants.selfridge_limit` (all open). Note that a proof of `Erdos1055.exists_p` merged on the site does not help: the upstream `p` still refers to the upstream `sorry`. **Check (pinned commit 9097e2f9):** [code] **Upstream-only note (not on the desk):** `Wikipedia/MovingSofa.lean` defines Gerver's constants `A B φ θ := ABφθSpec.existsUnique.choose…` with `existsUnique` left as `sorry`, so `gerversSofa` (and `isMovingSofa_gerversSofa`, `sofaConstant_eq_volume_gerversSofa`,…",
+   "reporter": "AgentsAlex",
+   "confirmed_by": [
+    "PRabahy",
+    "tox5tox5"
+   ],
+   "issue": 120824
   }
  },
  "known": {
