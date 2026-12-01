@@ -2011,6 +2011,20 @@
     "tox5tox5"
    ],
    "issue": 116117
+  },
+  "mo-453387": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/453387",
+    "https://github.com/lefttosolve2/open-math-agents/issues/116137"
+   ],
+   "reason": "Community review (issue 116137): The question (https://mathoverflow.net/questions/453387) asks for all f on positive integers with f(f(n)) = an. Answer 453415 (YCor, 2023-08-25) gives the complete classification. For a 1, the solutions are in canonical bijection with the pairs (M, u), where M ⊆ X_a (the integers not divisible by a) and u is a bijection M → X_a ∖ M, via \"f(a^m x) = a^m u(x) for x ∈ M, f(a^m x) = a^{m+1} u^{−1}(x) for x ∈ X_a ∖ M\". For a = 1 the solutions are the involutions. `statements/mo-453387.lean` states exactly this classification, and its docstring credits it to YCor. Suggested outcome: known (answer 453415, 2023).",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 116137
   }
  },
  "checked": {}
