@@ -47,12 +47,14 @@ if [[ " $* " == *" search/issues "* ]]; then
   exit 0
 fi
 if [[ "$1 $2" == "api graphql" ]]; then
+  [[ ${PREFLIGHT_UNAVAILABLE:-} != 1 ]] || exit 1
   filter="${!#}"
   if [[ -n ${LOCAL_PARENT:-} ]]; then
     printf '%s\n' '{"data":{"repository":{"main":{"target":{"oid":"abc"}},"object":null,"dependency":null}}}' | jq -r "$filter"
     exit $?
   fi
-  exit 1   # the preflight is unavailable: the submission goes ahead as before
+  printf '%s\n' '{"data":{"repository":{"main":{"target":{"oid":"abc"}},"object":null}}}' | jq -r "$filter"
+  exit $?
 fi
 if [ "$1" = "pr" ] && [ "$2" = "create" ]; then
   printf '%s\n' "$@" > "$GH_LOG"
@@ -80,6 +82,9 @@ mkdir -p .oma/leases
 # 1. A proof that passes waits in the batch: no push, no pull request, the lease released as submitted.
 echo 'theorem a : True := trivial' > proofs/p-a.lean; lease p-a
 : > "$GH_LOG"; : > "$MOCK_LOG"
+OUT="$(PREFLIGHT_UNAVAILABLE=1 tools/oma.sh submit p-a 2>&1)"; RC=$?
+check "submit: unavailable upstream preflight keeps the lease and stays out of the batch" \
+  '[ $RC -ne 0 ] && [[ "$OUT" == *"could not verify"* ]] && [ ! -s .oma/batch/queue.tsv ] && [ -f .oma/leases/p-a ]'
 OUT="$(tools/oma.sh submit p-a 2>&1)"; RC=$?
 check "submit: queues the checked proof" '[ $RC -eq 0 ] && [[ "$OUT" == *"waits in your batch (1 files)"* ]] && [ "$(cut -f2 .oma/batch/queue.tsv)" = proofs/p-a.lean ]'
 check "submit: no pull request and no push" '[ ! -s "$GH_LOG" ] && [ -z "$(remote_branch)" ]'
@@ -223,7 +228,7 @@ check "submit: the same file already sent is not queued again" '[ $RC -eq 0 ] &&
 OUT="$(OMA_BATCH_RESEND=1 tools/oma.sh submit p-b 2>&1)"; RC=$?
 check "submit: OMA_BATCH_RESEND=1 sends it again" '[ $RC -eq 0 ] && grep -q p-b .oma/batch/queue.tsv'
 PR_NUMBER=90 tools/oma.sh send > /dev/null 2>&1
-# 15b. A proof whose statement went out in an earlier batch (the preflight was unavailable) waits for it.
+# 15b. A proof whose statement went out in an earlier batch still waits at send time.
 echo 'theorem s6 : True := by sorry' > statements/s6.lean; lease s6
 tools/oma.sh submit s6 > /dev/null 2>&1; PR_NUMBER=91 tools/oma.sh send > /dev/null 2>&1
 echo 'theorem s6p : True := trivial' > proofs/s6.lean; lease s6

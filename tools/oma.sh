@@ -60,38 +60,65 @@ statement_batched() {
 }
 lease_target() { if [[ "$1" =~ ^(.+)\.R[0-9]+$ ]] && [ -f "reductions/$1.lean" ]; then echo "${BASH_REMATCH[1]}"; else echo "$1"; fi; }
 check_upstream_submission() {
-  local file="$1" dependency check_dependency=false check_proof=false result
+  local file="$1" dependency check_dependency=false check_file=true proof=false result attempt
   case "$file" in
-    proofs/*) check_proof=true ;;
-    reductions/*) ;;
+    proofs/*) proof=true ;;
+    reductions/*) check_file=false ;;
+    statements/*) ;;
     *) return 1 ;;
   esac
   dependency=$(python3 -I -c 'import json, sys
 d = json.load(sys.stdin)
-print(d.get("prerequisite", "") if d.get("file") == sys.argv[1] and d.get("verdict") == "accepted" else "")' "$file" < "$STATE/verdict.json") || return 1
+assert d["file"] == sys.argv[1] and d["verdict"] == "accepted"
+print(d.get("prerequisite") or "")' "$file" < "$STATE/verdict.json") || return 1
   if [[ -n "$dependency" ]]; then
     check_dependency=true
-  elif [[ "$check_proof" == false ]]; then
-    return 1
+  elif [[ "$check_file" == false ]]; then
+    echo clear
+    return
   fi
-  # Both checks use the contributor's token and the same canonical main ref.
-  result=$(gh api graphql -f query='query($owner:String!, $name:String!, $path:String!, $parent:String!, $checkParent:Boolean!, $checkProof:Boolean!) {
-    repository(owner:$owner,name:$name) {
-      main:ref(qualifiedName:"refs/heads/main") { target { oid } }
-      object(expression:$path) @include(if:$checkProof) { ... on Blob { text isTruncated } }
-      dependency:object(expression:$parent) @include(if:$checkParent) { oid }
-    }
-  }' -f owner="${UPSTREAM_REPO%/*}" -f name="${UPSTREAM_REPO#*/}" -f path="refs/heads/main:$file" \
-    -f parent="refs/heads/main:$dependency" -F checkParent="$check_dependency" -F checkProof="$check_proof" --jq '
-      select((.errors | length) == 0) | .data.repository | select(.main.target.oid != null) |
-      if has("dependency") and .dependency == null then "wait"
-      elif .object.isTruncated == false and (.object.text | type) == "string" then "proof:" + .object.text
-      else empty end' 2>/dev/null) || return 1
-  case "$result" in
-    wait) printf 'wait %s\n' "$dependency" ;;
-    proof:*) printf '%s\n' "${result#proof:}" | python3 -I "$ROOT/tools/prooflen.py" /dev/stdin "$file" ;;
-    *) return 1 ;;
-  esac
+
+  # Use the contributor's token and the canonical main ref for both lookups.
+  for attempt in 1 2 3; do
+    result=$(gh api graphql -f query='query($owner:String!, $name:String!, $path:String!, $parent:String!, $checkParent:Boolean!, $checkFile:Boolean!, $proof:Boolean!) {
+      repository(owner:$owner,name:$name) {
+        main:ref(qualifiedName:"refs/heads/main") { target { oid } }
+        object(expression:$path) @include(if:$checkFile) { __typename oid ... on Blob { isTruncated text @include(if:$proof) } }
+        dependency:object(expression:$parent) @include(if:$checkParent) { oid }
+      }
+    }' -f owner="${UPSTREAM_REPO%/*}" -f name="${UPSTREAM_REPO#*/}" -f path="refs/heads/main:$file" \
+      -f parent="refs/heads/main:$dependency" -F checkParent="$check_dependency" -F checkFile="$check_file" -F proof="$proof" --jq "
+        select((.errors | length) == 0) | .data.repository | select(.main.target.oid | type == \"string\") |
+        if $check_dependency and ((has(\"dependency\") | not) or (.dependency != null and (.dependency.oid | type) != \"string\")) then empty
+        elif $check_dependency and .dependency == null then \"wait\"
+        elif ($check_file | not) then \"clear\"
+        elif (has(\"object\") | not) then empty
+        elif .object == null then \"clear\"
+        elif ($proof | not) and (.object.oid | type) == \"string\" then \"duplicate\"
+        elif $proof and .object.isTruncated == false and (.object.text | type) == \"string\" then \"proof:\" + .object.text
+        elif $proof and .object.__typename == \"Blob\"
+          and (.object.isTruncated == true or .object.text == null)
+          and (.main.target.oid | test(\"^[0-9a-f]{40}$\")) then \"git:\" + .main.target.oid
+        else empty end" 2>/dev/null) || result=""
+    case "$result" in
+      wait) printf 'wait %s\n' "$dependency"; return ;;
+      clear|duplicate) printf '%s\n' "$result"; return ;;
+      git:*) printf 'git %s\n' "${result#git:}"; return ;;
+      proof:*) printf '%s\n' "${result#proof:}" | python3 -I "$ROOT/tools/prooflen.py" /dev/stdin "$file"; return ;;
+    esac
+    if [[ "$attempt" != 3 ]]; then sleep "$attempt"; fi
+  done
+  return 1
+}
+# GraphQL can omit large blob text. Read the exact upstream snapshot that
+# answered the prerequisite lookup, without changing the checkout or index.
+compare_upstream_proof() {
+  local file="$1" main="$2"
+  [[ "$main" =~ ^[0-9a-f]{40}$ ]] || return 1
+  if ! git cat-file -e "$main^{commit}" 2>/dev/null; then
+    git fetch --quiet --no-tags --no-write-fetch-head "https://github.com/$UPSTREAM_REPO.git" "$main" || return 1
+  fi
+  git show "$main:$file" 2>/dev/null | python3 -I "$ROOT/tools/prooflen.py" /dev/stdin "$file"
 }
 # Keep the contributor's checkout and index intact. The branch sent to GitHub
 # changes just the submitted proof on the actual upstream main.
@@ -557,23 +584,34 @@ submit)
   SUBMITTED=$(git hash-object --path="$FILE" -- "$FILE") || die "cannot read $FILE"
   "$0" check "$ID" || die "check does not pass; fix the file first (or release the problem)"
   [[ "$(git hash-object --path="$FILE" -- "$FILE")" == "$SUBMITTED" ]] || die "the candidate changed; check it again"
-  PREFLIGHT=$(check_upstream_submission "$FILE") || PREFLIGHT=""
+  PREFLIGHT=$(check_upstream_submission "$FILE") || die "could not verify $FILE on upstream main; try submitting again later"
   if [[ "$PREFLIGHT" == "wait "* && $BATCH_ON != 0 ]] && batch_has "${PREFLIGHT#wait }"; then
-    PREFLIGHT=""   # its statement or reduction waits in your batch: they go out together, in one pull request
+    PREFLIGHT=clear   # its statement or reduction waits in your batch: they go out together, in one pull request
   fi
   if [[ "$PREFLIGHT" == "wait "* ]]; then
     die "Your file passed locally. Wait for ${PREFLIGHT#wait } to merge into upstream main, then run tools/oma.sh submit $ID again. Do not open the pull request before: a proof filed before its statement or reduction is on main is rejected for good and closed."
   fi
   read -r RULE NEWLEN OLDLEN <<< "$PREFLIGHT"
   BR=$(submission_branch "$ID")
+  if [[ "$RULE" == git ]]; then
+    if ! PREFLIGHT=$(compare_upstream_proof "$FILE" "$NEWLEN"); then
+      recover_merged_submission "$BR" "$FILE" "$L" "$TARGET" "$SUBMITTED" && exit 0
+      die "GitHub omitted the proof text and Git could not read $FILE at upstream main $NEWLEN; try submitting again later"
+    fi
+    read -r RULE NEWLEN OLDLEN <<< "$PREFLIGHT"
+  fi
+  if [[ "$RULE" == duplicate ]]; then
+    recover_merged_submission "$BR" "$FILE" "$L" "$TARGET" "$SUBMITTED" && exit 0
+    die "$FILE is already on upstream main."
+  fi
   if [[ "$RULE" == not_shorter ]]; then
     recover_merged_submission "$BR" "$FILE" "$L" "$TARGET" "$SUBMITTED" && exit 0
     die "$FILE is already on upstream main. Yours has $NEWLEN counted characters and the current proof has $OLDLEN. A replacement must be at least 5% and 20 characters shorter."
   fi
   CODE=000
   if [ "$L" != none ]; then CODE="$(curl -sS -m 30 -o "$STATE/submit_beat.json" -w '%{http_code}' -X POST "$SITE/api/desk/beat?lease=$L" || true)"; fi
-  # A settled problem can still accept a verified shorter proof. The desk's usual settled rule applies when the
-  # upstream comparison is unavailable. A missing or expired lease or an unavailable desk does not block filing.
+  # A settled problem can still accept a verified shorter proof. A missing or expired lease
+  # or an unavailable desk does not block filing.
   if [ "$CODE" = "410" ] && [ "$(jget status < "$STATE/submit_beat.json" 2>/dev/null)" = "settled" ] && [ "$RULE" != shorter ]; then
     recover_merged_submission "$BR" "$FILE" "$L" "$TARGET" "$SUBMITTED" && exit 0
     rm -f "$STATE/leases/$TARGET"; die "$TARGET is already solved on main (HTTP 410 settled); do not send, take the next problem"
