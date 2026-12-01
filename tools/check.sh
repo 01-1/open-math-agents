@@ -85,7 +85,7 @@ if [[ $MODULE != Mathlib && $MODULE != FormalConjectures.* ]]; then
   # Keep the full copy as a fallback for unusual historical sources and filename collisions.
   STAGING_ARGS=()
   if [[ ${OMA_CHECK_GIT_SOURCE:-} == 1 ]]; then STAGING_ARGS=(--git); fi
-  STAGING_LOG="$(timeout 60 lean --run "$ROOT/tools/oma_stage.lean" "$ROOT" "$MODULE" "${STAGING_ARGS[@]}" 2>&1)" || {
+  STAGING_LOG="$(timeout 60 lean --run "$ROOT/tools/oma_stage.lean" "$ROOT" "$MODULE" ${STAGING_ARGS[@]+"${STAGING_ARGS[@]}"} 2>&1)" || {
     printf 'Selective library staging fell back to the full copy: %s\n' "${STAGING_LOG: -1000}" >&2
     if { [[ ${OMA_CHECK_GIT_SOURCE:-} == 1 ]] &&
          ! python3 -I "$ROOT/tools/proof_checkout.py" --full "$FILE"; } ||

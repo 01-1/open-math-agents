@@ -41331,6 +41331,82 @@
   "oeis-a215700": {
    "date": "2026-12-01",
    "reason": "Mis-stated (patrol): the truncated constant 0.00783139 makes the literal asymptotic statement false."
+  },
+  "mo-212332": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): IsLeast existence only; the statement never states the answer."
+  },
+  "mo-391547": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only an n <= 7 check of an identity the question already shows."
+  },
+  "mo-191593": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): A finite witness of Parker (1959), which the question asserts."
+  },
+  "mo-131787": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): A bound the asker calls easy, not the question asked."
+  },
+  "oeis-a340797": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): A finite range only, not the conjecture."
+  },
+  "mo-353730": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): A degenerate diagonal example, not the question asked."
+  },
+  "mo-315834": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): One easy example, not the question asked."
+  },
+  "mo-420184": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only the table entries |F_n| = 2, 3, 7, 43 for n <= 3 (finite check)."
+  },
+  "mo-280031": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Trivial: for a single equation x = a2*e1 - a1*e2 already meets the bound 1 + 2*sum|a_j|."
+  },
+  "mo-324640": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): The question's own stated identity H = 48*g_M (closed by ring); the question asks for an explanation and a reference."
+  },
+  "mo-236203": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): The asker's stated fact Pos o Pos o Pos = Pos, not the question asked."
+  },
+  "mo-238448": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): The statement fixes the submitter's own reduction gadget and asserts it works (the answer is built in); NP-hardness is known."
+  },
+  "oeis-a239066": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Five literal table rows (finite search)."
+  },
+  "oeis-a339753": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): A single term (the 494th) of a letter-count sequence (finite computation)."
+  },
+  "oeis-a002123": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Trivial uniqueness: the recurrence determines a."
+  },
+  "mo-238012": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only the 2x2 case over F2 (closed by decide)."
+  },
+  "mo-209368": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only the path case for n <= 7."
+  },
+  "mo-490637": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only checks the window 7 <= n <= 150 of a claim for all n >= 7."
+  },
+  "mo-70548": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only checks n in 20..24."
   }
  },
  "known": {
@@ -78186,6 +78262,26 @@
    "date": "2026-12-01",
    "evidence": [],
    "reason": "Known (patrol): standard functor-category facts."
+  },
+  "mo-405665": {
+   "date": "2026-12-01",
+   "evidence": [],
+   "reason": "Known (patrol): Kunneth formula over a field."
+  },
+  "mo-253341": {
+   "date": "2026-12-01",
+   "evidence": [],
+   "reason": "Known (patrol): Uri Bader's 2016 MathOverflow answer (same mechanism as the merged disproof, #93112)."
+  },
+  "mo-241602": {
+   "date": "2026-12-01",
+   "evidence": [],
+   "reason": "Known (patrol): Follows from Greenfield and Greenfield (1998): circular prime-sum arrangements of 1..2n exist for all n."
+  },
+  "mo-291828": {
+   "date": "2026-12-01",
+   "evidence": [],
+   "reason": "Known (patrol): EGA IV 18.10: finite, injective and unramified over a normal noetherian domain implies etale, hence normal."
   }
  },
  "reviewed": "2026-11-28"
