@@ -136,6 +136,7 @@ private lemma lift23 (i : ℕ)
   exact hc
 
 set_option maxRecDepth 12000 in
+set_option maxRecDepth 4096 in
 set_option maxHeartbeats 8000000 in
 private lemma falling24 (x B : ℕ) (hx : 0 < x) (hB : B = 1237940039285380274899124224) :
     ([(false, 0), (true, 1237914187268641389922484224), (false, 96538966652493066239999), (true, 1237780499435104208038580224), (false, 157375898285941510732799), (true, 1237835033974624357446139648), (false, 50779532534302850198975), (true, 1237921450509025222949347648), (false, 5304713715525445812975), (true, 1237938834536120113161491728), (false, 220984454979433717395), (true, 1237940006203668906324919228), (false, 4070384057007569520), (true, 1237940038872023560597810168), (false, 34701806448704205), (true, 1237940039282974228860479668), (false, 137272511800830), (true, 1237940039285373874308788128), (false, 241276443495), (true, 1237940039285380267664454628), (false, 168423870), (true, 1237940039285380274896191448), (false, 35925), (true, 1237940039285380274899123948), (false, 0)] : List (Bool × ℕ)).foldr (fun s n => (n * x + (if s.1 then x - 1 else 0)) * B + s.2) 0 =
@@ -146,11 +147,45 @@ private lemma falling24 (x B : ℕ) (hx : 0 < x) (hB : B = 123794003928538027489
     _ = (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low 0 0) 1237940039285380274899123948) 35925) 1237940039285380274896191448) 168423870) 1237940039285380267664454628) 241276443495) 1237940039285373874308788128) 137272511800830) 1237940039282974228860479668) 34701806448704205) 1237940038872023560597810168) 4070384057007569520) 1237940006203668906324919228) 220984454979433717395) 1237938834536120113161491728) 5304713715525445812975) 1237921450509025222949347648) 50779532534302850198975) 1237835033974624357446139648) 157375898285941510732799) 1237780499435104208038580224) 96538966652493066239999) 1237914187268641389922484224) 0) := rfl
     _ = _ := by
       dsimp only [low, high]
-      rw [hB]
-      apply Int.ofNat_inj.mp
-      norm_num [Nat.descFactorial]
-      simp (disch := omega) only [Nat.cast_sub, Nat.cast_mul, Nat.cast_ofNat]
-      ring
+      cases x with
+      | zero => omega
+      | succ y =>
+        subst B
+        have shift (j : ℕ) (hj : j ≤ 1237940039285380274899124224) :
+            y.succ * 1237940039285380274899124224 - j = y * 1237940039285380274899124224 + (1237940039285380274899124224 - j) := by
+          rw [Nat.succ_mul, Nat.add_sub_assoc hj]
+        have lift (j r : ℕ) (h : (y.succ * 1237940039285380274899124224).descFactorial j = r)
+            (hj : j ≤ 1237940039285380274899124224) :
+            (y.succ * 1237940039285380274899124224).descFactorial (j+1) = (y * 1237940039285380274899124224 + (1237940039285380274899124224 - j)) * r :=
+          congrArg₂ Nat.mul (shift j hj) h
+        have f0 : (y.succ * 1237940039285380274899124224).descFactorial 0 = 1 := rfl
+        have f1 := lift 0 _ f0 (by decide)
+        have f2 := lift 1 _ f1 (by decide)
+        have f3 := lift 2 _ f2 (by decide)
+        have f4 := lift 3 _ f3 (by decide)
+        have f5 := lift 4 _ f4 (by decide)
+        have f6 := lift 5 _ f5 (by decide)
+        have f7 := lift 6 _ f6 (by decide)
+        have f8 := lift 7 _ f7 (by decide)
+        have f9 := lift 8 _ f8 (by decide)
+        have f10 := lift 9 _ f9 (by decide)
+        have f11 := lift 10 _ f10 (by decide)
+        have f12 := lift 11 _ f11 (by decide)
+        have f13 := lift 12 _ f12 (by decide)
+        have f14 := lift 13 _ f13 (by decide)
+        have f15 := lift 14 _ f14 (by decide)
+        have f16 := lift 15 _ f15 (by decide)
+        have f17 := lift 16 _ f16 (by decide)
+        have f18 := lift 17 _ f17 (by decide)
+        have f19 := lift 18 _ f18 (by decide)
+        have f20 := lift 19 _ f19 (by decide)
+        have f21 := lift 20 _ f20 (by decide)
+        have f22 := lift 21 _ f21 (by decide)
+        have f23 := lift 22 _ f22 (by decide)
+        have f24 := lift 23 _ f23 (by decide)
+        rw [f24]
+        simp only [Nat.succ_sub_one, Nat.succ_eq_add_one]
+        ring
 
 private lemma period24 : 2^10609137000 ≡ 1 [MOD 147926426347074375] := by
   have h1 : 2^1 ≡ 2 [MOD 147926426347074375] := by decide

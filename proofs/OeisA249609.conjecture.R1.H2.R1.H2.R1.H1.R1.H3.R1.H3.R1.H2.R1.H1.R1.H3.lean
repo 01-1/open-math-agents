@@ -250,6 +250,7 @@ private def word22 : List (Bool × ℕ) :=
 set_option maxRecDepth 8192 in
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
+set_option maxRecDepth 4096 in
 private theorem falling22 (x B : ℕ) (hx : 0 < x) (hB : B = 1237940039285380274899124224) :
     word22.foldr (fun s n => (n * x + (if s.1 then x - 1 else 0)) * B + s.2) 0 =
       (x * B).descFactorial 22 := by
@@ -259,11 +260,43 @@ private theorem falling22 (x B : ℕ) (hx : 0 < x) (hB : B = 1237940039285380274
     _ = (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low 0 0) 1237940039285380274899123993) 25024) 1237940039285380274897434459) 79721795) 1237940039285380272106956538) 75289668849) 1237940039285378675180735494) 27188611869880) 1237940039285007173899321693) 4154823851430524) 1237940039247779739812264479) 276019109275035345) 1237940037650399577652540768) 7744654310169576799) 1237940010345796877563676464) 83637381699544802975) 1237939857620400754202048128) 284093315901811468799) 1237939740653477411682740224) 186244810780170239999) 1237939988194438103189684224) 0) := rfl
     _ = _ := by
       dsimp only [low, high]
-      rw [hB]
-      apply Int.ofNat_inj.mp
-      norm_num [Nat.descFactorial]
-      simp (disch := omega) only [Nat.cast_sub, Nat.cast_mul, Nat.cast_ofNat]
-      ring
+      cases x with
+      | zero => omega
+      | succ y =>
+        subst B
+        have shift (j : ℕ) (hj : j ≤ 1237940039285380274899124224) :
+            y.succ * 1237940039285380274899124224 - j = y * 1237940039285380274899124224 + (1237940039285380274899124224 - j) := by
+          rw [Nat.succ_mul, Nat.add_sub_assoc hj]
+        have lift (j r : ℕ) (h : (y.succ * 1237940039285380274899124224).descFactorial j = r)
+            (hj : j ≤ 1237940039285380274899124224) :
+            (y.succ * 1237940039285380274899124224).descFactorial (j+1) = (y * 1237940039285380274899124224 + (1237940039285380274899124224 - j)) * r :=
+          congrArg₂ Nat.mul (shift j hj) h
+        have f0 : (y.succ * 1237940039285380274899124224).descFactorial 0 = 1 := rfl
+        have f1 := lift 0 _ f0 (by decide)
+        have f2 := lift 1 _ f1 (by decide)
+        have f3 := lift 2 _ f2 (by decide)
+        have f4 := lift 3 _ f3 (by decide)
+        have f5 := lift 4 _ f4 (by decide)
+        have f6 := lift 5 _ f5 (by decide)
+        have f7 := lift 6 _ f6 (by decide)
+        have f8 := lift 7 _ f7 (by decide)
+        have f9 := lift 8 _ f8 (by decide)
+        have f10 := lift 9 _ f9 (by decide)
+        have f11 := lift 10 _ f10 (by decide)
+        have f12 := lift 11 _ f11 (by decide)
+        have f13 := lift 12 _ f12 (by decide)
+        have f14 := lift 13 _ f13 (by decide)
+        have f15 := lift 14 _ f14 (by decide)
+        have f16 := lift 15 _ f15 (by decide)
+        have f17 := lift 16 _ f16 (by decide)
+        have f18 := lift 17 _ f17 (by decide)
+        have f19 := lift 18 _ f18 (by decide)
+        have f20 := lift 19 _ f19 (by decide)
+        have f21 := lift 20 _ f20 (by decide)
+        have f22 := lift 21 _ f21 (by decide)
+        rw [f22]
+        simp only [Nat.succ_sub_one, Nat.succ_eq_add_one]
+        ring
 
 
 private theorem sj28_0_0 : run 2143861251406875 false 1 (0, 0) = (0, 0) := by
@@ -3340,6 +3373,7 @@ private def word23 : List (Bool × ℕ) :=
 set_option maxRecDepth 8192 in
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
+set_option maxRecDepth 4096 in
 private theorem falling23 (x B : ℕ) (hx : 0 < x) (hB : B = 1237940039285380274899124224) :
     word23.foldr (fun s n => (n * x + (if s.1 then x - 1 else 0)) * B + s.2) 0 =
       (x * B).descFactorial 23 := by
@@ -3349,11 +3383,44 @@ private theorem falling23 (x B : ℕ) (hx : 0 < x) (hB : B = 1237940039285380274
     _ = (low (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low 0 0) 1237940039285380274899123971) 30106) 1237940039285380274896883909) 116896625) 1237940039285380270353077026) 136717357941) 1237940039285377018808020794) 62382416421940) 1237940039284409024438184311) 12363045847086206) 1237940039156373615080792929) 1103230881185949735) 1237940031577979173601763156) 43714229649594412831) 1237939839963402053832986864) 720308216440924653695) 1237938017598003364216382656) 4280722865357147142911) 1237933490600527571830426624) 6756146673770930687999) 1237935890808600939444404224) 1124000727777607680000) 0) := rfl
     _ = _ := by
       dsimp only [low, high]
-      rw [hB]
-      apply Int.ofNat_inj.mp
-      norm_num [Nat.descFactorial]
-      simp (disch := omega) only [Nat.cast_sub, Nat.cast_mul, Nat.cast_ofNat]
-      ring
+      cases x with
+      | zero => omega
+      | succ y =>
+        subst B
+        have shift (j : ℕ) (hj : j ≤ 1237940039285380274899124224) :
+            y.succ * 1237940039285380274899124224 - j = y * 1237940039285380274899124224 + (1237940039285380274899124224 - j) := by
+          rw [Nat.succ_mul, Nat.add_sub_assoc hj]
+        have lift (j r : ℕ) (h : (y.succ * 1237940039285380274899124224).descFactorial j = r)
+            (hj : j ≤ 1237940039285380274899124224) :
+            (y.succ * 1237940039285380274899124224).descFactorial (j+1) = (y * 1237940039285380274899124224 + (1237940039285380274899124224 - j)) * r :=
+          congrArg₂ Nat.mul (shift j hj) h
+        have f0 : (y.succ * 1237940039285380274899124224).descFactorial 0 = 1 := rfl
+        have f1 := lift 0 _ f0 (by decide)
+        have f2 := lift 1 _ f1 (by decide)
+        have f3 := lift 2 _ f2 (by decide)
+        have f4 := lift 3 _ f3 (by decide)
+        have f5 := lift 4 _ f4 (by decide)
+        have f6 := lift 5 _ f5 (by decide)
+        have f7 := lift 6 _ f6 (by decide)
+        have f8 := lift 7 _ f7 (by decide)
+        have f9 := lift 8 _ f8 (by decide)
+        have f10 := lift 9 _ f9 (by decide)
+        have f11 := lift 10 _ f10 (by decide)
+        have f12 := lift 11 _ f11 (by decide)
+        have f13 := lift 12 _ f12 (by decide)
+        have f14 := lift 13 _ f13 (by decide)
+        have f15 := lift 14 _ f14 (by decide)
+        have f16 := lift 15 _ f15 (by decide)
+        have f17 := lift 16 _ f16 (by decide)
+        have f18 := lift 17 _ f17 (by decide)
+        have f19 := lift 18 _ f18 (by decide)
+        have f20 := lift 19 _ f19 (by decide)
+        have f21 := lift 20 _ f20 (by decide)
+        have f22 := lift 21 _ f21 (by decide)
+        have f23 := lift 22 _ f22 (by decide)
+        rw [f23]
+        simp only [Nat.succ_sub_one, Nat.succ_eq_add_one]
+        ring
 
 
 private theorem sj7_0_0 : run 49308808782358125 false 1 (0, 0) = (0, 0) := by

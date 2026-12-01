@@ -62,6 +62,7 @@ private def word21 : List (Bool × ℕ) :=
 set_option maxRecDepth 8192 in
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
+set_option maxRecDepth 4096 in
 private theorem falling21 (x B : ℕ) (hx : 0 < x) (hB : B = 36893488147419103232) :
     word21.foldr (fun s n => (n * x + (if s.1 then x - 1 else 0)) * B + s.2) 0 =
       (x * B).descFactorial 21 := by
@@ -71,11 +72,42 @@ private theorem falling21 (x B : ℕ) (hx : 0 < x) (hB : B = 3689348814741910323
     _ = (low (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low (high (low 0 0) 36893488147419103022) 20614) 36893488147417846382) 53327945) 36893488145746822412) 40171771629) 36893487391307918732) 11310276995380) 36893352562236203702) 1307535010540394) 36883345847553591782) 63030812099294895) 36582154504257712592) 1206647803780373359) 33293508629471496032) 8037811822645051775) 24022556902268114432) 13803759753640703999) 28140540110657503232) 2432902008176640000) 0) := rfl
     _ = _ := by
       dsimp only [low, high]
-      rw [hB]
-      apply Int.ofNat_inj.mp
-      norm_num [Nat.descFactorial]
-      simp (disch := omega) only [Nat.cast_sub, Nat.cast_mul, Nat.cast_ofNat]
-      ring
+      cases x with
+      | zero => omega
+      | succ y =>
+        subst B
+        have shift (j : ℕ) (hj : j ≤ 36893488147419103232) :
+            y.succ * 36893488147419103232 - j = y * 36893488147419103232 + (36893488147419103232 - j) := by
+          rw [Nat.succ_mul, Nat.add_sub_assoc hj]
+        have lift (j r : ℕ) (h : (y.succ * 36893488147419103232).descFactorial j = r)
+            (hj : j ≤ 36893488147419103232) :
+            (y.succ * 36893488147419103232).descFactorial (j+1) = (y * 36893488147419103232 + (36893488147419103232 - j)) * r :=
+          congrArg₂ Nat.mul (shift j hj) h
+        have f0 : (y.succ * 36893488147419103232).descFactorial 0 = 1 := rfl
+        have f1 := lift 0 _ f0 (by decide)
+        have f2 := lift 1 _ f1 (by decide)
+        have f3 := lift 2 _ f2 (by decide)
+        have f4 := lift 3 _ f3 (by decide)
+        have f5 := lift 4 _ f4 (by decide)
+        have f6 := lift 5 _ f5 (by decide)
+        have f7 := lift 6 _ f6 (by decide)
+        have f8 := lift 7 _ f7 (by decide)
+        have f9 := lift 8 _ f8 (by decide)
+        have f10 := lift 9 _ f9 (by decide)
+        have f11 := lift 10 _ f10 (by decide)
+        have f12 := lift 11 _ f11 (by decide)
+        have f13 := lift 12 _ f12 (by decide)
+        have f14 := lift 13 _ f13 (by decide)
+        have f15 := lift 14 _ f14 (by decide)
+        have f16 := lift 15 _ f15 (by decide)
+        have f17 := lift 16 _ f16 (by decide)
+        have f18 := lift 17 _ f17 (by decide)
+        have f19 := lift 18 _ f18 (by decide)
+        have f20 := lift 19 _ f19 (by decide)
+        have f21 := lift 20 _ f20 (by decide)
+        rw [f21]
+        simp only [Nat.succ_sub_one, Nat.succ_eq_add_one]
+        ring
 
 
 private def bitsParity : ℕ → ℕ → ℕ
