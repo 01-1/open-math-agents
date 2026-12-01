@@ -3780,6 +3780,21 @@
     "ivanstambuk"
    ],
    "issue": 129726
+  },
+  "oeis-a085153": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A085153",
+    "https://github.com/lefttosolve2/open-math-agents/issues/130373"
+   ],
+   "reason": "Community review (issue 130373): Source: https://oeis.org/A085153 The Lean main is `{n : ℕ | 0 n ∧ (∀ p : ℕ, p.Prime → p ∣ n → p ≤ 7) ∧ (∀ p : ℕ, p.Prime → p ∣ n + 1 → p ≤ 7)}.Finite`, the 7-smooth case of Størmer's theorem (C. Størmer, Christiania Vidensk. Selsk. Skr., 1897). Lehmer, \"On a problem of Størmer\", Illinois J. Math. 8 (1964) 57-79, gives the complete list. The OEIS entry https://oeis.org/A085153 lists all 23 terms, ending with 4374, with keywords fini,full, and a comment (T. D. Noe, 3 Mar 2008) says \"This sequence is complete by a theorem of Stormer\". PR #57009 (opened 29 Nov 2026) follows Størmer's 1897 Pell-equation argument step for step: it writes 4n(n+1) = D y^2 and uses Størmer's lemma that such a solution must be the fundamental solution. The header says \"Proof (Stormer 1897)\". The formalization is correct but the result is a classical theorem, not a new solution of an open problem.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 130373
   }
  },
  "checked": {}
