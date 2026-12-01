@@ -4445,6 +4445,20 @@
     "tox5tox5"
    ],
    "issue": 156613
+  },
+  "mo-198269": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/198277",
+    "https://github.com/lefttosolve2/open-math-agents/issues/156625"
+   ],
+   "reason": "Community review (issue 156625): **Statement (the precise half of the question).** `statements/mo-198269.lean`, `main`: for a Banach space `X` over `ℝ` or `ℂ` and nonzero continuous functionals `φ`, `ψ` of norm at most 1, the kernels `ker φ` and `ker ψ` are isomorphic as Banach spaces. The question (2015-02-23) asks for a Banach bundle structure on the union of the kernels and adds: \"In particular are all ker φ, φ ∈ Y mutually isomorphic Banach spaces?\" The docstring says that `main` states \"the answer YES to the second, precise question\". **Prior answer.** https://mathoverflow.net/a/198277 (Peter Michor, 2015-02-23 19:02 UTC): \"Yes\", with the trivializing charts `(y, φ) ↦ (y − φ_x(y)·x, φ)` on the sets `U_x = {φ : φ(x) ≠ 0}`. Each chart identifies `ker φ` with a fixed kernel by subtracting a multiple of a vector on which both functionals are nonzero. **Accepted result.** #94620 (opened 2026-11-29T13:43:27Z, merged 2026-11-30T05:28:09Z), 63 lines. It picks `v` with `φ v ≠ 0` and `ψ v ≠ 0` and uses the map `x ↦ x − (ψ x / ψ v) • v` from `ker φ` to `ker ψ`, with the symmetric map as inverse. That is the same construction. So the precise claim was answered \"Yes\", with this construction, in 2015; it is also the classi…",
+   "reporter": "dchaplinsky",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 156625
   }
  },
  "checked": {
