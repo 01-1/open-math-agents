@@ -313,7 +313,7 @@ printf '7 Alice\n9 Bob\n' > "$fx/search.txt"
 run || fail "a missing head blocked the map: $(tail -5 "$fx/err")"
 rm -f "$fx/search.txt"
 [[ $(git --git-dir="$fx/origin.git" rev-parse main) != "$main0" ]] || fail "nothing landed with a missing open head"
-grep -q 'without a head on GitHub (left out of the map): 9' "$fx/err" || fail "the missing head was not reported"
+grep -q 'open batches not in the map this pass' "$fx/err" || fail "the missing head was not reported"
 # 12f. Review flags that cannot be read: nothing lands, nothing is closed (never read as "nothing flagged").
 setup
 d=$(mktemp -d); git clone -q "file://$fx/origin.git" "$d/c"; mkdir -p "$d/c/content"

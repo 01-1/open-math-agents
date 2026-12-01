@@ -30,35 +30,42 @@ REPO="${REPO:?}"; WS="${WS:?}"; BC="${BC:?}"
 LANES="${LANES:-2}"; BATCH_MAX="${BATCH_MAX:-200}"; DRY_RUN="${DRY_RUN:-0}"; CREDIT_ONLY="${CREDIT_ONLY:-0}"
 HOLD_HOURS="${HOLD_HOURS:-48}"; SWEEP="${SWEEP:-0}"
 # Every open batch's files, for the filing order between batches: "<path> <number> <author>" lines in $2, from the queue
-# file $1 ("<number> <author>" lines), with one git fetch of their heads. Fails when anything cannot be read.
+# file $1 ("<number> <author>" lines). Time-boxed (BATCH_MAP_SECONDS, 240): which heads exist comes from one ls-remote,
+# only heads not already in this checkout (from earlier passes) are fetched, in chunks, until the budget is spent; the
+# batches whose head could not be had are listed in $2.missing, and the map covers the others. Returns 1 only when
+# nothing could be read; then the batches go ahead without this check (logged), as they do for the batches not covered.
 build_open_paths() {
-  local queue=$1 out=$2 specs=() keep=() n a h mb err missing try
+  local queue=$1 out=$2 nums=() refs=() n a h mb sha ref chunk=() deadline left
   [[ -r $queue ]] || return 1
-  : > "$out" || return 1
-  while read -r n a; do [[ $n =~ ^[1-9][0-9]*$ ]] && specs+=("+refs/pull/$n/head:refs/batch/open/$n"); done < "$queue"
-  (( ${#specs[@]} )) || return 0
-  git -C "$WS" for-each-ref --format='%(refname)' refs/batch/open/ | while read -r x; do git -C "$WS" update-ref -d "$x"; done
-  # One fetch for all; a pull request whose head GitHub does not have (it fails to create some under load) is left out
-  # and the fetch made again: that batch cannot land anything either. Any other failure: the map is unreadable.
-  for try in 1 2 3 4 5 6; do
-    (( ${#specs[@]} )) || break
-    if err=$(timeout 300 git -C "$WS" fetch -q --no-tags origin "+refs/heads/main:refs/batch/main" "${specs[@]}" 2>&1); then break; fi
-    missing=$(grep -oE "couldn't find remote ref refs/pull/[0-9]+/head" <<< "$err" | grep -oE '[0-9]+' | sort -u)
-    [[ -n $missing ]] && (( try < 6 )) || { echo "$err" | tail -3 >&2; return 1; }
-    echo "open batches without a head on GitHub (left out of the map): $(paste -sd' ' - <<< "$missing")" >&2
-    keep=(); for x in "${specs[@]}"; do n=${x#+refs/pull/}; n=${n%%/*}; grep -qx "$n" <<< "$missing" || keep+=("$x"); done
-    specs=("${keep[@]}")
-  done
+  : > "$out" && : > "$out.missing" || return 1
+  deadline=$(( $(date +%s) + ${BATCH_MAP_SECONDS:-240} ))
+  while read -r n a; do [[ $n =~ ^[1-9][0-9]*$ ]] && { nums+=("$n"); refs+=("refs/pull/$n/head"); }; done < "$queue"
+  (( ${#nums[@]} )) || return 0
+  timeout 60 git -C "$WS" fetch -q --no-tags origin "+refs/heads/main:refs/batch/main" || return 1
+  timeout 120 git -C "$WS" ls-remote origin "${refs[@]}" > "$out.heads" || return 1
+  # fetch what this checkout does not have yet, 50 heads at a time, while the budget lasts
+  while read -r sha ref; do
+    n=${ref#refs/pull/}; n=${n%/head}
+    if git -C "$WS" cat-file -e "$sha^{commit}" 2>/dev/null; then git -C "$WS" update-ref "refs/batch/open/$n" "$sha"; continue; fi
+    chunk+=("+$ref:refs/batch/open/$n")
+    if (( ${#chunk[@]} >= 50 )); then
+      left=$(( deadline - $(date +%s) )); (( left > 10 )) || break
+      timeout "$left" git -C "$WS" fetch -q --no-tags origin "${chunk[@]}" 2>/dev/null || true
+      chunk=()
+    fi
+  done < "$out.heads"
+  left=$(( deadline - $(date +%s) ))
+  (( ${#chunk[@]} == 0 || left <= 10 )) || timeout "$left" git -C "$WS" fetch -q --no-tags origin "${chunk[@]}" 2>/dev/null || true
   while read -r n a; do
     [[ $n =~ ^[1-9][0-9]*$ ]] || continue
-    h=$(git -C "$WS" rev-parse -q --verify "refs/batch/open/$n^{commit}") || continue   # left out above
-    mb=$(git -C "$WS" merge-base refs/batch/main "$h") || { echo "open batch #$n shares no history with main: left out" >&2; continue; }
-    git -C "$WS" diff --name-only --no-renames "$mb" "$h" | awk -v n="$n" -v a="$a" '{ print $0 "\t" n "\t" a }' >> "$out" || return 1
+    sha=$(awk -v r="refs/pull/$n/head" '$2 == r { print $1; exit }' "$out.heads")
+    if [[ -z $sha ]] || ! git -C "$WS" cat-file -e "$sha^{commit}" 2>/dev/null; then echo "$n" >> "$out.missing"; continue; fi
+    mb=$(git -C "$WS" merge-base refs/batch/main "$sha") || { echo "$n" >> "$out.missing"; continue; }
+    git -C "$WS" diff --name-only --no-renames "$mb" "$sha" | awk -v n="$n" -v a="$a" '{ print $0 "\t" n "\t" a }' >> "$out" || return 1
   done < "$queue"
+  [[ -s $out.missing ]] && echo "open batches not in the map this pass (no head on GitHub, or not fetched in time): $(wc -l < "$out.missing")" >&2
+  return 0
 }
-# GitHub search returns at most 1,000 results (pages 1-10 of 100). With more open batches, this lists the 1,000 OLDEST
-# (sort=created asc) and the newer ones wait for a later pass. The filing-order map only needs the batches opened BEFORE
-# the one being checked (an earlier number, see b_pr below), and every batch of this list has all of those in it too.
 list_open_batches() {  # $1 file: "<number> <author>" of the (up to 1,000) oldest open batches, oldest first; fails unless complete
   local page got
   : > "$1" || return 1
@@ -121,7 +128,7 @@ case "${1:-}" in
       # every open batch's files (one git fetch), for the filing order between batches: an earlier batch from someone
       # else with the same file goes first. Unreadable: the batches of this pass wait (BATCH_OPEN_PATHS=unavailable).
       export BATCH_OPEN_PATHS="$BC.open-paths"
-      build_open_paths "$BC.queue" "$BC.open-paths" || BATCH_OPEN_PATHS=unavailable
+      build_open_paths "$BC.queue" "$BC.open-paths" || { BATCH_OPEN_PATHS=unavailable; echo "the open batches could not be read this pass: the filing order between batches is not checked" >&2; }
       did=0; declare -A this_pass=()
       while read -r n author; do
         [[ $n =~ ^[1-9][0-9]*$ ]] && (( n % shards == shard )) || continue
@@ -279,11 +286,14 @@ fi
 if (( ! TOO_MANY && ! CREDIT_ONLY )); then
   # the open batches: the loop's map, or built here (a maintainer's run of one batch)
   if [[ -z ${BATCH_OPEN_PATHS:-} ]]; then
-    list_open_batches "$BC/open-queue" && build_open_paths "$BC/open-queue" "$BC/open-paths" ||
-      die "cannot read the open batches (filing order): tried again later" 4
-    BATCH_OPEN_PATHS="$BC/open-paths"
+    if list_open_batches "$BC/open-queue" && build_open_paths "$BC/open-queue" "$BC/open-paths"; then BATCH_OPEN_PATHS="$BC/open-paths"
+    else BATCH_OPEN_PATHS=unavailable; fi
   fi
-  [[ $BATCH_OPEN_PATHS != unavailable && -r $BATCH_OPEN_PATHS ]] || die "cannot read the open batches (filing order): tried again later" 4
+  # the batches' map is time-boxed: without it (or for the batches it does not cover) the order between batches is not
+  # checked this time (logged); the order with single pull requests below always is
+  if [[ $BATCH_OPEN_PATHS == unavailable || ! -r $BATCH_OPEN_PATHS ]]; then
+    log "#$PR: the open batches could not be read: filing order between batches not checked"; BATCH_OPEN_PATHS=""
+  fi
   # the single pull requests: the site's list, taken after this batch was opened (a pull request opened before the batch
   # is then on it); older, and the batch waits for the next one (the merger publishes it every 15 minutes)
   : > "$BC/earliest.tsv"
@@ -321,7 +331,8 @@ if (( ! TOO_MANY && ! CREDIT_ONLY )); then
       VERDICT[$i]=rejected; REASON[$i]="an earlier open pull request from another author (#$e_pr) is waiting with this problem: it goes first. Send this file again if that one is not merged"
       continue
     fi
-    b_pr=$(awk -F'\t' -v p="$p" -v pr="$PR" -v me="$me" '$1 == p && $2 + 0 < pr + 0 && tolower($3) != me { print $2; exit }' "$BATCH_OPEN_PATHS") ||
+    b_pr=""
+    [[ -z $BATCH_OPEN_PATHS ]] || b_pr=$(awk -F'\t' -v p="$p" -v pr="$PR" -v me="$me" '$1 == p && $2 + 0 < pr + 0 && tolower($3) != me { print $2; exit }' "$BATCH_OPEN_PATHS") ||
       die "cannot read the open batches (filing order): tried again later" 4
     if [[ $b_pr =~ ^[0-9]+$ ]]; then
       VERDICT[$i]=rejected; REASON[$i]="an earlier open batch from another author (#$b_pr) has this file: it goes first. Send this file again if that one does not merge it"
