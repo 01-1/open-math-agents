@@ -623,6 +623,22 @@
     "tox5tox5"
    ],
    "issue": 137137
+  },
+  "oeis-a019335": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/oeis/oeisdata/blob/847798eafedfc5f486a00619e2926cfdb6bf73f9/seq/A019/A019335.seq#L9-L17",
+    "https://github.com/lefttosolve2/open-math-agents/blob/ade81a1a24acb6005d0893778d3dc96d9a6aad6a/statements/oeis-a019335.lean#L34-L41",
+    "https://arxiv.org/abs/0707.3062",
+    "https://github.com/lefttosolve2/open-math-agents/issues/141890"
+   ],
+   "reason": "Community review (issue 141890): **The issue originates in the source, not in the translation of the two final constants.** The [April 2019 OEIS comment](https://github.com/oeis/oeisdata/blob/847798eafedfc5f486a00619e2926cfdb6bf73f9/seq/A019/A019335.seq#L9-L17) gives the expected total `Q ~ (40/19) C (Pi(2)+Pi(3))`. Its final lines instead give each class `Q(b) ~ (20/19) C Pi(b)` for `b=2,3`. [The merged Lean target](https://github.com/lefttosolve2/open-math-agents/blob/ade81a1a24acb6005d0893778d3dc96d9a6aad6a/statements/oeis-a019335.lean#L34-L41) copies those final lines. Here `Pi(b)` counts primes in the specified residue class, not all primes. **Checked incompatibility.** Quadratic reciprocity gives the exact identity `Q = Q(2)+Q(3)`, including the small primes. If the merged Lean proposition holds, the ratio of `Q` to the OEIS total normalization tends to **1/2**, not 1: the two class ratios enter as a weighted average. The proof below checks both statements against the merged definitions, with only `propext`, `Classical.choice` and `Quot.sound`. It does not assume GRH or import the admitted conjecture as a proof. It does **not** unconditionally refute the isolated Lean target: the total-density formula is its…",
+   "reporter": "ordinarybob",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo"
+   ],
+   "issue": 141890
   }
  },
  "known": {
