@@ -820,6 +820,21 @@
     "tox5tox5"
    ],
    "issue": 117086
+  },
+  "oeis-a027642": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://dlmf.nist.gov/4.39",
+    "https://en.wikipedia.org/wiki/Gauss%27s_continued_fraction,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/118779"
+   ],
+   "reason": "Community review (issue 118779): **The statement is faithful.** OEIS A027642, FORMULA: `E.g.f.: conjecture: x/(exp(x)-1) = T(0)/2 - x, where T(k) = 8*k+2 + x/( 1 - x/( 8*k+6 + x/( 1 - x/T(k+1) ))); (continued fraction).` (Sergei N. Gladkovskii, Nov 24 2013). In `statements/oeis-a027642.lean`, `TailFamily` is this recurrence with denominators cleared: with A = 8k+2, B = 8k+6, Q = T(k), Q' = T(k+1), expanding A + x/(1 - x/(B + x/(1 - x/Q'))) gives (Q - A)(B Q' - B x + x^2) = x (B Q' - B x + x Q'), which is the Lean equation. `bernoulliEgf` is ∑ B_n x^n/n!. **The identity is classical.** For any c and D, c + x/(1 - x/D) = c + x + x^2/(D - x). Apply it to both levels of the recurrence and put S(k) = T(k) - x: S(k) = (8k+2) + x^2 / ( (8k+6) + x^2 / S(k+1) ), so S(0) = 2 + x^2/(6 + x^2/(10 + x^2/(14 + ...))). This is Lambert's continued fraction (1768), tanh z = z/(1 + z^2/(3 + z^2/(5 + ...))) (DLMF 4.39.1, https://dlmf.nist.gov/4.39 ; https://en.wikipedia.org/wiki/Gauss%27s_continued_fraction, section \"The series 0F1\"), taken at z = x/2 and inverted: x coth(x/2) = 2 + x^2/(6 + x^2/(10 + ...)). Hence T(0)/2 - x = (S(0) + x)/2 - x = (x coth(x/2) - x)/2 = x/(e^x - 1). **Check.** With exact rational power series, T truncat…",
+   "reporter": "ivanstambuk",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 118779
   }
  },
  "checked": {}
