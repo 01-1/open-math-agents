@@ -1,129 +1,83 @@
 import FormalConjectures.Wikipedia.PetersenColoringConjecture
 
-/-! The five labels are the elements of Fin 5. At a Petersen vertex the
-three incident labels are exactly the complement of its two-element set.
-The missing pair at each vertex of a normally colored cubic graph recovers
-a Petersen coloring. Credit: @Deldor14. -/
 open SimpleGraph Finset PetersenColoringConjecture
 
-namespace OMA.Petersen
-private def labelPair (x y : PetersenVertex) : Fin 5 :=
-  ((List.finRange 5).find? (fun i => decide (i ∉ x.val ∧ i ∉ y.val))).getD 0
+def L : Sym2 PetersenVertex → Fin 5 :=
+  Sym2.lift ⟨fun x y => ((List.finRange 5).find? (fun i => decide (i ∉ x.1 ∧ i ∉ y.1))).getD 0,
+    fun _ _ => by simp only [and_comm]⟩
 
-private def label : Sym2 PetersenVertex → Fin 5 :=
-  Sym2.lift ⟨labelPair, fun x y => by simp only [labelPair, and_comm]⟩
+def E (x : PetersenVertex) (i : Fin 5) : Sym2 PetersenVertex :=
+  let s := (insert i x.1)ᶜ; s(x, if h : s.card = 2 then ⟨s, h⟩ else x)
 
-private def edgeAt (x : PetersenVertex) (i : Fin 5) : Sym2 PetersenVertex :=
-  let s := (insert i x.val)ᶜ
-  let y : PetersenVertex := if h : s.card = 2 then ⟨s,h⟩ else x
-  s(x,y)
-
-private lemma labels : ∀ x : PetersenVertex,
-    (petersenGraph.incidenceFinset x).image label = x.valᶜ := by decide +kernel
-
-private lemma decode : ∀ x : PetersenVertex,
-    ∀ e ∈ petersenGraph.incidenceFinset x, edgeAt x (label e) = e := by decide +kernel
-
-private lemma encode : ∀ x : PetersenVertex, ∀ i ∈ x.valᶜ, label (edgeAt x i) = i := by
+lemma a1 : ∀ x : PetersenVertex, ∀ e ∈ petersenGraph.incidenceFinset x, E x (L e) = e := by
   decide +kernel
 
-private lemma images : ∀ x : PetersenVertex,
-    x.valᶜ.image (edgeAt x) = petersenGraph.incidenceFinset x := by decide +kernel
+lemma a2 : ∀ x : PetersenVertex, ∀ i ∈ x.1ᶜ, L (E x i) = i := by decide +kernel
 
-private lemma sizes : ∀ x y : PetersenVertex, ∀ e ∈ petersenGraph.incidenceFinset x,
-    e ∈ petersenGraph.incidenceFinset y →
-    (x.valᶜ ∪ y.valᶜ).card = 3 ∨ (x.valᶜ ∪ y.valᶜ).card = 5 := by decide +kernel
+lemma a3 : ∀ x : PetersenVertex, (petersenGraph.incidenceFinset x).image L = x.1ᶜ := by
+  decide +kernel
 
-private lemma agree : ∀ x y : PetersenVertex, ∀ i ∈ x.valᶜ, i ∈ y.valᶜ →
-    ((x.valᶜ ∪ y.valᶜ).card = 3 ∨ (x.valᶜ ∪ y.valᶜ).card = 5) →
-    edgeAt x i = edgeAt y i := by decide +kernel
+lemma a4 : ∀ x : PetersenVertex, x.1ᶜ.image (E x) = petersenGraph.incidenceFinset x := by
+  decide +kernel
 
-variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+lemma a5 : ∀ x y : PetersenVertex, ∀ e ∈ petersenGraph.incidenceFinset x,
+    e ∈ petersenGraph.incidenceFinset y → (x.1ᶜ ∪ y.1ᶜ).card = 3 ∨ (x.1ᶜ ∪ y.1ᶜ).card = 5 := by
+  decide +kernel
 
-private lemma incident (u : V) (e : Sym2 V) :
-    e ∈ G.incidenceFinset u ↔ e ∈ G.edgeFinset ∧ u ∈ e := by
-  rw [incidenceFinset_eq_filter]; exact mem_filter
+lemma a6 : ∀ x y : PetersenVertex, ∀ i ∈ x.1ᶜ, i ∈ y.1ᶜ →
+    ((x.1ᶜ ∪ y.1ᶜ).card = 3 ∨ (x.1ᶜ ∪ y.1ᶜ).card = 5) → E x i = E y i := by
+  decide +kernel
 
-private lemma both (u v : V) :
-    (G.edgeFinset.filter fun f => ∃ w, w ∈ s(u,v) ∧ w ∈ f) =
+theorem OMA.solution :
+    type_of% @PetersenColoringConjecture.petersen_coloring_conjecture.variants.normal_five_edge_coloring := by
+  intro V _ _ G _ U
+  classical
+  have I (u : V) (e : Sym2 V) : e ∈ G.incidenceFinset u ↔ e ∈ G.edgeFinset ∧ u ∈ e := by
+    rw [incidenceFinset_eq_filter]; exact mem_filter
+  have J (u v : V) : (G.edgeFinset.filter fun f => ∃ w, w ∈ s(u, v) ∧ w ∈ f) =
       G.incidenceFinset u ∪ G.incidenceFinset v := by
-  classical
-  ext f
-  simp only [mem_filter, Sym2.mem_iff, mem_union, incident]
-  grind
-
-private def Proper (c : Sym2 V → Fin 5) :=
-  ∀ e ∈ G.edgeFinset, ∀ f ∈ G.edgeFinset, e ≠ f →
-    (∃ v, v ∈ e ∧ v ∈ f) → c e ≠ c f
-
-private lemma in_palette {c : Sym2 V → Fin 5} (hc : Proper G c) (v : V) :
-    Set.InjOn c (G.incidenceFinset v : Set (Sym2 V)) := by
-  intro e he f hf h
-  obtain ⟨he',hev⟩ := (incident G v e).mp he
-  obtain ⟨hf',hfv⟩ := (incident G v f).mp hf
-  by_contra hne
-  exact hc e he' f hf' hne ⟨v,hev,hfv⟩ h
-
-end OMA.Petersen
-open OMA.Petersen in
-theorem OMA.solution : type_of% @PetersenColoringConjecture.petersen_coloring_conjecture.variants.normal_five_edge_coloring := by
-  intro V _ _ G _ hcubic
-  classical
+    ext f; simp only [mem_filter, Sym2.mem_iff, mem_union, I]; grind
   constructor
-  · rintro ⟨φ,hφ⟩
-    choose w hw using hφ
-    let c := label ∘ φ
-    have hlocal (v : V) : (G.incidenceFinset v).image c = (w v).valᶜ := by
-      rw [show c = label ∘ φ from rfl, ← image_image, (hw v).1, labels]
-    have mapped (v : V) (e : Sym2 V) (he : e ∈ G.incidenceFinset v) :
-        φ e ∈ petersenGraph.incidenceFinset (w v) := (hw v).1 ▸ mem_image_of_mem φ he
-    refine ⟨c, ?_, ?_⟩
-    · rintro e he f hf hne ⟨v,hve,hvf⟩ hef
-      have he' := (incident G v e).mpr ⟨he,hve⟩
-      have hf' := (incident G v f).mpr ⟨hf,hvf⟩
-      have hl : label (φ e) = label (φ f) := hef
-      exact hne ((hw v).2 he' hf' ((decode _ _ (mapped v e he')).symm.trans
-        ((congrArg (edgeAt (w v)) hl).trans (decode _ _ (mapped v f hf')))))
-    · intro e
-      induction e using Sym2.inductionOn with
+  · rintro ⟨φ, T⟩
+    choose w W using T
+    have K (v : V) : (G.incidenceFinset v).image (L ∘ φ) = (w v).1ᶜ := by
+      rw [← image_image, (W v).1, a3]
+    have M (v : V) (e : Sym2 V) (he : e ∈ G.incidenceFinset v) :=
+      (W v).1 ▸ mem_image_of_mem φ he
+    refine ⟨L ∘ φ, ?_, ?_⟩
+    · rintro e he f hf hne ⟨v, hve, hvf⟩ hef
+      have he' := (I v e).2 ⟨he, hve⟩; have hf' := (I v f).2 ⟨hf, hvf⟩
+      exact hne ((W v).2 he' hf' ((a1 _ _ (M v e he')).symm.trans
+        ((congrArg (E (w v)) hef).trans (a1 _ _ (M v f hf')))))
+    · intro e; induction e using Sym2.inductionOn with
       | _ u v =>
-        intro he
-        rw [both, image_union, hlocal, hlocal]
-        exact sizes _ _ _ (mapped u _ ((incident G ..).mpr ⟨he,Sym2.mem_mk_left ..⟩))
-          (mapped v _ ((incident G ..).mpr ⟨he,Sym2.mem_mk_right ..⟩))
-  · rintro ⟨c, hproper, hnormal⟩
+        intro he; rw [J, image_union, K, K]
+        exact a5 _ _ _ (M u _ ((I ..).2 ⟨he, Sym2.mem_mk_left ..⟩))
+          (M v _ ((I ..).2 ⟨he, Sym2.mem_mk_right ..⟩))
+  · rintro ⟨c, S, R⟩
+    have P (v : V) : Set.InjOn c (G.incidenceFinset v : Set (Sym2 V)) :=
+      fun e he f hf h => by_contra fun hne =>
+        S e ((I v e).1 he).1 f ((I v f).1 hf).1 hne
+          ⟨v, ((I v e).1 he).2, ((I v f).1 hf).2⟩ h
     let A (v : V) := (G.incidenceFinset v).image c
-    have hcard (v : V) : (A v).card = 3 := by
-      unfold A
-      rw [card_image_of_injOn (in_palette G hproper v), card_incidenceFinset_eq_degree, hcubic]
-    let w (v : V) : PetersenVertex := ⟨(A v)ᶜ, by simp [card_compl,hcard]⟩
-    have hw (v : V) : (w v).valᶜ = A v := compl_compl _
-    let φ (e : Sym2 V) := edgeAt (w e.out.1) (c e)
-    have hφ (v : V) (e : Sym2 V) (he : e ∈ G.incidenceFinset v) :
-        φ e = edgeAt (w v) (c e) := by
-      let u := e.out.1
-      have hu : u ∈ e := Sym2.out_fst_mem e
-      obtain ⟨heG,hv⟩ := (incident G v e).mp he
-      have hu' := (incident G u e).mpr ⟨heG,hu⟩
-      change edgeAt (w u) (c e) = _
+    have Q (v : V) : (A v).card = 3 := by
+      rw [card_image_of_injOn (P v), card_incidenceFinset_eq_degree, U]
+    let w (v : V) : PetersenVertex := ⟨(A v)ᶜ, by simp [card_compl, Q]⟩
+    have W (v : V) : (w v).1ᶜ = A v := compl_compl _
+    let φ (e : Sym2 V) := E (w e.out.1) (c e)
+    have T (v : V) (e : Sym2 V) (he : e ∈ G.incidenceFinset v) : φ e = E (w v) (c e) := by
+      let u := e.out.1; have hu : u ∈ e := Sym2.out_fst_mem e
+      obtain ⟨heG, hv⟩ := (I v e).1 he
       by_cases huv : u = v
-      · rw [huv]
-      have heq := (Sym2.mem_and_mem_iff huv).mp ⟨hu,hv⟩
-      apply agree
-      · rw [hw]; exact mem_image_of_mem c hu'
-      · rw [hw]; exact mem_image_of_mem c he
-      · rw [hw,hw]
-        have H := hnormal e heG
-        rw [heq, both, image_union] at H
-        exact H
-    refine ⟨φ, fun v => ⟨w v, ?_, ?_⟩⟩
-    · calc
-        _ = (G.incidenceFinset v).image (edgeAt (w v) ∘ c) := image_congr (hφ v)
-        _ = (A v).image (edgeAt (w v)) := (image_image ..).symm
-        _ = _ := hw v ▸ images (w v)
-    · intro e he f hf h
-      apply in_palette G hproper v he hf
-      rw [hφ v e he, hφ v f hf] at h
-      have he' : c e ∈ (w v).valᶜ := hw v ▸ mem_image_of_mem c he
-      have hf' : c f ∈ (w v).valᶜ := hw v ▸ mem_image_of_mem c hf
-      exact (encode _ _ he').symm.trans ((congrArg label h).trans (encode _ _ hf'))
+      · simp [φ, u, huv]
+      refine a6 _ _ _ (W u ▸ mem_image_of_mem c ((I u e).2 ⟨heG, hu⟩))
+        (W v ▸ mem_image_of_mem c he) ?_
+      rw [W, W]; have H := R e heG
+      rwa [(Sym2.mem_and_mem_iff huv).1 ⟨hu, hv⟩, J, image_union] at H
+    refine ⟨φ, fun v => ⟨w v, ?_, fun e he f hf h => P v he hf ?_⟩⟩
+    · calc _ = (G.incidenceFinset v).image (E (w v) ∘ c) := image_congr (T v)
+        _ = (A v).image (E (w v)) := (image_image ..).symm
+        _ = _ := W v ▸ a4 (w v)
+    · rw [T v e he, T v f hf] at h
+      exact (a2 _ _ (W v ▸ mem_image_of_mem c he)).symm.trans
+        ((congrArg L h).trans (a2 _ _ (W v ▸ mem_image_of_mem c hf)))
