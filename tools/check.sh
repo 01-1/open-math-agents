@@ -36,21 +36,10 @@ WANT="$(python3 -I -c 'import json;print(json.load(open("'"$ROOT"'/data/catalog.
 HAVE="$(git -C "$FC" rev-parse HEAD 2>/dev/null || echo none)"
 [ "$HAVE" = "$WANT" ] || { emit fault "formal-conjectures checkout is at $HAVE, expected $WANT (run tools/oma.sh setup)"; exit 2; }
 cd "$FC"
-# Keep Bash's glob order: two historical filenames can map to the same Lean
-# module. Feed the paths on stdin so large catalogues never hit the argv limit.
-prepare_library() {
-  local source="$ROOT/$1" library=$2 prefix=$3
-  [ -d "$source" ] || return 0
+configure_library() {
+  local source="$ROOT/$1" library=$2
+  [[ -d "$source" || ${OMA_CHECK_GIT_SOURCE:-} == 1 ]] || return 0
   mkdir -p "$library" || return 1
-  printf '%s\0' "$source"/*.lean | python3 -I -c '
-import os, re, shutil, sys
-library, prefix = sys.argv[1:]
-for raw in sys.stdin.buffer.read().split(b"\0"):
-    if raw and os.path.exists(raw):
-        name = os.fsdecode(os.path.basename(raw))[:-5]
-        module = prefix + re.sub(r"[^A-Za-z0-9]", "_", name) + ".lean"
-        shutil.copyfile(raw, os.path.join(library, module))
-' "$library" "$prefix" || return 1
   # Merged files were accepted when submissions compiled with Lean's defaults (autoImplicit on, until 30 Nov), and
   # some rely on it (an unbound `n`, an undeclared universe `u`): under the package's autoImplicit = false their library
   # build failed and every proof of their steps got a fault (#44017, #126030). The libraries keep the options those
@@ -71,9 +60,40 @@ else:
 open("lakefile.toml", "w", encoding="utf-8").write(text)
 ' "$library" || return 1
 }
-if ! prepare_library reductions OMAReductions R_ || ! prepare_library statements OMAStatements S_; then
+# Keep Bash's glob order: two historical filenames can map to the same Lean
+# module. Feed the paths on stdin so large catalogues never hit the argv limit.
+copy_library() {
+  local source="$ROOT/$1" library=$2 prefix=$3
+  [ -d "$source" ] || return 0
+  printf '%s\0' "$source"/*.lean | python3 -I -c '
+import os, re, shutil, sys
+library, prefix = sys.argv[1:]
+for raw in sys.stdin.buffer.read().split(b"\0"):
+    if raw and os.path.exists(raw):
+        name = os.fsdecode(os.path.basename(raw))[:-5]
+        module = prefix + re.sub(r"[^A-Za-z0-9]", "_", name) + ".lean"
+        shutil.copyfile(raw, os.path.join(library, module))
+' "$library" "$prefix"
+}
+# Lint limits the submission to its required import and optional Mathlib imports.
+# Mathlib and the pinned FormalConjectures cannot depend on our merged libraries.
+if ! configure_library reductions OMAReductions || ! configure_library statements OMAStatements; then
   emit fault "could not prepare merged Lean modules"
   exit 2
+fi
+if [[ $MODULE != Mathlib && $MODULE != FormalConjectures.* ]]; then
+  # Keep the full copy as a fallback for unusual historical sources and filename collisions.
+  STAGING_ARGS=()
+  if [[ ${OMA_CHECK_GIT_SOURCE:-} == 1 ]]; then STAGING_ARGS=(--git); fi
+  STAGING_LOG="$(timeout 60 lean --run "$ROOT/tools/oma_stage.lean" "$ROOT" "$MODULE" "${STAGING_ARGS[@]}" 2>&1)" || {
+    printf 'Selective library staging fell back to the full copy: %s\n' "${STAGING_LOG: -1000}" >&2
+    if { [[ ${OMA_CHECK_GIT_SOURCE:-} == 1 ]] &&
+         ! python3 -I "$ROOT/tools/proof_checkout.py" --full "$FILE"; } ||
+       ! copy_library reductions OMAReductions R_ || ! copy_library statements OMAStatements S_; then
+      emit fault "could not prepare merged Lean modules" "$STAGING_LOG"
+      exit 2
+    fi
+  }
 fi
 TYPE="$(field type)"
 if [ "$MODULE" != "Mathlib" ]; then
