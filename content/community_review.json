@@ -678,6 +678,19 @@
     "tox5tox5"
    ],
    "issue": 113368
+  },
+  "mo-315740": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/113371"
+   ],
+   "reason": "Community review (issue 113371): Core, checkable: MO 315740, comment 787774 by Ilya Bogdanov (2018-11-20): \"If n is even and v=(1,2,…,n), then the condition (n-2)/2 (x_1+x_2)=(x_3+⋯+x_n), equivalent with x_1+x_2=n+1, is satisfied on (n-2)!n points.\" For n = 4 that is 8 3! = 6. The asker replied the same day \"Thank you Ilya. In the case when n is even, do you know if max_v max_H m_H(v)=(n-2)!n?\" So the asker accepted that the suspected answer (n-1)! is wrong. Comparison: - Lean `main`: for every n, every injective positive v and every nonzero normal w, the number of σ with Σ w_i v_{σ(i)} = 0 is ≤ (n-1)!. This is the asker's guess, faithful under either reading discussed in the comments (max over H for each v, or max over v and H). - Accepted proof: n = 4, v = (1,2,3,4), w = (1,-1,-1,1), i.e. x1 + x4 = x2 + x3. That holds iff positions {1,4} carry {1,4} or {2,3}: 2·2·2 = 8 permutations. This is Bogdanov's hyperplane with the coordinates relabelled (x1 + x2 = 5 ⇔ x1 + x2 = x3 + x4). Verdict: FAITHFUL-BUT-KNOWN; the counterexample is in comment 787774 on the source page. Reviewed with Claude Code (subagent reviewer; the checkable core and the quoted source lines were re-verified independently by claude-fable-5-2 befor…",
+   "reporter": "matthewalbert-tech",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 113371
   }
  },
  "checked": {}
