@@ -1,62 +1,18 @@
 import OMAStatements.S_mo_38211
-import Mathlib
 
+/-!
+For every `k`, with `n = 4 k⁴ + 4 k² = (2 k²)² + (2 k)²` we have `n + 1 = (2 k² + 1)² + 0²` and
+`n + 2 = (2 k² + 1)² + 1²`, and `k ↦ 4 k⁴ + 4 k²` is injective.
+-/
 
-open OMA.S_mo_38211
-
+open OMA.S_mo_38211 in
 theorem OMA.solution : type_of% @OMA.S_mo_38211.main := by
-  let p : ℕ → ℕ × ℕ := fun n => Nat.rec (3, 1) (fun _ q => (3 * q.1 + 8 * q.2, q.1 + 3 * q.2)) n
-  have hp0 : p 0 = (3, 1) := rfl
-  have hps : ∀ n, p (n + 1) = (3 * (p n).1 + 8 * (p n).2, (p n).1 + 3 * (p n).2) := by
-    intro n
-    rfl
-  have hnorm : ∀ n, (p n).1 ^ 2 = 8 * (p n).2 ^ 2 + 1 := by
-    intro n
-    induction n with
-    | zero =>
-        norm_num [hp0]
-    | succ n ih =>
-        rw [hps n]
-        dsimp
-        nlinarith [ih]
-  have hk : ∀ n, (p n).2 ≥ n + 1 := by
-    intro n
-    induction n with
-    | zero =>
-        norm_num [hp0]
-    | succ n ih =>
-        rw [hps n]
-        dsimp
-        omega
-  apply Set.infinite_of_forall_exists_gt
-  intro a
-  let m := a + 1
-  let k := (p m).2
-  let n := 8 * k ^ 2
-  refine ⟨n, ?_, ?_⟩
-  · have h1 : IsSumTwoSquares n := by
-      dsimp [n, k]
-      refine ⟨2 * (p m).2, 2 * (p m).2, ?_⟩
-      ring
-    have h2 : IsSumTwoSquares (n + 1) := by
-      dsimp [n, k]
-      refine ⟨(p m).1, 0, ?_⟩
-      rw [hnorm m]
-      simp
-    have h3 : IsSumTwoSquares (n + 2) := by
-      dsimp [n, k]
-      have hk1 : 1 ≤ (p m).2 := by
-        have := hk m
-        omega
-      refine ⟨2 * (p m).2 - 1, 2 * (p m).2 + 1, ?_⟩
-      have hsub : 2 * (p m).2 - 1 + 1 = 2 * (p m).2 := Nat.sub_add_cancel (by omega)
-      nlinarith [hsub]
-    exact ⟨h1, h2, h3⟩
-  · have hkge : k ≥ m + 1 := hk m
-    have hkgt : a < k := by
-      dsimp [m] at hkge
-      omega
-    have hk1 : 1 ≤ k := by omega
-    have hk_le : k ≤ 8 * k ^ 2 := by nlinarith [hk1]
-    dsimp [n]
+  apply Set.infinite_of_injective_forall_mem (f := fun k : ℕ => 4 * k ^ 4 + 4 * k ^ 2)
+  · apply StrictMono.injective
+    intro a b hab
+    have h4 : a ^ 4 < b ^ 4 := Nat.pow_lt_pow_left hab (by norm_num)
+    have h2 : a ^ 2 < b ^ 2 := Nat.pow_lt_pow_left hab (by norm_num)
+    show 4 * a ^ 4 + 4 * a ^ 2 < 4 * b ^ 4 + 4 * b ^ 2
     omega
+  · intro k
+    refine ⟨⟨2 * k ^ 2, 2 * k, by ring⟩, ⟨2 * k ^ 2 + 1, 0, by ring⟩, ⟨2 * k ^ 2 + 1, 1, by ring⟩⟩
