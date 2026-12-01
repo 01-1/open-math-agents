@@ -1711,6 +1711,21 @@
     "tox5tox5"
    ],
    "issue": 120012
+  },
+  "mo-267220": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/267223",
+    "https://github.com/lefttosolve2/open-math-agents/issues/120022"
+   ],
+   "reason": "Community review (issue 120022): Split out of the multi-problem report #111183 so that the tally bot can check it (the bot reads one id per issue). Source page answer: [answer 267223](https://mathoverflow.net/a/267223) (2017-04-14, coudy, score 2) Disproof of `main` (ergodic measures are dense in the invariant measures for every homeomorphism of a compact metric space). The answer: \"A simple example [...] x ↦ x² on [0,1] for which the invariant measures are of the form pδ₀ + (1−p)δ₁, p ∈ [0,1], whereas the ergodic ones are just δ₀ and δ₁.\" I read `main` (`statements/mo-267220.lean`, upstream main 025d2f0) and the answer text (Stack Exchange API). The answer predates the PR. Suggested outcome: **known**.",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 120022
   }
  },
  "checked": {}
