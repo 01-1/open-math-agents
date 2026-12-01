@@ -41439,6 +41439,18 @@
   "mo-96347": {
    "date": "2026-12-01",
    "reason": "Mis-stated (patrol): Only the free semigroup side case, where no two words collide: the entropy of n independent Bernoulli(p) choices, a textbook identity. The question is about walks where different words reach the same element, which is not encoded."
+  },
+  "mo-513971": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only the case n = 3 (a finite check over the 512 binary 3x3 matrices) of the claim for every n >= 3."
+  },
+  "mo-410216": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): A single explicit example (n = 1); the statement itself says it does not address the question of infinitely many exponents."
+  },
+  "mo-335960": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only a finite identity for the truncated continued fraction (routine induction); the Ramanujan Machine conjecture about the limit is not stated."
   }
  },
  "known": {
