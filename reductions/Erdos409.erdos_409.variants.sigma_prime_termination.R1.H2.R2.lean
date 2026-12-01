@@ -13,6 +13,11 @@ modulo 8, which excludes prime factors 3 or 5 modulo 8 occurring exactly once.
 On the odd side, the classical complementary-divisor congruence (M. V. Subbarao,
 Some remarks on the partition function, 1966) makes 23 modulo 24 an invariant class.
 An odd starting input whose divisor sum is divisible by 24 enters that class in one step.
+Inside the class, H1 only concerns composite values produced by a smaller member of the
+class and whose own successor is composite. The prime-factor identity also certifies
+four distinct squarefree starting values with the same terminal prime. A fourfold
+prime replacement and 49 concrete prime pairs supply the finite inputs for the
+Maynard–Tao construction described in the pull request.
 
 The preceding R1 reduction of this step also uses divisor-sum growth and the
 parity of geometric sums at odd primes.
@@ -257,8 +262,101 @@ theorem even_second_forces_root_pair {n : ℕ} (hn : 1 < n) (hEven : Even n)
       exact (Nat.odd_mul.mp hto).1
     exact ⟨u, v, huOdd, by rw [ht', hu], hv, by rw [← hu]; omega⟩
 
-/-- Prime termination inside the invariant residue class 23 modulo 24. -/
-def H1 : Prop := ∀ n : ℕ, 300 < n → n % 24 = 23 →
+private theorem step_gt_composite {b : ℕ} (hb : 1 < b) (hc : ¬ b.Prime) :
+    b < σ 1 b - 1 := by
+  obtain ⟨d, hd, hd₂, hdb⟩ := (Nat.not_prime_iff_exists_dvd_lt hb).mp hc
+  have hsub : ({d, 1, b} : Finset ℕ) ⊆ b.divisors := by
+    intro v hv
+    simp only [mem_insert, mem_singleton] at hv
+    rcases hv with rfl | rfl | rfl
+    · exact Nat.mem_divisors.mpr ⟨hd, by omega⟩
+    · exact Nat.one_mem_divisors.mpr (by omega)
+    · exact Nat.mem_divisors_self _ (by omega)
+  have h := sum_le_sum_of_subset_of_nonneg (f := id) hsub (by intros; omega)
+  have hnot : d ∉ ({1,b} : Finset ℕ) := by simp; omega
+  rw [sum_insert hnot, sum_pair (by omega : 1 ≠ b)] at h
+  change d + (1+b) ≤ ∑ i ∈ b.divisors, i at h
+  rw [← ArithmeticFunction.sigma_one_apply] at h
+  omega
+
+private theorem sigma_at_prime {p : ℕ} (hp : p.Prime) : σ 1 p = p + 1 := by
+  simpa [Finset.sum_range_succ, Nat.add_comm] using
+    (ArithmeticFunction.sigma_one_apply_prime_pow (i := 1) hp)
+
+/-- Multiplying a cofactor by a new prime gives an exact one-step formula. -/
+theorem prime_factor_step {d p : ℕ} (hp : p.Prime) (hc : d.Coprime p) :
+    σ 1 (d*p) - 1 = σ 1 d * (p+1) - 1 := by
+  rw [ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hc, sigma_at_prime hp]
+
+private theorem pair_step {a b : ℕ} (ha : a.Prime) (hb : b.Prime) (hc : a.Coprime b) :
+    σ 1 (a*b) - 1 = (a+1)*(b+1)-1 := by
+  rw [prime_factor_step hb hc, sigma_at_prime ha]
+
+private theorem pair_certificate {n a b P : ℕ} (hn : n = a*b)
+    (ha : a.Prime) (hb : b.Prime) (hc : a.Coprime b) (hP : (a+1)*(b+1)-1 = P) :
+    σ 1 n - 1 = P :=
+  (congrArg (fun k : ℕ => σ 1 k - 1) hn).trans ((pair_step ha hb hc).trans hP)
+
+/-- Four different semiprimes in the invariant class have a common prime successor. -/
+theorem four_preimages_of_9239 :
+    Nat.Prime 9239 ∧ ∀ n ∈ ([8567,8759,8903,9047] : List ℕ),
+      ¬ n.Prime ∧ n % 24 = 23 ∧ σ 1 n - 1 = 9239 := by
+  constructor
+  · norm_num
+  · intro n hn
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hn
+    rcases hn with rfl | rfl | rfl | rfl
+    all_goals refine ⟨by norm_num, by decide, ?_⟩
+    · exact pair_certificate (n := 8567) (P := 9239) (a := 13) (b := 659)
+        (by decide) (by norm_num) (by norm_num) (by decide) (by decide)
+    · exact pair_certificate (n := 8759) (P := 9239) (a := 19) (b := 461)
+        (by decide) (by norm_num) (by norm_num) (by decide) (by decide)
+    · exact pair_certificate (n := 8903) (P := 9239) (a := 29) (b := 307)
+        (by decide) (by norm_num) (by norm_num) (by decide) (by decide)
+    · exact pair_certificate (n := 9047) (P := 9239) (a := 83) (b := 109)
+        (by decide) (by norm_num) (by norm_num) (by decide) (by decide)
+
+/-- A prime can be replaced by four times a different prime without changing the divisor sum. -/
+theorem fourfold_prime_swap {a s p : ℕ} (hs : s.Prime) (hp : p.Prime)
+    (hv : p+1 = 7*(s+1)) (h4 : Nat.Coprime 4 s) (hc : a.Coprime p)
+    (hc' : a.Coprime (4*s)) : σ 1 (a*p) - 1 = σ 1 (a*(4*s)) - 1 := by
+  have hfour : σ 1 4 = 7 := by
+    change σ 1 (2^2) = 7
+    rw [ArithmeticFunction.sigma_one_apply_prime_pow Nat.prime_two]
+    norm_num [Finset.sum_range_succ]
+  rw [ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hc,
+    ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hc',
+    ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime h4,
+    sigma_at_prime hp, sigma_at_prime hs, hfour, hv]
+
+set_option maxRecDepth 4096 in
+/-- Finite input for the fifty-linear-form construction of even and odd preimages. -/
+theorem forty_nine_prime_blocks : ∃ v : List ℕ, v.length = 49 ∧ v.Nodup ∧
+    ∀ s ∈ v, s % 24 = 13 ∧ s.Prime ∧ (7*s+6).Prime := by
+  refine ⟨[13, 61, 109, 229, 373, 421, 541, 613, 709, 1069, 1429, 1453, 1621,
+    1669, 1861, 1933, 2269, 2293, 2389, 2749, 3061, 3181, 3253, 3541, 3709,
+    4093, 4261, 4549, 4621, 4789, 4861, 4909, 4933, 5413, 6133, 6229, 6373,
+    6421, 6469, 6661, 6733, 6829, 6949, 7213, 7309, 7573, 7621, 7741, 8053], rfl, by decide, ?_⟩
+  intro s hs
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
+  rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals exact ⟨by decide, by norm_num, by norm_num⟩
+
+/-- 1196 is four times an odd squarefree integer and 2231 is an odd semiprime. -/
+theorem even_and_odd_preimages_of_2351 :
+    Nat.Prime 2351 ∧ σ 1 1196 - 1 = 2351 ∧ σ 1 2231 - 1 = 2351 := by
+  have he : σ 1 2231 - 1 = 2351 := pair_certificate (a := 23) (b := 97)
+    (by decide) (by norm_num) (by norm_num) (by decide) (by decide)
+  have hswap : σ 1 2231 - 1 = σ 1 1196 - 1 := calc
+    σ 1 2231 - 1 = σ 1 (23*97) - 1 := congrArg (fun m : ℕ => σ 1 m - 1) (by decide)
+    _ = σ 1 (23*(4*13)) - 1 := fourfold_prime_swap (by norm_num) (by norm_num)
+      (by decide) (by decide) (by decide) (by decide)
+    _ = σ 1 1196 - 1 := congrArg (fun m : ℕ => σ 1 m - 1) (by decide)
+  exact ⟨by norm_num, hswap.symm.trans he, he⟩
+
+/-- Composite outputs of the invariant class whose successor is still composite. -/
+def H1 : Prop := ∀ n : ℕ, 300 < n → n % 24 = 23 → ¬ n.Prime → ¬ (σ 1 n - 1).Prime →
+  (∃ b : ℕ, 300 < b ∧ b < n ∧ b % 24 = 23 ∧ σ 1 b = n+1) →
   ∃ i, ((fun m : ℕ => σ 1 m - 1)^[i] n).Prime
 
 /-- There is no infinite sequence of odd, nonprime roots of a permanently even orbit. -/
@@ -273,11 +371,25 @@ def H3 : Prop := ∀ n : ℕ, 300 < n → Odd n → ¬ 24 ∣ σ 1 n →
 
 theorem main : H1 → H2 → H3 → OMA.R_Erdos409_erdos_409_variants_sigma_prime_termination_R1.H2 := by
   intro hres hchain hexception n hn
+  have hclass (b : ℕ) (hb : 300 < b) (hmod : b % 24 = 23) :
+      ∃ i, ((fun m : ℕ => σ 1 m - 1)^[i] b).Prime := by
+    by_cases bp : b.Prime
+    · exact ⟨0, bp⟩
+    let m := σ 1 b - 1
+    have hlt : b < m := step_gt_composite (by omega) bp
+    have hm : m % 24 = 23 := iterate_twenty_three hmod 1
+    by_cases mp : m.Prime
+    · exact ⟨1, mp⟩
+    by_cases np : (σ 1 m - 1).Prime
+    · exact ⟨2, np⟩
+    have hs : σ 1 b = m+1 := by dsimp [m] at *; omega
+    obtain ⟨i,hi⟩ := hres m (by omega) hm mp np ⟨b,hb,hlt,hmod,hs⟩
+    exact ⟨i+1, by simpa only [Function.iterate_succ_apply] using hi⟩
   have hodd (b : ℕ) (hb : 300 < b) (ho : Odd b) :
       ∃ i, ((fun m : ℕ => σ 1 m - 1)^[i] b).Prime := by
     by_cases h24 : 24 ∣ σ 1 b
     · have hg := step_ge_self (n := b) (by omega)
-      obtain ⟨i, hi⟩ := hres (σ 1 b - 1) (by omega) (by omega)
+      obtain ⟨i, hi⟩ := hclass (σ 1 b - 1) (by omega) (by omega)
       exact ⟨i + 1, by simpa only [Function.iterate_succ_apply] using hi⟩
     · exact hexception b hb ho h24
   let f := fun m : ℕ => σ 1 m - 1
