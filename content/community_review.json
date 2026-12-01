@@ -1855,6 +1855,20 @@
     "tox5tox5"
    ],
    "issue": 114529
+  },
+  "mo-414194": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/114531"
+   ],
+   "reason": "Community review (issue 114531): The question already had a MathOverflow answer that settles the Lean `main` in the same direction as the accepted result, posted well before the PR (2026-11-28/29): **mo-414194**, #73929, proof: NameNo, 2022-01-22: in a pre-Hilbert space of countable Hamel dimension, a non-closed hyperplane \"is isometrically isomorphic to the given space\". This gives an injective, bounded-below T with dense range that is not surjective. This is split out of the multi-problem report #111044 so that the tally bot can check it; that report lists only one id per issue. The accepted result formalizes an existing answer and should be recorded as settled elsewhere.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 114531
   }
  },
  "checked": {}
