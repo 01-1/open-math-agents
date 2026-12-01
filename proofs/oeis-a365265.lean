@@ -66,106 +66,6 @@ private lemma srsRowLen_eq_of {j c : ℕ} (hj : 1 ≤ j)
       Nat.mul_le_mul (by omega) (by omega)
     omega
 
-private lemma srsLegTail_one {j : ℕ} (hj : 1 ≤ j) : srsLegTail j 1 = j := by
-  unfold srsLegTail
-  have h : 1 ≤ 1 ∧ 1 * (1 + 1) ≤ 2 * j := by omega
-  simp only [h, and_self, ↓reduceIte]
-  omega
-
-private lemma srsLegTail_succ_rowLen {j : ℕ} (hj : 1 ≤ j) :
-    srsLegTail j (srsRowLen j + 1) = 0 := by
-  rcases srsRowLen_spec hj with ⟨_, _, hlt⟩
-  unfold srsLegTail
-  have hnot : ¬ (1 ≤ srsRowLen j + 1 ∧ (srsRowLen j + 1) * (srsRowLen j + 1 + 1) ≤ 2 * j) := by
-    rw [show srsRowLen j + 1 + 1 = srsRowLen j + 2 by omega]
-    omega
-  rw [if_neg hnot]
-
-private lemma srsLegTail_pos {j k : ℕ} (hj : 1 ≤ j) (hk1 : 1 ≤ k) (hkc : k ≤ srsRowLen j) :
-    1 ≤ srsLegTail j k := by
-  rcases srsRowLen_spec hj with ⟨_, hle, _⟩
-  have hkle : k * (k + 1) ≤ 2 * j :=
-    le_trans (Nat.mul_le_mul hkc (by omega)) hle
-  unfold srsLegTail
-  simp only [hk1, hkle, and_self, ↓reduceIte]
-  have hnum : 2 * k ≤ 2 * (j + 1) - k * (k + 1) + 2 * k - 1 := by omega
-  exact (Nat.le_div_iff_mul_le (by omega : 0 < 2 * k)).mpr (by omega)
-
-private lemma srsLegTail_strict_anti {j k : ℕ} (hj : 1 ≤ j) (hk1 : 1 ≤ k) (hkc : k < srsRowLen j) :
-    srsLegTail j (k + 1) < srsLegTail j k := by
-  rcases srsRowLen_spec hj with ⟨_, hle, _⟩
-  have hkle1 : k * (k + 1) ≤ 2 * j :=
-    le_trans (Nat.mul_le_mul (by omega) (by omega)) hle
-  have hkle2 : (k + 1) * (k + 1 + 1) ≤ 2 * j :=
-    le_trans (Nat.mul_le_mul (by omega) (by omega)) hle
-  unfold srsLegTail
-  simp only [hk1, hkle1, show 1 ≤ k + 1 by omega, hkle2, and_self, ↓reduceIte]
-  set A := 2 * (j + 1) - k * (k + 1)
-  set A' := 2 * (j + 1) - (k + 1) * (k + 1 + 1)
-  have hA' : A' + 2 * (k + 1) = A := by
-    have hdiff : (k + 1) * (k + 1 + 1) = k * (k + 1) + 2 * (k + 1) := by ring
-    dsimp only [A, A']
-    omega
-  have hA2 : 2 ≤ A := by omega
-  set q' := (A' + 2 * (k + 1) - 1) / (2 * (k + 1))
-  have hq'_mul : q' * (2 * (k + 1)) ≤ A' + 2 * (k + 1) - 1 :=
-    Nat.div_mul_le_self _ _
-  have hstep : (q' + 1) * (2 * k) ≤ A + 2 * k - 1 := by
-    have h1 : q' * (2 * k) * (k + 1) ≤ (A - 1) * k := by
-      have : q' * (2 * k) * (k + 1) = q' * (2 * (k + 1)) * k := by ring
-      rw [this]
-      have h2 : A' + 2 * (k + 1) - 1 = A - 1 := by omega
-      rw [h2] at hq'_mul
-      exact Nat.mul_le_mul_right k hq'_mul
-    have h2 : (A - 1) * k < (A - 1) * (k + 1) := by
-      have hA1 : 1 ≤ A - 1 := by omega
-      nlinarith only [hA1]
-    have h3 : q' * (2 * k) < A - 1 := by nlinarith only [h1, h2]
-    have h4 : (q' + 1) * (2 * k) = q' * (2 * k) + 2 * k := by ring
-    omega
-  have hdiv := (Nat.le_div_iff_mul_le (by omega : 0 < 2 * k)).mpr hstep
-  omega
-
-private lemma srsLegTail_sub_pos {j k : ℕ} (hj : 1 ≤ j) (hk1 : 1 ≤ k) (hkc : k ≤ srsRowLen j) :
-    1 ≤ srsLegTail j k - srsLegTail j (k + 1) := by
-  by_cases hlt : k < srsRowLen j
-  · have := srsLegTail_strict_anti hj hk1 hlt; omega
-  · have heq : k = srsRowLen j := by omega
-    subst heq
-    rw [srsLegTail_succ_rowLen hj]
-    have := srsLegTail_pos hj hk1 le_rfl
-    omega
-
-private lemma srsWidthsHalf_len {j : ℕ} (hj : 1 ≤ j) :
-    (srsWidthsHalf j).length = j := by
-  unfold srsWidthsHalf
-  rw [List.length_flatten, List.map_map]
-  have htel : ∀ n, n ≤ srsRowLen j →
-      ((List.range n).map fun idx =>
-        (List.replicate (srsLegTail j (idx + 1) - srsLegTail j (idx + 1 + 1))
-          (srsLegWidth j (idx + 1))).length).sum =
-      srsLegTail j 1 - srsLegTail j (n + 1) := by
-    intro n hn
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [List.range_succ, List.map_append, List.sum_append, ih (by omega)]
-      simp only [List.map_singleton, List.sum_singleton, List.length_replicate]
-      have hmono1 : srsLegTail j (n + 1 + 1) ≤ srsLegTail j (n + 1) := by
-        have := srsLegTail_sub_pos hj (by omega) hn
-        omega
-      have hmono2 : srsLegTail j (n + 1) ≤ srsLegTail j 1 := by
-        clear ih hmono1
-        induction n with
-        | zero => exact le_rfl
-        | succ m ihm =>
-          have h1 := srsLegTail_strict_anti hj (by omega) (by omega : m + 1 < srsRowLen j)
-          exact le_trans (le_of_lt h1) (ihm (by omega))
-      omega
-  simp only [Function.comp_def]
-  rw [htel (srsRowLen j) le_rfl, srsLegTail_one hj, srsLegTail_succ_rowLen hj, Nat.sub_zero]
-
-
 /-! ### Part 2: Exact formula for `srsLegWidth` and center-meeting equivalence -/
 
 private lemma a237048_odd {j m q i : ℕ} (hq : Odd q) (hj : j = 2 ^ m * q) (hi_odd : i % 2 = 1) :
@@ -330,8 +230,6 @@ private lemma srsLegWidth_eq_card_sub {j m q k : ℕ} (hq : Odd q) (hj : j = 2 ^
       refine ⟨i / B, ⟨⟨hi.2.2, hq0⟩, ?_⟩, Nat.mul_div_cancel' hi.2.1⟩
       rw [Nat.mul_div_cancel' hi.2.1]
       exact hi.1.1.2
-
-
 
 private lemma divisors_3969 :
     (3969 : ℕ).divisors =
