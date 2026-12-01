@@ -8,14 +8,14 @@ open scoped Classical
 
 /-- The harmonic exponential endpoints are nonintegral, and their integer
 parts advance by one or two. -/
-def H1 : Prop :=
+private def EndpointFacts : Prop :=
   ∀ m : ℕ, 1 ≤ m →
     let E := fun k => Real.exp (harmonicReal k)
     (⌊E m⌋ : ℝ) < E m ∧
     (⌊E (m+1)⌋ = ⌊E m⌋ + 1 ∨ ⌊E (m+1)⌋ = ⌊E m⌋ + 2)
 
 /-- A uniform midpoint expansion of the harmonic exponential. -/
-def H2 : Prop :=
+def H1 : Prop :=
   let c := Real.exp eulerGamma
   16/9 < c ∧ c < 9/5 ∧ ∀ m : ℕ, 1 ≤ m →
     let t : ℝ := m + 1/2
@@ -23,12 +23,12 @@ def H2 : Prop :=
 
 /-- An inhomogeneous rational-approximation bound on the Euler constant
 exponential. Only odd numerators and even denominators are relevant. -/
-def H3 : Prop :=
+def H2 : Prop :=
   let c := Real.exp eulerGamma
   ∀ n : ℕ, 1 ≤ n → ∀ j : ℤ,
     1/8 < |(n:ℝ)^2 * ((n:ℝ)/(2-c) - 1/2 + c/(24*n) - j)|
 
-theorem good_iff (h : H1) {m : ℕ} (hm : 1 ≤ m) :
+theorem good_iff (h : EndpointFacts) {m : ℕ} (hm : 1 ≤ m) :
     isGood m ↔ ⌊Real.exp (harmonicReal (m+1))⌋ = ⌊Real.exp (harmonicReal m)⌋ + 1 := by
   let E := fun k => Real.exp (harmonicReal k)
   have hs : {k : ℤ | E m < (k:ℝ) ∧ (k:ℝ) < E (m+1)} =
@@ -46,7 +46,7 @@ theorem good_iff (h : H1) {m : ℕ} (hm : 1 ≤ m) :
   change _ ↔ ⌊E (m+1)⌋ = ⌊E m⌋ + 1
   omega
 
-theorem count_eq (h : H1) {m : ℕ} (hm : 1 ≤ m) :
+theorem count_eq (h : EndpointFacts) {m : ℕ} (hm : 1 ≤ m) :
     (Nat.count isGood m : ℤ) = 2*m - ⌊Real.exp (harmonicReal m)⌋ := by
   classical
   induction m, hm using Nat.le_induction with
@@ -108,7 +108,7 @@ theorem approx {c b n t E : ℝ}
       nlinarith [mul_pos (show 0 < b-1/5 by linarith) (sq_pos_of_pos nn)]
 
 
-theorem rank_at (h : H1) {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m)
+theorem rank_at (h : EndpointFacts) {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m)
     (left : 2*(m:ℝ)+1-n ≤ Real.exp (harmonicReal m))
     (right : Real.exp (harmonicReal (m+1)) < 2*((m:ℝ)+1)+1-n) :
     a n = m := by
@@ -127,8 +127,85 @@ theorem rank_at (h : H1) {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m)
   · rw [if_neg hg] at hstep
     omega
 
-theorem main : H1 → H2 → H3 → type_of% @OMA.S_oeis_a004081.main := by
-  intro counts expansion separation n hn
+private theorem exp_pade {y : ℝ} (hy : 0 < y) :
+    (2-y)*Real.exp y < 2+y := by
+  let f := fun x : ℝ => (2+x) - (2-x)*Real.exp x
+  have h : StrictMonoOn f (Set.Ici 0) := by
+    apply strictMonoOn_of_deriv_pos (convex_Ici _)
+    · dsimp [f]; fun_prop
+    · intro x hx
+      rw [interior_Ici] at hx
+      have hx' : 0 < x := hx
+      have hd := ((hasDerivAt_const x (2:ℝ)).add (hasDerivAt_id x)).sub
+        (((hasDerivAt_const x (2:ℝ)).sub (hasDerivAt_id x)).mul (Real.hasDerivAt_exp x))
+      change 0 < deriv (fun x : ℝ => (2+x)-(2-x)*Real.exp x) x
+      change 0 < deriv ((fun _ : ℝ => (2:ℝ)) + id - ((fun _ : ℝ => (2:ℝ)) - id) * Real.exp) x
+      rw [hd.deriv]
+      have he := Real.add_one_lt_exp (neg_ne_zero.mpr hx'.ne')
+      rw [Real.exp_neg, ← one_div, lt_div_iff₀ (Real.exp_pos x)] at he
+      dsimp at *
+      nlinarith
+  have hh := h (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hy.le) hy
+  simpa [f] using hh
+
+private theorem step (m : ℕ) : harmonicReal (m+1) = harmonicReal m + 1/((m:ℝ)+1) := by
+  simp [harmonicReal, Finset.sum_Icc_succ_top]
+
+theorem bounds_and_gap (m : ℕ) :
+    (m:ℝ)+1 ≤ Real.exp (harmonicReal m) ∧ Real.exp (harmonicReal m) ≤ 2*m+1 ∧
+    1 < Real.exp (harmonicReal (m+1)) - Real.exp (harmonicReal m) ∧
+    Real.exp (harmonicReal (m+1)) - Real.exp (harmonicReal m) < 2 := by
+  have advance (k : ℕ) (lo : (k:ℝ)+1 ≤ Real.exp (harmonicReal k))
+      (hi : Real.exp (harmonicReal k) ≤ 2*k+1) :
+      1 < Real.exp (harmonicReal (k+1)) - Real.exp (harmonicReal k) ∧
+      Real.exp (harmonicReal (k+1)) - Real.exp (harmonicReal k) < 2 := by
+    let y : ℝ := 1/((k:ℝ)+1)
+    have hy : 0 < y := by dsimp [y]; positivity
+    have eq : y*((k:ℝ)+1) = 1 := by dsimp [y]; field_simp
+    have a := Real.add_one_lt_exp hy.ne'
+    have b := exp_pade hy
+    have c := mul_lt_mul_of_pos_right b (show (0:ℝ)<k+1 by positivity)
+    have d := mul_lt_mul_of_pos_left a (show (0:ℝ)<k+1 by positivity)
+    have e := mul_le_mul_of_nonneg_right lo (show 0 ≤ Real.exp y-1 by linarith)
+    have f := mul_le_mul_of_nonneg_right hi (show 0 ≤ Real.exp y-1 by linarith)
+    rw [step, Real.exp_add]
+    change 1 < _ * Real.exp y - _ ∧ _ * Real.exp y - _ < 2
+    constructor <;> nlinarith [congrArg (fun z : ℝ => z * Real.exp y) eq]
+  have bounds : ∀ k : ℕ, (k:ℝ)+1 ≤ Real.exp (harmonicReal k) ∧
+      Real.exp (harmonicReal k) ≤ 2*k+1 := by
+    intro k
+    induction k with
+    | zero => simp [harmonicReal]
+    | succ k ih =>
+      have g := advance k ih.1 ih.2
+      push_cast
+      constructor <;> linarith [ih.1, ih.2, g.1, g.2]
+  exact ⟨(bounds m).1, (bounds m).2, advance m (bounds m).1 (bounds m).2⟩
+
+theorem floor_gap (m : ℕ) :
+    ⌊Real.exp (harmonicReal (m+1))⌋ = ⌊Real.exp (harmonicReal m)⌋+1 ∨
+    ⌊Real.exp (harmonicReal (m+1))⌋ = ⌊Real.exp (harmonicReal m)⌋+2 := by
+  obtain ⟨_, _, hlo, hhi⟩ := bounds_and_gap m
+  have h := Int.floor_le (Real.exp (harmonicReal m))
+  have h' := Int.lt_floor_add_one (Real.exp (harmonicReal m))
+  have l : ⌊Real.exp (harmonicReal m)⌋+1 ≤ ⌊Real.exp (harmonicReal (m+1))⌋ := by
+    apply Int.le_floor.mpr
+    push_cast
+    linarith
+  have u : ⌊Real.exp (harmonicReal (m+1))⌋ < ⌊Real.exp (harmonicReal m)⌋+3 := by
+    apply Int.floor_lt.mpr
+    push_cast
+    linarith
+  omega
+
+
+private noncomputable def D (k : ℕ) : ℝ := 2*(k:ℝ)+1-Real.exp (harmonicReal k)
+private noncomputable def Fval (n : ℕ) : ℝ :=
+  (n:ℝ)/(2-Real.exp eulerGamma) - 1/2 + Real.exp eulerGamma/(24*n)
+
+private theorem cross (expansion : H1) (separation : H2) (n : ℕ) (hn : 1 ≤ n) :
+    let m := ⌊Fval n⌋₊
+    1 ≤ m ∧ 0 ≤ Fval n ∧ D m < n ∧ (n:ℝ) < D (m+1) := by
   let c := Real.exp eulerGamma
   let b := 2-c
   let x := (n:ℝ)/b
@@ -192,9 +269,49 @@ theorem main : H1 → H2 → H3 → type_of% @OMA.S_oeis_a004081.main := by
   have hu := mul_lt_mul_of_pos_left d1 bn
   have idiv : b*(1/(8*(n:ℝ)^2)) = b/(8*(n:ℝ)^2) := by ring
   rw [idiv] at hl hu
-  have result := rank_at counts hn (m := m) (by omega) (by linarith) (by linarith)
-  change (a n : ℤ) = ⌊F⌋
+  change 1 ≤ m ∧ 0 ≤ F ∧ 2*(m:ℝ)+1-Real.exp (harmonicReal m) < n ∧
+    (n:ℝ) < 2*((m+1:ℕ):ℝ)+1-Real.exp (harmonicReal (m+1))
+  push_cast
+  exact ⟨by omega, by linarith, by linarith, by linarith⟩
+
+theorem main : H1 → H2 → type_of% @OMA.S_oeis_a004081.main := by
+  intro expansion separation
+  have inc : StrictMono D := by
+    apply strictMono_nat_of_lt_succ
+    intro k
+    have h := (bounds_and_gap k).2.2.2
+    simp only [D, Nat.cast_add, Nat.cast_one]
+    linarith
+  have counts : EndpointFacts := by
+    intro k hk
+    refine ⟨?_, floor_gap k⟩
+    apply lt_of_le_of_ne (Int.floor_le _)
+    intro he
+    let z : ℤ := 2*k+1-⌊Real.exp (harmonicReal k)⌋
+    have hz : (z:ℝ) = D k := by
+      dsimp [z,D]
+      push_cast
+      rw [he]
+    have pos := inc (show 0 < k by omega)
+    have hz0 : D 0 = 0 := by norm_num [D,harmonicReal]
+    have zp : 0 < z := by exact_mod_cast (show (0:ℝ) < z by linarith)
+    have natcast : (z.toNat:ℝ) = D k := by
+      rw [← hz]
+      exact_mod_cast Int.toNat_of_nonneg zp.le
+    obtain ⟨_, _, lo, hi⟩ := cross expansion separation z.toNat (by omega)
+    rw [natcast] at lo hi
+    have hlow := inc.lt_iff_lt.mp lo
+    have hhigh := inc.lt_iff_lt.mp hi
+    omega
+  intro n hn
+  obtain ⟨hm, hF, lo, hi⟩ := cross expansion separation n hn
+  let m := ⌊Fval n⌋₊
+  change D m < n at lo
+  change (n:ℝ) < D (m+1) at hi
+  simp only [D, Nat.cast_add, Nat.cast_one] at lo hi
+  have result := rank_at counts hn (m := m) hm (by linarith) (by linarith)
+  change (a n : ℤ) = ⌊Fval n⌋
   rw [result]
-  exact Int.natCast_floor_eq_floor (by linarith)
+  exact Int.natCast_floor_eq_floor hF
 
 end OMA.R_oeis_a004081_R1
