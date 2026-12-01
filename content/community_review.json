@@ -27,6 +27,21 @@
     "tox5tox5"
    ],
    "issue": 101134
+  },
+  "oeis-a108630": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A108630",
+    "https://github.com/lefttosolve2/open-math-agents/issues/122564"
+   ],
+   "reason": "Community review (issue 122564): **Summary.** Mathar's conjectured recurrence for A108630 is printed with the index shifted by one against the offset of the entry. With a(n) the coefficient of x^n of the g.f. (offset 1, as in the entry and in the statement), the printed recurrence fails at every n = 7, ..., 49, while the same recurrence with every a(n-j) replaced by a(n-1-j) holds at every n = 7, ..., 49. The accepted disproof is the single case n = 7 of the printed indexing. VERIFY.md, section 3: a disproof that only exploits a misprint or an index shift in the source. **Source.** https://oeis.org/A108630 (\"Expansion of g.f.: (1+x-sqrt(1-2*x-7*x^2-8*x^3-4*x^4))/(2*(1+x+x^2))\", offset 1: 1, 1, 2, 6, 17, 54, 178, 606, 2116, 7533, 27242, ...), formula section: Conjecture: D-finite with recurrence (n-1)*a(n) = (n-4)*a(n-1) +8*(n-4)*a(n-2) +(17*n-77)*a(n-3) +(19*n-100)*a(n-4) +12*(n-6)*a(n-5) +4*(n-7)*a(n-6). - R. J. Mathar, Sep 27 2014 **Check.** Coefficients computed exactly from the g.f. (60 terms; they agree with the DATA): - as printed: at n = 7, 6*a(7) = 6*178 = 1068, right side 3*54 + 24*17 + 42*6 + 33*2 + 12*1 + 0 = 900; the two sides differ at every n from 7 to 49; - shifted by one, (n-1)*a(n-1) = (n-4)*a(n-2…",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 122564
   }
  },
  "known": {
