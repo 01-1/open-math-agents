@@ -7354,6 +7354,33 @@
     "sturdy4days"
    ],
    "issue": 161674
+  },
+  "Arxiv.1701.08900.second_moment": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/120794"
+   ],
+   "reason": "Community review (issue 120794): **This is the same proof as an entry that is already confirmed.** `proofs/Arxiv.1701.08900.second_moment.lean` (#15561) and `proofs/Arxiv.1701.08900.second_moment_one_extra_worker.lean` (#14797, same author, committed 25 minutes earlier) are identical except for three lines: the header comment and the final theorem, which is `OMA.not_second_moment_general` instead of `OMA.not_second_moment`. The general statement is refuted by taking the constant sequence d_n = 1 (`not_second_moment_general`, six lines). The one-extra-worker entry is recorded as confirmed in `content/open_review.json` (2026-11-28). **Fidelity, for the record.** Pittel, arXiv:1701.08900v2, p. 7: \"We conjecture that for n2/n1 → 1, i.e. when E[S(n)] → ∞, the second order moment E[S²(n)] = O(E²[S(n)]), so that, with a positive limiting probability, S(n) = θ(E[S(n)]), in a complete analogy with the case n1 = n2\". The Lean statement quantifies over all d_n ≥ 1 with d_n/n → 0 and asks for C with E[S²] ≤ C · E[S]² eventually. The model (`StableMarriage.Unbalanced`: complete uniform strict lists, every firm matched, an unmatched worker blocks with any firm that prefers it) is Pittel's. Faithful. The case n2 = n1 + 1 is the…",
+   "reporter": "ivanstambuk",
+   "confirmed_by": [
+    "Alienchisel",
+    "tox5tox5"
+   ],
+   "issue": 120794
+  },
+  "arxiv-2510.19508": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://arxiv.org/abs/2510.19508",
+    "https://github.com/lefttosolve2/open-math-agents/issues/131942"
+   ],
+   "reason": "Community review (issue 131942): Source: https://arxiv.org/abs/2510.19508 The statement formalizes Conjecture 3.2 of Dung and Khoi, arXiv:2510.19508 (Oct 2025). For absolutely PPT states in M_3 ⊗ M_n, n = 2, it gives a residue-class formula for the maximum purity (4/(9n) when n ≡ 0 mod 4, etc.) with explicit maximizing spectra. Lean `main`: `∀ n ≥ 2, IsGreatest {p | ∃ l, IsAPPTSpectrum n l ∧ p = purity n l} (conjValue n) ∧ IsAPPTSpectrum n (conjSpectrum n) ∧ ...`. Anh T. Tran, arXiv:2611.01306 (31 Oct 2026), proves that for every n = 3 the maximum purity of APPT qutrit–qudit states equals max{(3n+8)/(3n+2)^2, 3/(8n)}, with a unique maximizing spectrum. This differs from the conjectured value: for n = 4 it gives 20/196 ≈ 0.102 against 4/36 ≈ 0.111. So the conjecture was refuted about a month before PR #65601 (29 Nov 2026). (A companion paper by Tran, arXiv:2611.01492 of 1 Nov 2026, treats general m ⊗ n.)",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "tox5tox5"
+   ],
+   "issue": 131942
   }
  },
  "checked": {
