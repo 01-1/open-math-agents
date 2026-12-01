@@ -3191,6 +3191,20 @@
     "tox5tox5"
    ],
    "issue": 120142
+  },
+  "mo-156621": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/518278",
+    "https://github.com/lefttosolve2/open-math-agents/issues/120148"
+   ],
+   "reason": "Community review (issue 120148): Split out of the multi-problem report #111199 (already confirmed there by @Valentinhse) so that the tally bot can check it. (disproof of \"all simple separable infinite-dimensional C*-algebras are isomorphic as Banach spaces\"). PR #61092 was opened on 2026-11-29T04:20Z. About 16 hours earlier, answer https://mathoverflow.net/a/518278 (2026-11-28T12:36Z, user \"TAk TEink\") gave the counterexample: \"The answer is negative. Perhaps the easiest argument is to consider the compact operators A = 𝒦(ℓ²) and the CAR algebra B = ⊗ M₂(ℂ). The dual A* = S₁(ℓ²) is separable, whereas B* is nonseparable, since B contains a copy of C({0,1}^ℕ) [...]\". This is a complete refutation of `main`. (Whether that answer and the PR have a common origin, I cannot tell.) Suggested outcome: **known**.",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "PRabahy",
+    "tox5tox5"
+   ],
+   "issue": 120148
   }
  },
  "checked": {}
