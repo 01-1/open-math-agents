@@ -764,6 +764,20 @@
     "tox5tox5"
    ],
    "issue": 113944
+  },
+  "mo-213038": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/213038",
+    "https://github.com/lefttosolve2/open-math-agents/issues/115985"
+   ],
+   "reason": "Community review (issue 115985): The question (https://mathoverflow.net/questions/213038) asks for lower bounds on the number of common zeros of homogeneous forms over finite fields. Answer 213045 (2015-08-04) cites the Ax–Katz theorem. `statements/mo-213038.lean` says itself: \"Warning's second theorem gives a uniform lower bound … The specialization below counts affine common zeros, including the origin\". `main` is #{common zeros} ≥ q^{n−md}, which is Warning's second theorem (E. Warning, 1935) applied to forms that share the zero at the origin. It is a classical result. Suggested outcome: known.",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ],
+   "issue": 115985
   }
  },
  "checked": {}
