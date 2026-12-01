@@ -3705,6 +3705,21 @@
     "tox5tox5"
    ],
    "issue": 127730
+  },
+  "oeis-a161961": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A161961.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/127762"
+   ],
+   "reason": "Community review (issue 127762): **Source:** https://oeis.org/A161961. The entry's only conjecture is \"S(n) = pi(n^2)/(n*pi(n)) ~ 1/2\". **Lean statement** (`statements/oeis-a161961.lean`): `Tendsto S atTop (nhds (1/2))` with `S n = π(n²) / (n · π(n))`, matching the conjecture. **Why this is already known:** it is a direct corollary of the prime number theorem (Hadamard and de la Vallée Poussin, 1896). PNT gives π(x) ~ x/ln x. Then π(n²) ~ n²/ln(n²) = n²/(2 ln n) and n·π(n) ~ n²/ln n, so the ratio tends to (1/(2 ln n)) / (1/ln n) = 1/2. Nothing beyond PNT and the fact that ratios of asymptotically equivalent sequences converge to the ratio of the constants is used. **Suggested outcome:** the Lean statement is faithful and the proof is valid, but the result is a one-line consequence of a classical theorem, so it should be recorded as a known result formalized in Lean, not as an open conjecture solved.",
+   "reporter": "JackyFlip",
+   "confirmed_by": [
+    "guiwi",
+    "ivanstambuk",
+    "tox5tox5"
+   ],
+   "issue": 127762
   }
  },
  "checked": {}
