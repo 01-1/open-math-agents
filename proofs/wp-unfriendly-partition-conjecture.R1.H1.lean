@@ -12,7 +12,8 @@ vertex's unfriendliness condition depends only on finitely many coordinates and 
 therefore closed; the finite intersection property yields a global unfriendly partition.
 -/
 
--- Credit: @qu1r0ra
+-- Credit: @qu1r0ra.
+-- Previous revision by @MMexicann.
 
 namespace OMA.UnfriendlyProof
 
@@ -20,11 +21,8 @@ open SimpleGraph Finset
 
 private def neighborSubtypeEquiv {V : Type} (G : SimpleGraph V) (N : V → Finset V)
     (hN : ∀ v w, w ∈ N v ↔ G.Adj v w) (v : V) (P : V → Prop) [DecidablePred P] :
-    {w : V // G.Adj v w ∧ P w} ≃ ↥((N v).filter P) where
-  toFun x := ⟨x.1, Finset.mem_filter.mpr ⟨(hN v x.1).mpr x.2.1, x.2.2⟩⟩
-  invFun y := ⟨y.1, (hN v y.1).mp (Finset.mem_filter.mp y.2).1, (Finset.mem_filter.mp y.2).2⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
+    {w : V // G.Adj v w ∧ P w} ≃ ↥((N v).filter P) :=
+  Equiv.subtypeEquivRight fun w => by simp only [Finset.mem_filter, hN]
 
 private def UnfriendlyAt {V : Type} (N : V → Finset V) (f : V → Bool) (v : V) : Prop :=
   ((N v).filter fun w => f w = f v).card ≤ ((N v).filter fun w => f w ≠ f v).card
@@ -49,25 +47,13 @@ private lemma cutScore_split {V : Type} [DecidableEq V] (G : SimpleGraph V) [Dec
       (∑ u ∈ S.erase v, ∑ w ∈ S.erase v, if G.Adj u w ∧ h u ≠ h w then 1 else 0) +
         2 * (∑ w ∈ S.erase v, if G.Adj v w ∧ h v ≠ h w then 1 else 0) := by
   unfold cutScore
-  rw [← Finset.sum_erase_add _ _ hv]
-  have h1 : (∑ u ∈ S.erase v, ∑ w ∈ S, if G.Adj u w ∧ h u ≠ h w then 1 else 0) =
-      (∑ u ∈ S.erase v, ∑ w ∈ S.erase v, if G.Adj u w ∧ h u ≠ h w then 1 else 0) +
-        (∑ u ∈ S.erase v, if G.Adj u v ∧ h u ≠ h v then 1 else 0) := by
-    rw [← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun u _ => ?_
-    rw [← Finset.sum_erase_add _ _ hv]
-  have h2 : (∑ w ∈ S, if G.Adj v w ∧ h v ≠ h w then 1 else 0) =
-      (∑ w ∈ S.erase v, if G.Adj v w ∧ h v ≠ h w then 1 else 0) := by
-    rw [← Finset.sum_erase_add _ _ hv]
-    simp
-  have h3 : (∑ u ∈ S.erase v, if G.Adj u v ∧ h u ≠ h v then 1 else 0) =
-      (∑ w ∈ S.erase v, if G.Adj v w ∧ h v ≠ h w then 1 else 0) := by
-    refine Finset.sum_congr rfl fun w _ => ?_
-    simp [G.adj_comm, ne_comm]
-  rw [h1, h2, h3]
+  rw [← sum_erase_add _ _ hv]
+  simp_rw [← sum_erase_add _ _ hv, sum_add_distrib]
+  have hne (w : V) : h w ≠ h v ↔ h v ≠ h w := ne_comm
+  simp only [G.adj_comm _ v, hne, G.irrefl, false_and, ite_false, add_zero]
   omega
 
-private lemma bool_not_ne_iff (a b : Bool) : ((!a) ≠ b) ↔ b = a := by
+private lemma bool_not_ne_iff (a b : Bool) : (b ≠ !a) ↔ b = a := by
   cases a <;> cases b <;> decide
 
 private lemma unfriendly_of_max_cutScore {V : Type} [DecidableEq V] (G : SimpleGraph V)
@@ -76,89 +62,50 @@ private lemma unfriendly_of_max_cutScore {V : Type} [DecidableEq V] (G : SimpleG
     (hmax : ∀ f' : V → Bool, cutScore G S f' ≤ cutScore G S f)
     {v : V} (hvS : v ∈ S) (hNS : N v ⊆ S) :
     UnfriendlyAt N f v := by
-  have hle : cutScore G S (fun u => if u = v then !f v else f u) ≤ cutScore G S f :=
-    hmax (fun u => if u = v then !f v else f u)
-  rw [cutScore_split G S hvS (fun u => if u = v then !f v else f u),
-      cutScore_split G S hvS f] at hle
+  let flip (w : V) := if w = v then !f v else f w
+  have hle := hmax flip
   have hrest :
-      (∑ u ∈ S.erase v, ∑ w ∈ S.erase v,
-          if G.Adj u w ∧ (if u = v then !f v else f u) ≠ (if w = v then !f v else f w)
-          then 1 else 0) =
+      (∑ u ∈ S.erase v, ∑ w ∈ S.erase v, if G.Adj u w ∧ flip u ≠ flip w then 1 else 0) =
         (∑ u ∈ S.erase v, ∑ w ∈ S.erase v, if G.Adj u w ∧ f u ≠ f w then 1 else 0) := by
     refine Finset.sum_congr rfl fun u hu => Finset.sum_congr rfl fun w hw => ?_
-    have huv : u ≠ v := Finset.ne_of_mem_erase hu
-    have hwv : w ≠ v := Finset.ne_of_mem_erase hw
-    simp [huv, hwv]
-  have hmem : ∀ w, (w ∈ S.erase v ∧ G.Adj v w) ↔ w ∈ N v := by
-    intro w
-    constructor
-    · rintro ⟨_, hvw⟩
-      exact (hN v w).mpr hvw
-    · intro hwN
-      have hvw : G.Adj v w := (hN v w).mp hwN
-      exact ⟨Finset.mem_erase.mpr ⟨hvw.ne', hNS hwN⟩, hvw⟩
-  have hdiff :
-      (∑ w ∈ S.erase v, if G.Adj v w ∧ f v ≠ f w then 1 else 0) =
-        ((N v).filter fun w => f w ≠ f v).card := by
+    simp [flip, Finset.ne_of_mem_erase hu, Finset.ne_of_mem_erase hw]
+  have hmem (w : V) : (w ∈ S.erase v ∧ G.Adj v w) ↔ w ∈ N v := by
+    rw [hN]
+    exact ⟨And.right, fun hvw => ⟨Finset.mem_erase.mpr ⟨hvw.ne', hNS ((hN v w).mpr hvw)⟩, hvw⟩⟩
+  have incident (g : V → Bool) :
+      (∑ w ∈ S.erase v, if G.Adj v w ∧ g v ≠ g w then 1 else 0) =
+        ((N v).filter fun w => g w ≠ g v).card := by
     rw [Finset.card_filter, ← Finset.sum_filter, ← Finset.sum_filter]
     congr 1
+    ext w
+    simp only [Finset.mem_filter, ← and_assoc, hmem, ne_comm]
+  have hflip : ((N v).filter fun w => flip w ≠ flip v) =
+      ((N v).filter fun w => f w = f v) := by
     ext w
     simp only [Finset.mem_filter]
-    constructor
-    · rintro ⟨hwT, hvw, hne⟩
-      exact ⟨(hmem w).mp ⟨hwT, hvw⟩, hne.symm⟩
-    · rintro ⟨hwN, hne⟩
-      exact ⟨((hmem w).mpr hwN).1, ((hmem w).mpr hwN).2, hne.symm⟩
-  have hsame :
-      (∑ w ∈ S.erase v,
-          if G.Adj v w ∧ (if v = v then !f v else f v) ≠ (if w = v then !f v else f w)
-          then 1 else 0) =
-        ((N v).filter fun w => f w = f v).card := by
-    rw [Finset.card_filter, ← Finset.sum_filter, ← Finset.sum_filter]
-    congr 1
-    ext w
-    simp only [Finset.mem_filter, ite_true]
-    constructor
-    · rintro ⟨hwT, hvw, hne⟩
-      have hwv : w ≠ v := Finset.ne_of_mem_erase hwT
-      simp only [if_neg hwv, bool_not_ne_iff] at hne
-      exact ⟨(hmem w).mp ⟨hwT, hvw⟩, hne⟩
-    · rintro ⟨hwN, heq⟩
-      obtain ⟨hwT, hvw⟩ := (hmem w).mpr hwN
-      have hwv : w ≠ v := Finset.ne_of_mem_erase hwT
-      refine ⟨hwT, hvw, ?_⟩
-      simp only [if_neg hwv, bool_not_ne_iff]
-      exact heq
-  rw [hrest, hdiff, hsame] at hle
+    apply and_congr_right
+    intro hw
+    simpa only [flip, if_pos rfl, if_neg ((hN v w).mp hw).ne'] using
+      bool_not_ne_iff (f v) (f w)
+  rw [cutScore_split G S hvS flip, cutScore_split G S hvS f,
+    hrest, incident flip, incident f, hflip] at hle
   unfold UnfriendlyAt
   omega
+
+private def extend {V : Type} [DecidableEq V] (S : Finset V)
+    (g : ↥S → Bool) (w : V) : Bool := if hw : w ∈ S then g ⟨w, hw⟩ else false
 
 private lemma exists_max_cutScore {V : Type} [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (S : Finset V) :
     ∃ f : V → Bool, ∀ f' : V → Bool, cutScore G S f' ≤ cutScore G S f := by
-  have hbdd : ∀ f' : V → Bool, cutScore G S f' ≤ S.card * S.card := by
-    intro f'
+  obtain ⟨g, _, hg⟩ := Finset.exists_max_image Finset.univ
+    (cutScore G S ∘ extend S) Finset.univ_nonempty
+  refine ⟨extend S g, fun f => ?_⟩
+  have hf : cutScore G S (extend S (fun x => f x)) = cutScore G S f := by
     unfold cutScore
-    calc
-      (∑ u ∈ S, ∑ w ∈ S, if G.Adj u w ∧ f' u ≠ f' w then 1 else 0)
-        ≤ ∑ _u ∈ S, ∑ _w ∈ S, 1 := by
-          refine Finset.sum_le_sum fun u _ => Finset.sum_le_sum fun w _ => ?_
-          split_ifs <;> omega
-      _ = S.card * S.card := by simp
-  let P : ℕ → Prop := fun k => ∃ f : V → Bool, cutScore G S f = k
-  letI : DecidablePred P := Classical.decPred P
-  let scores : Finset ℕ := (Finset.Iic (S.card * S.card)).filter P
-  have hne : scores.Nonempty := by
-    refine ⟨cutScore G S (fun _ => false), Finset.mem_filter.mpr ?_⟩
-    exact ⟨Finset.mem_Iic.mpr (hbdd _), ⟨fun _ => false, rfl⟩⟩
-  obtain ⟨m, hm⟩ := Finset.max_of_nonempty hne
-  have hm_mem : m ∈ scores := Finset.mem_of_max hm
-  obtain ⟨_, f, hf⟩ := Finset.mem_filter.mp hm_mem
-  refine ⟨f, fun f' => ?_⟩
-  rw [hf]
-  have hf'_mem : cutScore G S f' ∈ scores :=
-    Finset.mem_filter.mpr ⟨Finset.mem_Iic.mpr (hbdd f'), ⟨f', rfl⟩⟩
-  exact Finset.le_max_of_eq hf'_mem hm
+    exact sum_congr rfl fun u hu => sum_congr rfl fun w hw => by simp [extend, hu, hw]
+  rw [← hf]
+  exact hg (fun x => f x) (Finset.mem_univ _)
 
 private lemma exists_unfriendly_finset {V : Type} [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (N : V → Finset V) (hN : ∀ v w, w ∈ N v ↔ G.Adj v w) (F : Finset V) :
@@ -175,36 +122,20 @@ private theorem isClosed_unfriendlyAt {V : Type} [DecidableEq V] (N : V → Fins
     IsClosed {f : V → Bool | UnfriendlyAt N f v} := by
   let K : Finset V := insert v (N v)
   let res : (V → Bool) → (↥K → Bool) := fun f x => f x.1
-  have hcont : Continuous res := continuous_pi fun x => continuous_apply x.1
-  let good : Set (↥K → Bool) :=
-    {g | ((N v).attach.filter fun w =>
-            g ⟨w.1, Finset.mem_insert_of_mem w.2⟩ = g ⟨v, Finset.mem_insert_self v (N v)⟩).card ≤
-          ((N v).attach.filter fun w =>
-            g ⟨w.1, Finset.mem_insert_of_mem w.2⟩ ≠ g ⟨v, Finset.mem_insert_self v (N v)⟩).card}
-  have hclosed_good : IsClosed good := isClosed_discrete good
+  let good : Set (↥K → Bool) := {g | UnfriendlyAt N (extend K g) v}
   have heq : {f : V → Bool | UnfriendlyAt N f v} = res ⁻¹' good := by
     ext f
-    change UnfriendlyAt N f v ↔
-      ((N v).attach.filter fun w => f w.1 = f v).card ≤
-        ((N v).attach.filter fun w => f w.1 ≠ f v).card
+    change UnfriendlyAt N f v ↔ UnfriendlyAt N (extend K (res f)) v
+    have hv : v ∈ K := Finset.mem_insert_self _ _
+    have hw (w) (h : w ∈ N v) : w ∈ K := Finset.mem_insert_of_mem h
+    have hfilter (p : Bool → Bool → Prop) [∀ a b, Decidable (p a b)] :
+        ((N v).filter fun w => p (extend K (res f) w) (extend K (res f) v)) =
+          ((N v).filter fun w => p (f w) (f v)) :=
+      filter_congr fun w h => by simp [extend, res, hw w h, hv]
     unfold UnfriendlyAt
-    have c1 :
-        ((N v).attach.filter fun w => f w.1 = f v).card =
-          ((N v).filter fun w => f w = f v).card := by
-      rw [← Finset.card_map ⟨Subtype.val, Subtype.val_injective⟩]
-      congr 1
-      ext x
-      simp [and_comm]
-    have c2 :
-        ((N v).attach.filter fun w => f w.1 ≠ f v).card =
-          ((N v).filter fun w => f w ≠ f v).card := by
-      rw [← Finset.card_map ⟨Subtype.val, Subtype.val_injective⟩]
-      congr 1
-      ext x
-      simp [and_comm]
-    rw [c1, c2]
+    rw [hfilter (· = ·), hfilter (· ≠ ·)]
   rw [heq]
-  exact hclosed_good.preimage hcont
+  exact (isClosed_discrete good).preimage (continuous_pi fun x => continuous_apply x.1)
 
 end OMA.UnfriendlyProof
 

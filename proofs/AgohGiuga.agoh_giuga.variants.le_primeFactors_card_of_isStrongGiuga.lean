@@ -11,46 +11,14 @@ namespace AgohGiugaStrongProof
 
 open AgohGiuga
 open scoped Nat
+open Finset
 
-private lemma prod_primeFactors_of_squarefree {n : ℕ} (hn0 : n ≠ 0) (hsq : Squarefree n) :
-    ∏ p ∈ n.primeFactors, p = n := by
-  have h1 : ∀ p ∈ n.primeFactors, n.factorization p = 1 := by
-    intro p hp
-    have hp_prime : p.Prime := Nat.prime_of_mem_primeFactors hp
-    have hge1 : 1 ≤ n.factorization p :=
-      (hp_prime.dvd_iff_one_le_factorization hn0).mp (Nat.dvd_of_mem_primeFactors hp)
-    have hle1 : n.factorization p ≤ 1 := by
-      by_contra hgt
-      have h2 : 2 ≤ n.factorization p := by omega
-      have hsq_dvd : p * p ∣ n := by
-        rw [← sq]
-        exact (pow_dvd_pow p h2).trans (n.ordProj_dvd p)
-      exact (Nat.squarefree_iff_prime_squarefree.mp hsq p hp_prime) hsq_dvd
-    omega
-  conv_rhs => rw [← Nat.prod_factorization_pow_eq_self hn0, Finsupp.prod, Nat.support_factorization]
-  refine Finset.prod_congr rfl fun p hp => ?_
-  rw [h1 p hp, pow_one]
-
-private lemma dvd_of_squarefree_forall_primeFactors_dvd {n m : ℕ} (hn0 : n ≠ 0) (hsq : Squarefree n)
-    (h : ∀ p ∈ n.primeFactors, p ∣ m) : n ∣ m := by
-  rw [← prod_primeFactors_of_squarefree hn0 hsq]
-  have haux : ∀ s : Finset ℕ, (∀ p ∈ s, p.Prime ∧ p ∣ m) → ∏ p ∈ s, p ∣ m := by
-    intro s
-    induction s using Finset.induction_on with
-    | empty =>
-      intro _
-      simp
-    | @insert a s ha ih =>
-      intro hs
-      rw [Finset.prod_insert ha]
-      have ha_p : a.Prime := (hs a (Finset.mem_insert_self a s)).1
-      have ha_d : a ∣ m := (hs a (Finset.mem_insert_self a s)).2
-      have hs_d : ∏ p ∈ s, p ∣ m := ih fun p hp => hs p (Finset.mem_insert_of_mem hp)
-      have hcop : Nat.Coprime a (∏ p ∈ s, p) := Nat.Coprime.prod_right fun p hp =>
-        (Nat.coprime_primes ha_p (hs p (Finset.mem_insert_of_mem hp)).1).mpr
-          (fun hEq => ha (hEq ▸ hp))
-      exact hcop.mul_dvd_of_dvd_of_dvd ha_d hs_d
-  exact haux n.primeFactors fun p hp => ⟨Nat.prime_of_mem_primeFactors hp, h p hp⟩
+private lemma dvd_of_squarefree_forall_primeFactors_dvd {n m : ℕ} (_hn0 : n ≠ 0)
+    (hsq : Squarefree n) (h : ∀ p ∈ n.primeFactors, p ∣ m) : n ∣ m := by
+  by_cases hm : m = 0
+  · simp [hm]
+  rw [← Nat.prod_primeFactors_of_squarefree hsq, Nat.prod_primeFactors_dvd_iff hm]
+  exact fun p hp => Nat.mem_primeFactors.mpr ⟨Nat.prime_of_mem_primeFactors hp, h p hp, hm⟩
 
 private lemma squarefree_of_forall_primeFactors_dvd_div_sub_one {n : ℕ} (hn0 : n ≠ 0)
     (h : ∀ p ∈ n.primeFactors, p ∣ n / p - 1) : Squarefree n := by
@@ -96,59 +64,46 @@ private lemma sum_Ioo_eq_sum_range {n k : ℕ} (hk : 0 < k) :
     omega
   rw [hrange, Finset.sum_insert (by simp), zero_pow hk.ne', zero_add]
 
+private theorem sum_pow_zmod {p : ℕ} [Fact p.Prime] (k : ℕ) (hk : k ≠ 0) :
+    ∑ x : ZMod p, x ^ k = if p - 1 ∣ k then -1 else 0 := by
+  classical
+  let e : (ZMod p)ˣ ↪ ZMod p := ⟨fun x ↦ x, Units.val_injective⟩
+  have hmap : univ.map e = univ \ {0} := by
+    ext x
+    simpa only [mem_map, mem_univ, Function.Embedding.coeFn_mk, true_and, mem_sdiff,
+      mem_singleton, e] using! isUnit_iff_ne_zero
+  have hu := FiniteField.sum_pow_units (ZMod p) k
+  rw [ZMod.card] at hu
+  calc ∑ x : ZMod p, x ^ k = ∑ x ∈ univ \ {(0 : ZMod p)}, x ^ k := by
+        rw [← sum_sdiff ({0} : Finset (ZMod p)).subset_univ, sum_singleton, zero_pow hk,
+          add_zero]
+    _ = ∑ x : (ZMod p)ˣ, ((x : ZMod p) ^ k) := by simp [e, ← hmap, univ.sum_map e]
+    _ = _ := hu
+
+private theorem sum_range_eq_univ {p : ℕ} [NeZero p] (f : ZMod p → ZMod p) :
+    ∑ j ∈ range p, f (j : ZMod p) = ∑ x : ZMod p, f x := by
+  apply Finset.sum_nbij (fun j : ℕ => (j : ZMod p))
+  · intro a _; exact mem_univ _
+  · intro a ha b hb hab
+    simp only [coe_range, Set.mem_Iio] at ha hb
+    have := (ZMod.natCast_eq_natCast_iff' a b p).mp hab
+    rwa [Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at this
+  · intro x _
+    exact ⟨x.val, by simp [ZMod.val_lt], ZMod.natCast_zmod_val x⟩
+  · intro a _; rfl
+
 private lemma sum_range_pow_zmod_eq_neg_one_of_dvd {p k : ℕ} (hp : p.Prime)
     (hk_pos : 0 < k) (hdvd : p - 1 ∣ k) :
     ∑ r ∈ Finset.range p, (r : ZMod p) ^ k = -1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  rcases hdvd with ⟨c, hc⟩
-  rw [← Nat.Ico_zero_eq_range, Finset.sum_eq_sum_Ico_succ_bot hp.pos]
-  have h0 : ((0 : ℕ) : ZMod p) ^ k = 0 := by
-    rw [Nat.cast_zero, zero_pow hk_pos.ne']
-  rw [h0, zero_add]
-  have hones : ∑ r ∈ Finset.Ico 1 p, (r : ZMod p) ^ k = ∑ _r ∈ Finset.Ico 1 p, (1 : ZMod p) := by
-    refine Finset.sum_congr rfl fun r hr => ?_
-    rcases Finset.mem_Ico.mp hr with ⟨hr1, hrp⟩
-    have hr_ne : (r : ZMod p) ≠ 0 := by
-      intro h0
-      have hpr : p ∣ r := (ZMod.natCast_eq_zero_iff r p).mp h0
-      exact absurd (Nat.le_of_dvd (by omega) hpr) (by omega)
-    rw [hc, pow_mul, ZMod.pow_card_sub_one_eq_one hr_ne, one_pow]
-  rw [hones, Finset.sum_const, Nat.card_Ico, nsmul_eq_mul, mul_one,
-    Nat.cast_sub hp.pos, ZMod.natCast_self, Nat.cast_one, zero_sub]
+  let : Fact p.Prime := ⟨hp⟩
+  rw [sum_range_eq_univ (fun x => x ^ k), sum_pow_zmod k hk_pos.ne', if_pos hdvd]
 
 private lemma sum_range_pow_zmod_eq_zero_of_not_dvd {p k : ℕ} (hp : p.Prime)
     (hk : ¬ (p - 1) ∣ k) :
     ∑ r ∈ Finset.range p, (r : ZMod p) ^ k = 0 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hrange : ∑ r ∈ Finset.range p, (r : ZMod p) ^ k = ∑ x : ZMod p, x ^ k := by
-    refine Finset.sum_nbij (fun r : ℕ => (r : ZMod p)) ?_ ?_ ?_ ?_
-    · intro r _
-      exact Finset.mem_univ _
-    · intro r1 hr1 r2 hr2 heq
-      have hval := congr_arg ZMod.val heq
-      rwa [ZMod.val_natCast_of_lt (Finset.mem_range.mp hr1),
-        ZMod.val_natCast_of_lt (Finset.mem_range.mp hr2)] at hval
-    · intro x _
-      exact ⟨x.val, Finset.mem_range.mpr (ZMod.val_lt x), ZMod.natCast_zmod_val x⟩
-    · intro _ _
-      rfl
-  rw [hrange]
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := (ZMod p)ˣ)
-  have hord : orderOf g = p - 1 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_eq_fintype_card,
-      ZMod.card_units_eq_totient, Nat.totient_prime hp]
-  have hgk_ne : (g : ZMod p) ^ k ≠ 1 := by
-    intro h1
-    have hunit : g ^ k = 1 := Units.ext (by simpa [Units.val_pow_eq_pow_val] using h1)
-    exact hk (hord ▸ orderOf_dvd_iff_pow_eq_one.mpr hunit)
-  have hbij : ∑ x : ZMod p, ((g : ZMod p) * x) ^ k = ∑ x : ZMod p, x ^ k :=
-    Equiv.sum_comp (Equiv.mulLeft₀ (g : ZMod p) g.ne_zero) (fun x : ZMod p => x ^ k)
-  have hfactor : ∑ x : ZMod p, ((g : ZMod p) * x) ^ k =
-      (g : ZMod p) ^ k * ∑ x : ZMod p, x ^ k := by
-    simp_rw [mul_pow, ← Finset.mul_sum]
-  have hmul : ((g : ZMod p) ^ k - 1) * ∑ x : ZMod p, x ^ k = 0 := by
-    rw [sub_mul, one_mul, ← hfactor, hbij, sub_self]
-  exact (mul_eq_zero.mp hmul).resolve_left (sub_ne_zero.mpr hgk_ne)
+  let : Fact p.Prime := ⟨hp⟩
+  have hk0 : k ≠ 0 := fun h => hk (h ▸ dvd_zero _)
+  rw [sum_range_eq_univ (fun x => x ^ k), sum_pow_zmod k hk0, if_neg hk]
 
 private lemma sum_primeFactors_iff_char {n : ℕ} (hn : n.Composite) :
     (∃ m : ℕ, ∑ p ∈ n.primeFactors, (1 / p : ℚ) - 1 / n = m) ↔

@@ -18,8 +18,12 @@ noncomputable def L (M : Matrix ι ι F) (i : ι) : MvPolynomial ι F := ∑ j, 
 /-- The all-ones exponent vector. -/
 noncomputable def tt (ι : Type) [Fintype ι] [DecidableEq ι] : ι →₀ ℕ := ∑ j : ι, Finsupp.single j 1
 
+private lemma sum_apply (p : ι → ι →₀ ℕ) (j : ι) :
+    (∑ i, p i) j = ∑ i, p i j :=
+  map_sum (Finsupp.applyAddHom j) _ _
+
 lemma tt_apply (j : ι) : tt ι j = 1 := by
-  simp [tt, Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [tt, sum_apply, Finsupp.single_apply]
 
 lemma tt_degree : (tt ι).degree = Fintype.card ι := by
   rw [tt, map_sum]
@@ -29,47 +33,21 @@ lemma totalDegree_L (M : Matrix ι ι F) (i : ι) : (L M i).totalDegree ≤ 1 :=
   unfold L
   apply totalDegree_finsetSum_le
   intro j _
-  calc (C (M i j) * X j : MvPolynomial ι F).totalDegree
-      ≤ (C (M i j) : MvPolynomial ι F).totalDegree + (X j : MvPolynomial ι F).totalDegree :=
-        totalDegree_mul _ _
-    _ = 1 := by rw [totalDegree_C, totalDegree_X, zero_add]
+  simpa only [totalDegree_C, totalDegree_X, zero_add] using
+    totalDegree_mul (C (M i j) : MvPolynomial ι F) (X j)
 
 lemma totalDegree_prod_L (M : Matrix ι ι F) (u : Finset ι) :
     (∏ i ∈ u, L M i).totalDegree ≤ u.card := by
-  calc (∏ i ∈ u, L M i).totalDegree ≤ ∑ i ∈ u, (L M i).totalDegree := totalDegree_finsetProd _ _
-    _ ≤ ∑ _i ∈ u, 1 := Finset.sum_le_sum (fun i _ => totalDegree_L M i)
-    _ = u.card := by simp
+  refine (totalDegree_finsetProd _ _).trans ?_
+  simpa using Finset.sum_le_sum (s := u) (fun i _ => totalDegree_L M i)
 
 lemma sum_single_eq_tt_iff (φ : ι → ι) :
     (∑ i, Finsupp.single (φ i) 1 : ι →₀ ℕ) = tt ι ↔ Function.Bijective φ := by
-  have happ : ∀ j, (∑ i, Finsupp.single (φ i) 1 : ι →₀ ℕ) j = (univ.filter (fun i => φ i = j)).card := by
-    intro j
-    rw [Finsupp.finset_sum_apply, Finset.card_filter]
-    refine Finset.sum_congr rfl (fun i _ => ?_)
-    simp [Finsupp.single_apply]
-  constructor
-  · intro h
-    rw [Function.bijective_iff_existsUnique]
-    intro j
-    have hj := congrArg (fun f => f j) h
-    simp only [happ, tt_apply] at hj
-    obtain ⟨i, hi⟩ := Finset.card_eq_one.mp hj
-    refine ⟨i, ?_, ?_⟩
-    · have : i ∈ univ.filter (fun i => φ i = j) := by rw [hi]; exact Finset.mem_singleton_self i
-      exact (Finset.mem_filter.mp this).2
-    · intro k hk
-      have : k ∈ univ.filter (fun i => φ i = j) := Finset.mem_filter.mpr ⟨Finset.mem_univ k, hk⟩
-      rw [hi] at this
-      exact Finset.mem_singleton.mp this
-  · intro h
-    ext j
-    rw [happ, tt_apply]
-    obtain ⟨i, hi, hu⟩ := (Function.bijective_iff_existsUnique φ).mp h j
-    rw [Finset.card_eq_one]
-    refine ⟨i, ?_⟩
-    ext k
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-    exact ⟨fun hk => hu k hk, fun hk => hk ▸ hi⟩
+  rw [Function.bijective_iff_existsUnique, Finsupp.ext_iff]
+  simp only [tt_apply, sum_apply, Finsupp.single_apply]
+  exact forall_congr' fun j => by
+    rw [← Finset.card_filter, Finset.card_eq_one_iff_existsUnique]
+    simp
 
 lemma coeff_prod_L (M : Matrix ι ι F) : (∏ i, L M i).coeff (tt ι) = M.permanent := by
   simp only [L]
@@ -79,13 +57,8 @@ lemma coeff_prod_L (M : Matrix ι ι F) : (∏ i, L M i).coeff (tt ι) = M.perma
     intro φ
     rw [Finset.prod_mul_distrib, ← map_prod, monomial_sum_one]
     rfl
-  simp only [hterm, coeff_C_mul, coeff_monomial, Fintype.piFinset_univ]
-  have h2 : ∀ φ : ι → ι, (∏ i, M i (φ i)) * (if (∑ i, Finsupp.single (φ i) 1 : ι →₀ ℕ) = tt ι then (1 : F) else 0) =
-      if Function.Bijective φ then ∏ i, M i (φ i) else 0 := by
-    intro φ
-    simp only [sum_single_eq_tt_iff]
-    split_ifs <;> simp
-  simp only [h2]
+  simp only [hterm, coeff_C_mul, coeff_monomial, Fintype.piFinset_univ,
+    sum_single_eq_tt_iff, mul_ite, mul_one, mul_zero]
   rw [← Finset.sum_filter, ← Matrix.permanent_transpose]
   unfold Matrix.permanent
   symm

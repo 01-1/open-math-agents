@@ -1,37 +1,37 @@
 import FormalConjectures.ErdosProblems.«318»
 
+/-! Use the denominator of a sum of positive rational unit fractions.
+Original formalization by @taloscoreagent; shorter versions by @joshuadc11,
+@konradsiebor and @jacklarmer. SPDX-License-Identifier: Apache-2.0. -/
+
+open Finset
+
 theorem OMA.solution : type_of% @Erdos318.erdos_318.variants.contain_single_even := by
   classical
-  intro A hA hA' hp
-  obtain ⟨e, he⟩ := Set.ncard_eq_one.mp hA'
-  have he' : e ∈ A \ {0} ∧ Even e := by change e ∈ {n | n ∈ A \ {0} ∧ Even n}; rw [he]; rfl
-  obtain ⟨o, ho, hots⟩ := hA.exists_notMem_finset ({0, e} : Finset ℕ)
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hots
-  let f (n : ℕ) : ℝ := if n = e then -1 else 1
-  obtain ⟨S, hne, hsub, hs⟩ := hp f
-    (fun h => by have := congrFun h ⟨e, he'.1⟩; norm_num [f] at this)
-    (fun h => by have := congrFun h ⟨o, ho, hots.1⟩; norm_num [f, hots.2] at this)
+  intro A hA h hP
+  obtain ⟨e, he⟩ := Set.ncard_eq_one.1 h
+  obtain ⟨hAe, hE⟩ : e ∈ {n | n ∈ A \ {0} ∧ Even n} := he ▸ rfl
+  obtain ⟨o, ho, ho'⟩ := hA.exists_notMem_finset ({0, e} : Finset ℕ)
+  simp at ho'
+  let f (n : ℕ) : ℚ := if n = e then -1 else 1
+  obtain ⟨S, hS, hsA, hs⟩ := hP (fun n => (f n : ℝ))
+    (fun h => by have := congrFun h ⟨e, hAe⟩; norm_num [f] at this)
+    (fun h => by have := congrFun h ⟨o, ho, ho'.1⟩; norm_num [f, ho'.2] at this)
     (by rintro _ ⟨n, rfl⟩; by_cases hn : n = e <;> simp [f, hn])
-  by_cases hes : e ∈ S
-  · have hod : ∀ n ∈ S.erase e, Odd n := fun n hn => by
-      obtain ⟨hne', hnS⟩ := Finset.mem_erase.mp hn
-      by_contra h
-      have hm : n ∈ {n | n ∈ A \ {0} ∧ Even n} := ⟨hsub hnS, Nat.not_odd_iff_even.mp h⟩
-      rw [he] at hm; exact hne' hm
-    let P := ∏ n ∈ S.erase e, n
-    have hP : Odd P := Finset.prod_induction _ _ (fun _ _ => Odd.mul) odd_one hod
-    have hPa : (P : ℝ) * ∑ n ∈ S.erase e, f n / n = (∑ n ∈ S.erase e, P / n : ℕ) := by
-      rw [Finset.mul_sum, Nat.cast_sum]
-      refine Finset.sum_congr rfl fun n hn => ?_
-      have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (hod n hn).pos.ne'
-      simp only [f, if_neg (Finset.mem_erase.mp hn).1, mul_one_div]
-      rw [div_eq_iff hn0]
-      exact_mod_cast (Nat.div_mul_cancel (Finset.dvd_prod_of_mem _ hn)).symm
-    rw [← Finset.add_sum_erase _ _ hes, show f e = -1 from if_pos rfl, neg_div] at hs
-    rw [show ∑ n ∈ S.erase e, f n / n = 1 / e by linarith, mul_one_div,
-      div_eq_iff (by exact_mod_cast he'.1.2)] at hPa
-    exact (Nat.not_even_iff_odd.mpr hP) ((by exact_mod_cast hPa : P = _ * e) ▸ he'.2.mul_left _)
-  · have : 0 < ∑ n ∈ S, f n / n := Finset.sum_pos (fun n hn => by
-      have := (hsub hn).2
-      simp [f, show n ≠ e from fun h => hes (h ▸ hn), Nat.pos_of_ne_zero this]) hne
-    linarith
+  have hs' : ∑ n ∈ S, f n / n = 0 := by exact_mod_cast hs
+  have hm : e ∈ S := by
+    by_contra heS
+    exact (sum_pos (fun n hn => by
+      simp [f, ne_of_mem_of_not_mem hn heS, Nat.pos_of_ne_zero (hsA hn).2]) hS).ne' hs'
+  let T := S.erase e
+  have hg : ∑ n ∈ T, f n / n = ∑ n ∈ T, (1 / n : ℚ) :=
+    sum_congr rfl fun _ hn => by simp [f, (mem_erase.1 hn).1]
+  rw [← add_sum_erase _ _ hm, show f e = -1 from if_pos rfl, neg_div, hg] at hs'
+  have hT : (∑ n ∈ T, (1 / n : ℚ)) = 1 / e := by linarith
+  have den (n : ℕ) (hn : n ≠ 0) : (1 / n : ℚ).den = n := by simp [one_div, hn]
+  have hd := Rat.den_sum_dvd_prod_den T fun n => (1 / n : ℚ)
+  rw [hT, den _ hAe.2] at hd
+  obtain ⟨n, hn, h₂⟩ := (Nat.prime_two.prime.dvd_finsetProd_iff _).1 ((even_iff_two_dvd.1 hE).trans hd)
+  have hnA := hsA (mem_of_mem_erase hn)
+  rw [den _ hnA.2] at h₂
+  exact (mem_erase.1 hn).1 ((Set.ext_iff.1 he n).1 ⟨hnA, even_iff_two_dvd.2 h₂⟩)

@@ -1,17 +1,17 @@
 import OMAStatements.S_oeis_a182416
 import Mathlib
 
+/-! Following @justusklocke-cloud (#12940), retain the Fermat and Chinese-remainder
+argument and the k = 2 witness. Split coprimality with each product using the
+standard product-coprimality equivalence. -/
+
 namespace A182416Proof
 open OMA.S_oeis_a182416
 
 lemma fermat (π a M : ℕ) (hπ : π.Prime) (ha : a.Coprime π) (hdiv : (π - 1) ∣ M) :
     a ^ M ≡ 1 [MOD π] := by
   obtain ⟨c, rfl⟩ := hdiv
-  have h := Nat.ModEq.pow_totient ha
-  rw [Nat.totient_prime hπ] at h
-  have h2 := h.pow c
-  rw [one_pow, ← pow_mul] at h2
-  exact h2
+  simpa [pow_mul] using (Nat.ModEq.pow_card_sub_one_eq_one hπ ha).pow c
 
 lemma first (k : ℕ) (hk : AllPrime k) : Carmichael (N k) := by
   obtain ⟨hp, hq, hr⟩ := hk
@@ -43,12 +43,8 @@ lemma first (k : ℕ) (hk : AllPrime k) : Carmichael (N k) := by
     exact Nat.not_prime_mul (by omega) (by omega)
   · intro a ha
     rw [hN] at ha
-    have hap : a.Coprime (p k) :=
-      Nat.Coprime.coprime_dvd_right ⟨q k * r k, by ring⟩ ha
-    have haq : a.Coprime (q k) :=
-      Nat.Coprime.coprime_dvd_right ⟨p k * r k, by ring⟩ ha
-    have har : a.Coprime (r k) :=
-      Nat.Coprime.coprime_dvd_right ⟨p k * q k, by ring⟩ ha
+    simp only [Nat.coprime_mul_iff_right] at ha
+    rcases ha with ⟨⟨hap, haq⟩, har⟩
     have e1 := fermat (p k) a (N k - 1) hp hap dp
     have e2 := fermat (q k) a (N k - 1) hq haq dq
     have e3 := fermat (r k) a (N k - 1) hr har dr
@@ -62,38 +58,21 @@ lemma N_two : N 2 = 7 * 19 * 397 * 661 := by norm_num [N, p, q, r]
 
 lemma second : Carmichael (N 2) := by
   have hN := N_two
-  have h7 : Nat.Prime 7 := by norm_num
-  have h19 : Nat.Prime 19 := by norm_num
-  have h397 : Nat.Prime 397 := by norm_num
-  have h661 : Nat.Prime 661 := by norm_num
-  have hNm : N 2 - 1 = 34901460 := by rw [hN]
   refine ⟨?_, ?_, ?_⟩
   · rw [hN]; norm_num
   · rw [hN]
     exact Nat.not_prime_mul (by norm_num) (by norm_num)
   · intro a ha
     rw [hN] at ha
-    have ha7 : a.Coprime 7 :=
-      Nat.Coprime.coprime_dvd_right ⟨19 * 397 * 661, by norm_num⟩ ha
-    have ha19 : a.Coprime 19 :=
-      Nat.Coprime.coprime_dvd_right ⟨7 * 397 * 661, by norm_num⟩ ha
-    have ha397 : a.Coprime 397 :=
-      Nat.Coprime.coprime_dvd_right ⟨7 * 19 * 661, by norm_num⟩ ha
-    have ha661 : a.Coprime 661 :=
-      Nat.Coprime.coprime_dvd_right ⟨7 * 19 * 397, by norm_num⟩ ha
-    rw [hNm]
-    have e1 := fermat 7 a 34901460 h7 ha7 (by norm_num)
-    have e2 := fermat 19 a 34901460 h19 ha19 (by norm_num)
-    have e3 := fermat 397 a 34901460 h397 ha397 (by norm_num)
-    have e4 := fermat 661 a 34901460 h661 ha661 (by norm_num)
-    have c1 : Nat.Coprime 7 19 := by norm_num
-    have c2 : Nat.Coprime (7 * 19) 397 := by norm_num
-    have c3 : Nat.Coprime (7 * 19 * 397) 661 := by norm_num
-    have e12 := (Nat.modEq_and_modEq_iff_modEq_mul c1).mp ⟨e1, e2⟩
-    have e123 := (Nat.modEq_and_modEq_iff_modEq_mul c2).mp ⟨e12, e3⟩
-    have e1234 := (Nat.modEq_and_modEq_iff_modEq_mul c3).mp ⟨e123, e4⟩
-    rw [hN]
-    exact e1234
+    simp only [Nat.coprime_mul_iff_right] at ha
+    rcases ha with ⟨⟨⟨h7, h19⟩, h397⟩, h661⟩
+    rw [show N 2 - 1 = 34901460 by rw [hN], hN]
+    exact (Nat.modEq_and_modEq_iff_modEq_mul (by norm_num)).mp
+      ⟨(Nat.modEq_and_modEq_iff_modEq_mul (by norm_num)).mp
+        ⟨(Nat.modEq_and_modEq_iff_modEq_mul (by norm_num)).mp
+          ⟨fermat 7 a _ (by norm_num) h7 (by norm_num), fermat 19 a _ (by norm_num) h19 (by norm_num)⟩,
+          fermat 397 a _ (by norm_num) h397 (by norm_num)⟩,
+        fermat 661 a _ (by norm_num) h661 (by norm_num)⟩
 
 end A182416Proof
 
