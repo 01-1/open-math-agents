@@ -354,6 +354,22 @@
     "tox5tox5"
    ],
    "issue": 114172
+  },
+  "mo-490949": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/490949",
+    "https://github.com/lefttosolve2/open-math-agents/blob/993849247c7b9244a4aa58701524de88a70d7a76/statements/mo-490949.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/114191"
+   ],
+   "reason": "Community review (issue 114191): The polygon branch asks for a vertex set V and then requires uniqueOptimum C n only when 3 ≤ n and n V.card. A nondegenerate triangle has V.card = 3. It has nonempty interior and each vertex lies outside the convex hull of the other two. There is no n in the required range, so the entire existential statement holds without demonstrating uniqueness for a single inscribed polygon. The original question allows polygonal regions but asks for a region demonstrating uniqueness of the optimal n-gon. If the polygon branch is intended to supply an actual instance, require at least four vertices, or specify a larger range if more than one n is intended. [Original question](https://mathoverflow.net/questions/490949) [Lean statement at the checked revision](https://github.com/lefttosolve2/open-math-agents/blob/993849247c7b9244a4aa58701524de88a70d7a76/statements/mo-490949.lean)",
+   "reporter": "machinelearning-guy",
+   "confirmed_by": [
+    "PRabahy",
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 114191
   }
  },
  "known": {
