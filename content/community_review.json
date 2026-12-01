@@ -4824,6 +4824,20 @@
     "tox5tox5"
    ],
    "issue": 114083
+  },
+  "mo-492660": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/494945.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/114084"
+   ],
+   "reason": "Community review (issue 114084): Accepted result: **proof** of `main`, which begins `theorem main : ∀ (n : ℕ) (I J : Finset (Fin n)) (A : Set (Fin n → ZMod 2)), J ⊆ I → IsCompressed I A → IsCompressed J A := by sorry end OMA.S_mo_492660 …`. The question already had an answer on MathOverflow that settles `main` in the same direction, with a proof or an explicit (counter)example: **RFZ, 2025-05-21** (score 1), https://mathoverflow.net/a/494945. It predates the PR (2026-11-28/29). The answer begins: After some thought, I think I have finally realized how to answer my question. So, in case anyone needs it, I will post my complete proof below. Proposition. An $I$ -compressed set is $J$ -compressed for all $J\\subseteq I$ . Before proving this result, we need to formulate a few lemmas that describe some properties of compression. Lemma 1. Let $\\{T_k\\}_{k=0}^2\\subseteq \\mathbb{Z}_2^n$ be such that $T_0=T_1\\sqcup T_2$ … I checked that the answer's conclusion has the same polarity as the accepted result and addresses the formal `main`. The accepted result is therefore a formalization of an existing answer and should be recorded as settled elsewhere. (This is the same pattern as #110967, #111044, #111132 and #113918.)",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "596050",
+    "tox5tox5"
+   ],
+   "issue": 114084
   }
  },
  "checked": {
