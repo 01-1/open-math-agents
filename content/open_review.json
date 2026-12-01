@@ -41491,6 +41491,10 @@
   "arxiv-2109.07985": {
    "date": "2026-12-01",
    "reason": "Mis-stated (patrol): Only the paper's worked Example 1.3 (a finite computation with the 2x2 deformed Cartan matrix of type C2), not its conjecture."
+  },
+  "mo-108465": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): The fundamental theorem of Galois theory itself (IsGalois.fixedField_fixingSubgroup and IsGalois.fixingSubgroup_fixedField in Mathlib); the question asks for elementary proofs, which is not encoded."
   }
  },
  "known": {
@@ -78381,6 +78385,21 @@
    "date": "2026-12-01",
    "evidence": [],
    "reason": "Known (patrol): Answered on the page (answer 314010): SL(2,3) is a counterexample (m.c.d = {1,3}, derived length 3)."
+  },
+  "arxiv-2402.15311": {
+   "date": "2026-12-01",
+   "evidence": [],
+   "reason": "Known (patrol): Lemma 3.2 of the paper (a discrete comparison principle), proved there; the statement says it is not an open question."
+  },
+  "arxiv-2006.08012": {
+   "date": "2026-12-01",
+   "evidence": [],
+   "reason": "Known (patrol): Lemma 2.2 of the paper (support bound for vertices of the multimarginal transportation polytope), proved there; the statement says it is not an open question."
+  },
+  "mo-238809": {
+   "date": "2026-12-01",
+   "evidence": [],
+   "reason": "Known (patrol): Answered on the page: G. Edgar gives a counterexample built in a field of Hahn series."
   }
  },
  "reviewed": "2026-11-28"
