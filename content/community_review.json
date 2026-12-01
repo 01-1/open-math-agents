@@ -2725,6 +2725,20 @@
     "tox5tox5"
    ],
    "issue": 116658
+  },
+  "mo-250762": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/250762",
+    "https://github.com/lefttosolve2/open-math-agents/issues/116699"
+   ],
+   "reason": "Community review (issue 116699): The question (https://mathoverflow.net/questions/250762) asks to prove arccos((x−y)/K) − arccos((x−y)/K + y) − (y/x) arccos(1 − y²) ≥ 0 on the arc (K−1)y² + x² = K. Answer 473974 (2024-06-26) begins \"Here is a proof\". It substitutes x = √(K − (K−1)y²) and splits into the cases 0 ≤ y ≤ 3/4 and y 3/4. `main` states exactly the inequality, so the result was proved on the page two years before PR #90973. Suggested outcome: known (answer 473974, 2024).",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 116699
   }
  },
  "checked": {}
