@@ -2631,6 +2631,19 @@
     "tox5tox5"
    ],
    "issue": 115418
+  },
+  "oeis-a320487": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/115856"
+   ],
+   "reason": "Community review (issue 115856): **Checkable core.** A323835 (the entry the conjecture itself points to with \"see A323835\"): \"The first values of k for which a(k) = -1 are 91, 182, 364, 455, 728, 910, 1456, 1729, 1820, 1853, 1879. - Giovanni Resta, Feb 04 2019\", where a(k) = -1 means \"neither 0 nor 1 is ever reached\". Also there: \"All trajectories will reach one of four cycles: 0, 1, 91, or 910. - Chai Wah Wu, Feb 11 2019\" and \"There are 74801508 numbers in the range 0 = n = k such that a(n) = -1\" (Chai Wah Wu, Feb 04 2019). The conjecture in A320487 is dated one day earlier: \"Conjecture: If we start with any nonnegative integer ... we eventually reach 0 or 1 (see A323835). - N. J. A. Sloane, Feb 03 2019\". It was refuted on the linked page the next day and the comment was simply never removed. **Which instance.** m = 91, cycle 91 - 182 - 364 - 728 - 1456 - (2912 - delete the two 2's) 91. The proof file's own header says: \"This is the cycle found by Giovanni Resta (A323835, Feb 04 2019).\" **Recomputation from the Lean definition** (`keep`, `step`; script reviews/r10/scripts/misc.py): orbit of 91 is 91, 182, 364, 728, 1456, 91; `step^[n] 1` reproduces the first 57 terms of A320487. The empty-result convention (0 ins…",
+   "reporter": "matthewalbert-tech",
+   "confirmed_by": [
+    "PRabahy",
+    "tox5tox5"
+   ],
+   "issue": 115856
   }
  },
  "checked": {}
