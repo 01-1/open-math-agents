@@ -615,5 +615,78 @@ class SweepTest(unittest.TestCase):
         self.assertEqual(counts.get("closed"), 1)
 
 
+class LoadSheddingTest(unittest.TestCase):
+    """GitHub's 429 "heavy server load" on a read is retried; on a write, or a real rate limit, the run stops."""
+    HEAVY = "gh: The request could not be processed due to heavy server load. Please try again. (HTTP 429)"
+
+    def run_gh(self, answers, method="GET"):
+        calls = []
+        def fake(cmd, inp):
+            calls.append(cmd)
+            return answers.pop(0)
+        with mock.patch.object(sd, "_run", fake), mock.patch.object(sd.time, "sleep", lambda s: None):
+            try:
+                return sd.gh("repos/o/r/pulls/1", method=method, expect=dict), len(calls)
+            except sd.RateLimited:
+                return "stopped", len(calls)
+
+    def test_read_retried_after_heavy_load(self):
+        self.assertEqual(self.run_gh([(1, "", self.HEAVY), (1, "", self.HEAVY), (0, '{"n": 1}', "")]), ({"n": 1}, 3))
+
+    def test_read_stops_when_heavy_load_persists(self):
+        self.assertEqual(self.run_gh([(1, "", self.HEAVY)] * sd.RETRIES), ("stopped", sd.RETRIES))
+
+    def test_write_stops_at_once(self):
+        self.assertEqual(self.run_gh([(1, "", self.HEAVY), (0, "{}", "")], method="PATCH"), ("stopped", 1))
+
+    def test_real_rate_limit_stops_at_once(self):
+        limited = "gh: API rate limit exceeded for installation (HTTP 429)"
+        self.assertEqual(self.run_gh([(1, "", limited), (0, "{}", "")]), ("stopped", 1))
+
+
+class GitCompareTest(unittest.TestCase):
+    """compare_git answers main_still_agrees() from git, in the API's shape, and defers to the API on doubt."""
+
+    def git(self, *args):
+        return subprocess.run(["git", "-C", self.repo, *args], check=True, capture_output=True, text=True).stdout.strip()
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = self.tmp.name
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.email", "t@t"); self.git("config", "user.name", "t")
+        Path(self.repo, "proofs").mkdir()
+        Path(self.repo, "proofs/a.lean").write_text("a\n")
+        self.git("add", "-A"); self.git("commit", "-qm", "base")
+        self.ref = self.git("rev-parse", "HEAD")
+        Path(self.repo, "proofs/b.lean").write_text("b\n")
+        self.git("add", "-A"); self.git("commit", "-qm", "b (#7)\n\nbody")
+        self.git("mv", "proofs/a.lean", "proofs/c.lean")
+        self.git("commit", "-qm", "rename")
+        self.live = self.git("rev-parse", "HEAD")
+        sd.COMPARE_BASE["path"] = self.repo
+
+    def tearDown(self):
+        sd.COMPARE_BASE.clear()
+        self.tmp.cleanup()
+
+    def test_ahead(self):
+        d = sd.compare_git(self.ref, self.live)
+        self.assertEqual((d["status"], d["ahead_by"], d["behind_by"], d["merge_base_commit"]["sha"]), ("ahead", 2, 0, self.ref))
+        self.assertEqual([c["commit"]["message"].splitlines()[0] for c in d["commits"]], ["b (#7)", "rename"])
+        self.assertIn({"filename": "proofs/b.lean", "status": "A"}, d["files"])
+        self.assertIn({"filename": "proofs/c.lean", "previous_filename": "proofs/a.lean", "status": "renamed"}, d["files"])
+        self.assertEqual(sd.landing_pr(d["commits"][0]["commit"]["message"].splitlines()[0]), 7)
+
+    def test_identical_and_behind(self):
+        self.assertEqual(sd.compare_git(self.live, self.live)["status"], "identical")
+        self.assertEqual(sd.compare_git(self.live, self.ref)["status"], "behind")
+
+    def test_unknown_commit_defers_to_the_api(self):
+        self.assertIsNone(sd.compare_git(self.ref, "f" * 40))   # no origin to fetch from: None, the API answers
+        sd.COMPARE_BASE.clear()
+        self.assertIsNone(sd.compare_git(self.ref, self.live))
+
+
 if __name__ == "__main__":
     unittest.main()

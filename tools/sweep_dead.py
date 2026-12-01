@@ -117,6 +117,12 @@ def gh(path, method="GET", fields=None, raw=False, expect=None, retry=True):
         if rc != 0:
             m = re.search(r"HTTP (\d{3})", err)
             status = int(m.group(1)) if m else None
+            # GitHub sheds load on this repository with a 429 "could not be processed due to heavy server load. Please
+            # try again" (1 Dec), not a rate limit: a read is retried after a longer pause; a write still stops the run.
+            if (status == 429 and method == "GET" and "heavy server load" in err.lower()
+                    and attempt + 1 < (RETRIES if retry else 1)):
+                time.sleep(15 * (attempt + 1))
+                continue
             if status == 429 or (status == 403 and "rate limit" in err.lower()):
                 raise RateLimited(f"{method} {path}: {err.strip()[:200]}")
             if status is not None and status < 500:
@@ -270,8 +276,61 @@ def contents(path, ref):
     return gh(f"repos/{REPO}/contents/{urllib.parse.quote(path)}?ref={ref}", raw=True)
 
 
+# The same comparison from git when --base can reach the live main: one fetch of main, then local reads. GitHub's
+# compare API answered truncated JSON for this repository under load (1 Dec), which stopped every sweep at its first
+# check. The fields are those main() and main_still_agrees() read from the API's answer; None (then the API) when git
+# cannot answer or anything does not add up.
+COMPARE_BASE = {}
+SHA_RE = re.compile(r"[a-f0-9]{40}")
+
+
+def compare_git(ref, live):
+    base = COMPARE_BASE.get("path")
+    if not base or not SHA_RE.fullmatch(ref or "") or not SHA_RE.fullmatch(live or ""):
+        return None
+    if git_out(base, "cat-file", "-e", live + "^{commit}") is None:
+        if git_out(base, "fetch", "-q", "--no-tags", "origin", "+refs/heads/main:refs/sweep/live-main") is None:
+            return None
+        if git_out(base, "cat-file", "-e", live + "^{commit}") is None:
+            return None
+    merge_base = (git_out(base, "merge-base", ref, live) or "").strip()
+    behind = (git_out(base, "rev-list", "--count", f"{live}..{ref}") or "").strip()
+    ahead = (git_out(base, "rev-list", "--count", f"{ref}..{live}") or "").strip()
+    if not SHA_RE.fullmatch(merge_base) or not behind.isdigit() or not ahead.isdigit():
+        return None
+    behind, ahead = int(behind), int(ahead)
+    status = ("identical" if not (ahead or behind) else "ahead" if not behind
+              else "behind" if not ahead else "diverged")
+    log = git_out(base, "log", "--reverse", "--format=%B%x00", f"{ref}..{live}")
+    diff = git_out(base, "diff", "--name-status", "-M", "-z", merge_base, live)
+    if log is None or diff is None:
+        return None
+    parts = log.split("\0")
+    if parts and not parts[-1].strip():
+        parts.pop()
+    commits = [{"commit": {"message": part.strip("\n")}} for part in parts]
+    if len(commits) != ahead:
+        return None
+    files, toks, i = [], diff.split("\0"), 0
+    while i < len(toks) and toks[i]:
+        st = toks[i]
+        if st[:1] in ("R", "C"):
+            if i + 2 >= len(toks):
+                return None
+            files.append({"filename": toks[i + 2], "previous_filename": toks[i + 1], "status": "renamed"})
+            i += 3
+        else:
+            if i + 1 >= len(toks):
+                return None
+            files.append({"filename": toks[i + 1], "status": st})
+            i += 2
+    return {"status": status, "ahead_by": ahead, "behind_by": behind, "merge_base_commit": {"sha": merge_base},
+            "commits": commits, "files": files}
+
+
 def compare_main(ref, live):
-    return gh(f"repos/{REPO}/compare/{ref}...{live}", expect=dict)
+    delta = compare_git(ref, live)
+    return delta if delta is not None else gh(f"repos/{REPO}/compare/{ref}...{live}", expect=dict)
 
 
 _main_delta = {}
@@ -569,6 +628,7 @@ def main(argv=None):
                     "those whose title names a file on main")
     a = ap.parse_args(argv)
     _main_delta.clear()
+    COMPARE_BASE["path"] = a.base
     shallow = is_shallow(a.base)
     if a.apply and shallow:
         ap.error("--base is a shallow clone: git fetch --unshallow first (the pull request that added a file is "
