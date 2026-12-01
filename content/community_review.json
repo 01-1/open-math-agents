@@ -967,6 +967,21 @@
     "tox5tox5"
    ],
    "issue": 119283
+  },
+  "oeis-a068722": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A068722",
+    "https://oeis.org/A255437",
+    "https://github.com/lefttosolve2/open-math-agents/issues/119447"
+   ],
+   "reason": "Community review (issue 119447): **Summary.** The accepted disproof refutes Zumkeller's conjecture in the wording of A068722, where the square is missing: \"A255437(a(n)) = 2*n+1\". The same conjecture is stated by the same author in the sister entry A255437 as \"a(A068722(n)) = (2*n+1)^2\", and in that form it holds for every n from 0 to 28 (all terms I could check), including the first-occurrence part. The disproof (n = 1) uses nothing but the dropped exponent. VERIFY.md, section 3: \"a disproof that only exploits a misprint in the source\". **Sources.** https://oeis.org/A068722 (offset 0, DATA 1, 35, 247, 925, 2501, 5551, ...), comment: Conjecture: A255437(a(n)) = 2*n+1, i.e. a(n) = gives the position of the first occurrence of 2*n+1 in A255437. - Reinhard Zumkeller, Mar 23 2015 https://oeis.org/A255437 (\"In positive integers: replace k^2 with the first k odd numbers\", offset 1, DATA 1, 2, 3, 1, 3, 5, 6, 7, 8, 1, 3, 5, 10, ...), comment: conjecture: a(A068722(n)) = (2*n+1)^2, i.e. A068722(n) = gives the position of the first occurrence of n-th odd square; **Check.** Generating A255437 from its definition (the result reproduces its DATA): - A255437(35) = 9 = 3^2 and 35 is the first position of 9; A255437(247) = 25 and…",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 119447
   }
  },
  "known": {
