@@ -144,6 +144,21 @@
     "tox5tox5"
    ],
    "issue": 122232
+  },
+  "oeis-a301420": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A301420",
+    "https://github.com/lefttosolve2/open-math-agents/issues/128382"
+   ],
+   "reason": "Community review (issue 128382): Source: https://oeis.org/A301420 The entry's conjecture is that the sequence (sums of positive coefficients in generalized Chebyshev polynomials) satisfies an order-14 recurrence. The statement does not define that sequence. It defines `a` by the first 14 listed terms plus the conjectured recurrence itself: `| (k + 15) = 7 * a (k + 14) - a (k + 13) - ...` (its docstring: \"the definition uses the first 14 listed terms and the conjectured recurrence\"). `main` then asserts that same recurrence for n ≥ 1, and the accepted proof is `obtain ⟨k, rfl⟩ ...; rfl`. The statement is true by definition and says nothing about the Chebyshev coefficient sums, so the conjecture is not formalized.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 128382
   }
  },
  "known": {
