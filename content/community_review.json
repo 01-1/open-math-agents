@@ -1323,6 +1323,20 @@
     "tox5tox5"
    ],
    "issue": 113953
+  },
+  "mo-426239": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/426260.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/114062"
+   ],
+   "reason": "Community review (issue 114062): Accepted result: **proof** of `main`, which begins `theorem main : ∃ a₁ b₁ a₂ b₂ a' b' d₂ d' : Sample → Bool, let t := fun w = (a₁ w, b₁ w) != (a₂ w, b₂ w) let d₁ := fun w = (if t w then d' w else d₂ w, t w) (∀ w, t w = true → (a₁ w, b₁ w) = (a' w, b' w)) ∧ chain a₂ d₂ b₂ ∧ chain a' d' b' ∧ …`. The question already had an answer on MathOverflow that settles `main` in the same direction, with a proof or an explicit (counter)example: **James Martin, 2022-07-08** (score 1), https://mathoverflow.net/a/426260. It predates the PR (2026-11-28/29). The answer begins: No, in general you don't have the Markov property for $A_1 \\to (D_1, T) \\to B_1$ . For example, suppose $(A_2, B_2)$ is uniform on $\\{0,1\\}^2$ , and $(A',B')$ is uniform on $\\{0,1\\}\\times\\{2,3\\}$ . Note that $A_2$ and $B_2$ are independent, and so are $A'$ and $B'$ . So if we let $D_2$ and $D'$ be trivial (i.e. taking a single value), then $A'\\to D'\\to B'$ and $A_2\\to D_2\\to B_2$ both have the Markov property. Now de … I checked that the answer's conclusion has the same polarity as the accepted result and addresses the formal `main`. The accepted result is therefore a formalization of an existing answer and should be recorded…",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "tox5tox5"
+   ],
+   "issue": 114062
   }
  },
  "checked": {}
