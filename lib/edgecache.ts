@@ -194,3 +194,41 @@ export async function cachedJSON<T>(key: string, ttl: number, compute: () => Pro
   INFLIGHT.set(flight, { p, at: Date.now() });
   return p as Promise<T>;
 }
+
+/** A computed value cachedIfOk may not share: carried through cachedJSON as a rejection, so nothing stores it. */
+class Unshared extends Error {
+  value: unknown;
+  constructor(value: unknown) {
+    super("unshared fallback");
+    this.value = value;
+  }
+}
+const UNSHARED = new Map<string, Entry<unknown>>();
+const UNSHARED_MS = 30_000;
+
+/**
+ * cachedJSON for a value that is not always complete: compute answers { value, ok }, and only a value with ok is
+ * stored (in this isolate and the data centre, for ttl seconds, with opts as cachedJSON's). A value with ok false (a
+ * fallback, such as the database's answer without the ledger when the ledger could not be read) is returned to its
+ * callers but never shared with the data centre; this isolate answers with it for UNSHARED_MS (30 s) only, so a lasting
+ * failure is neither recomputed on every request nor served for the whole ttl.
+ */
+export async function cachedIfOk<T>(key: string, ttl: number, compute: () => Promise<{ value: T; ok: boolean }>,
+  opts: { staleFor?: number; keepFor?: number } = {}): Promise<{ value: T; ok: boolean }> {
+  const f = UNSHARED.get(key) as Entry<T> | undefined;
+  if (f && ageOf(f) < UNSHARED_MS) return { value: f.value, ok: false };
+  try {
+    const value = await cachedJSON(key, ttl, async () => {
+      const r = await compute();
+      if (!r.ok) throw new Unshared(r.value);
+      UNSHARED.delete(key);
+      return r.value;
+    }, opts);
+    return { value, ok: true };
+  } catch (e) {
+    if (!(e instanceof Unshared)) throw e;
+    if (UNSHARED.size > 500) UNSHARED.clear();
+    UNSHARED.set(key, { at: Date.now(), value: e.value });
+    return { value: e.value as T, ok: false };
+  }
+}
