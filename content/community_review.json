@@ -3121,6 +3121,20 @@
     "tox5tox5"
    ],
    "issue": 120068
+  },
+  "mo-506777": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/516290",
+    "https://github.com/lefttosolve2/open-math-agents/issues/120075"
+   ],
+   "reason": "Community review (issue 120075): Split out of the multi-problem report #111213 so that the tally bot can check it (the bot reads one id per issue). Source page answer: [answer 516290](https://mathoverflow.net/a/516290) (2026-10-22, jvvk, score -1) \"Here is a proof using two Wilf–Zeilberger pairs with a common kernel\" of the series value 2π² − 18 in `main`. Posted 2026-10-22; PR #59999 was opened 2026-11-29. I read `main` (`statements/mo-506777.lean`, upstream main 025d2f0) and the answer text (Stack Exchange API). The answer predates the PR. Suggested outcome: **known**.",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "PRabahy",
+    "tox5tox5"
+   ],
+   "issue": 120075
   }
  },
  "checked": {}
