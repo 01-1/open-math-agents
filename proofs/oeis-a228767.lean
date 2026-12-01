@@ -1,5 +1,9 @@
 import OMAStatements.S_oeis_a228767
 
+open PowerSeries
+
+open OMA.S_oeis_a228767
+
 -- Problem: oeis-a228767
 -- Upstream: statements/oeis-a228767.lean (declaration OMA.S_oeis_a228767.main)
 --
@@ -25,14 +29,14 @@ theorem sum_choose_bernoulli_eval (m : ℕ) (x : ℚ) :
   rw [Finset.sum_range_succ, h, Nat.choose_self, Nat.cast_one, one_mul]
 
 theorem transformed_succ (m : ℕ) :
-    OMA.S_oeis_a228767.transformed (m + 1) =
+    transformed (m + 1) =
       (-1 : ℚ) ^ (m + 1) * ((m + 1 : ℚ) + (Polynomial.bernoulli (m + 1)).eval 1
         + (m + 1 : ℚ) * 2 ^ m + (Polynomial.bernoulli (m + 1)).eval 2) / 2 := by
   have h1 := sum_choose_bernoulli_eval m 1
   have h2 := sum_choose_bernoulli_eval m 2
   rw [one_pow, mul_one] at h1
   have key : ∀ k ∈ Finset.range (m + 1 + 1),
-      (-1 : ℚ) ^ (m + 1 - k) * ((m + 1).choose k : ℚ) * OMA.S_oeis_a228767.input k =
+      (-1 : ℚ) ^ (m + 1 - k) * ((m + 1).choose k : ℚ) * input k =
       (-1 : ℚ) ^ (m + 1) / 2 * (((m + 1).choose k : ℚ) * (Polynomial.bernoulli k).eval 1 +
         ((m + 1).choose k : ℚ) * (Polynomial.bernoulli k).eval 2) := by
     intro k hk
@@ -40,22 +44,22 @@ theorem transformed_succ (m : ℕ) :
     have hp : (-1 : ℚ) ^ (m + 1) = (-1 : ℚ) ^ (m + 1 - k) * (-1 : ℚ) ^ k := by
       rw [← pow_add, Nat.sub_add_cancel hk']
     rw [hp]
-    unfold OMA.S_oeis_a228767.input
+    unfold input
     ring
-  unfold OMA.S_oeis_a228767.transformed
+  unfold transformed
   rw [Finset.sum_congr rfl key, ← Finset.mul_sum, Finset.sum_add_distrib, h1, h2]
   ring
 
-theorem term_zero : OMA.S_oeis_a228767.term 0 = 0 := rfl
+theorem term_zero : term 0 = 0 := rfl
 
-theorem term_one : OMA.S_oeis_a228767.term 1 = -2 := by
-  show OMA.S_oeis_a228767.transformed (0 + 1) = -2
+theorem term_one : term 1 = -2 := by
+  show transformed (0 + 1) = -2
   rw [transformed_succ]
   norm_num [Polynomial.bernoulli_one]
 
 theorem term_two_add (k : ℕ) :
-    OMA.S_oeis_a228767.term (k + 2) = (8 + 4 ^ (k + 2)) * (1 - 2 * ((k : ℚ) + 2)) / 8 := by
-  show OMA.S_oeis_a228767.transformed (2 * (k + 1) + 1) = _
+    term (k + 2) = (8 + 4 ^ (k + 2)) * (1 - 2 * ((k : ℚ) + 2)) / 8 := by
+  show transformed (2 * (k + 1) + 1) = _
   have e : 2 * (k + 1) + 1 = (2 * k + 2) + 1 := by ring
   rw [e, transformed_succ]
   have hodd : Odd (2 * k + 2 + 1) := ⟨k + 1, by ring⟩
@@ -82,51 +86,51 @@ theorem term_two_add (k : ℕ) :
   push_cast
   ring
 
-theorem term_two : OMA.S_oeis_a228767.term 2 = -9 := by
+theorem term_two : term 2 = -9 := by
   have h := term_two_add 0
   norm_num at h
   exact h
 
-theorem term_three : OMA.S_oeis_a228767.term 3 = -45 := by
+theorem term_three : term 3 = -45 := by
   have h := term_two_add 1
   norm_num at h
   exact h
 
-theorem term_four : OMA.S_oeis_a228767.term 4 = -231 := by
+theorem term_four : term 4 = -231 := by
   have h := term_two_add 2
   norm_num at h
   exact h
 
-theorem term_five : OMA.S_oeis_a228767.term 5 = -1161 := by
+theorem term_five : term 5 = -1161 := by
   have h := term_two_add 3
   norm_num at h
   exact h
 
 theorem gf :
-    (1 - PowerSeries.X) ^ 2 * (1 - 4 * PowerSeries.X) ^ 2 *
-        PowerSeries.mk OMA.S_oeis_a228767.term =
-      (-PowerSeries.X * (2 - 11 * PowerSeries.X + 21 * PowerSeries.X ^ 2 - 2 * PowerSeries.X ^ 3
-        + 8 * PowerSeries.X ^ 4) : PowerSeries ℚ) := by
-  have hL : (1 - PowerSeries.X) ^ 2 * (1 - 4 * PowerSeries.X) ^ 2 *
-        PowerSeries.mk OMA.S_oeis_a228767.term =
-      PowerSeries.C (1 : ℚ) * (PowerSeries.X ^ 0 * PowerSeries.mk OMA.S_oeis_a228767.term)
-      + PowerSeries.C (-10 : ℚ) * (PowerSeries.X ^ 1 * PowerSeries.mk OMA.S_oeis_a228767.term)
-      + PowerSeries.C (33 : ℚ) * (PowerSeries.X ^ 2 * PowerSeries.mk OMA.S_oeis_a228767.term)
-      + PowerSeries.C (-40 : ℚ) * (PowerSeries.X ^ 3 * PowerSeries.mk OMA.S_oeis_a228767.term)
-      + PowerSeries.C (16 : ℚ) * (PowerSeries.X ^ 4 * PowerSeries.mk OMA.S_oeis_a228767.term) := by
+    (1 - X) ^ 2 * (1 - 4 * X) ^ 2 *
+        mk term =
+      (-X * (2 - 11 * X + 21 * X ^ 2 - 2 * X ^ 3
+        + 8 * X ^ 4) : PowerSeries ℚ) := by
+  have hL : (1 - X) ^ 2 * (1 - 4 * X) ^ 2 *
+        mk term =
+      C (1 : ℚ) * (X ^ 0 * mk term)
+      + C (-10 : ℚ) * (X ^ 1 * mk term)
+      + C (33 : ℚ) * (X ^ 2 * mk term)
+      + C (-40 : ℚ) * (X ^ 3 * mk term)
+      + C (16 : ℚ) * (X ^ 4 * mk term) := by
     simp only [map_neg, map_ofNat, map_one]
     ring
-  have hR : (-PowerSeries.X * (2 - 11 * PowerSeries.X + 21 * PowerSeries.X ^ 2
-        - 2 * PowerSeries.X ^ 3 + 8 * PowerSeries.X ^ 4) : PowerSeries ℚ) =
-      PowerSeries.C (-2 : ℚ) * PowerSeries.X ^ 1 + PowerSeries.C (11 : ℚ) * PowerSeries.X ^ 2
-      + PowerSeries.C (-21 : ℚ) * PowerSeries.X ^ 3 + PowerSeries.C (2 : ℚ) * PowerSeries.X ^ 4
-      + PowerSeries.C (-8 : ℚ) * PowerSeries.X ^ 5 := by
+  have hR : (-X * (2 - 11 * X + 21 * X ^ 2
+        - 2 * X ^ 3 + 8 * X ^ 4) : PowerSeries ℚ) =
+      C (-2 : ℚ) * X ^ 1 + C (11 : ℚ) * X ^ 2
+      + C (-21 : ℚ) * X ^ 3 + C (2 : ℚ) * X ^ 4
+      + C (-8 : ℚ) * X ^ 5 := by
     simp only [map_neg, map_ofNat]
     ring
   rw [hL, hR]
   ext n
-  simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul',
-    PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
+  simp only [map_add, coeff_C_mul, coeff_X_pow_mul',
+    coeff_X_pow, coeff_mk]
   rcases lt_or_ge n 6 with h | h
   · interval_cases n <;>
       norm_num [term_zero, term_one, term_two, term_three, term_four, term_five]

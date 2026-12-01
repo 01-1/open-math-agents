@@ -62,45 +62,19 @@ def rowCheck (c : ℕ) : Prop := 103≤c ∧ c%3=1 ∧
 
 instance (c : ℕ) : Decidable (rowCheck c) := by unfold rowCheck; infer_instance
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 6000000 in
 private theorem row_103 : rowCheck 103 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 6000000 in
 private theorem row_127 : rowCheck 127 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 6000000 in
 private theorem row_277 : rowCheck 277 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 6000000 in
 private theorem row_313 : rowCheck 313 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 6000000 in
 private theorem row_397 : rowCheck 397 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 6000000 in
 private theorem row_421 : rowCheck 421 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 6000000 in
 private theorem row_457 : rowCheck 457 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 6000000 in
 private theorem row_823 : rowCheck 823 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 6000000 in
 private theorem row_2503 : rowCheck 2503 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 6000000 in
 private theorem row_4447 : rowCheck 4447 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 6000000 in
 private theorem row_8863 : rowCheck 8863 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 6000000 in
 private theorem row_8893 : rowCheck 8893 := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 6000000 in
 theorem table_arithmetic (c : ℕ) (hc : c∈weightKeys) : rowCheck c := by
   have hl : c ∈ weights.map Prod.fst := List.mem_toFinset.mp hc
   simp only [weights,List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil,or_false] at hl
@@ -119,8 +93,6 @@ theorem table_arithmetic (c : ℕ) (hc : c∈weightKeys) : rowCheck c := by
   · exact row_8893
 
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 6000000 in
 theorem small_cofactors (t : ℕ) (ht : t∈Finset.range 100) (_ : 2∣t) (tm : t%3=2)
     (hh : ∀ r∈Finset.range 100, r.Prime → r≠2 → ¬r∣t) : t∈({2,8,32} : Finset ℕ) := by
   have tl := Finset.mem_range.mp ht
@@ -380,68 +352,26 @@ def leafRow (z : ℕ) : Prop := 131≤z ∧ (∀ q∈leafSet z, 131≤q) ∧
 
 instance (z : ℕ) : Decidable (leafRow z) := by unfold leafRow;infer_instance
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem good_131 : leafRow 131 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem good_137 : leafRow 137 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem good_139 : leafRow 139 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem good_157 : leafRow 157 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem good_173 : leafRow 173 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem good_197 : leafRow 197 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem good_199 : leafRow 199 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem good_211 : leafRow 211 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem good_227 : leafRow 227 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem good_229 : leafRow 229 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem good_263 : leafRow 263 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem good_271 : leafRow 271 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem good_307 : leafRow 307 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem good_331 : leafRow 331 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem good_337 : leafRow 337 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem good_367 : leafRow 367 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem good_379 : leafRow 379 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem good_439 : leafRow 439 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem good_499 : leafRow 499 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem good_619 : leafRow 619 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 theorem leaf_table {z : ℕ} (hz : z∈allowed) : leafRow z := by
   simp only [allowed,Finset.mem_insert,Finset.mem_singleton] at hz
   rcases hz with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -466,168 +396,126 @@ theorem leaf_table {z : ℕ} (hz : z∈allowed) : leafRow z := by
   · exact good_499
   · exact good_619
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem mass_131 : (1+1/(131:ℚ)^2)*(∏ q∈leafSet 131,high q)*leafTail 131≤budget := by
   rw [show leafSet 131=({523} : Finset ℕ) by decide]
   rw [Finset.prod_singleton]
   simp only [high,show weightNum 523=524 by decide,show weightDen 523=522 by decide]
   norm_num [leafTail,million,budget]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem mass_137 : (1+1/(137:ℚ)^2)*(∏ q∈leafSet 137,high q)*leafTail 137≤budget := by
   rw [show leafSet 137=({547,37537,150151} : Finset ℕ) by decide]
   rw [Finset.prod_insert (by decide),Finset.prod_insert (by decide),Finset.prod_singleton]
   simp only [high,show weightNum 547=548 by decide,show weightDen 547=546 by decide,show weightNum 37537=37538 by decide,show weightDen 37537=37536 by decide,show weightNum 150151=150152 by decide,show weightDen 150151=150150 by decide]
   norm_num [leafTail,million,budget]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem mass_139 : (1+1/(139:ℚ)^2)*(∏ q∈leafSet 139,high q)*leafTail 139≤budget := by
   rw [show leafSet 139=({277,4447,17791,71167,618271} : Finset ℕ) by decide]
   rw [Finset.prod_insert (by decide),Finset.prod_insert (by decide),Finset.prod_insert (by decide),Finset.prod_insert (by decide),Finset.prod_singleton]
   simp only [high,show weightNum 277=10037256093 by decide,show weightDen 277=10000000000 by decide,show weightNum 4447=10003654664 by decide,show weightDen 4447=10000000000 by decide,show weightNum 17791=17792 by decide,show weightDen 17791=17790 by decide,show weightNum 71167=71168 by decide,show weightDen 71167=71166 by decide,show weightNum 618271=618272 by decide,show weightDen 618271=618270 by decide]
   norm_num [leafTail,million,budget]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem mass_157 : (1+1/(157:ℚ)^2)*(∏ q∈leafSet 157,high q)*leafTail 157≤budget := by
   rw [show leafSet 157=({313,5023,49297} : Finset ℕ) by decide]
   rw [Finset.prod_insert (by decide),Finset.prod_insert (by decide),Finset.prod_singleton]
   simp only [high,show weightNum 313=10036959346 by decide,show weightDen 313=10000000000 by decide,show weightNum 5023=5024 by decide,show weightDen 5023=5022 by decide,show weightNum 49297=49298 by decide,show weightDen 49297=49296 by decide]
   norm_num [leafTail,million,budget]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem mass_173 : (1+1/(173:ℚ)^2)*(∏ q∈leafSet 173,high q)*leafTail 173≤budget := by
   rw [show leafSet 173=({691,2767,11071,239431} : Finset ℕ) by decide]
   rw [Finset.prod_insert (by decide),Finset.prod_insert (by decide),Finset.prod_insert (by decide),Finset.prod_singleton]
   simp only [high,show weightNum 691=692 by decide,show weightDen 691=690 by decide,show weightNum 2767=2768 by decide,show weightDen 2767=2766 by decide,show weightNum 11071=11072 by decide,show weightDen 11071=11070 by decide,show weightNum 239431=239432 by decide,show weightDen 239431=239430 by decide]
   norm_num [leafTail,million,budget]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem mass_197 : (1+1/(197:ℚ)^2)*(∏ q∈leafSet 197,high q)*leafTail 197≤budget := by
   rw [show leafSet 197=({787,77617} : Finset ℕ) by decide]
   rw [Finset.prod_insert (by decide),Finset.prod_singleton]
   simp only [high,show weightNum 787=788 by decide,show weightDen 787=786 by decide,show weightNum 77617=77618 by decide,show weightDen 77617=77616 by decide]
   norm_num [leafTail,million,budget]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem mass_199 : (1+1/(199:ℚ)^2)*(∏ q∈leafSet 199,high q)*leafTail 199≤budget := by
   rw [show leafSet 199=({397,6367,25471,79201} : Finset ℕ) by decide]
   rw [Finset.prod_insert (by decide),Finset.prod_insert (by decide),Finset.prod_insert (by decide),Finset.prod_singleton]
   simp only [high,show weightNum 397=10026767439 by decide,show weightDen 397=10000000000 by decide,show weightNum 6367=6368 by decide,show weightDen 6367=6366 by decide,show weightNum 25471=25472 by decide,show weightDen 25471=25470 by decide,show weightNum 79201=79202 by decide,show weightDen 79201=79200 by decide]
   norm_num [leafTail,million,budget]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem mass_211 : (1+1/(211:ℚ)^2)*(∏ q∈leafSet 211,high q)*leafTail 211≤budget := by
   rw [show leafSet 211=({421,89041} : Finset ℕ) by decide]
   rw [Finset.prod_insert (by decide),Finset.prod_singleton]
   simp only [high,show weightNum 421=10024229180 by decide,show weightDen 421=10000000000 by decide,show weightNum 89041=89042 by decide,show weightDen 89041=89040 by decide]
   norm_num [leafTail,million,budget]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem mass_227 : (1+1/(227:ℚ)^2)*(∏ q∈leafSet 227,high q)*leafTail 227≤budget := by
   rw [show leafSet 227=({907,3631,58111,929791} : Finset ℕ) by decide]
   rw [Finset.prod_insert (by decide),Finset.prod_insert (by decide),Finset.prod_insert (by decide),Finset.prod_singleton]
   simp only [high,show weightNum 907=908 by decide,show weightDen 907=906 by decide,show weightNum 3631=3632 by decide,show weightDen 3631=3630 by decide,show weightNum 58111=58112 by decide,show weightDen 58111=58110 by decide,show weightNum 929791=929792 by decide,show weightDen 929791=929790 by decide]
   norm_num [leafTail,million,budget]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem mass_229 : (1+1/(229:ℚ)^2)*(∏ q∈leafSet 229,high q)*leafTail 229≤budget := by
   rw [show leafSet 229=({457,1831,29311,419527} : Finset ℕ) by decide]
   rw [Finset.prod_insert (by decide),Finset.prod_insert (by decide),Finset.prod_insert (by decide),Finset.prod_singleton]
   simp only [high,show weightNum 457=10022320452 by decide,show weightDen 457=10000000000 by decide,show weightNum 1831=1832 by decide,show weightDen 1831=1830 by decide,show weightNum 29311=29312 by decide,show weightDen 29311=29310 by decide,show weightNum 419527=419528 by decide,show weightDen 419527=419526 by decide]
   norm_num [leafTail,million,budget]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem mass_263 : (1+1/(263:ℚ)^2)*(∏ q∈leafSet 263,high q)*leafTail 263≤budget := by
   rw [show leafSet 263=({1051,16831,138337,553351} : Finset ℕ) by decide]
   rw [Finset.prod_insert (by decide),Finset.prod_insert (by decide),Finset.prod_insert (by decide),Finset.prod_singleton]
   simp only [high,show weightNum 1051=1052 by decide,show weightDen 1051=1050 by decide,show weightNum 16831=16832 by decide,show weightDen 16831=16830 by decide,show weightNum 138337=138338 by decide,show weightDen 138337=138336 by decide,show weightNum 553351=553352 by decide,show weightDen 553351=553350 by decide]
   norm_num [leafTail,million,budget]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem mass_271 : (1+1/(271:ℚ)^2)*(∏ q∈leafSet 271,high q)*leafTail 271≤budget := by
   rw [show leafSet 271=({541,34687,587527} : Finset ℕ) by decide]
   rw [Finset.prod_insert (by decide),Finset.prod_insert (by decide),Finset.prod_singleton]
   simp only [high,show weightNum 541=542 by decide,show weightDen 541=540 by decide,show weightNum 34687=34688 by decide,show weightDen 34687=34686 by decide,show weightNum 587527=587528 by decide,show weightDen 587527=587526 by decide]
   norm_num [leafTail,million,budget]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem mass_307 : (1+1/(307:ℚ)^2)*(∏ q∈leafSet 307,high q)*leafTail 307≤budget := by
   rw [show leafSet 307=({613} : Finset ℕ) by decide]
   rw [Finset.prod_singleton]
   simp only [high,show weightNum 613=614 by decide,show weightDen 613=612 by decide]
   norm_num [leafTail,million,budget]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem mass_331 : (1+1/(331:ℚ)^2)*(∏ q∈leafSet 331,high q)*leafTail 331≤budget := by
   rw [show leafSet 331=({661,2647,169471} : Finset ℕ) by decide]
   rw [Finset.prod_insert (by decide),Finset.prod_insert (by decide),Finset.prod_singleton]
   simp only [high,show weightNum 661=662 by decide,show weightDen 661=660 by decide,show weightNum 2647=2648 by decide,show weightDen 2647=2646 by decide,show weightNum 169471=169472 by decide,show weightDen 169471=169470 by decide]
   norm_num [leafTail,million,budget]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem mass_337 : (1+1/(337:ℚ)^2)*(∏ q∈leafSet 337,high q)*leafTail 337≤budget := by
   rw [show leafSet 337=({673} : Finset ℕ) by decide]
   rw [Finset.prod_singleton]
   simp only [high,show weightNum 673=674 by decide,show weightDen 673=672 by decide]
   norm_num [leafTail,million,budget]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem mass_367 : (1+1/(367:ℚ)^2)*(∏ q∈leafSet 367,high q)*leafTail 367≤budget := by
   rw [show leafSet 367=({733,11743,269377} : Finset ℕ) by decide]
   rw [Finset.prod_insert (by decide),Finset.prod_insert (by decide),Finset.prod_singleton]
   simp only [high,show weightNum 733=734 by decide,show weightDen 733=732 by decide,show weightNum 11743=11744 by decide,show weightDen 11743=11742 by decide,show weightNum 269377=269378 by decide,show weightDen 269377=269376 by decide]
   norm_num [leafTail,million,budget]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem mass_379 : (1+1/(379:ℚ)^2)*(∏ q∈leafSet 379,high q)*leafTail 379≤budget := by
   rw [show leafSet 379=({757,287281} : Finset ℕ) by decide]
   rw [Finset.prod_insert (by decide),Finset.prod_singleton]
   simp only [high,show weightNum 757=758 by decide,show weightDen 757=756 by decide,show weightNum 287281=287282 by decide,show weightDen 287281=287280 by decide]
   norm_num [leafTail,million,budget]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem mass_439 : (1+1/(439:ℚ)^2)*(∏ q∈leafSet 439,high q)*leafTail 439≤budget := by
   rw [show leafSet 439=({877,3511} : Finset ℕ) by decide]
   rw [Finset.prod_insert (by decide),Finset.prod_singleton]
   simp only [high,show weightNum 877=878 by decide,show weightDen 877=876 by decide,show weightNum 3511=3512 by decide,show weightDen 3511=3510 by decide]
   norm_num [leafTail,million,budget]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem mass_499 : (1+1/(499:ℚ)^2)*(∏ q∈leafSet 499,high q)*leafTail 499≤budget := by
   rw [show leafSet 499=({997,255487} : Finset ℕ) by decide]
   rw [Finset.prod_insert (by decide),Finset.prod_singleton]
   simp only [high,show weightNum 997=998 by decide,show weightDen 997=996 by decide,show weightNum 255487=255488 by decide,show weightDen 255487=255486 by decide]
   norm_num [leafTail,million,budget]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem mass_619 : (1+1/(619:ℚ)^2)*(∏ q∈leafSet 619,high q)*leafTail 619≤budget := by
   rw [show leafSet 619=({1237,4951,79231,766321} : Finset ℕ) by decide]
   rw [Finset.prod_insert (by decide),Finset.prod_insert (by decide),Finset.prod_insert (by decide),Finset.prod_singleton]
   simp only [high,show weightNum 1237=1238 by decide,show weightDen 1237=1236 by decide,show weightNum 4951=4952 by decide,show weightDen 4951=4950 by decide,show weightNum 79231=79232 by decide,show weightDen 79231=79230 by decide,show weightNum 766321=766322 by decide,show weightDen 766321=766320 by decide]
   norm_num [leafTail,million,budget]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 theorem terminal_mass {z : ℕ} (hz : z∈allowed) : (1+1/(z:ℚ)^2)*(∏ q∈leafSet z,high q)*leafTail z≤budget := by
   simp only [allowed,Finset.mem_insert,Finset.mem_singleton] at hz
   rcases hz with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -652,8 +540,6 @@ theorem terminal_mass {z : ℕ} (hz : z∈allowed) : (1+1/(z:ℚ)^2)*(∏ q∈le
   · exact mass_499
   · exact mass_619
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 theorem terminal_cover {z : ℕ} (hz : z∈allowed) {q k j : ℕ} (pq : q.Prime)
     (hk : 1≤k) (hj : 1≤j) (hj3 : j<3) (ql : q < million) (eq : q+1=2^k*z^j) : q∈leafSet z := by
   obtain ⟨zl,_,rows⟩ := leaf_table hz
