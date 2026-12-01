@@ -79,11 +79,20 @@ prepare() {  # $1 work dir, $2 PR, $3 merge commit
 # Mathlib and the toolchain are always read-only.
 sandbox() {  # $1 work dir
   local W="$1" F FW RC; F=$(cat "$W/file"); FW="$W/up"; mkdir -p "$FW/.lake/packages"
-  local TEMPLATE_ARGS=()
+  local TEMPLATE_ARGS=() source name
   # A running worker refreshes its checker from main. Keep the old setup
   # available if a refresh installs a checker that predates deferred copying.
   if grep -Fq OMA_FC_TEMPLATE "$W/root/tools/check.sh"; then
     TEMPLATE_ARGS=(--ro-bind "$OMA_FC" /work/fc-template --setenv OMA_FC_TEMPLATE /work/fc-template)
+    if grep -Fq OMA_FC_SHARED_SOURCES "$W/root/tools/check.sh"; then
+      TEMPLATE_ARGS+=(--setenv OMA_FC_SHARED_SOURCES 1)
+      for source in "$OMA_FC"/* "$OMA_FC"/.[!.]* "$OMA_FC"/..?*; do
+        [[ -d "$source" && ! -L "$source" ]] || continue
+        name="${source##*/}"
+        case "$name" in .lake|OMAReductions|OMAStatements) continue ;; esac
+        TEMPLATE_ARGS+=(--ro-bind "$source" "$OMA_FC/$name")
+      done
+    fi
   elif ! { (cd "$OMA_FC" && tar --exclude=./.lake -cf - .) | tar -xf - -C "$FW" &&
            cp -a "$OMA_FC/.lake/build" "$FW/.lake/build"; }; then
     echo '{"verdict":"fault","reason":"could not prepare the formal-conjectures project"}' > "$W/verdict.json"
@@ -110,8 +119,8 @@ sandbox() {  # $1 work dir
     --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/sbin /sbin --symlink usr/lib /lib --symlink usr/lib64 /lib64 \
     --ro-bind /etc /etc --proc /proc --dev /dev --tmpfs /tmp \
     --ro-bind "$ELAN_HOME" "$ELAN_HOME" \
-    "${TEMPLATE_ARGS[@]}" \
     --bind "$FW" "$OMA_FC" --ro-bind "$OMA_FC/.lake/packages" "$OMA_FC/.lake/packages" \
+    "${TEMPLATE_ARGS[@]}" \
     --ro-bind "$W/root" /work/root --bind "$W/out" /work/out --chdir /work/root \
     --setenv PATH "$ELAN_HOME/bin:/usr/bin:/bin" --setenv HOME /tmp --setenv LANG C.UTF-8 \
     --setenv ELAN_HOME "$ELAN_HOME" --setenv OMA_FC "$OMA_FC" \

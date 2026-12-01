@@ -109,7 +109,7 @@ class CheckTest(unittest.TestCase):
     def check(
         self, log, status, verdict, reason, *,
         submission=None, audit_line="", compiler_exit=0, audit_result="", scan_fails=False, stdout=False,
-        fc=None, template=None,
+        fc=None, template=None, shared_sources=False,
     ):
         submission = submission or self.proof
         with tempfile.TemporaryDirectory(dir=self.root) as tmp:
@@ -134,6 +134,8 @@ class CheckTest(unittest.TestCase):
             )
             if template is not None:
                 env["OMA_FC_TEMPLATE"] = str(template)
+            if shared_sources:
+                env["OMA_FC_SHARED_SOURCES"] = "1"
             command = ["bash", "tools/check.sh", submission]
             if not stdout:
                 command.append(str(verdict_file.relative_to(self.root)))
@@ -176,18 +178,25 @@ class CheckTest(unittest.TestCase):
             self.assertFalse((scratch / "private").exists())
 
     def test_batch_project_copies_trusted_build_and_writes_privately(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            scratch = Path(tmp)
-            template, private = scratch / "template", scratch / "private"
-            shutil.copytree(self.fc, template)
-            (template / "lakefile.toml").write_text("[package]\n", encoding="utf-8")
-            (template / ".lake" / "build").mkdir(parents=True)
-            (template / ".lake" / "build" / "marker").write_bytes(b"pinned build")
-            (private / ".lake" / "packages").mkdir(parents=True)
-            self.check(NO_AXIOMS, 0, "accepted", ACCEPTED, fc=private, template=template)
-            self.assertEqual((private / ".lake" / "build" / "marker").read_bytes(), b"pinned build")
-            self.assertIn("OMAStatements", (private / "lakefile.toml").read_text(encoding="utf-8"))
-            self.assertEqual((template / "lakefile.toml").read_text(encoding="utf-8"), "[package]\n")
+        for shared in (False, True) if sys.platform == "linux" else (False,):
+            with self.subTest(shared=shared), tempfile.TemporaryDirectory() as tmp:
+                scratch = Path(tmp)
+                template, private = scratch / "template", scratch / "private"
+                shutil.copytree(self.fc, template)
+                (template / "lakefile.toml").write_text("[package]\n", encoding="utf-8")
+                (template / "FormalConjectures").mkdir()
+                (template / ".lake" / "build").mkdir(parents=True)
+                (template / ".lake" / "build" / "marker").write_bytes(b"pinned build")
+                (private / ".lake" / "packages").mkdir(parents=True)
+                if shared:
+                    # Stand-ins for the bind mounts made by Bubblewrap.
+                    for name in (".git", "FormalConjectures"):
+                        (private / name).symlink_to(template / name)
+                self.check(NO_AXIOMS, 0, "accepted", ACCEPTED, fc=private, template=template, shared_sources=shared)
+                self.assertEqual((private / ".lake" / "build" / "marker").read_bytes(), b"pinned build")
+                self.assertEqual((private / "FormalConjectures").is_symlink(), shared)
+                self.assertIn("OMAStatements", (private / "lakefile.toml").read_text(encoding="utf-8"))
+                self.assertEqual((template / "lakefile.toml").read_text(encoding="utf-8"), "[package]\n")
 
     def test_long_clean_log(self):
         self.check(LONG_WARNINGS + ALLOWED_AXIOMS, 0, "accepted", ACCEPTED)

@@ -18,8 +18,14 @@ if [ $LINT_OK -ne 0 ]; then emit rejected "lint: $(python3 -I -c 'import json,sy
 # Batch checks start with an empty private project and read-only mounts for
 # the trusted template and its dependencies. Lint needs neither project copy.
 if [ -n "${OMA_FC_TEMPLATE:-}" ]; then
-  if ! { (cd "$OMA_FC_TEMPLATE" && tar --exclude=./.lake -cf - .) | tar -xf - -C "$FC" &&
-         cp -a "$OMA_FC_TEMPLATE/.lake/build" "$FC/.lake/build"; }; then
+  if [ "${OMA_FC_SHARED_SOURCES:-}" = 1 ]; then
+    # Source directories and Git metadata are mounted read-only. Copy only
+    # the root files, including the lakefile this check can edit.
+    find "$OMA_FC_TEMPLATE" -mindepth 1 -maxdepth 1 ! -type d -exec cp -a -t "$FC" -- {} +
+  else
+    (cd "$OMA_FC_TEMPLATE" && tar --exclude=./.lake -cf - .) | tar -xf - -C "$FC"
+  fi
+  if [ "$?" -ne 0 ] || ! cp -a "$OMA_FC_TEMPLATE/.lake/build" "$FC/.lake/build"; then
     emit fault "could not prepare the formal-conjectures project"
     exit 2
   fi
