@@ -1726,6 +1726,22 @@
     "tox5tox5"
    ],
    "issue": 120022
+  },
+  "oeis-a112725": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A112725",
+    "https://oeis.org/A062567,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/123084"
+   ],
+   "reason": "Community review (issue 123084): **Summary.** The statement is Jud McCranie's conjecture A062567(3^n) = 10^(3^(n-2)) - 1 for n 1, quoted in A112725. The entry A062567 says since 2005 that the conjecture is incorrect and gives the counterexample a(3^5) = 4899999987. The accepted disproof is that value. (Same conjecture and same counterexample as oeis-a112726.) **Source.** https://oeis.org/A112725 (\"Smallest positive palindromic multiple of 3^n\"), which quotes the conjecture and explains that it is to be rejected. https://oeis.org/A062567, comment: \"a(3^5)=489999998710^27-1 so Jud McCranie's conjecture \"for n1, a(3^n)=10^3^(n-2)-1\" is incorrect. I found a(3^n) for n21; A112726 gives this subsequence. ... - Farideh Firoozbakht, Nov 13 2005\" **The statement and the accepted disproof.** The header of `statements/oeis-a112725.lean`: \"The entry itself explains that this conjecture will be rejected, since a(n) is much smaller than 10^3^(n-2) - 1 for 4 n = 18\". `proofs/oeis-a112725.lean` shows `A062567 (3 ^ 5) ≤ 4899999987` and compares with 10^27 - 1. The Lean proof is correct, and a formal check of a known fact has its value. But the refutation is not new: it is recorded in the OEIS entry itself since 2005. The result sh…",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 123084
   }
  },
  "checked": {}
