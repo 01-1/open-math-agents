@@ -7381,6 +7381,20 @@
     "tox5tox5"
    ],
    "issue": 131942
+  },
+  "mo-373723": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/373723",
+    "https://github.com/lefttosolve2/open-math-agents/issues/131347"
+   ],
+   "reason": "Community review (issue 131347): Source: https://mathoverflow.net/questions/373723 Key comment by Christian Remling (2020-10-10, score 2): \"The answer to Matt's version (his comment above) is clearly no since $\\tanh xz$ is odd, so the integral will be zero for all $z$ as soon as $p-q$ is even (so in particular, for any two even $p,q$).\" `main` asserts that ∫ tanh(⟨x,z⟩) dp = ∫ tanh(⟨x,z⟩) dq for all z forces p = q. The comment observes that tanh is odd, so the integrals agree for every z whenever p − q is even, e.g. p and q both symmetric. The PR is a disproof of exactly this claim. So the result reproduces a public answer on the same page.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "R-Dson",
+    "sturdy4days"
+   ],
+   "issue": 131347
   }
  },
  "checked": {
