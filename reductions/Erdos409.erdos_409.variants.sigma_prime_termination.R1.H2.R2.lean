@@ -1,0 +1,214 @@
+import OMAReductions.R_Erdos409_erdos_409_variants_sigma_prime_termination_R1
+
+/-!
+For an input divisible by four, the divisor sum has a Mersenne divisor congruent
+to seven modulo eight. The Jacobi symbols of minus one and minus two at this
+divisor rule out both square shapes for the first iterate. The second is odd.
+Thus an orbit that never reaches an odd value consists entirely of terms of the
+form twice an odd square. Their roots satisfy the recurrence in H2. A prime
+root p would force the next root v to be congruent to plus or minus one modulo
+p, while p + 1 < v < 2p - 1, so each root is composite.
+
+The preceding R1 reduction of this step also uses divisor-sum growth and the
+parity of geometric sums at odd primes.
+-/
+
+namespace OMA.R_Erdos409_erdos_409_variants_sigma_prime_termination_R1_H2_R2
+
+open Finset
+open scoped ArithmeticFunction.sigma
+
+private theorem step_ge_self {n : ℕ} (hn : 1 < n) : n ≤ σ 1 n - 1 := by
+  have hsub : ({1, n} : Finset ℕ) ⊆ n.divisors := by
+    intro d hd
+    rcases Finset.mem_insert.mp hd with rfl | hd
+    · exact Nat.one_mem_divisors.mpr (by omega)
+    · obtain rfl := Finset.mem_singleton.mp hd
+      exact Nat.mem_divisors_self _ (by omega)
+  have h := Finset.sum_le_sum_of_subset_of_nonneg (f := fun d : ℕ => d) hsub (by intros; omega)
+  rw [Finset.sum_pair (by omega : (1 : ℕ) ≠ n), ← ArithmeticFunction.sigma_one_apply] at h
+  omega
+
+private theorem odd_part_square {u : ℕ} (hu : Odd u) (hs : Odd (σ 1 u)) : IsSquare u := by
+  have h0 : u ≠ 0 := by rcases hu with ⟨z, hz⟩; omega
+  have hprod : Odd (∏ p ∈ u.primeFactors, ∑ j ∈ range (u.factorization p + 1), p ^ j) := by
+    rwa [← Nat.sum_divisors h0, ← ArithmeticFunction.sigma_one_apply]
+  rw [Nat.prod_primeFactors_pow_factorization h0]
+  apply Finset.isSquare_prod
+  intro p hp
+  have hpo : Odd p := by
+    obtain ⟨s, hs'⟩ := Nat.dvd_of_mem_primeFactors hp
+    rw [hs'] at hu
+    exact (Nat.odd_mul.mp hu).1
+  have hdiv : (∑ j ∈ range (u.factorization p + 1), p ^ j) ∣
+      ∏ q ∈ u.primeFactors, ∑ j ∈ range (u.factorization q + 1), q ^ j :=
+    Finset.dvd_prod_of_mem _ hp
+  obtain ⟨w, hw⟩ := hdiv
+  rw [hw] at hprod
+  have hsum := (Nat.odd_mul.mp hprod).1
+  rw [odd_sum_iff_odd_card_odd] at hsum
+  have he : Even (u.factorization p) := by
+    have h := (Nat.odd_add_one.mp (show Odd (u.factorization p + 1) by simpa [hpo.pow] using hsum))
+    exact Nat.not_odd_iff_even.mp h
+  obtain ⟨a, ha⟩ := he
+  exact ⟨p ^ a, by rw [ha, pow_add]⟩
+
+private theorem square_or_twice_square {m : ℕ} (hm : m ≠ 0) (hs : Odd (σ 1 m)) :
+    (∃ r : ℕ, m = r ^ 2) ∨ (∃ r : ℕ, m = 2 * r ^ 2) := by
+  obtain ⟨a, u, hu, rfl⟩ := Nat.exists_eq_two_pow_mul_odd hm
+  rw [ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime (hu.coprime_two_left.pow_left a)] at hs
+  obtain ⟨r, hr⟩ := (odd_part_square hu (Nat.odd_mul.mp hs).2).exists_sq
+  rcases Nat.even_or_odd a with ⟨k, hk⟩ | ⟨k, hk⟩
+  · exact Or.inl ⟨2 ^ k * r, by rw [hk, hr, pow_add]; ring⟩
+  · exact Or.inr ⟨2 ^ k * r, by rw [show a = k + k + 1 by omega, hr, pow_succ, pow_add]; ring⟩
+
+private theorem not_square_shapes {d m : ℕ} (hd : d % 8 = 7) (hm : d ∣ m + 1) :
+    ¬ ((∃ r : ℕ, m = r ^ 2) ∨ (∃ r : ℕ, m = 2 * r ^ 2)) := by
+  have ho : Odd d := Nat.odd_iff.mpr (by omega)
+  have hj1 : jacobiSym (-1) d = -1 := by
+    rw [jacobiSym.at_neg_one ho, ZMod.χ₄_nat_three_mod_four (by omega)]
+  have hj2 : jacobiSym (-2) d = -1 := by
+    rw [jacobiSym.at_neg_two ho, ZMod.χ₈'_nat_eq_if_mod_eight, hd]
+    norm_num [show d % 2 = 1 by omega]
+  have castZero := (ZMod.natCast_eq_zero_iff (m + 1) d).mpr hm
+  rintro (⟨r, rfl⟩ | ⟨r, rfl⟩)
+  · apply ZMod.nonsquare_of_jacobiSym_eq_neg_one hj1
+    refine ⟨(r : ZMod d), ?_⟩
+    push_cast at castZero ⊢
+    linear_combination -castZero
+  · apply ZMod.nonsquare_of_jacobiSym_eq_neg_one hj2
+    refine ⟨2 * (r : ZMod d), ?_⟩
+    push_cast at castZero ⊢
+    linear_combination -2 * castZero
+
+/-- If four divides the starting value, the second iterate is odd. -/
+theorem odd_second_iterate {n : ℕ} (hn : 1 < n) (h4 : 4 ∣ n) :
+    Odd (σ 1 (σ 1 n - 1) - 1) := by
+  obtain ⟨a, u, hu, rfl⟩ := Nat.exists_eq_two_pow_mul_odd (by omega : n ≠ 0)
+  have ha : 2 ≤ a := by
+    by_contra! h
+    have uodd := Nat.odd_iff.mp hu
+    rcases (show a = 0 ∨ a = 1 by omega) with rfl | rfl <;> norm_num at h4 <;> omega
+  let d := σ 1 (2 ^ a)
+  have hd : d + 1 = 2 ^ (a + 1) := by
+    dsimp [d]
+    rw [ArithmeticFunction.sigma_one_apply_prime_pow Nat.prime_two]
+    simpa using geom_sum_mul_add (1 : ℕ) (a + 1)
+  have h8 : 8 ∣ 2 ^ (a + 1) := (show (2 : ℕ) ^ 3 ∣ 2 ^ (a + 1) from pow_dvd_pow 2 (by omega))
+  have hres : d % 8 = 7 := by omega
+  have hdvd : d ∣ σ 1 (2 ^ a * u) := by
+    rw [ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime (hu.coprime_two_left.pow_left a)]
+    exact dvd_mul_right _ _
+  let m := σ 1 (2 ^ a * u) - 1
+  have hm : 1 < m := lt_of_lt_of_le hn (step_ge_self hn)
+  have hplus : m + 1 = σ 1 (2 ^ a * u) := by dsimp [m] at *; omega
+  have he : Even (σ 1 m) := by
+    apply Nat.not_odd_iff_even.mp
+    intro h
+    exact not_square_shapes hres (hplus ▸ hdvd) (square_or_twice_square (by omega) h)
+  exact Nat.Even.sub_odd (ArithmeticFunction.sigma_pos_iff.mpr (by omega : 0 < m)) he (by decide)
+
+private theorem no_multiple_between {p t : ℕ} (h : p < t) (ht : t < 2 * p) :
+    ¬ p ∣ t := by
+  rintro ⟨k, rfl⟩
+  cases k with
+  | zero => simp at h
+  | succ k =>
+    cases k with
+    | zero => simp at h
+    | succ k => simp only [Nat.mul_succ] at ht; omega
+
+/-- A prime odd root cannot be followed by another root. -/
+theorem no_prime_root {p v : ℕ} (hp : p.Prime) (ho : Odd p) :
+    2 * v ^ 2 + 1 ≠ 3 * σ 1 (p ^ 2) := by
+  intro h
+  have h3 : 3 ≤ p := by have := hp.two_le; rcases ho with ⟨b, hb⟩; omega
+  have hσ : σ 1 (p ^ 2) = p ^ 2 + p + 1 := by
+    rw [ArithmeticFunction.sigma_one_apply_prime_pow hp]
+    simp [Finset.sum_range_succ]
+    ring
+  rw [hσ] at h
+  have hlo : p + 1 < v := by
+    by_contra! hn
+    have h' := Nat.pow_le_pow_left hn 2
+    nlinarith [Nat.mul_le_mul h3 (show 1 ≤ p by omega)]
+  have hhi : v + 1 < 2 * p := by
+    by_contra! hn
+    have hk : 2 * p - 1 ≤ v := by omega
+    have hs := Nat.pow_le_pow_left hk 2
+    have heq : 2 * p - 1 + 1 = 2 * p := by omega
+    nlinarith [Nat.mul_le_mul_left p h3]
+  obtain _ | w := v
+  · omega
+  have hd : p ∣ 2 * (w * (w + 2)) := ⟨3 * (p + 1), by nlinarith only [h]⟩
+  rcases hp.dvd_mul.mp hd with hd | hd
+  · have := Nat.le_of_dvd (by decide : 0 < 2) hd; omega
+  · rcases hp.dvd_mul.mp hd with hd | hd
+    · exact no_multiple_between (by omega : p < w) (by omega) hd
+    · exact no_multiple_between (by omega : p < w + 2) (by omega) hd
+
+/-- Every odd starting value above the threshold reaches a prime. -/
+def H1 : Prop := ∀ n : ℕ, 300 < n → Odd n →
+  ∃ i, ((fun m : ℕ => σ 1 m - 1)^[i] n).Prime
+
+/-- There is no infinite sequence of odd, nonprime roots of a permanently even orbit. -/
+def H2 : Prop := ¬ ∃ u : ℕ → ℕ, 300 < 2 * (u 0) ^ 2 ∧
+  (∀ i, Odd (u i) ∧ ¬ (u i).Prime) ∧
+  ∀ i, 2 * (u (i + 1)) ^ 2 + 1 = 3 * σ 1 ((u i) ^ 2)
+
+theorem main : H1 → H2 → OMA.R_Erdos409_erdos_409_variants_sigma_prime_termination_R1.H2 := by
+  intro hodd hchain n hn
+  let f := fun m : ℕ => σ 1 m - 1
+  let a := fun i : ℕ => f^[i] n
+  have ha0 : a 0 = n := rfl
+  have hs (i : ℕ) : a (i + 1) = σ 1 (a i) - 1 := Function.iterate_succ_apply' f i n
+  have hsize (i : ℕ) : 300 < a i := by
+    induction i with
+    | zero => exact hn
+    | succ i ih => rw [hs]; exact lt_of_lt_of_le ih (step_ge_self (by omega))
+  by_contra hfail
+  have haven (i : ℕ) : Even (a i) := by
+    apply Nat.not_odd_iff_even.mp
+    intro ho
+    obtain ⟨j, hj⟩ := hodd (a i) (hsize i) ho
+    apply hfail
+    exact ⟨j + i, by simpa only [Function.iterate_add_apply] using hj⟩
+  have hnot4 (i : ℕ) : ¬ 4 ∣ a i := by
+    intro h4
+    have ho := odd_second_iterate (n := a i) (by have := hsize i; omega) h4
+    rw [← hs i, ← hs (i + 1)] at ho
+    exact (Nat.not_odd_iff_even.mpr (haven _)) ho
+  have hroots (i : ℕ) : ∃ r : ℕ, Odd r ∧ a i = 2 * r ^ 2 := by
+    have hi := hsize i
+    have hn4 := hnot4 i
+    have hev := haven i
+    have hpos : 0 < σ 1 (a i) := ArithmeticFunction.sigma_pos_iff.mpr (by omega)
+    have hsig : Odd (σ 1 (a i)) := by
+      have hx := haven (i + 1)
+      rw [hs] at hx
+      exact Nat.odd_iff.mpr (by rw [Nat.even_iff] at hx; omega)
+    rcases square_or_twice_square (by omega : a i ≠ 0) hsig with ⟨r, hr⟩ | ⟨r, hr⟩
+    · rcases Nat.even_or_odd r with ⟨s, hs'⟩ | ho
+      · exact False.elim (hn4 ⟨s ^ 2, by rw [hr, hs']; ring⟩)
+      · exact False.elim (Nat.not_odd_iff_even.mpr hev (hr ▸ ho.pow))
+    · refine ⟨r, ?_, hr⟩
+      by_contra h
+      obtain ⟨s, hs'⟩ := Nat.not_odd_iff_even.mp h
+      exact hn4 ⟨2 * s ^ 2, by rw [hr, hs']; ring⟩
+  choose u hu huval using hroots
+  have orbit_eq (i : ℕ) : 2 * (u (i + 1)) ^ 2 + 1 = 3 * σ 1 ((u i) ^ 2) := by
+    have hnext := hs i
+    rw [huval (i + 1), huval i, ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime
+      ((hu i).pow.coprime_two_left)] at hnext
+    have htwo : σ 1 (2 : ℕ) = 3 := by
+      simpa using ArithmeticFunction.sigma_one_apply_prime_pow (i := 1) Nat.prime_two
+    rw [htwo] at hnext
+    have hp' : 0 < σ 1 ((u i) ^ 2) := by
+      apply ArithmeticFunction.sigma_pos_iff.mpr
+      rcases hu i with ⟨w, hw⟩
+      exact pow_pos (by omega) _
+    omega
+  exact hchain ⟨u, by simpa only [← huval, ha0] using hn,
+    fun i => ⟨hu i, fun hp => no_prime_root hp (hu i) (orbit_eq i)⟩, orbit_eq⟩
+
+end OMA.R_Erdos409_erdos_409_variants_sigma_prime_termination_R1_H2_R2
