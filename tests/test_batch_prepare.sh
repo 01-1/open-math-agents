@@ -14,26 +14,35 @@ long="theorem OMA.solution : P := by
   $(printf 'have h%d : True := trivial\n  ' $(seq 1 12))exact proof_of_p"
 printf '%s\n' "$long" > "$WS/proofs/Old.p.lean"
 g add -A; g commit -qm main; MAIN=$(g rev-parse HEAD)
-# merge commit of a pull request that writes $2 into proofs/$1.lean (first parent: main)
-pr() { g checkout -q --detach "$MAIN"; printf '%s\n' "$2" > "$WS/proofs/$1.lean"; g add -A; g commit -qm pr
+# Merge commit of a pull request that writes $2 into $1 (first parent: main).
+pr() { g checkout -q --detach "$MAIN"; printf '%s\n' "$2" > "$WS/$1"; g add -A; g commit -qm pr
        local H; H=$(g rev-parse HEAD); g checkout -q --detach "$MAIN"
        g merge -q --no-ff --no-edit "$H" >/dev/null; g rev-parse HEAD
        g checkout -q --detach "$MAIN"; }   # the worker's checkout stays at main
 fail=0
 expect() {  # name, merge, "verdict:<substring>" or "sandbox"
-  local W="$T/w-$1" rc=0; prepare "$W" 1 "$2" || rc=$?
+  local W="$T/w-$1" rc=0 staged; prepare "$W" 1 "$2" || rc=$?
   if [[ $3 == sandbox ]]; then
-    if [[ $rc == 1 && $(cat "$W/file") == proofs/* ]]; then echo "PASS $1"; else echo "FAIL $1 (rc $rc): $(cat "$W/verdict.json" 2>/dev/null)"; fail=1; fi
-  elif [[ $rc == 0 ]] && grep -qF -- "${3#verdict:}" "$W/verdict.json"; then echo "PASS $1"
+    if [[ $rc == 1 && -f "$W/file" ]]; then
+      staged=$(cat "$W/file")
+      if [[ $staged == proofs/* ]] && cmp -s "$W/root/$staged" <(g show "$2:$staged"); then echo "PASS $1"; return; fi
+    fi
+    echo "FAIL $1 (rc $rc): $(cat "$W/verdict.json" 2>/dev/null)"; fail=1
+  elif [[ $rc == 0 && ! -e "$W/root/tools" ]] && grep -qF -- "${3#verdict:}" "$W/verdict.json"; then echo "PASS $1"
   else echo "FAIL $1 (rc $rc): $(cat "$W/verdict.json" 2>/dev/null)"; fail=1; fi
 }
 # not shorter (a renamed hypothesis): rejected with the lengths, nothing compiled
-expect not-shorter "$(pr Old.p "${long//h1/hh}")" 'verdict:"verdict": "rejected", "reason": "already proved: proofs/Old.p.lean is on main. A new proof replaces it only if it is at least 5% and 20 characters shorter'
-expect not-shorter-lengths "$(pr Old.p "${long//h1/hh}")" 'verdict:(yours: '
+expect not-shorter "$(pr proofs/Old.p.lean "${long//h1/hh}")" 'verdict:"verdict": "rejected", "reason": "already proved: proofs/Old.p.lean is on main. A new proof replaces it only if it is at least 5% and 20 characters shorter'
+expect not-shorter-lengths "$(pr proofs/Old.p.lean "${long//h1/hh}")" 'verdict:(yours: '
 # clearly shorter: goes on to lint and compile
-expect shorter "$(pr Old.p "theorem OMA.solution : P := by
+expect shorter "$(pr proofs/Old.p.lean "theorem OMA.solution : P := by
   exact proof_of_p")" sandbox
 # a new id is not affected by the rule
-expect new-id "$(pr New.q "theorem OMA.solution : Q := by
+expect new-id "$(pr proofs/New.q.lean "theorem OMA.solution : Q := by
   exact proof_of_q")" sandbox
+# A different filing may have landed after the PR's merge revision was generated.
+reduction=$(pr reductions/Old.p.R1.lean 'submitted reduction')
+printf '%s\n' 'merged reduction' > "$WS/reductions/Old.p.R1.lean"
+g add reductions; g commit -qm 'merge reduction'
+expect duplicate-reduction "$reduction" 'verdict:already on main: reductions/Old.p.R1.lean'
 exit $fail
