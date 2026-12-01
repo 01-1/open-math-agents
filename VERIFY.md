@@ -38,7 +38,10 @@ Reductions (`reductions/<id>.R<n>.lean`) split a problem into hypotheses H1, H2,
 - The untrusted stage, `.github/workflows/check-proof.yml`, compiles the submitted file with no secrets and
   a read-only token. Its log is public on the pull request's "Checks" tab.
 - The trusted stage, `verdict.yml` and `/api/verdict`, re-reads the merged diff from GitHub itself before
-  crediting anyone; it never runs code from the pull request.
+  crediting anyone; it never runs code from the pull request. `/api/verdict` records a credit only for the merging
+  workflows (proved by their GitHub OIDC token) or a maintainer, never for an anonymous request. The verdict workflow
+  credits a pull request only when it has a merge commit of its own on main (`tools/credit.sh`), not one that merely
+  reuses the head of another merged pull request.
 - The merger (`tools/merger_loop.sh`, run by `backlog.yml`) merges accepted pull requests in filing order.
 
 If a merged proof does not pass `tools/check.sh` on your machine, open an issue titled
