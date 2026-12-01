@@ -4690,6 +4690,19 @@
     "tox5tox5"
    ],
    "issue": 159764
+  },
+  "arxiv-2412.03500": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/160659"
+   ],
+   "reason": "Community review (issue 160659): **The two \"conjectures\" (found with SageMath/MATLAB in the source) follow at once from textbook facts about cyclotomic integers. The accepted proof is a formalization of a known result, not the resolution of an open problem.** - **Source** (Manju–Sharma, arXiv:2412.03500, §3.2): for p an odd prime, O_K = ℤ[ζ_p], distinct endomorphisms σ, τ, and A = the matrix of β ↦ β(τ − σ)(ζ) in the basis 1, ζ, …, ζ^{p−2}. Conjecture 3.12: det A = p. Conjecture 3.13: D is inner iff (1/p)·Adj(A)·C ∈ ℤ^{p−1}, where C are the coordinates of D(ζ). In particular (i) p | c_i ∀i ⇒ D inner, and (ii) non-inner derivations exist. - **Statement** (`statements/arxiv-2412.03500.lean` on main): exactly these three claims, with `A i j = b.repr ((τ ζ − σ ζ) * ζ ^ j) i`. - **Why they are classical.** 1. A is the matrix of multiplication by x = τ(ζ) − σ(ζ) on the ℤ-basis of O_K, so det A = N_{K/ℚ}(x). 2. σ, τ are automorphisms, so σ(ζ) = ζ^u and τ(ζ) = ζ^v with u ≢ v (mod p). Then x = ζ^u(ζ^{v−u} − 1) and N(x) = N(ζ^c − 1) = (−1)^{p−1}·N(1 − ζ^c) = Φ_p(1) = p (e.g. Washington, *Introduction to Cyclotomic Fields*, Lemma 1.4). This is Conjecture 3.12. 3. A (σ, τ)-derivation is determined by D(ζ), and every value of…",
+   "reporter": "SvenMeyer",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 160659
   }
  },
  "checked": {
