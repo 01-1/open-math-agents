@@ -83,6 +83,20 @@
     "tox5tox5"
    ],
    "issue": 125107
+  },
+  "oeis-a101312": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A101312.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/127570"
+   ],
+   "reason": "Community review (issue 127570): **Source:** https://oeis.org/A101312. The conjecture comment says: \"The same basic repeating pattern results if we seek the number of 'Sunday the 22nds' or 'Wednesday the 8ths' or anything else similar, with the only difference being that the sequence starts at a different point in the repeating pattern.\" The entry describes the pattern as \"basically periodic with period 28 ... with 'jumps' when it passes a non-leap-year century\", dropping back 12 entries. **Lean statement** (`statements/oeis-a101312.lean`): `main : ∀ d w, 1 ≤ d → d ≤ 28 → w 7 → ∃ k, (∀ n ≥ 1, count (1900+n+k) d w = a n) ∨ (∀ n ≥ 1, a (n+k) = count (1900+n) d w)`. This asks that every (day, weekday) sequence is an exact global shift of A101312 over all years, including across century jumps. **Check I ran independently of Lean** (Python `datetime`, proleptic Gregorian, years 1901 to 5900): A101312 has period 400 (confirmed, as von Brömssen's comment says). For d in {13, 22, 8, 1, 28} and every weekday w (35 pairs), a global shift by some k in [0, 400) in either direction exists for only 5 of them: those whose month-start weekday is Sunday, i.e. the same sequence as Friday the 13th (for example d = 22, w = Sunday). I…",
+   "reporter": "JackyFlip",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 127570
   }
  },
  "known": {
