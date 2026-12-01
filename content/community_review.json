@@ -2068,6 +2068,20 @@
     "tox5tox5"
    ],
    "issue": 116252
+  },
+  "mo-88793": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/88793",
+    "https://github.com/lefttosolve2/open-math-agents/issues/116275"
+   ],
+   "reason": "Community review (issue 116275): The question (https://mathoverflow.net/questions/88793) asks whether for all n, m and a₁, …, a_n there are distinct polynomials f_i with f_i(0) = a_i and every intersection multiplicity of f_i − f_j away from 0 divisible by m. Answer 89029 (Ed Formanek, 2012-02-20) says: \"There are no solutions for n,m ≥ 3 via the Mason-Stothers Theorem, which is also called the polynomial abc-theorem. Only the hypothesis that all roots of f_i − f_j have multiplicity ≥ m is needed.\" `main` is the negation of the universal claim, and the docstring cites that answer. The accepted disproof (PR #74959) refutes the universal claim, as the answer already did. Suggested outcome: known (answer 89029, 2012).",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 116275
   }
  },
  "checked": {}
