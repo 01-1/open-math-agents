@@ -184,6 +184,15 @@ fi
 # revive it and win the race against those who waited for the prerequisite as join.txt asks. A proof whose
 # prerequisite was on main when it was filed is not affected.
 PREFILED_LABEL=filed-early PREFILED=0 PREREQ=""
+# Grandfathering (owner, 1 Dec, #164493): a pull request opened before the rule existed (commit 9f67fe6b5, 30 Nov
+# 09:35:32 UTC) is judged under the old rule: once its prerequisite is on main it is checked and merged normally.
+# Pull requests already labelled filed-early stay closed.
+FILED_EARLY_RULE_AT=${OMA_FILED_EARLY_RULE_AT:-2026-11-30T09:35:32Z}  # tests move the cutoff
+grandfathered() {
+  local created
+  created=$(jq -r '.created_at // empty' pr.json)
+  [[ $created =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$ && $created < $FILED_EARLY_RULE_AT ]]
+}
 prerequisite_of() {  # the file a proof of $PID waits for: its step's reduction, or its statement
   if [[ $PID =~ ^(.+\.R[0-9]{1,2})\.H[1-4]$ ]]; then echo "reductions/${BASH_REMATCH[1]}.lean"; else echo "statements/$PID.lean"; fi
 }
@@ -252,7 +261,7 @@ if jq -e --arg l "$PREFILED_LABEL" '(.labels // []) | map(.name) | index($l) != 
   PREFILED=1; [[ $FPATH =~ ^proofs/ ]] && PREREQ=$(prerequisite_of)
 elif [[ $VERDICT == rejected ]] &&
      [[ $REASON == *"has no Lean statement yet: send statements/"* || $REASON == *"a step needs its reduction merged first: wait for reductions/"* ]] &&
-     filed_before_prerequisite rejected; then
+     ! grandfathered && filed_before_prerequisite rejected; then
   PREFILED=1
 fi
 if [[ $PREFILED == 1 ]]; then
@@ -352,7 +361,7 @@ tick lintprep
   if [ "$VERDICT" != accepted ]; then :
   elif ! trusted_lint; then
     VERDICT=rejected; REASON="lint (trusted re-check): $(python3 -I -c 'import json,os;print("; ".join(json.load(open(os.environ.get("RELINT","/tmp/relint.json")))["errors"]))')"
-  elif [[ $MODE == new ]] && filed_before_prerequisite accepted; then
+  elif [[ $MODE == new ]] && ! grandfathered && filed_before_prerequisite accepted; then
     # Opened before its statement or reduction was merged, pushed again after (#143154): checked here, at its merge turn.
     PREFILED=1; VERDICT=rejected
     REASON="filed before its prerequisite \`$PREREQ\` statement/reduction was merged; open a new pull request once it is on main"
