@@ -752,6 +752,20 @@
     "tox5tox5"
    ],
    "issue": 114263
+  },
+  "oeis-a233574": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A233574,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/116075"
+   ],
+   "reason": "Community review (issue 116075): **Checkable core.** The whole proof is: at n = 0 the condition `Nat.dist 0 a a` is `a a`, so no `a` exists. But the OEIS entry (https://oeis.org/A233574, offset 0) lists DATA a(0) = 0, i.e. the author uses |0 - 0| = 0 = 0 at n = 0. The strict \"\" in the NAME is a slip that the entry's own first term and its own Mathematica code contradict. **Source.** NAME: \"a(n) is the smallest term of either A233010 or A233572 such that |n-a(n)|a(n) is a term of one of the two sequences.\" COMMENT (Lei Zhou, Dec 13 2013): \"It is conjectured that a(n) exists for all n = 0.\" DATA starts 0, 1, 2, 2, 4, 3, ... The code's search loop is `While[...; (2*nh) n]`, i.e. it accepts the first term with 2a = n, which is |n - a| = a. **Lean statement.** `printed n a := Nat.dist n a a ∧ (palindrome a ∨ antipalindrome a) ∧ (palindrome (dist n a) ∨ antipalindrome (dist n a))`; `main : ∀ n, ∃ a, IsLeast {a | printed n a} a`. The statement file's own header says: \"The published Mathematica code uses 2a ≥ n ... We keep the strict printed assertion in the main declaration\" and it defines the code's predicate `program` separately but does not use it in `main`. **Which instance the proof uses.** Only n = 0 (`h 0`), and o…",
+   "reporter": "matthewalbert-tech",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 116075
   }
  },
  "known": {
