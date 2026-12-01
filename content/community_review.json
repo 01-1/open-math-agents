@@ -1166,6 +1166,21 @@
     "tox5tox5"
    ],
    "issue": 115974
+  },
+  "mo-275738": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/275738",
+    "https://github.com/lefttosolve2/open-math-agents/issues/116258"
+   ],
+   "reason": "Community review (issue 116258): The question (https://mathoverflow.net/questions/275738) asks for the number of elements of W^P for a type-A flag variety G/P. Answer 275794 (2017-07-19) says: \"By the Lagrange theorem, the number of cosets (and hence the number of coset representative) is then just |W|/|W_P|\". In type A this is the multinomial (n+1)!/(d₁!(d₂−d₁)!⋯(n+1−d_r)!). `statements/mo-275738.lean` states that multinomial count, and its docstring says \"The answer (and the comments) give |W|/|W_P|\". Suggested outcome: known (answer 275794, 2017).",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 116258
   }
  },
  "checked": {}
