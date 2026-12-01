@@ -18,11 +18,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_164353.main := by
     · rintro ⟨p, hp, hpx⟩
       refine ⟨p - C ε, p + C ε, by rw [natDegree_sub_C]; exact hp,
         by rw [natDegree_add_C]; exact hp, ?_, ?_⟩
-      · intro x hx
-        have h := abs_lt.mp (hpx x hx)
-        simp only [eval_sub, eval_add, eval_C]
-        constructor <;> linarith [h.1, h.2]
-      · intro x hx
+      all_goals
+        intro x hx
         have h := abs_lt.mp (hpx x hx)
         simp only [eval_sub, eval_add, eval_C]
         constructor <;> linarith [h.1, h.2]
@@ -37,14 +34,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_164353.main := by
         constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
   · intro l u hl hu hs
     have hne : (Set.Icc a b).Nonempty := Set.nonempty_Icc.mpr hab
-    have hc1 : ContinuousOn (fun x => f x - l.eval x) (Set.Icc a b) :=
-      hf.sub l.continuous.continuousOn
-    have hc2 : ContinuousOn (fun x => u.eval x - f x) (Set.Icc a b) :=
-      u.continuous.continuousOn.sub hf
-    obtain ⟨x1, hx1, hmin1⟩ := isCompact_Icc.exists_isMinOn hne hc1
-    obtain ⟨x2, hx2, hmin2⟩ := isCompact_Icc.exists_isMinOn hne hc2
-    have hm1 : 0 < f x1 - l.eval x1 := by linarith [(hs x1 hx1).1]
-    have hm2 : 0 < u.eval x2 - f x2 := by linarith [(hs x2 hx2).2]
+    obtain ⟨x1, hx1, hmin1⟩ := isCompact_Icc.exists_isMinOn hne (hf.sub l.continuous.continuousOn)
+    obtain ⟨x2, hx2, hmin2⟩ := isCompact_Icc.exists_isMinOn hne (u.continuous.continuousOn.sub hf)
+    have hm1 := sub_pos.mpr (hs x1 hx1).1
+    have hm2 := sub_pos.mpr (hs x2 hx2).2
     have h3 := min_le_left (f x1 - l.eval x1) (u.eval x2 - f x2)
     have h4 := min_le_right (f x1 - l.eval x1) (u.eval x2 - f x2)
     have h5 : 0 < min (f x1 - l.eval x1) (u.eval x2 - f x2) := lt_min hm1 hm2
