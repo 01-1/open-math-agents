@@ -4636,6 +4636,20 @@
     "tox5tox5"
    ],
    "issue": 137080
+  },
+  "oeis-a227145": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A227145",
+    "https://github.com/lefttosolve2/open-math-agents/issues/159754"
+   ],
+   "reason": "Community review (issue 159754): **Both parts of `main` were proved before the PR, one of them with a complete Lean formalization. The merged proof's header says so.** - **Source** (https://oeis.org/A227145): \"Conjecture: a(F_n) = F_{n-2} for n1\" and \"Conjecture: a(n) ~ n*(3-sqrt(5))/2. - _Jeffrey Shallit_, Oct 12 2022\". - **Statement** (`statements/oeis-a227145.lean` on main): `main : (∀ n 1, a (fib n) = fib (n - 2)) ∧ IsEquivalent atTop a (n ↦ n(3 − √5)/2)`, with the entry's nested recurrence. This is faithful. - **Prior art.** - Even indices: M. Celaya, F. Ruskey, *Morphic words and nested recurrence relations*, arXiv:1307.0153 (2013), **Proposition 10**: \"Let F_n denote the nth Fibonacci number. For n ≥ 1, a(F_{2n}) = F_{2n−2}.\" - Everything else: J.-C. Gouleau, *A227145: proofs and Lean formalization for the Celaya–Ruskey nested recurrence*, Zenodo, **2026-10-05**, doi:10.5281/zenodo.23158821. Its record says: \"the translation a(F_{2k+3}+m) = F_{2k+1} + a(m), hence a(F_{2n+1}) = F_{2n−1}; explicit bounds on a(n) − n/φ², hence a(n) ~ n/φ² ... The Lean 4 + Mathlib development (lean/) proves all of these with no sorry and only standard axioms.\" Note that n/φ² = n(3 − √5)/2. - **Merged proof** (#90651, opened 202…",
+   "reporter": "SvenMeyer",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 159754
   }
  },
  "checked": {
