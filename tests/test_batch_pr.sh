@@ -208,4 +208,24 @@ setup; run || fail "dry sweep setup: $(tail -5 "$fx/err")"
 rm -f "$fx/credits.log"
 WS="$fx/ws" BC="$fx/bc" HOLD_HOURS=0 DRY_RUN=1 bash "$fx/repo/tools/batch_pr.sh" --sweep > "$fx/out" 2> "$fx/err" || fail "dry sweep: $(tail -5 "$fx/err")"
 [[ ! -e $fx/credits.log ]] || fail "a dry-run sweep sent credit: $(cat "$fx/credits.log")"
+# 15. Another push lands first twice (main moves every minute or two in production): the batch lands on the third try.
+setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
+printf '#!/bin/sh\nn=$(cat "%s/races" 2>/dev/null || echo 0); echo $((n + 1)) > "%s/races"\n[ "$n" -ge 2 ] && exit 0\necho "cannot lock ref refs/heads/main: is at 1111 but expected 2222" >&2; exit 1\n' "$fx" "$fx" > "$fx/origin.git/hooks/pre-receive"
+chmod +x "$fx/origin.git/hooks/pre-receive"; rm -f "$fx/races"
+sleep() { :; }; export -f sleep
+run || fail "race: $(tail -5 "$fx/err")"
+unset -f sleep; rm -f "$fx/origin.git/hooks/pre-receive"
+[[ $(git --git-dir="$fx/origin.git" rev-parse main) != "$main0" && $(cat "$fx/races") == 3 ]] || fail "race: races $(cat "$fx/races" 2>/dev/null)"
+grep -q 'push 1 refused' "$fx/err" && grep -q 'push 2 refused' "$fx/err" || fail "race not logged"
+# 16. The head moves between landing attempts: nothing lands and the pull request stays open.
+setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
+printf '#!/bin/sh\necho "cannot lock ref refs/heads/main: is at 1111 but expected 2222" >&2; exit 1\n' > "$fx/origin.git/hooks/pre-receive"
+chmod +x "$fx/origin.git/hooks/pre-receive"
+# The contributor pushes while the batch job waits between attempts (a hook may not move refs during a push).
+eval "sleep() { git --git-dir='$fx/origin.git' update-ref refs/pull/7/head \$(git --git-dir='$fx/origin.git' rev-parse main); }"
+export -f sleep; rc=0
+run || rc=$?
+unset -f sleep; rm -f "$fx/origin.git/hooks/pre-receive"
+[[ $rc != 0 && $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" && ! -e $fx/closed ]] || fail "head moved between attempts: rc $rc"
+jq -r .body "$fx/comment.json" | grep -qF 'changed while it was checked' || fail "moved-between-attempts report"
 echo "batch pull requests: all checks passed"

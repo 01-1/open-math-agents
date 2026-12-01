@@ -180,16 +180,30 @@ prerequisite_of() {  # the statement or reduction a submission is checked agains
 index_of() { local q=$1 j; for (( j = 0; j < N; j++ )); do [[ ${PATHS[$j]} == "$q" ]] && { echo "$j"; return 0; }; done; return 1; }
 MERGED=""; PUSH_FAILED=0; HEAD_MOVED=0; NOTHING_LEFT=0; declare -a LANDED=() NEWPRE=()
 accepted_any=0; for (( i = 0; i < N; i++ )); do [[ ${VERDICT[$i]} == accepted ]] && accepted_any=1; done
+# The pull request must still be open at the head that was checked (a contributor may update it meanwhile): read once
+# before landing (and again after ten attempts), not on every attempt; main moves every minute or two here, and each
+# attempt is kept short so it lands between other pushes.
+head_still_checked() {
+  local t
+  for t in 1 2 3; do
+    if gh_get "repos/$REPO/pulls/$PR" "$BC/pr.now.json" 'type == "object" and (.head.sha | type == "string")'; then
+      jq -e --arg h "$HEAD_SHA" '.state == "open" and .head.sha == $h' "$BC/pr.now.json" >/dev/null && return 0
+      HEAD_MOVED=1; return 1
+    fi
+    sleep 10
+  done
+  return 2   # unreadable: not landed without seeing the head
+}
 if (( accepted_any && ! DRY_RUN && ! CREDIT_ONLY )); then
-  for try in 1 2 3 4 5 6; do
-    # The pull request must still be open at the head that was checked (a contributor may update it meanwhile).
-    if ! gh_get "repos/$REPO/pulls/$PR" "$BC/pr.now.json" 'type == "object" and (.head.sha | type == "string")'; then
-      sleep 10; continue   # not landed without seeing the head
-    fi
-    if ! jq -e --arg h "$HEAD_SHA" '.state == "open" and .head.sha == $h' "$BC/pr.now.json" >/dev/null; then
-      HEAD_MOVED=1; break
-    fi
-    "${G[@]}" fetch -q --no-tags origin "+refs/heads/main:refs/batch/main" || { sleep 10; continue; }
+  head_still_checked; hs=$?
+  for (( try = 1; try <= 20 && hs == 0; try++ )); do
+    if (( try == 11 )); then head_still_checked || break; fi
+    # The head again before every attempt, through git (fast here, unlike the API): a pull request updated meanwhile
+    # is neither landed nor closed on the old verdicts.
+    cur=$(timeout 20 "${G[@]}" ls-remote origin "refs/pull/$PR/head" 2>/dev/null | cut -f1)
+    if [[ -z $cur ]]; then sleep 5; continue; fi
+    if [[ $cur != "$HEAD_SHA" ]]; then HEAD_MOVED=1; break; fi
+    "${G[@]}" fetch -q --no-tags origin "+refs/heads/main:refs/batch/main" || { sleep 5; continue; }
     LIVE=$("${G[@]}" rev-parse refs/batch/main)
     changed=$("${G[@]}" diff --name-only "$START" "$LIVE")
     # In phase order: a file lands only if its statement or reduction is on main unchanged since the checks, or lands
@@ -228,8 +242,12 @@ if (( accepted_any && ! DRY_RUN && ! CREDIT_ONLY )); then
     [[ -n ${GH_TOKEN:-} ]] && auth=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)")
     if out=$(timeout -k 5 150 "${G[@]}" "${auth[@]}" push -q origin "$C:refs/heads/main" 2>&1); then MERGED=$C; break; fi
     if [[ $(timeout 15 "${G[@]}" ls-remote --refs origin refs/heads/main 2>/dev/null | cut -f1) == "$C" ]]; then MERGED=$C; break; fi
-    log "push $try refused: ${out:0:200}"
-    sleep $(( 5 * try ))
+    log "push $try refused: $(printf '%s' "$out" | grep -E 'rejected|error|remote:' | head -2 | tr '\n' ' ' | cut -c1-200)"
+    if printf '%s' "$out" | grep -qiE 'fetch first|non-fast-forward|cannot lock ref|incorrect old value|failed to update ref'; then
+      sleep $(( 1 + RANDOM % 3 ))   # another push landed first: again at once on the new main
+    else
+      sleep $(( 5 + 5 * (try % 4) ))   # GitHub failing: a little longer
+    fi
   done
   # Not merged for a reason outside the files (GitHub unreadable, push refused): left open for a retry.
   [[ -n $MERGED || $HEAD_MOVED == 1 || $NOTHING_LEFT == 1 ]] || PUSH_FAILED=1
