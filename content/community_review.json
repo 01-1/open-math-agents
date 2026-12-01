@@ -4703,6 +4703,19 @@
     "tox5tox5"
    ],
    "issue": 160659
+  },
+  "arxiv-2504.17687": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/110947"
+   ],
+   "reason": "Community review (issue 110947): The catalogue takes its question from the abstract of arXiv:2504.17687 (L. Dausy, *The Igusa Zeta function of restricted power series over ℚ_p*): \"we ask whether the truncated polynomial f_D … yields the same Igusa zeta function as f for sufficiently large D.\" The same abstract continues: \"**Our main results include a counterexample already in the one-variable case**, but also a positive result under the condition that f is sufficiently non-degenerate with respect to its Newton polyhedron.\" So the question, as stated in the source, is answered negatively in the source paper itself. The accepted disproof (a one-variable 2-adic series with coefficients of (1-X)^2/(1-2X)) formalizes a counterexample of exactly that kind. It is a known result (formally verified), not an open problem solved here. Related to fidelity: `main` compares the whole coefficient sequences (`zetaCoeff p m (cutoff p m a D) = zetaCoeff p m a` as functions of k, with one N for all k), which matches the paper's question about the full zeta function.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "tox5tox5"
+   ],
+   "issue": 110947
   }
  },
  "checked": {
