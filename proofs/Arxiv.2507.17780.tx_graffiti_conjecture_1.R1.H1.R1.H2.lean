@@ -9,7 +9,6 @@ residue is that of the shorter list.
 -/
 
 theorem OMA.solution : OMA.R_Arxiv_2507_17780_tx_graffiti_conjecture_1_R1_H1_R1.H2 := by
-  unfold OMA.R_Arxiv_2507_17780_tx_graffiti_conjecture_1_R1_H1_R1.H2
   intro s
   induction hn : s.length using Nat.strong_induction_on generalizing s with
   | _ n ih =>
