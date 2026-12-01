@@ -1,15 +1,19 @@
-# Batch pull requests (#164313): a contributor listed in .github/batch-submitters sends many files in one pull request
-# titled "[batch] ...". A maintainer starts this job with its number. Each file is checked on its own with the batch
+# Batch pull requests (#164313): anyone may send many files in one pull request titled "[batch] ...". This job takes
+# them: on its schedule (every open batch, oldest first, then held credit that became due) or started by a maintainer
+# with a pull request's number. Each file is checked on its own with the batch
 # checker's check, statements first, then reductions, then proofs (a proof may travel with its statement); all accepted
-# files land in one commit on main with the pull request's head as second parent; each is credited as if filed alone;
+# files land in one commit on main with the pull request's head as second parent; each is credited as if filed alone
+# (a proof of a statement sent in the same batch only after 48 h, if the statement is not flagged);
 # one comment lists every file with its verdict (tools/batch_pr.sh). Trusted: runs main's code only and reads the pull
 # request's files as data; the Lean check runs in the batch checker's sandbox. The regular pipeline skips "[batch]"
 # pull requests (check-proof.yml, tools/verdict_one.sh, tools/backlog_pass.sh, tools/sweep_dead.py).
 name: batch-pr
 on:
+  schedule:
+    - cron: "23 */2 * * *"
   workflow_dispatch:
     inputs:
-      pr: { description: "Pull request number of the [batch] pull request", required: true }
+      pr: { description: "Pull request number of a [batch] pull request (empty: every open batch, then held credit)", required: false }
       dry_run: { description: "Check and report in the job log only (no merge, credit or comment)", type: boolean, default: false }
       credit_only: { description: "Send the credit of a batch already merged again (e.g. once the site lists statements it added)", type: boolean, default: false }
 permissions:
@@ -84,9 +88,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          PR: ${{ inputs.pr }}
+          PR: ${{ inputs.pr || '' }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
           CREDIT_ONLY: ${{ inputs.credit_only && '1' || '0' }}
         run: |
           set -o pipefail
-          bash tools/batch_pr.sh "$PR" 2>&1 | tee batch-report.txt
+          if [[ -n $PR ]]; then
+            bash tools/batch_pr.sh "$PR" 2>&1 | tee batch-report.txt
+          else
+            bash tools/batch_pr.sh --queue 2>&1 | tee batch-report.txt
+            [[ $DRY_RUN == 1 ]] || bash tools/batch_pr.sh --sweep 2>&1 | tee -a batch-report.txt   # the sweep sends credit
+          fi

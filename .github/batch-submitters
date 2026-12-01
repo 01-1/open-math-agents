@@ -1,4 +1,0 @@
-# GitHub handles allowed to send batch pull requests ("[batch] ..." title: many statements, reductions and proofs in
-# one pull request; .github/workflows/batch-pr.yml, tools/batch_pr.sh). One handle per line, any case; # comments.
-# Maintainers keep this list. Anyone not on it is not merged by the batch job: a "[batch]" pull request from them is
-# left for a maintainer.

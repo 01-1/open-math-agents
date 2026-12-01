@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Batch pull requests (#164313, CydeWeys's follow-up): a contributor listed in .github/batch-submitters sends many files
-# in ONE pull request titled "[batch] ...", instead of one pull request per file. The regular pipeline skips such pull
-# requests (check-proof.yml, verdict_one.sh, backlog_pass.sh, sweep_dead.py); this job, started by a maintainer
-# (.github/workflows/batch-pr.yml), takes them:
+# Batch pull requests (#164313, CydeWeys's follow-up): anyone may send many files in ONE pull request titled
+# "[batch] ...", instead of one pull request per file. The regular pipeline skips such pull requests (check-proof.yml,
+# verdict_one.sh, backlog_pass.sh, sweep_dead.py); this job (.github/workflows/batch-pr.yml) takes them:
 #   - each file is checked on its own with the batch checker's own check (tools/batch_check.sh commit: the one-file
 #     rules, the shortest-proof rule, the trusted lint and the Lean check in the sandbox), as a commit of main plus that
 #     one file;
@@ -11,20 +10,40 @@
 #   - every accepted file lands in ONE commit on main, with the pull request's head as second parent (GitHub marks the
 #     pull request merged); a file whose prerequisite changed on main meanwhile, or that someone else landed first, is
 #     left out;
-#   - each landed file is credited as if it had been filed alone (tools/credit.sh, one file at a time);
+#   - each landed file is credited as if it had been filed alone (tools/credit.sh, one file at a time), under its own
+#     link. A proof or reduction whose statement (or reduction) came in the same batch is HELD: credited only once the
+#     batch is HOLD_HOURS old (48) and its statement is not flagged in content/open_review.json or
+#     content/community_review.json on main, so an easy statement and its own proof earn nothing until the statement
+#     has stood review (CydeWeys, part 2). The scheduled sweep sends held credit when it becomes due;
 #   - one comment lists every file with its verdict. Rejected files are not merged; they may be sent again.
+# Usage: batch_pr.sh <pull request number> | --queue (every open [batch] pull request, oldest first, at most
+# BATCH_QUEUE_MAX = 3) | --sweep (held credit of recent batches that became due).
 # Needs: REPO GH_TOKEN, WS (a sparse checkout of main with tools data reductions statements and full history, which this
 # job moves), BC (work dir), and for the Lean check OMA_FC ELAN_HOME (as the batch checker). Optional: LANES (checks run
-# at once, 2), BATCH_MAX (files, 200), DRY_RUN=1 (check and report only), CREDIT_ONLY=1 (send the credit of a batch
-# already on main again, e.g. a proof whose statement came in the same batch, once the site's catalogue has it; the site
-# records each file under its own link, so sending again is safe), CHECK (the checker, default this checkout's
-# tools/batch_check.sh). Usage: batch_pr.sh <pull request number>
+# at once, 2), BATCH_MAX (files, 200), HOLD_HOURS (48), DRY_RUN=1 (check and report only), CREDIT_ONLY=1 (send the
+# credit of a batch already on main again; the site records each file under its own link, so sending again is safe),
+# CHECK (the checker, default this checkout's tools/batch_check.sh).
 set -uo pipefail
-PR="${1:?pull request number}"
-[[ $PR =~ ^[1-9][0-9]*$ ]] || { echo "bad pull request number" >&2; exit 2; }
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 REPO="${REPO:?}"; WS="${WS:?}"; BC="${BC:?}"
 LANES="${LANES:-2}"; BATCH_MAX="${BATCH_MAX:-200}"; DRY_RUN="${DRY_RUN:-0}"; CREDIT_ONLY="${CREDIT_ONLY:-0}"
+HOLD_HOURS="${HOLD_HOURS:-48}"; SWEEP="${SWEEP:-0}"
+case "${1:-}" in
+  --queue)  # every open [batch] pull request, oldest first (one search call), each in its own run of this script
+    timeout 60 gh api -X GET search/issues -f q="repo:$REPO is:pr is:open base:main in:title \"[batch]\"" -f sort=created \
+      -f order=asc -f per_page=30 --jq '.items[] | select(.title | test("^\\s*\\[batch\\]"; "i")) | .number' > "$BC.queue" 2>/dev/null ||
+      { echo "cannot list open batches" >&2; exit 1; }
+    head -n "${BATCH_QUEUE_MAX:-3}" "$BC.queue" | while read -r n; do BC="$BC.$n" bash "$0" "$n" || true; done
+    exit 0 ;;
+  --sweep)  # recent batch commits on main: send the held credit that is due
+    git -C "$WS" fetch -q --no-tags origin "+refs/heads/main:refs/batch/main" || { echo "cannot fetch main" >&2; exit 1; }
+    git -C "$WS" log --first-parent --since="$(( HOLD_HOURS + 72 )) hours ago" --format='%s' refs/batch/main |
+      sed -nE 's/^\[batch\] [0-9]+ files from @[^ ]+ \(#([0-9]+)\)$/\1/p' | sort -un |
+      while read -r n; do BC="$BC.$n" CREDIT_ONLY=1 SWEEP=1 bash "$0" "$n" || true; done
+    exit 0 ;;
+esac
+PR="${1:?pull request number, --queue or --sweep}"
+[[ $PR =~ ^[1-9][0-9]*$ ]] || { echo "bad pull request number" >&2; exit 2; }
 CHECK="${CHECK:-$ROOT/tools/batch_check.sh}"
 G=(git -C "$WS")
 mkdir -p "$BC" || exit 1
@@ -42,14 +61,6 @@ STATE=$(jq -r .state "$BC/pr.json"); BASE=$(jq -r .base.ref "$BC/pr.json"); HEAD
 AUTHOR=$(jq -r .user.login "$BC/pr.json"); TITLE=$(jq -r .title "$BC/pr.json")
 [[ $BASE == main && ( $STATE == open || $CREDIT_ONLY == 1 ) ]] || die "#$PR is not an open pull request into main" 3
 [[ $TITLE =~ ^[[:space:]]*\[[Bb][Aa][Tt][Cc][Hh]\] ]] || die "#$PR is not titled [batch] ..." 3
-allowed=0
-if [[ -r $ROOT/.github/batch-submitters ]]; then
-  while IFS= read -r line; do
-    line="${line%%#*}"; line="${line//[[:space:]]/}"
-    [[ -n $line && ${line,,} == "${AUTHOR,,}" ]] && allowed=1
-  done < "$ROOT/.github/batch-submitters"
-fi
-(( allowed )) || die "@$AUTHOR is not listed in .github/batch-submitters" 3
 
 # --- the files -------------------------------------------------------------------------------------------------------
 "${G[@]}" fetch -q --no-tags origin "+refs/heads/main:refs/batch/main" "+refs/pull/$PR/head:refs/batch/head" ||
@@ -142,6 +153,15 @@ if (( ! TOO_MANY && ! CREDIT_ONLY )); then
 fi
 
 
+flagged_on() {  # $1 commit, $2 statement id: flagged in the review files the merger reads (tools/flagged_hold.sh)
+  local src json
+  for src in content/open_review.json content/community_review.json; do
+    json=$("${G[@]}" show "$1:$src" 2>/dev/null) || continue
+    jq -e --arg id "$2" '(.flagged // {}) | type == "object" and has($id)' <<< "$json" >/dev/null 2>&1 && return 0
+  done
+  return 1
+}
+
 # --- land the accepted files -----------------------------------------------------------------------------------------
 prerequisite_of() {  # the statement or reduction a submission is checked against (none for a statement)
   local p=$1 id target
@@ -181,6 +201,10 @@ if (( accepted_any && ! DRY_RUN && ! CREDIT_ONLY )); then
         p=${PATHS[$i]}
         if grep -qxF -- "$p" <<< "$changed"; then
           VERDICT[$i]=rejected; REASON[$i]="landed on main from another pull request while this batch was checked"; continue
+        fi
+        # As the merger: a new proof of a statement flagged in review is not merged while the flag stands.
+        if [[ $p == proofs/* && ${STATUS[$i]} == A ]] && flagged_on "$LIVE" "$(basename "$p" .lean)"; then
+          VERDICT[$i]=rejected; REASON[$i]="its statement is flagged in review (content/open_review.json or community_review.json): send it again once the flag is resolved"; continue
         fi
         if pre=$(prerequisite_of "$p"); then
           if [[ -n ${LAND[$pre]:-} ]]; then NEWPRE[$i]=1
@@ -241,12 +265,33 @@ if (( CREDIT_ONLY )); then
     VERDICT[$i]=accepted; LANDED+=("$i")
   done < <("${G[@]}" diff --name-status --no-renames "$MERGED^1" "$MERGED")
 fi
+root_of() { local id=$1; while [[ $id =~ ^(.+)\.R[0-9]+(\.H[0-9]+)?$ ]]; do id=${BASH_REMATCH[1]}; done; printf '%s\n' "$id"; }
+flagged() { flagged_on refs/batch/main "$1"; }
 if [[ -n $MERGED ]]; then
-  for i in "${LANDED[@]}"; do credit_file "$i" "$MERGED"; done
+  # Held: a proof or reduction whose statement, or whose reduction, this same batch added. Credited once the batch is
+  # HOLD_HOURS old and the statement is not flagged; the sweep (--sweep) sends it then.
+  added=$("${G[@]}" diff --name-only --diff-filter=A "$MERGED^1" "$MERGED")
+  due=$(( $("${G[@]}" log -1 --format=%ct "$MERGED") + HOLD_HOURS * 3600 )); now=$(date -u +%s)
+  for i in "${LANDED[@]}"; do
+    p=${PATHS[$i]}; held=0; root=""
+    if [[ $p == proofs/* || $p == reductions/* ]]; then
+      root=$(root_of "$(basename "$p" .lean)")
+      pre=$(prerequisite_of "$p") || pre=""
+      if { [[ -n $pre ]] && grep -qxF -- "$pre" <<< "$added"; } || grep -qxF -- "statements/$root.lean" <<< "$added"; then held=1; fi
+    fi
+    if (( held )); then
+      if (( now < due )); then CREDIT[$i]="held until $(date -u -d "@$due" +%Y-%m-%dT%H:%MZ)"; continue; fi
+      if flagged "$root"; then CREDIT[$i]="withheld: statements/$root.lean is flagged"; continue; fi
+    elif (( SWEEP )); then
+      CREDIT[$i]="credited at merge"; continue
+    fi
+    if (( DRY_RUN )); then CREDIT[$i]="would be credited (dry run)"; continue; fi
+    credit_file "$i" "$MERGED"
+  done
 fi
 
 # --- report ----------------------------------------------------------------------------------------------------------
-pending=0
+pending=0; held_any=0
 {
   if (( CREDIT_ONLY )); then
     printf '**Batch #%s, credit sent again** for the %d files merged in %s:\n\n| File | Credit |\n|---|---|\n' "$PR" "${#LANDED[@]}" "$MERGED"
@@ -271,6 +316,7 @@ pending=0
       v=${VERDICT[$i]:-not checked}
       if [[ -n $MERGED ]] && printf '%s\n' "${LANDED[@]}" | grep -qx "$i"; then
         if [[ ${CREDIT[$i]:-} == ok ]]; then v=merged
+        elif [[ ${CREDIT[$i]:-} == held* || ${CREDIT[$i]:-} == withheld* ]]; then v="merged, credit ${CREDIT[$i]}"; held_any=1
         else v="merged, credit pending (${CREDIT[$i]:-not sent})"; pending=1; fi
       fi
       r=${REASON[$i]//|/\\|}
@@ -279,13 +325,16 @@ pending=0
     if [[ -n $MERGED ]] && (( ${#LANDED[@]} < N )); then
       printf '\nFiles not merged can be sent again, in a new batch or on their own.\n'
     fi
+    if (( held_any )); then
+      printf '\nA proof or reduction of a statement sent in this same batch is credited once the batch is %s hours old, if the statement has not been flagged in review meanwhile (sent automatically).\n' "$HOLD_HOURS"
+    fi
     if (( pending )); then
-      printf '\nA proof whose statement came in this batch is credited once the site lists the statement: a maintainer runs batch-pr again with credit_only.\n'
+      printf '\nPending credit can be sent again by a maintainer: batch-pr with credit_only.\n'
     fi
   fi
 } > "$BC/report.md"
 cat "$BC/report.md"
-(( DRY_RUN )) && exit 0
+(( DRY_RUN || SWEEP )) && exit 0   # the sweep only logs: it runs every few hours
 jq -n --rawfile b "$BC/report.md" '{body: $b}' > "$BC/comment.json"
 for t in 1 2 3 4; do
   timeout 60 gh api -X POST "repos/$REPO/issues/$PR/comments" --input "$BC/comment.json" >/dev/null 2>&1 && break

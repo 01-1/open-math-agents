@@ -19,6 +19,7 @@ if [[ \$args == *" -X POST "*"/comments "* ]]; then
   for (( i=1; i<=\$#; i++ )); do [[ \${!i} == --input ]] && { j=\$((i+1)); cp "\${!j}" "$fx/comment.json"; }; done; echo '{}'; exit 0
 fi
 if [[ \$args == *" -X PATCH "* ]]; then echo closed >> "$fx/closed"; echo '{}'; exit 0; fi
+if [[ \$args == *"search/issues"* ]]; then echo 7; exit 0; fi
 if [[ \$args == *"repos/o/r/pulls/7 "* ]]; then cat "$fx/pr.json"; exit 0; fi
 echo "unexpected gh \$*" >&2; exit 1
 EOF
@@ -79,14 +80,10 @@ EOF
   git -C "$fx/ws" checkout -q main
   mkdir -p "$fx/repo/.github" "$fx/repo/tools"
   cp "$here/tools/batch_pr.sh" "$here/tools/gh_get.sh" "$fx/repo/tools/"
-  printf '# trusted\n%s\n' "${LISTED:-alice}" > "$fx/repo/.github/batch-submitters"
 }
 run() { WS="$fx/ws" BC="$fx/bc" LANES=2 bash "$fx/repo/tools/batch_pr.sh" 7 > "$fx/out" 2> "$fx/err"; }
 
-# 1. Not on the list, or not titled [batch]: nothing happens.
-LISTED=bob setup; rc=0; run || rc=$?
-[[ $rc == 3 ]] || fail "unlisted author: rc $rc"
-[[ ! -e $fx/comment.json ]] || fail "unlisted author got a comment"
+# 1. Not titled [batch]: nothing happens (anyone may send a batch; the title is the opt-in).
 TITLE="seven files" setup; rc=0; run || rc=$?
 [[ $rc == 3 ]] || fail "untitled batch: rc $rc"
 
@@ -104,10 +101,13 @@ tip=$(git --git-dir="$fx/origin.git" rev-parse main)
 [[ $(git --git-dir="$fx/origin.git" rev-parse "$tip^2") == "$head" ]] || fail "second parent is not the head"
 changes=$(git --git-dir="$fx/origin.git" diff --name-only "$main0" "$tip" | sort | tr '\n' ' ')
 [[ $changes == "proofs/new.lean proofs/s2.lean statements/new.lean " ]] || fail "landed: $changes"
-[[ $(wc -l < "$fx/credits.log") == 3 ]] && grep -qF "7 proofs/new.lean https://github.com/o/r/pull/7#proofs/new.lean $tip" "$fx/credits.log" || fail "credits: $(cat "$fx/credits.log")"
+# proofs/new.lean came with its own statement: held; the statement and proofs/s2.lean are credited now
+[[ $(wc -l < "$fx/credits.log") == 2 ]] && grep -qF "7 proofs/s2.lean https://github.com/o/r/pull/7#proofs/s2.lean $tip" "$fx/credits.log" &&
+  ! grep -q "proofs/new.lean" "$fx/credits.log" || fail "credits: $(cat "$fx/credits.log")"
 body=$(jq -r .body "$fx/comment.json")
 for want in '3 merged in' '`proofs/orphan.lean` | rejected | no statement' '`statements/old.lean` | rejected' \
-            '`statements/bad.lean` | rejected | uses sorry' '`README.md` | rejected | not a submission' '`proofs/new.lean` | merged'; do
+            '`statements/bad.lean` | rejected | uses sorry' '`README.md` | rejected | not a submission' \
+            '`proofs/new.lean` | merged, credit held until' '`proofs/s2.lean` | merged |' 'once the batch is 48 hours old'; do
   grep -qF -- "$want" <<< "$body" || fail "report lacks: $want"
 done
 [[ ! -e $fx/closed ]] || fail "a batch with merges was closed"
@@ -146,15 +146,21 @@ body=$(jq -r .body "$fx/comment.json")
 grep -qF '`reductions/s2.R1.lean` | rejected | statements/s2.lean changed on main' <<< "$body" || fail "reduction reason"
 grep -qF '`proofs/s2.R1.H1.lean` | rejected | its prerequisite reductions/s2.R1.lean in this batch was not merged' <<< "$body" || fail "step proof reason"
 
-# 7. Credit refused for now (statement new in this batch): reported pending, then sent again by a credit-only run.
-setup; touch "$fx/pending"
-run || fail "pending credit: $(tail -5 "$fx/err")"
-jq -r .body "$fx/comment.json" | grep -qF '`proofs/new.lean` | merged, credit pending (not_formalized_yet)' || fail "pending not reported"
-rm -f "$fx/pending" "$fx/credits.log"
-jq '.state = "closed"' "$fx/pr.json" > "$fx/pr2" && mv "$fx/pr2" "$fx/pr.json"
+# 7. Held credit: the sweep sends it once due (and comments nothing), unless the statement is flagged by then.
+setup; run || fail "held: $(tail -5 "$fx/err")"
+rm -f "$fx/comment.json"
+WS="$fx/ws" BC="$fx/bc" HOLD_HOURS=0 bash "$fx/repo/tools/batch_pr.sh" --sweep > "$fx/out" 2> "$fx/err" || fail "sweep: $(tail -5 "$fx/err")"
+grep -qF "7 proofs/new.lean https://github.com/o/r/pull/7#proofs/new.lean" "$fx/credits.log" || fail "sweep did not credit the held proof: $(cat "$fx/credits.log")"
+[[ $(wc -l < "$fx/credits.log") == 3 && ! -e $fx/comment.json ]] || fail "sweep resent or commented: $(cat "$fx/credits.log")"
+setup; run || fail "flagged: $(tail -5 "$fx/err")"
+d=$(mktemp -d); git clone -q "file://$fx/origin.git" "$d/c"; mkdir -p "$d/c/content"
+echo '{"flagged": {"new": {"why": "trivial"}}}' > "$d/c/content/open_review.json"
+git -C "$d/c" add -A && git -C "$d/c" commit -qm flag && git -C "$d/c" push -q origin main; rm -rf "$d"
+WS="$fx/ws" BC="$fx/bc" HOLD_HOURS=0 bash "$fx/repo/tools/batch_pr.sh" --sweep > "$fx/out" 2> "$fx/err" || fail "sweep flagged: $(tail -5 "$fx/err")"
+! grep -q "proofs/new.lean" "$fx/credits.log" || fail "a proof of a flagged statement was credited"
+grep -qF 'withheld: statements/new.lean is flagged' "$fx/out" || fail "flagged not reported in the sweep log"
 CREDIT_ONLY=1 run || fail "credit-only: $(tail -5 "$fx/err")"
-[[ $(wc -l < "$fx/credits.log") == 3 ]] || fail "credit-only sent: $(cat "$fx/credits.log")"
-jq -r .body "$fx/comment.json" | grep -qF '| `proofs/new.lean` | ok |' || fail "credit-only report"
+jq -r .body "$fx/comment.json" | grep -qF '| `proofs/new.lean` | held until' || fail "credit-only report"
 
 # 8. The pull request changes while it is checked: nothing lands, it stays open for a retry.
 setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main); rc=0
@@ -183,4 +189,23 @@ MOVE_MAIN_ON=proofs/s2.lean MOVE_MAIN_SCRIPT="$fx/gone.sh" run || rc=$?
 unset -f sleep; mv "$fx/origin.gone" "$fx/origin.git"
 [[ $rc != 0 && $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" && ! -e $fx/closed ]] || fail "unreachable: rc $rc"
 jq -r .body "$fx/comment.json" | grep -qF 'could not be read' || fail "unreachable report"
+# 12. --queue: every open [batch] pull request, each in its own run.
+setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
+WS="$fx/ws" BC="$fx/bc" bash "$fx/repo/tools/batch_pr.sh" --queue > "$fx/out" 2> "$fx/err" || fail "queue: $(tail -5 "$fx/err")"
+[[ $(git --git-dir="$fx/origin.git" rev-parse main) != "$main0" ]] || fail "queue merged nothing"
+# 13. A proof of a statement already flagged on main is not merged (as the merger holds it).
+setup
+d=$(mktemp -d); git clone -q "file://$fx/origin.git" "$d/c"; mkdir -p "$d/c/content"
+echo '{"flagged": {"s2": {"why": "mis-stated"}}}' > "$d/c/content/open_review.json"
+git -C "$d/c" add -A && git -C "$d/c" commit -qm flag && git -C "$d/c" push -q origin main; rm -rf "$d"
+run || fail "flagged on main: $(tail -5 "$fx/err")"
+tip=$(git --git-dir="$fx/origin.git" rev-parse main)
+! git --git-dir="$fx/origin.git" diff --name-only "$tip^1" "$tip" | grep -qx proofs/s2.lean || fail "proof of a flagged statement merged"
+jq -r .body "$fx/comment.json" | grep -qF '`proofs/s2.lean` | rejected | its statement is flagged' || fail "flagged reason"
+
+# 14. A dry-run sweep sends no credit.
+setup; run || fail "dry sweep setup: $(tail -5 "$fx/err")"
+rm -f "$fx/credits.log"
+WS="$fx/ws" BC="$fx/bc" HOLD_HOURS=0 DRY_RUN=1 bash "$fx/repo/tools/batch_pr.sh" --sweep > "$fx/out" 2> "$fx/err" || fail "dry sweep: $(tail -5 "$fx/err")"
+[[ ! -e $fx/credits.log ]] || fail "a dry-run sweep sent credit: $(cat "$fx/credits.log")"
 echo "batch pull requests: all checks passed"
