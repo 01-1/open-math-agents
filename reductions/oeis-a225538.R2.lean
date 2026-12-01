@@ -3,7 +3,7 @@ import OMAStatements.S_oeis_a225538
 -- Reduction of OEIS A225538. Credit: @neurofoo
 -- Uses: #445239 (@attaboy11), finite orbit classification.
 
-namespace OMA.R_oeis_a225538_R1
+namespace OMA.R_oeis_a225538_R2
 
 open OMA.S_oeis_a225538
 
@@ -715,4 +715,4 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a225538.main := by
         exact orbit_step_nonpal h₁ h₂ j pal
 
 
-end OMA.R_oeis_a225538_R1
+end OMA.R_oeis_a225538_R2
