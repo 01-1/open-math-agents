@@ -2025,6 +2025,20 @@
     "tox5tox5"
    ],
    "issue": 116137
+  },
+  "mo-466107": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/466107",
+    "https://github.com/lefttosolve2/open-math-agents/issues/116142"
+   ],
+   "reason": "Community review (issue 116142): The question (https://mathoverflow.net/questions/466107) asks whether |Span(S)| ≥ m·(2/3)^{3n} when S ⊆ 𝔽₂^{3n} consists of weight-n vectors and contains m disjoint-support pairs. Answer 470468 (2024) gives \"a sketch of a proof\". The inequality is equivalent to 2^k m ≤ 3^{3n}, where k is the codimension of the span. The m pairs inject into pairs of disjoint subsets of [3n], of which there are 3^{3n}, and positive codimension cuts this down by 2^k. `main` states the affirmative answer, which is the result sketched on the page. Suggested outcome: known (answer 470468, 2024).",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "PRabahy",
+    "jswiergo"
+   ],
+   "issue": 116142
   }
  },
  "checked": {}
