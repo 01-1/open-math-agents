@@ -7606,6 +7606,22 @@
     "tox5tox5"
    ],
    "issue": 106734
+  },
+  "opg-strict-inequalities-for-products-of-filters": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://www.openproblemgarden.org/op/strict_inequalities_for_products_of_filters",
+    "https://math.portonvictor.org/binaries/volume-1.pdf,",
+    "https://math.portonvictor.org/binaries/agt-open-problems.pdf",
+    "https://github.com/lefttosolve2/open-math-agents/issues/120788"
+   ],
+   "reason": "Community review (issue 120788): **Source.** Open Problem Garden (Porton, 2011), https://www.openproblemgarden.org/op/strict_inequalities_for_products_of_filters : \"A ×^RLD_F B ⊂ A ⋉ B ⊂ A ×^RLD B for some filter objects A, B. Particularly, is this formula true for A = B = Δ ∩ ↑(0;+∞)?\" Same as Conjecture 1365 in Porton's book (https://math.portonvictor.org/binaries/volume-1.pdf, §25.1, build of 27 Nov 2026). **Definitions compared** with the book: - Definition 1359: \"A ×^RLD_F B = (RLD)_out(A ×^FCD B)\", and (RLD)_out f is the meet of the principal reloids of all relations F with ↑^FCD F ⊒ f. For f = A ×^FCD B that condition on a relation r is: every rectangle X × Y with X ≭ A and Y ≭ B meets r. Lean: `second F G := ⨅ r : {r // MeetsRectangles F G r}, 𝓟 r` with `Meshes F s := ∀ u ∈ F, ∃ a ∈ s, a ∈ u`. Same. - Definition 1361: \"A ⋉ B = ⨅ { ↑^RLD f | ∃ B ∈ up ℬ : ↑^FCD f ⊒ A ×^FCD ↑B }\". Lean `oblique`: `∃ t ∈ G, MeetsRectangles F (𝓟 t) r`. Same. (The 2011 post and the 2013 article had ∀ here; Porton's erratum of 1 Dec 2016 changed it to ∃, which is what Lean uses.) - A ×^RLD B is Mathlib's product filter; the order on filters is reverse inclusion in both; Δ ∩ ↑(0;+∞) is `nhdsWithin 0 (Ioi 0)`. - `main` asserts both…",
+   "reporter": "ivanstambuk",
+   "confirmed_by": [
+    "Alienchisel",
+    "tox5tox5"
+   ],
+   "issue": 120788
   }
  }
 }
