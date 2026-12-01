@@ -955,6 +955,21 @@
     "tox5tox5"
    ],
    "issue": 114113
+  },
+  "mo-496666": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/499110.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/114114"
+   ],
+   "reason": "Community review (issue 114114): Accepted result: **proof** of `main`, which begins `theorem main : ∀ m : ℕ, 1 ≤ m → (∃ B : PowerSeries ℚ, IsEGF m B) ∧ ∀ B : PowerSeries ℚ, IsEGF m B → ∀ n : ℕ, (n.factorial : ℚ) * coeff n B = (R m n 0 : ℚ) := by sorry end OMA.S_mo_496666 …`. The question already had an answer on MathOverflow that settles `main` in the same direction, with a proof or an explicit (counter)example: **GChromodynamics, 2025-08-13** (score 1), https://mathoverflow.net/a/499110. It predates the PR (2026-11-28/29). The answer begins: As $m\\mapsto R(n,k,m)$ is a polynomial, let us make the change of notation $R_{n,k}(x)=R(n,k,x)$ . Define $P_n(x)=R_{n,0}(x)$ . We will show that $$P_{n+1}(x)=P_{n}(x)+(x-1)\\sum_{k=0}^{n-1}\\binom{n}{k}P_{k+1}(x).$$ We have $R_{n,k+1}(x)-R_{n,k}(x)=-R_{n-1,k}(x)$ , or a backwards recurrence, $R_{n,k}(x)=R_{n-1,k}(x)+R_{n,k+1}(x)$ , for $k\\ge 1$ . We also have $R_{n,n}(x)=(x-1)R_{n,0}(x)$ . This allows us to conclude b … I checked that the answer's conclusion has the same polarity as the accepted result and addresses the formal `main`. The accepted result is therefore a formalization of an existing answer and should be recorded as settled elsewhere. (This is the same pattern as…",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "ivanstambuk",
+    "tox5tox5"
+   ],
+   "issue": 114114
   }
  },
  "checked": {}
