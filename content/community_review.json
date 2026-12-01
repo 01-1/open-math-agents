@@ -175,6 +175,21 @@
     "jswiergo"
    ],
    "issue": 148356
+  },
+  "oeis-a117098": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A117098,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/111967"
+   ],
+   "reason": "Community review (issue 111967): ## Source https://oeis.org/A117098, offset 1. Data: 1, 4, 6, 8, 9, 10, 12, ... Name: \"Numbers k such that nextprime(5*k) 5*nextprime(k) (if p is prime then nextprime(p)=p).\" Comment (M. Bouayoun), quoted in parts: - \"if qp all terms of A(q) are in A(p)\". This is stated as a fact, not as a conjecture. - \"I conjectured that when p -- infinity, A(p) = All composite positive integers ... B(p) = All prime numbers.\" ## Lean statement (statements/oeis-a117098.lean) - `nextPrime n := Nat.find (Nat.exists_infinite_primes n)`, the least prime ≥ n. This is inclusive, as in the OEIS name. - `A p = {n | 0 n ∧ nextPrime (p*n) nextPrime p * nextPrime n}` - `B p = {n | 0 n ∧ nextPrime p * nextPrime n nextPrime (p*n)}` - `composite n := 1 n ∧ ¬ n.Prime` - `Pointwise s target := ∀ n, 0 n → ∃ K, ∀ p, K ≤ p → p.Prime → (n ∈ s p ↔ target n)` - `main : (∀ q p, q.Prime → p.Prime → q p → A q ⊆ A p) ∧ Pointwise A composite ∧ Pointwise B Nat.Prime` I recomputed A(5) with these definitions: 1, 4, 6, 8, 9, 10, 12, 14, 15, 16, 20, ... This matches the OEIS data, including its first term 1. ## Why `main` is false (each point recomputed in Python) 1. **Nesting conjunct.** Take q = 2, p = 3, n = 18. nextPrime(36)…",
+   "reporter": "matthewalbert-tech",
+   "confirmed_by": [
+    "K0-3A",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 111967
   }
  },
  "known": {
