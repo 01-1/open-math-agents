@@ -695,6 +695,20 @@
     "tox5tox5"
    ],
    "issue": 115502
+  },
+  "mo-277106": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/277106",
+    "https://github.com/lefttosolve2/open-math-agents/issues/115093"
+   ],
+   "reason": "Community review (issue 115093): `main` drops the question's central requirement, and the result is a trivial 2×2 determinant. The question (https://mathoverflow.net/questions/277106) asks for a matrix A whose determinant is (a+b)(c+d) + (a′+b′)(c′+d′) and which \"somehow uses M and M′ as building blocks\", where M and M′ are the given 4×4 matrices, \"as long as some structure of underlying matrices involved is evident\". The asker already gives a 9×9 matrix that works. `statements/mo-277106.lean` asks only for any 2×2 matrix with entries ±(x_i + x_j) and that determinant. The accepted proof (PR #56660) is [[a+b, a′+b′], [−(c′+d′), c+d]], whose determinant is the sum by the 2×2 formula. Nothing of M, M′ or the building-block structure appears. Suggested outcome: mis-stated (the defining constraint of the question is dropped).",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 115093
   }
  },
  "known": {
