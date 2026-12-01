@@ -778,6 +778,20 @@
     "tox5tox5"
    ],
    "issue": 115985
+  },
+  "mo-144258": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/144258",
+    "https://github.com/lefttosolve2/open-math-agents/issues/116710"
+   ],
+   "reason": "Community review (issue 116710): The question (https://mathoverflow.net/questions/144258) asks whether regular semisimple A, B ∈ G(O) that are conjugate in GL_n(O) must be conjugate in G(O). Answer 144552 (2013-10-11) says: \"Here is a counterexample: … let G = SL₂ × SL₂ be given the usual block diagonal embedding into GL₄. Then the matrices A = diag(a, 1/a, b, 1/b) and B = diag(b, 1/b, a, 1/a) are conjugate in GL₄(O), but not G(O).\" `statements/mo-144258.lean` states the claim for exactly that group and embedding, and the accepted disproof (PR #79280) is the answer's counterexample. Suggested outcome: known (answer 144552, 2013).",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 116710
   }
  },
  "checked": {}
