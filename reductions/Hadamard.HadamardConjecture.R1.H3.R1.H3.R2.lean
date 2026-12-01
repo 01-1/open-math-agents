@@ -25,6 +25,7 @@ def H1 : Prop := ∀ k : ℕ, Odd k → 2 ≤ k →
             if h=0 then ((u+1 : ℕ) : ℝ) else 0)) ∨
     (∃ m : ℕ, ¬ 8 ∣ m ∧ 4*k = 2*(5*9^m+1))) ∨
     (∃ q r : ℕ, IsPrimePow q ∧ q%4=1 ∧ 4*k = 2*q^r*(q+1)) ∨
+    k = 643 ∨
     (∃ B : Fin (4*k-9) → Finset (Fin (4*k)),
       (∀ i, (B i).card = 2*k) ∧
       (∀ i j, i ≠ j → ((B i) ∩ (B j)).card = k) ∧
@@ -45,6 +46,7 @@ def H2 : Prop := ∀ k : ℕ, Odd k → 2 ≤ k → k ≠ 23 → k ≠ 29 →
             if h=0 then ((u+1 : ℕ) : ℝ) else 0) ∨
       (∃ m : ℕ, ¬ 8 ∣ m ∧ 4*k = 2*(5*9^m+1))) →
     (¬ ∃ q r : ℕ, IsPrimePow q ∧ q%4=1 ∧ 4*k = 2*q^r*(q+1)) →
+    k ≠ 643 →
     ∃ B : Fin (4*k-9) → Finset (Fin (4*k)),
       (∀ i, (B i).card = 2*k) ∧
       (∀ i j, i ≠ j → ((B i) ∩ (B j)).card = k) ∧
@@ -76,6 +78,8 @@ theorem main : H1 → H2 → OMA.R_Hadamard_HadamardConjecture_R1_H3_R1.H3 := by
     · exact construct k odd hk (.inl (.inr ⟨m,hm,he⟩))
   · by_cases tower : ∃ q r : ℕ, IsPrimePow q ∧ q%4=1 ∧ 4*k = 2*q^r*(q+1)
     · exact construct k odd hk (.inr (.inl tower))
-    · exact construct k odd hk (.inr (.inr (rest k odd hk h23 h29 h4 h2 family tower)))
+    · by_cases yamada : k = 643
+      · exact construct k odd hk (.inr (.inr (.inl yamada)))
+      · exact construct k odd hk (.inr (.inr (.inr (rest k odd hk h23 h29 h4 h2 family tower yamada))))
 
 end OMA.R_Hadamard_HadamardConjecture_R1_H3_R1_H3_R2
