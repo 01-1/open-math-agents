@@ -236,6 +236,21 @@
     "tox5tox5"
    ],
    "issue": 111306
+  },
+  "mo-413396": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/413396",
+    "https://github.com/lefttosolve2/open-math-agents/blob/860bb3b41f27c0094baa5eae4824f82e1271ee65/statements/mo-413396.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/111309"
+   ],
+   "reason": "Community review (issue 111309): The [MathOverflow question](https://mathoverflow.net/questions/413396) asks which finite seed sets make the iterated smallest-prime-factor Euclid–Mullin procedure reach every prime and what can be missed otherwise. The declaration asserts that 2·3·5+1=31, that 2·3·5·31+1=7²·19, and that those factors are prime. The source explicitly supplies both examples before stating its question. Lean proved the declaration with norm_num. The target has no iteration over an arbitrary seed or eventual coverage assertion. [Lean file at the reviewed head](https://github.com/lefttosolve2/open-math-agents/blob/860bb3b41f27c0094baa5eae4824f82e1271ee65/statements/mo-413396.lean)",
+   "reporter": "machinelearning-guy",
+   "confirmed_by": [
+    "PRabahy",
+    "tox5tox5"
+   ],
+   "issue": 111309
   }
  },
  "known": {
