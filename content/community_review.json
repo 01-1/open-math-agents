@@ -1461,6 +1461,20 @@
     "tox5tox5"
    ],
    "issue": 141768
+  },
+  "oeis-a088164": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A088164,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/158073"
+   ],
+   "reason": "Community review (issue 158073): **The source conjecture is about all integers n ≥ 2; the Lean statement keeps only primes, and the prime case is proved in the same paper.** - **Source.** The OEIS entry (https://oeis.org/A088164, comment of May 20 2015) cites \"Mestrovic, 2012, conjecture 2.10\". That is Meštrović, *A congruence modulo n³ involving two consecutive sums of powers and its applications*, arXiv:1211.4570 (JIS 17 (2014), Article 14.8.4). Page 6 of the arXiv PDF reads: Conjecture 2.10. A positive integer n ≥ 2 is a Wolstenholme prime if and only if S_{n−2}(n) ≡ 0 (mod n³). The introduction says the same thing: \"Conjecture 2.10 characterizes Wolstenholme primes as **positive integers n** such that S_{n−2}(n) ≡ 0 (mod n³).\" So the open content of the conjecture is that **no composite n** satisfies S_{n−2}(n) ≡ 0 (mod n³). - **The prime case is proved in the paper, just before the conjecture.** Same page: Similarly, taking k = (p − 3)/2 into (2.11) for each prime p ≥ 5 we get (2.12) S_{p−2}(p) ≡ ((p − 2)p²/2)·B_{p−3} (mod p⁴). Therefore, p³ | S_{p−2}(p) if and only if the numerator of the Bernoulli number B_{p−3} is divisible by p, and such a prime is said to be Wolstenholme prime. The step from \"p divides t…",
+   "reporter": "SvenMeyer",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo"
+   ],
+   "issue": 158073
   }
  },
  "known": {
