@@ -23,14 +23,17 @@ tools/verdict_one.sh:
     read it; --apply stops if the live list cannot be read), drafts,
     "[infra] ..." titles, pull requests labelled needs-human-review (tools/backlog_pass.sh) and pull requests
     by owners, members or collaborators are skipped;
-  - right before closing, the pull request is read again: still open, into main, same head commit as the one compared.
+  - right before closing, the pull request is read again and main must still agree with the snapshot on all
+    relevant paths. A close is sent once because GitHub does not support an expected head on this endpoint.
+    After a confirmed close, the tool checks for a concurrent change and verifies any necessary reopen.
 Any doubt (an unreadable file, an unexpected answer, an error that retries do not clear) leaves the pull request open.
 
 Main's file list comes from a local checkout (--base, no API call); the title (a bare target id) preselects the pull
 requests whose file list is read (--thorough reads every one).
 
 Default is a dry run: a TSV report (pr, head, path, decision) on stdout and counts on stderr; the closed rows of an
---apply report double as an undo list (reopen pull request pr if its head is still head; a reopen starts a new
+--apply report double as an undo list (reopen pull request pr if its head is still head, and check all closed? rows;
+a reopen starts a new
 check-proof run, whose pull_request trigger includes reopened). --apply closes (PATCH
 state=closed, then the comment once the close is confirmed), at most --limit per run, WRITE_GAP seconds between
 writes (GitHub's secondary limit on content-creating requests is about 80 per minute and 500 per hour, shared with
@@ -67,10 +70,12 @@ import urllib.parse
 REPO = os.environ.get("REPO", "lefttosolve2/open-math-agents")
 WRITE_GAP = float(os.environ.get("WRITE_GAP", "1.0"))
 RETRIES = 4
-TOOLS = os.path.dirname(os.path.abspath(__file__))
 PATH_RE = re.compile(r"(proofs|reductions|statements)/[A-Za-z0-9_.'\-]+\.lean")
 ID_RE = re.compile(r"[A-Za-z0-9_.'\-]+")
 HOLD_LABELS = {"needs-human-review"}
+REVIEW_FILES = ("content/open_review.json", "content/community_review.json")
+HOLD_FILE = "tools/merger_hold.txt"
+PROOFLEN_FILE = "tools/prooflen.py"
 COMMENT = ("Closing: `{path}` is already on main (another {what} of the same target was merged first). "
            "Thank you; take the next problem. A shorter proof can still replace it: open a new pull request with it.")
 
@@ -89,13 +94,16 @@ STOP = {}
 
 def _run(cmd, inp):
     # errors="replace": a submitted file with invalid UTF-8 must not stop the run (prooflen.py reads the same way)
-    r = subprocess.run(cmd, input=inp, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    try:
+        r = subprocess.run(cmd, input=inp, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           timeout=45)
+    except subprocess.TimeoutExpired:
+        return 1, "", "GitHub request timed out"
     return r.returncode, r.stdout, r.stderr
 
 
 def gh(path, method="GET", fields=None, raw=False, expect=None, retry=True):
-    """One GitHub API call through the gh CLI. Server errors (5xx, 429), empty or truncated JSON and answers of the
-    wrong shape are retried with backoff; a 4xx raises Doubt at once (status in .args[1])."""
+    """Retry read transport errors, 5xx and malformed responses. Stop on rate limits."""
     accept = "application/vnd.github.raw+json" if raw else "application/vnd.github+json"
     cmd = ["gh", "api", "-X", method, path, "-H", f"Accept: {accept}"]
     inp = None
@@ -110,9 +118,9 @@ def gh(path, method="GET", fields=None, raw=False, expect=None, retry=True):
         if rc != 0:
             m = re.search(r"HTTP (\d{3})", err)
             status = int(m.group(1)) if m else None
-            if status == 403 and "rate limit" in err.lower():
+            if status == 429 or (status == 403 and "rate limit" in err.lower()):
                 raise RateLimited(f"{method} {path}: {err.strip()[:200]}")
-            if status is not None and status < 500 and status != 429:
+            if status is not None and status < 500:
                 raise Doubt(f"{method} {path}: {err.strip()[:200]}", status)
             continue
         if raw:
@@ -126,8 +134,6 @@ def gh(path, method="GET", fields=None, raw=False, expect=None, retry=True):
             err, status = f"unexpected answer {str(data)[:80]}", None
             continue
         return data
-    if status == 429:
-        raise RateLimited(f"{method} {path}: {err.strip()[:200]}")
     raise Doubt(f"{method} {path}: {err.strip()[:200]}", status)
 
 
@@ -144,13 +150,18 @@ def title_id(title):
 
 def prooflen(old_text, new_text):
     """'shorter|not_shorter NEW OLD' from tools/prooflen.py, run as the merger runs it."""
+    if not PROOFLEN["source"]:
+        raise Doubt("cannot read prooflen.py from the selected main snapshot")
     with tempfile.TemporaryDirectory() as d:
         old, new = os.path.join(d, "incumbent.lean"), os.path.join(d, "submitted.lean")
+        script = os.path.join(d, "prooflen.py")
         with open(old, "w", encoding="utf-8") as f:
             f.write(old_text)
         with open(new, "w", encoding="utf-8") as f:
             f.write(new_text)
-        r = subprocess.run([sys.executable, "-I", PROOFLEN["path"], old, new],
+        with open(script, "w", encoding="utf-8") as f:
+            f.write(PROOFLEN["source"])
+        r = subprocess.run([sys.executable, "-I", script, old, new],
                            capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         raise Doubt("prooflen failed")
@@ -158,8 +169,14 @@ def prooflen(old_text, new_text):
 
 
 LANDED_RE = re.compile(r"\(#(\d+)\)\s*$")
+MERGE_RE = re.compile(r"^Merge pull request #(\d+) from ")
 POLARITY_RE = re.compile(r"\btheorem\s+OMA\.(solution|disproof)\b")
 STAFF = {"OWNER", "MEMBER", "COLLABORATOR"}
+
+
+def landing_pr(subject):
+    match = LANDED_RE.search(subject) or MERGE_RE.match(subject)
+    return int(match.group(1)) if match else None
 
 
 def landed_by(base, ref, path):
@@ -168,12 +185,11 @@ def landed_by(base, ref, path):
     r = subprocess.run(["git", "-C", base, "log", "-1", "--first-parent", "--diff-filter=A", "--format=%s", ref, "--",
                         path],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
-    m = LANDED_RE.search(r.stdout.strip()) if r.returncode == 0 else None
-    return int(m.group(1)) if m else None
+    return landing_pr(r.stdout.strip()) if r.returncode == 0 else None
 
 
 FLAGGED = set()
-PROOFLEN = {"path": os.path.join(TOOLS, "prooflen.py")}
+PROOFLEN = {"source": None}
 
 
 def git_out(base, *args):
@@ -184,37 +200,39 @@ def git_out(base, *args):
 
 def touched_by_self(base, ref, path, n):
     """Any first-parent commit of main that touched path is pull request n's own ("... (#n)")."""
-    out = git_out(base, "log", "--first-parent", "--format=%s", ref, "--", path) or ""
-    return any(LANDED_RE.search(line.strip()) and int(LANDED_RE.search(line.strip()).group(1)) == n
-               for line in out.splitlines())
+    out = git_out(base, "log", "--first-parent", "--format=%s", ref, "--", path)
+    if out is None:
+        raise Doubt(f"cannot read the history of {path}")
+    return any(landing_pr(line.strip()) == n for line in out.splitlines())
 
 
 def changed_after(base, ref, path, parent):
     """True when parent (a statement or reduction) changed on main after the commit that added path; None if unknown."""
-    added = (git_out(base, "log", "-1", "--first-parent", "--diff-filter=A", "--format=%ct", ref, "--", path) or "")
-    last = (git_out(base, "log", "-1", "--first-parent", "--format=%ct", ref, "--", parent) or "")
-    if not added.strip() or not last.strip():
+    added = git_out(base, "log", "-1", "--first-parent", "--diff-filter=A", "--format=%H", ref, "--", path)
+    if not added:
         return None
-    return int(last) > int(added)
+    later = git_out(base, "log", "-1", "--first-parent", "--format=%H", f"{added.strip()}..{ref}", "--", parent)
+    return None if later is None else bool(later.strip())
 
 
-def parents_of(pid, files_on_main):
-    out = [f"statements/{pid}.lean"] if f"statements/{pid}.lean" in files_on_main else []
-    m = re.fullmatch(r"(.+\.R\d+)\.H\d+", pid)
-    if m and f"reductions/{m.group(1)}.lean" in files_on_main:
-        out.append(f"reductions/{m.group(1)}.lean")
+def parents_of(pid):
+    out = [f"statements/{pid}.lean"]
+    while m := re.fullmatch(r"(.+)\.(R[0-9]{1,2})\.H[1-4]", pid):
+        pid, reduction = m.groups()
+        out.extend((f"reductions/{pid}.{reduction}.lean", f"statements/{pid}.lean"))
     return out
 
 
 def flagged_ids(base, ref):
     ids = set()
-    for src in ("content/open_review.json", "content/community_review.json"):
+    for src in REVIEW_FILES:
         try:
-            f = json.loads(git_out(base, "show", f"{ref}:{src}") or "{}").get("flagged") or {}
-        except ValueError:
-            continue
-        if isinstance(f, dict):
-            ids |= set(f)
+            f = json.loads(git_out(base, "show", f"{ref}:{src}") or "").get("flagged", {})
+        except (ValueError, AttributeError) as e:
+            raise Doubt(f"cannot read {src} at the selected main snapshot") from e
+        if not isinstance(f, dict):
+            raise Doubt(f"invalid flagged map in {src} at the selected main snapshot")
+        ids.update(f)
     return ids
 
 
@@ -238,7 +256,7 @@ _holds = {"read": 0.0}
 def refresh_holds():
     """Add the holds on live main (one call); again before a close once HOLD_REFRESH seconds have passed."""
     if time.monotonic() - _holds["read"] >= HOLD_REFRESH or not _holds["read"]:
-        HELD.update(parse_hold(contents("tools/merger_hold.txt", "main")))
+        HELD.update(parse_hold(contents(HOLD_FILE, "main")))
         _holds["read"] = time.monotonic()
 
 
@@ -260,6 +278,55 @@ def polarity(text):
 
 def contents(path, ref):
     return gh(f"repos/{REPO}/contents/{urllib.parse.quote(path)}?ref={ref}", raw=True)
+
+
+def compare_main(ref, live="main"):
+    return gh(f"repos/{REPO}/compare/{ref}...{live}", expect=dict)
+
+
+_main_delta = {}
+
+
+def main_still_agrees(ref, n, path):
+    """Check a complete bounded comparison. GitHub caps the first page at 250 commits and 300 files."""
+    obj = gh(f"repos/{REPO}/git/ref/heads/main", expect=dict).get("object")
+    live = obj.get("sha") if isinstance(obj, dict) and obj.get("type") == "commit" else None
+    if not isinstance(live, str) or not re.fullmatch(r"[a-f0-9]{40}", live):
+        return False
+    if live == ref:
+        return True
+    key = (ref, live)
+    if key not in _main_delta:
+        delta = compare_main(ref, live)
+        _main_delta.clear()
+        _main_delta[key] = delta
+    delta = _main_delta[key]
+    merge_base = delta.get("merge_base_commit")
+    if not isinstance(merge_base, dict) or merge_base.get("sha") != ref or delta.get("behind_by") != 0:
+        return False
+    if delta.get("status") == "identical":
+        return delta.get("ahead_by") == 0
+    commits, files, ahead = delta.get("commits"), delta.get("files"), delta.get("ahead_by")
+    if (delta.get("status") != "ahead" or not isinstance(commits, list) or not isinstance(files, list)
+            or type(ahead) is not int or not 0 < ahead == len(commits) <= 250 or len(files) >= 300):
+        return False
+
+    protected = {path, HOLD_FILE}
+    if path.startswith("proofs/"):
+        protected.update((*REVIEW_FILES, PROOFLEN_FILE, *parents_of(path[len("proofs/"):-len(".lean")])))
+    for item in files:
+        if (not isinstance(item, dict) or not isinstance(item.get("filename"), str)
+                or item["filename"] in protected
+                or item.get("previous_filename") in protected):
+            return False
+    for item in commits:
+        commit = item.get("commit") if isinstance(item, dict) else None
+        msg = commit.get("message") if isinstance(commit, dict) else None
+        if not isinstance(msg, str) or not msg.strip():
+            return False
+        if landing_pr(msg.splitlines()[0].strip()) == n:
+            return False
+    return True
 
 
 def judge(pr, files_on_main, base, ref, thorough):
@@ -290,6 +357,8 @@ def judge(pr, files_on_main, base, ref, thorough):
     if path not in files_on_main:
         return "keep", path, "path not on main"
     sha = pr["head"]["sha"]
+    if not isinstance(sha, str) or not sha:
+        return "keep", path, "unknown head"
     if is_shallow(base):
         return "keep", path, "needs full history (--base is a shallow clone)"
     landed = landed_by(base, ref, path)
@@ -309,7 +378,9 @@ def judge(pr, files_on_main, base, ref, thorough):
         pid = path[len("proofs/"):-len(".lean")]
         if pid in FLAGGED:
             return "keep", path, "statement flagged: left for the merger"
-        for parent in parents_of(pid, files_on_main):
+        for parent in parents_of(pid):
+            if parent not in files_on_main:
+                continue
             after = changed_after(base, ref, path, parent)
             if after is None or after:
                 return "keep", path, f"{parent} changed after the proof on main landed (or unknown): left for a person"
@@ -337,19 +408,28 @@ def judge(pr, files_on_main, base, ref, thorough):
         return "dead", path, res
     if status != "added":
         return "keep", path, f"status {status}, left for the merger"
-    contents(path, "main")  # still on main now (404 raises Doubt)
+    submitted = contents(path, sha)
+    live = contents(path, "main")
+    if not submitted.strip() or not live.strip():
+        return "keep", path, "empty or unreadable file"
+    if live == submitted:
+        return "keep", path, "identical to the file on main (its own merge, not yet registered?)"
     return "dead", path, "already on main"
 
 
 _writes = {"last": 0.0}
 
 
-def write(path, method, fields, retry):
+def wait_write_slot():
     wait = _writes["last"] + WRITE_GAP - time.monotonic()
     if wait > 0:
         time.sleep(wait)
+
+
+def write(path, method, fields):
+    wait_write_slot()
     try:
-        return gh(path, method, fields, expect=dict, retry=retry)
+        return gh(path, method, fields, expect=dict, retry=False)
     except Doubt as e:
         if len(e.args) > 1 and e.args[1] in (403, 429):
             raise RateLimited(e.args[0]) from e
@@ -358,56 +438,110 @@ def write(path, method, fields, retry):
         _writes["last"] = time.monotonic()
 
 
-def close(n, sha, path, comment):
-    """Close pull request n if its head is still sha; returns (closed, reason), closed None when unknown."""
-    cur = gh(f"repos/{REPO}/pulls/{n}", expect=dict)
-    if cur.get("state") != "open" or (cur.get("base") or {}).get("ref") != "main":
-        return False, "no longer open"
-    if (cur.get("head") or {}).get("sha") != sha:
-        return False, "head changed"
-    if cur.get("draft") or HOLD_LABELS & {lb.get("name") for lb in cur.get("labels") or []}:
-        return False, "draft or label since"
-    refresh_holds()   # a long run: holds added since the start count
-    if n in HELD:
-        return False, "on hold since the run started"
+def pr_head(pr):
+    head = pr.get("head")
+    return head.get("sha") if isinstance(head, dict) else None
+
+
+def protected_pr(pr):
+    base, labels = pr.get("base"), pr.get("labels")
+    return (not isinstance(base, dict) or base.get("ref") != "main"
+            or pr.get("draft") is not False or pr.get("changed_files") != 1
+            or not isinstance(pr.get("author_association"), str) or pr["author_association"] in STAFF
+            or not isinstance(pr.get("title"), str) or re.match(r"^\s*\[infra\]", pr["title"], re.I)
+            or not isinstance(labels, list)
+            or any(not isinstance(lb, dict) or lb.get("name") in HOLD_LABELS for lb in labels))
+
+
+def reopen(endpoint, head, reason):
+    """Try once to undo a confirmed close and reconcile a lost reopen response."""
     try:
-        res = write(f"repos/{REPO}/pulls/{n}", "PATCH", {"state": "closed"}, retry=True)
+        res = write(endpoint, "PATCH", {"state": "open"})
     except RateLimited:
-        # refused, or an earlier attempt of the retried PATCH went through before the limit: unknown either way
         STOP["why"] = "rate limited"
-        return None, "close refused or unconfirmed (rate limit): check this pull request"
+        return None, f"{reason}; reopen unconfirmed (rate limit): check this pull request", head
     except Doubt:
+        res = {}
+    if res.get("state") != "open":
         try:
-            res = gh(f"repos/{REPO}/pulls/{n}", expect=dict)  # a lost answer may still have closed it
+            res = gh(endpoint, expect=dict)
         except RateLimited:
             STOP["why"] = "rate limited"
-            return None, "close sent, its answer lost and the re-read rate limited: check this pull request"
+            return None, f"{reason}; reopen unconfirmed (rate limit): check this pull request", head
         except Doubt:
-            return None, "close sent, its answer and the re-read lost: check this pull request"
-    if res.get("state") != "closed" or res.get("merged"):
-        return False, "close not confirmed"
-    if (res.get("head") or {}).get("sha") != sha:
-        # pushed to in between: reopened, its new head gets its own check
-        new = (res.get("head") or {}).get("sha")
-        try:
-            write(f"repos/{REPO}/pulls/{n}", "PATCH", {"state": "open"}, retry=True)
-        except RateLimited:
-            STOP["why"] = "rate limited"
-            return True, f"closed but head changed to {new} meanwhile; reopening refused (rate limit): reopen it"
-        except Doubt:
-            return True, f"closed but head changed to {new} meanwhile; reopening failed: reopen it"
-        return False, "head changed while closing; reopened"
-    if comment:
+            return None, f"{reason}; reopen unconfirmed: check this pull request", head
+    head = pr_head(res) or head
+    if res.get("state") == "open":
+        return False, f"{reason}; reopened", head
+    if res.get("state") == "closed" and res.get("merged") is False:
+        STOP["why"] = "reopen failed"
+        return True, f"{reason}; still closed: reopen it", head
+    return None, f"{reason}; reopen unconfirmed: check this pull request", head
+
+
+def close(n, sha, path, comment, ref):
+    """Return (closed, reason, observed head), with closed=None when the close is unconfirmed."""
+    endpoint = f"repos/{REPO}/pulls/{n}"
+    wait_write_slot()
+    refresh_holds()
+    if n in HELD:
+        return False, "on hold since the run started", sha
+    if not main_still_agrees(ref, n, path):
+        return False, "main changed or comparison incomplete: refresh --base", sha
+    cur = gh(endpoint, expect=dict)
+    if cur.get("state") != "open":
+        return False, "no longer open", pr_head(cur) or sha
+    if pr_head(cur) != sha:
+        return False, "head changed", pr_head(cur) or sha
+    if protected_pr(cur):
+        return False, "pull request is now protected or its metadata is incomplete", sha
+    try:
+        res = write(endpoint, "PATCH", {"state": "closed"})
+    except RateLimited:
+        STOP["why"] = "rate limited"
+        return None, "close refused or unconfirmed (rate limit): check this pull request", sha
+    except Doubt:
+        res = {}
+    confirmed_write = res.get("state") == "closed" and res.get("merged") is False
+    head = pr_head(res) or sha
+    try:
+        cur = gh(endpoint, expect=dict)
+    except RateLimited:
+        STOP["why"] = "rate limited"
+        return None, "close verification rate limited: check this pull request", head
+    except Doubt:
+        if confirmed_write:
+            return reopen(endpoint, head, "could not verify the close")
+        return None, "close sent; follow-up read unconfirmed: check this pull request", head
+    head = pr_head(cur) or head
+    if cur.get("state") == "open" and not confirmed_write:
+        return None, "pull request still open after an unconfirmed close: check for a delayed update", head
+    if cur.get("state") == "open" or cur.get("merged"):
+        return False, "pull request is open or merged", head
+    if cur.get("state") != "closed" or cur.get("merged") is not False:
+        return None, "unexpected state after close: check this pull request", head
+    try:
+        agrees = main_still_agrees(ref, n, path)
+    except RateLimited:
+        STOP["why"] = "rate limited"
+        return None, "main verification rate limited: check this pull request", head
+    except Doubt:
+        agrees = False
+    if pr_head(cur) != sha or pr_head(res) not in (None, sha) or protected_pr(cur) or not agrees:
+        reason = "pull request or main changed while closing, or could not be verified"
+        if confirmed_write:
+            return reopen(endpoint, head, reason)
+        return None, f"{reason}; close response unconfirmed: check this pull request", head
+    if comment and confirmed_write:
         what = "proof" if path.startswith("proofs/") else "submission"
         try:
-            write(f"repos/{REPO}/issues/{n}/comments", "POST", {"body": COMMENT.format(path=path, what=what)},
-                  retry=False)  # a retried POST could comment twice
+            write(f"repos/{REPO}/issues/{n}/comments", "POST", {"body": COMMENT.format(path=path, what=what)})
         except RateLimited:
             STOP["why"] = "rate limited"
-            return True, "closed; comment refused (rate limit)"
+            return True, "closed; comment refused (rate limit)", head
         except Doubt:
-            return True, "closed; comment failed"
-    return True, "closed"
+            return True, "closed; comment failed", head
+    return True, "closed", head
 
 
 def list_open(max_pages, newest_first):
@@ -438,38 +572,38 @@ def main(argv=None):
     ap.add_argument("--thorough", action="store_true", help="read the file list of every pull request, not only "
                     "those whose title names a file on main")
     a = ap.parse_args(argv)
-    if a.apply and is_shallow(a.base):
+    _main_delta.clear()
+    shallow = is_shallow(a.base)
+    if a.apply and shallow:
         ap.error("--base is a shallow clone: git fetch --unshallow first (the pull request that added a file is "
                  "read from main's history)")
     refsha = (git_out(a.base, "rev-parse", "--verify", a.ref + "^{commit}") or "").strip()
     try:  # files, holds and "(#N)" come from --ref: it must be main or behind it, never a branch beside it
-        cmp = gh(f"repos/{REPO}/compare/{refsha}...main", expect=dict)
+        cmp = compare_main(refsha) if refsha else {}
         ok_ref = cmp.get("status") in ("ahead", "identical")
     except (Doubt, RateLimited) as e:
         ok_ref = False
         print(f"cannot compare --ref with main: {e.args[0]}", file=sys.stderr)
     if not ok_ref:
         print(f"--ref {a.ref} ({refsha or 'unknown'}) is not main or an ancestor of it", file=sys.stderr)
-        if a.apply:
-            return {"stopped: --ref not on main": 1}
+        return {"stopped: --ref not on main": 1}
     FLAGGED.clear()
-    FLAGGED.update(flagged_ids(a.base, a.ref))
-    src = git_out(a.base, "show", f"{a.ref}:tools/prooflen.py")
-    if src:  # the rule as main has it, not as this copy of the tools
-        d = tempfile.mkdtemp(prefix="sweep_prooflen_")
-        PROOFLEN["path"] = os.path.join(d, "prooflen.py")
-        with open(PROOFLEN["path"], "w", encoding="utf-8") as f:
-            f.write(src)
-    on_main = main_files(a.base, a.ref)
+    if not shallow:
+        try:
+            FLAGGED.update(flagged_ids(a.base, refsha))
+        except Doubt as e:
+            print(e, file=sys.stderr)
+            return {"stopped: review files unreadable": 1}
+    PROOFLEN["source"] = git_out(a.base, "show", f"{refsha}:{PROOFLEN_FILE}")
+    on_main = main_files(a.base, refsha)
     HELD.clear()
-    HELD.update(held_prs(a.base, a.ref))
+    HELD.update(held_prs(a.base, refsha))
     _holds["read"] = 0.0
     try:  # maintainers add holds all day: the list on live main counts too, and a sweep that cannot read it stops
         refresh_holds()
     except (Doubt, RateLimited) as e:
         print(f"cannot read tools/merger_hold.txt on main: {e.args[0]}", file=sys.stderr)
-        if a.apply:
-            return {"stopped: hold list unreadable": 1}
+        return {"stopped: hold list unreadable": 1}
     counts, closed = {}, 0
     STOP.clear()
     print("pr\thead\tpath\tdecision")
@@ -502,14 +636,20 @@ def main(argv=None):
             counts["stopped at limit"] = 1
             break
         n, path = pr.get("number"), ""
+        head = pr_head(pr)
         try:
-            decision, path, reason = judge(pr, on_main, a.base, a.ref, a.thorough)
+            decision, path, reason = judge(pr, on_main, a.base, refsha, a.thorough)
             if decision == "dead" and a.apply:
-                ok, why = close(n, pr["head"]["sha"], path, not a.no_comment)
+                ok, why, head = close(n, head, path, not a.no_comment, refsha)
                 decision, reason = ("closed", why) if ok else ("closed?", why) if ok is None else ("keep", why)
                 closed += ok is not False
+                if ok is None:
+                    STOP.setdefault("why", "unconfirmed close")
             elif decision == "dead":
-                decision = "would close"
+                if main_still_agrees(refsha, n, path):
+                    decision = "would close"
+                else:
+                    decision, reason = "keep", "main changed or comparison incomplete: refresh --base"
         except RateLimited as e:
             decision, reason, STOP["why"] = "keep", f"rate limited, stopping: {e.args[0]}", "rate limited"
         except Doubt as e:
@@ -518,7 +658,7 @@ def main(argv=None):
             decision, path, reason = "keep", "", f"doubt: unexpected answer ({e!r})"
         counts[decision] = counts.get(decision, 0) + 1
         if decision != "none":
-            print(f"{n}\t{tsv((pr.get('head') or {}).get('sha', ''))}\t{tsv(path)}\t{decision}: {tsv(reason)}",
+            print(f"{n}\t{tsv(head or '')}\t{tsv(path)}\t{decision}: {tsv(reason)}",
                   flush=True)
         if STOP.get("why"):
             counts["stopped: " + STOP["why"]] = 1
@@ -536,7 +676,7 @@ def tsv(x):
 
 def failed(counts):
     """A run that stopped early (listing, rate limit, hold list) is a failure for cron; the --limit stop is not."""
-    return any(k.startswith("stopped") and k != "stopped at limit" for k in counts)
+    return bool(counts.get("closed?")) or any(k.startswith("stopped") and k != "stopped at limit" for k in counts)
 
 
 if __name__ == "__main__":

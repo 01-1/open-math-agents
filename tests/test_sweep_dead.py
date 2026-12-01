@@ -2,6 +2,7 @@
 """tools/sweep_dead.py against a stubbed GitHub (no network): closes only duplicates that are not shorter
 replacements, only in --apply mode, only at an unchanged head, within --limit; retries server errors."""
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -31,10 +32,14 @@ class FakeGitHub:
         self.prs, self.files, self.blobs, self.writes, self.errors, self.calls = {}, {}, {}, [], {}, []
         self.on_close = None
         self.compare_status = "identical"
+        self.compare_files = []
+        self.compare_messages = []
+        self.compare_ahead = None
 
     def add(self, n, path, content, status="added", title=None, nfiles=1, **kw):
         sha = f"sha{n}"
         self.prs[n] = {"number": n, "title": title or Path(path).stem, "draft": False, "labels": [],
+                       "author_association": "CONTRIBUTOR", "changed_files": nfiles,
                        "state": "open", "merged": False, "base": {"ref": "main"}, "head": {"sha": sha}, **kw}
         self.files[n] = [{"filename": path, "status": status}] + [{"filename": f"x{i}", "status": "added"}
                                                                    for i in range(nfiles - 1)]
@@ -65,7 +70,22 @@ class FakeGitHub:
         if q[3] == "pulls":
             return 0, json.dumps(self.prs[int(q[4])]), ""
         if q[3] == "compare":
-            return 0, json.dumps({"status": self.compare_status}), ""
+            anchor, live = q[4].split("...")
+            if live == "main":
+                self.anchor = anchor
+            ahead = len(self.compare_messages) if self.compare_ahead is None else self.compare_ahead
+            status = "ahead" if ahead and self.compare_status == "identical" else self.compare_status
+            return 0, json.dumps({
+                "status": status, "merge_base_commit": {"sha": anchor},
+                "ahead_by": ahead, "behind_by": 0, "files": self.compare_files,
+                "commits": [{"commit": {"message": msg}} for msg in self.compare_messages],
+            }), ""
+        if q[3] == "git" and q[4:] == ["ref", "heads", "main"]:
+            sha = self.anchor
+            if self.compare_messages or self.compare_ahead:
+                delta = json.dumps([self.compare_files, self.compare_messages, self.compare_ahead])
+                sha = hashlib.sha1(delta.encode()).hexdigest()
+            return 0, json.dumps({"object": {"type": "commit", "sha": sha}}), ""
         if q[3] == "contents":
             fpath, ref = "/".join(q[4:]), path.split("ref=")[1]
             if ref == "main":
@@ -79,13 +99,16 @@ class FakeGitHub:
 SOL = "theorem OMA.solution : True := by\n" + "  trivial\n" * 40
 DIS = "theorem OMA.disproof : ¬ False := by\n" + "  intro h\n  exact h\n" * 20
 MAIN = {"tools/merger_hold.txt": "# held\n9007  # proof of a flagged statement\n",
+        "content/community_review.json": "{}",
         "proofs/A.lean": LONG, "proofs/B.lean": LONG, "statements/S.lean": "theorem S : True := sorry\n",
         "proofs/E.lean": SOL, "proofs/F.lean": SHORT, "proofs/G.lean": SOL, "statements/G.lean": "theorem G2 : True\n",
+        "proofs/N.R1.H1.R2.H1.lean": SOL, "reductions/N.R1.lean": "-- changed outer reduction\n",
         "proofs/H.lean": SOL, "content/open_review.json": json.dumps({"flagged": {"H": {"reason": "vacuous"}}})}
 # main's history, oldest first: (pull request, {path: text}); seed (#0) holds everything not listed later
 HISTORY = [(50, {"proofs/E.lean": SOL}),
            (60, {"proofs/F.lean": SOL}), (70, {"proofs/F.lean": SHORT}),          # #70: a shorter replacement
-           (90, {"proofs/G.lean": SOL}), (95, {"statements/G.lean": "theorem G2 : True\n"})]   # G's statement fixed
+           (90, {"proofs/G.lean": SOL, "proofs/N.R1.H1.R2.H1.lean": SOL}),
+           (95, {"statements/G.lean": "theorem G2 : True\n", "reductions/N.R1.lean": "-- changed outer reduction\n"})]
 LATE = {p for _, files in HISTORY for p in files}
 
 
@@ -107,10 +130,13 @@ class SweepTest(unittest.TestCase):
                            check=True, capture_output=True,
                            env={**os.environ, "GIT_COMMITTER_DATE": date, "GIT_AUTHOR_DATE": date})
         seed = {p: t for p, t in MAIN.items() if p not in LATE}
+        seed["tools/prooflen.py"] = (ROOT / "tools" / "prooflen.py").read_text()
         seed["statements/G.lean"] = "theorem G : True\n"
+        seed["reductions/N.R1.lean"] = "-- original outer reduction\n"
+        seed["reductions/N.R1.H1.R2.lean"] = "-- inner reduction\n"
         commit(seed, "seed (#0)", 1)
         for day, (num, files) in enumerate(HISTORY, start=2):
-            commit(files, f"proof (#{num})", day)
+            commit(files, f"proof (#{num})", day - (num == 95))   # the repair and proof have the same timestamp
 
     @classmethod
     def tearDownClass(cls):
@@ -220,7 +246,7 @@ class SweepTest(unittest.TestCase):
             git("checkout", "-q", "main")
             Path(d, "OTHER").write_text("y")
             git("add", "-A"); git(*c, "commit", "-qm", "other (#2)")
-            git(*c, "merge", "-q", "--no-ff", "contrib", "-m", "p (#400)")
+            git(*c, "merge", "-q", "--no-ff", "contrib", "-m", "Merge pull request #400 from contributor/proof")
             self.assertEqual(sd.landed_by(d, "HEAD", "proofs/p.lean"), 400)
 
     def test_unknown_polarity_kept(self):
@@ -313,15 +339,16 @@ class SweepTest(unittest.TestCase):
         def flaky(cmd, inp):
             if cmd[3] == "PATCH":
                 calls["patch"] += 1
-                if calls["patch"] == 1:
-                    real.prs[1]["state"] = "closed"          # went through, answer lost
-                    return 1, "", "gh: Server Error (HTTP 502)"
-                return 1, "", "gh: Too Many Requests (HTTP 429)"
+                real.prs[1]["state"] = "closed"          # went through, answer lost
+                return 1, "", "gh: Server Error (HTTP 502)"
+            if cmd[4].endswith("pulls/1") and real.prs[1]["state"] == "closed":
+                return 1, "", "gh: API rate limit exceeded (HTTP 403)"
             return real(cmd, inp)
         with mock.patch.object(sd, "_run", flaky):
             counts = self.sweep("--apply")
         self.assertEqual(counts.get("closed?"), 1)
         self.assertEqual(counts.get("stopped: rate limited"), 1)
+        self.assertEqual(calls["patch"], 1)
         self.assertTrue(sd.failed(counts))
 
     def test_hold_added_during_the_run_respected(self):
@@ -389,9 +416,84 @@ class SweepTest(unittest.TestCase):
         self.assertEqual(sd.tsv("a\tb\nc\x1b"), "a\\x09b\\x0ac\\x1b")
 
     def test_statement_duplicate_closed_in_apply(self):
-        self.gh.add(5, "statements/S.lean", "theorem S : True := sorry\n")
+        self.gh.add(5, "statements/S.lean", "theorem S : True := by trivial\n")
         self.sweep("--apply")
         self.assertEqual(self.gh.prs[5]["state"], "closed")
+
+    def test_identical_statement_kept(self):
+        self.gh.add(5, "statements/S.lean", MAIN["statements/S.lean"])
+        self.sweep("--apply")
+        self.assertEqual(self.closes(), [])
+        self.assertIn("identical to the file on main", self.report)
+
+    def test_outer_prerequisite_changed_kept(self):
+        self.gh.add(100, "proofs/N.R1.H1.R2.H1.lean", SAME)
+        self.sweep("--apply")
+        self.assertEqual(self.closes(), [])
+        self.assertIn("reductions/N.R1.lean changed after the proof on main landed", self.report)
+
+    def test_main_changes_guarded_before_close(self):
+        self.gh.add(1, "proofs/A.lean", SAME)
+        self.gh.compare_messages = ["Unrelated commit (#3)"]
+        for src in ("content/open_review.json", "statements/A.lean", "tools/prooflen.py"):
+            with self.subTest(src=src):
+                self.gh.compare_files = [{"filename": src}]
+                self.sweep("--apply")
+                self.assertEqual(self.closes(), [])
+                self.assertIn("main changed", self.report)
+        self.gh.compare_files = [{"filename": "proofs/Z.lean"}]
+        self.sweep("--apply")
+        self.assertEqual(len(self.closes()), 1)
+
+    def test_incomplete_main_comparison_keeps_candidate(self):
+        self.gh.add(1, "proofs/A.lean", SAME)
+        self.gh.compare_messages = ["Unrelated commit (#3)"]
+        self.gh.compare_ahead = 2
+        self.sweep("--apply")
+        self.assertEqual(self.closes(), [])
+        self.assertIn("comparison incomplete", self.report)
+
+    def test_main_changes_during_close_reopened(self):
+        self.gh.add(1, "proofs/A.lean", SAME)
+
+        def change_main(_pr):
+            self.gh.compare_messages = ["Flag A (#10)"]
+            self.gh.compare_files = [{"filename": "content/open_review.json"}]
+        self.gh.on_close = change_main
+        self.sweep("--apply")
+        self.assertEqual(self.gh.prs[1]["state"], "open")
+        self.assertIn("reopened", self.report)
+        self.assertEqual([w[0] for w in self.gh.writes], ["PATCH", "PATCH"])
+
+    def test_close_timeout_with_moved_open_head_is_not_retried(self):
+        self.gh.add(1, "proofs/A.lean", SAME)
+        attempts = []
+
+        def flaky(cmd, inp):
+            if cmd[3] == "PATCH":
+                attempts.append(inp)
+                self.gh.prs[1]["head"]["sha"] = "pushed"
+                return 1, "", "gh: Server Error (HTTP 502)"
+            return self.gh(cmd, inp)
+        with mock.patch.object(sd, "_run", flaky):
+            self.sweep("--apply")
+        self.assertEqual(len(attempts), 1)
+        self.assertIn("1\tpushed\tproofs/A.lean\tclosed?:", self.report)
+        self.assertEqual(self.gh.prs[1]["state"], "open")
+
+    def test_reopen_failure_records_actual_closed_head(self):
+        self.gh.add(1, "proofs/A.lean", SAME)
+        self.gh.on_close = lambda pr: pr["head"].update(sha="pushed")
+
+        def flaky(cmd, inp):
+            if cmd[3] == "PATCH" and json.loads(inp)["state"] == "open":
+                return 1, "", "gh: Server Error (HTTP 502)"
+            return self.gh(cmd, inp)
+        with mock.patch.object(sd, "_run", flaky):
+            counts = self.sweep("--apply")
+        self.assertTrue(sd.failed(counts))
+        self.assertIn("1\tpushed\tproofs/A.lean\tclosed:", self.report)
+        self.assertIn("still closed", self.report)
 
     def test_disproof_of_proved_target_kept(self):
         self.gh.add(60, "proofs/E.lean", DIS)
