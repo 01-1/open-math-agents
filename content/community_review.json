@@ -4417,6 +4417,20 @@
     "jswiergo"
    ],
    "issue": 156057
+  },
+  "mo-375281": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/375967",
+    "https://github.com/lefttosolve2/open-math-agents/issues/156580"
+   ],
+   "reason": "Community review (issue 156580): **Statement (faithful, with one stated interpretation).** `statements/mo-375281.lean`, `main`: for every `N ≥ 1` and every `C¹` function `L` on `ℝ^N` there is a continuous, nonconstant `F` that is constant along every trajectory of `X' = -∇L(X)`. The question (dohmatob, 2020-10-30) asks: \"Is there always a nontrivial scalar quantity [...] which is conserved [...] under such a gradient-flow?\" The docstring notes that continuity of `F` is an interpretation and that \"the answer on MathOverflow uses it\". **Prior answer.** https://mathoverflow.net/a/375967 (Jonathan J., 2020-11-08 18:27 UTC): \"No. For example, suppose x_0 is an asymptotically stable equilibrium point of the gradient flow [...] every point y ∈ U limits to x_0 in forward time. If there is some continuous conserved quantity F, then F(y) = F(x_0) for all y ∈ U. That is, F must be constant on the open set U.\" **Accepted result.** #76478 (opened 2026-11-29T08:56:06Z, merged 14:26:25Z), `OMA.disproof`, 58 lines. Its header: \"Take N = 1 and L x = ‖x‖² / 2, whose gradient is x. Every z lies on the trajectory t ↦ e^(-t) z, which tends to 0. A continuous conserved F therefore satisfies F z = F 0 for every z, so it is constant.\" Th…",
+   "reporter": "dchaplinsky",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 156580
   }
  },
  "checked": {
