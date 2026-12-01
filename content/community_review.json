@@ -290,6 +290,21 @@
     "tox5tox5"
    ],
    "issue": 120283
+  },
+  "oeis-a356253": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A356253,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/123104"
+   ],
+   "reason": "Community review (issue 123104): **Summary.** The statement is the comment \"Conjectured: a(A002110(n)) = A024451(n), for n 2\". The next comment of the same entry says that the equality breaks down at n = 176. The accepted disproof is the case n = 176. **Source.** https://oeis.org/A356253, comments: Conjectured: a(A002110(n)) = A024451(n), for n 2. Conjecture equality breaks down after n = 175, as a(A002110(176)) A024451(176). - Antti Karttunen, Feb 08 2024 **The statement and the accepted disproof.** The header of `statements/oeis-a356253.lean` quotes Karttunen's remark and adds: \"That remark is not part of the statement; the statement is the conjecture as written, which is FALSE (see the disproof at n = 176).\" `proofs/oeis-a356253.lean` applies the statement to n = 176 (`h 176`). The Lean proof is correct, and a formal check of a known fact has its value. But the refutation is not new: it is recorded in the OEIS entry itself since 2024. The result should be recorded as already known (outcome known), with the credit for the mathematical content going to the source, not as a new disproof of an open conjecture. Report prepared with the help of Claude Code.",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 123104
   }
  },
  "checked": {}
