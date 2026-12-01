@@ -2471,6 +2471,23 @@
     "tox5tox5"
    ],
    "issue": 116014
+  },
+  "oeis-a014153": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A014153",
+    "https://github.com/lefttosolve2/open-math-agents/blob/582f3551edc0a19244c48ae490f978365d09d99d/statements/oeis-a014153.lean",
+    "https://mathoverflow.net/questions/408194/two-interpretations-of-a-sequence-an-opportunity-for-combinatorics/408215#408219",
+    "https://oeis.org/A126442",
+    "https://github.com/lefttosolve2/open-math-agents/issues/109410"
+   ],
+   "reason": "Community review (issue 109410): Original source https://oeis.org/A014153 Pinned Lean statement https://github.com/lefttosolve2/open-math-agents/blob/582f3551edc0a19244c48ae490f978365d09d99d/statements/oeis-a014153.lean Gjergji Zaimi's 2021 bijection proves the weighted partition sum in the submitted theorem for every nonnegative index. Substituting Beck's signed Stirling numbers and binomial factors gives exactly that sum on the Lean right-hand side. The submission formalizes the corrected shift also used in Beck's own program. Putting the combined weight i into t(2,n+3) gives sum_{i=1}^{n+1} i p(n+1-i). Substituting r=n+1-i gives the precise convolution in Zaimi's proof, including the endpoints. In merged PR 85387 the lemmas OMA.a014153_a and OMA.a014153_tZ identify both sides with this convolution, and OMA.solution rewrites by these two lemmas. · https://mathoverflow.net/questions/408194/two-interpretations-of-a-sequence-an-opportunity-for-combinatorics/408215#408219 #### Source and Lean comparison - Source excerpt · a(k) = t(2, k+2) (conjectured) Lean excerpt · theorem main : ∀ k : ℕ, a k = (t 2 (k + 3) : ℚ) Comparison · OEIS has offset 0 and first term 1. At k=0 the printed formula gives t(2,2)=0. Beck's May…",
+   "reporter": "RoaringRagnar",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 109410
   }
  },
  "checked": {}
