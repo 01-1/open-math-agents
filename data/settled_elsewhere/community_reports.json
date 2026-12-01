@@ -6,6 +6,108 @@
    "source": "https://en.wikipedia.org/wiki/Williamson_conjecture",
    "issue": "https://github.com/lefttosolve2/open-math-agents/issues/65470",
    "date": "2026-11-29"
+  },
+  "wpc-barendregt-geuvers-klop": {
+   "reason": "Community review (issue 110801): The statement `statements/wpc-barendregt-geuvers-klop.lean` is itself adapted from openai/math (its header: \"Copyright OpenAI. Adapted from openai/math, Apache-2.0: .../lean/ComparatorChallenges/TypeSystemNormalization.lean\"). Its `main` is: for every PTS specification, `SystemWeaklyNormalizing P → SystemStronglyNormalizing P` (β-reduction, all legal expressions in all valid contexts, reduction inside annotations, no functionality assumption). That exact statement is the main theorem of the OpenAI preprint `preprints/Weak-and-strong-normalization-in-pure-type-systems-September-25-2026/paper.pdf` in https://github.com/openai/math (dated September 25, 2026; the folder's first commit is from 2026-10-06T21:58Z). Its abstract: \"We prove that every weakly β-normalizing pure type system is strongly β-normalizing. Both properties quantify over all legal expressions in all valid contexts, and reduction acts inside type annotations. No functionality hypothesis is required. This resolves the β-Barendregt–Geuvers–Klop conjecture.\" The solve here was recorded on 2026-11-29, after that public proof. Suggested outcome: **known** (published result, formalized/ported here). Statement check: the sou…",
+   "source": "https://github.com/openai/math",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/110801",
+   "date": "2026-12-01",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "ivanstambuk",
+    "jswiergo",
+    "tox5tox5"
+   ]
+  },
+  "mo-143033": {
+   "reason": "Community review (issue 114618): The question already had a MathOverflow answer that settles the Lean `main` in the same direction as the accepted result, posted well before the PR (2026-11-28/29): mo-143033, #74999, disproof: André Henriques, 2013-09-24: f_n = f·χ_[−n,n] → ⌊1+|x|⌋⁻¹ ∉ S, so S is not complete, unlike any C(X). This is split out of the multi-problem report #111132 so that the tally bot can check it; that report lists only one id per issue. The accepted result formalizes an existing answer and should be recorded as settled elsewhere.",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/114618",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/114618",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "ivanstambuk",
+    "tox5tox5"
+   ]
+  },
+  "mo-180114": {
+   "reason": "Community review (issue 115850): The question (https://mathoverflow.net/questions/180114) asks whether Ω = ℝ₊ × 𝒞(ℝ₊), with d((t,f),(t′,f′)) = |t−t′| + ‖f_t − f′_{t′}‖, is separable. Answer 180123 (2014-09-04): \"Sure, consider the set of pairs (q,r) where q is rational and r is a piecewise linear continuous function with rational break-points … such that the rightmost piece is a constant. This set is countable and dense.\" `statements/mo-180114.lean` states the separability, so the result is the answer. Suggested outcome: known (answer 180123, 2014).",
+   "source": "https://mathoverflow.net/questions/180114",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/115850",
+   "date": "2026-12-01",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ]
+  },
+  "mo-232829": {
+   "reason": "Community review (issue 116705): The question (https://mathoverflow.net/questions/232829) asks for the maximal length of an I-filter regular M-sequence. Answer 234706 (2016-03-28) says: \"There is no maximal length. See 'Some results on associated primes of local cohomology modules', J. Asadollahi and P. Schenzel, Japan J. Math. 29 (2003), 285–296. Proposition 2.2 in this paper establishes that for every n ∈ ℕ, there is an I-filter regular M-sequence of length n.\" `main` states exactly that, sequences of every length n exist, which is Asadollahi–Schenzel 2003, Prop. 2.2. Suggested outcome: known.",
+   "source": "https://mathoverflow.net/questions/232829",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/116705",
+   "date": "2026-12-01",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ]
+  },
+  "oeis-a112726": {
+   "reason": "Community review (issue 123066): **Summary.** The statement is Jud McCranie's conjecture a(n) = 10^(3^(n-2)) - 1 for n 1. The entry A062567, where the conjecture was made, says since 2005 that it is incorrect and gives the counterexample a(3^5) = 4899999987; this value is also the term a(5) in the DATA of A112726. The accepted disproof is that value. **Source.** https://oeis.org/A112726 (\"First positive multiple of 3^n whose reverse is also a multiple of 3^n\"), DATA: 1, 3, 9, 999, 999999999, 4899999987, ... The comment says that McCranie's conjecture fails: \"we see that for n4, a(n) is much smaller than 10^3^(n-2)-1\". https://oeis.org/A062567, comment: \"a(3^5)=489999998710^27-1 so Jud McCranie's conjecture \"for n1, a(3^n)=10^3^(n-2)-1\" is incorrect. ... - Farideh Firoozbakht, Nov 13 2005\" **The statement and the accepted disproof.** The header of `statements/oeis-a112726.lean`: \"The entry itself says that this conjecture is rejected for n 4 ... The statement below is the conjecture as written.\" `proofs/oeis-a112726.lean` shows `a 5 ≤ 4899999987` and compares with 10^27 - 1. The Lean proof is correct, and a formal check of a known fact has its value. But the refutation is not new: it is recorded in the OEIS entry i…",
+   "source": "https://oeis.org/A112726",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/123066",
+   "date": "2026-12-01",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ]
+  },
+  "oeis-a390319": {
+   "reason": "Community review (issue 111116): `main` (`∀ k, coincident k = 5 ↔ k ∈ known`) is the claim that the level D(k) = 5 of the fraction-collision count consists exactly of the listed integers (A390319). Lien-Hung Su, \"Fraction Collisions, Divisibility, and Prime-Power Formulas for Integer Triple Counts\", Zenodo doi:10.5281/zenodo.23283015 (published 2026-10-10), proves it. Abstract: \"consider the fractions f_k(m) = (2k mod m)/m and the number D(k) of distinct rational values occurring at least twice. We establish a divisor-pair characterization of their coincidences and classify the range D(k) ≤ 5, obtaining uniform descriptions of five related OEIS entries A387426, A389863, A390100, A389221, and **A390319**. In particular, the level D(k) = 5 consists of exactly eleven integers.\" The merged proof follows it: \"Fraction-collision classification for OEIS A390319. After Lien-Hung Su, [...] Theorem 3.1 and Corollary 3.2.\" The solve here was recorded on 2026-11-29. Suggested outcome: **known**.",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/111116",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/111116",
+   "date": "2026-12-01",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ]
+  },
+  "mo-262518": {
+   "reason": "Community review (issue 115050): The asker's own edit on the question page already says the statement is false. The question (https://mathoverflow.net/questions/262518) claims that rank M(x) ≤ 2 near 0 implies {A, B, C} is linearly dependent. Revision 4 of the question (2017-02-21, \"improved known results\") adds: \"Edit: The result fails without symmetry of the matrices, and holds for m symmetric matrices\". `statements/mo-262518.lean` states the negation for general (non-symmetric) real 2×2 matrices, and the docstring itself says it is false \"as the asker's later edit notes\". The accepted disproof (PR #59129) uses A = I, B = diag(2,1), C = [[1,1],[0,1]]. So the result was recorded on the source page years before the PR, and the open part of the question (the general phenomenon in the symmetric case) is not addressed. Suggested outcome: known.",
+   "source": "https://mathoverflow.net/questions/262518",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/115050",
+   "date": "2026-12-01",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ]
+  },
+  "mo-210316": {
+   "reason": "Community review (issue 113926): The question already had an answer on MathOverflow that settles `main` in the same direction as the accepted proof: Nate Eldredge, 2015-09-15 (score 1), https://mathoverflow.net/a/218376. The answer predates the PR (2026-11-28/29). `main`: a positive-measure A ⊆ [0,1] has t + G meeting A for a.e. t, with G countable. The answer writes out the full Lebesgue density argument (with C = ℚ). The accepted result is therefore a formal verification of an answer already on MathOverflow, not a new solution. It should be recorded as settled elsewhere. (Same pattern as #110967, #111044 and #111132.)",
+   "source": "https://mathoverflow.net/a/218376.",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/113926",
+   "date": "2026-12-01",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "rgoldman73-dev",
+    "tox5tox5"
+   ]
+  },
+  "mo-229156": {
+   "reason": "Community review (issue 114179): The original answer gives a negative-cycle construction with a minimum spanning tree and two extra edges. Here is a concrete instance within the submitted connected simple-graph model. [Prior answer](https://mathoverflow.net/a/253657) Take the path 0, 1, …, 6 with weight −3 on the two end edges and 1 on the other four. Add 0–6 and 1–5 with weight 2 each. The path is the unique minimum spanning tree because every path edge weighs less than either added edge. The two fundamental cycles have weights 0 and 6, whereas 0–1–5–6–0 has weight −2. Thus HasNegativeCycle holds and TestFires fails. The set of detected non-tree edges is empty, so it also fails to meet that negative cycle in the source's transversal question. I enumerated all 19 spanning trees and all three simple cycles for this instance. I also compiled the four-vertex disproof in #112679 against the exact statement in #112616 and checked its axioms. [Lean statement at the checked revision](https://github.com/lefttosolve2/open-math-agents/blob/b427ca04a037322ad7f11a5f55079998ddb63703/statements/mo-229156.lean)",
+   "source": "https://mathoverflow.net/a/253657",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/114179",
+   "date": "2026-12-01",
+   "reporter": "machinelearning-guy",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ]
   }
  }
 }

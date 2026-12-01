@@ -3,13 +3,7 @@ import Mathlib
 
 open OMA.S_mo_244620
 
-namespace Proof_mo_244620
-
-theorem main : ∀ (K : Type*) [Field K] (c : K), c ≠ 0 →
-    let L := TensorProduct.map (shift K c) (shift K c)
-    let T := (TensorProduct.comm K (Plane K) (Plane K)).toLinearMap
-    L ≠ 0 ∧ braid K L ∧ (∀ m : ℕ, L^(2+m) = T^m * L^2) ∧
-    (∀ b : Module.Basis (Fin 4) K (Square K), ¬ ∃ f : Fin 4 → Fin 4, ∀ i, L (b i) = b (f i)) := by
+theorem OMA.solution : type_of% @OMA.S_mo_244620.main := by
   intro K _ c hc
   dsimp only
   let A := shift K c
@@ -40,6 +34,3 @@ theorem main : ∀ (K : Type*) [Field K] (c : K), c ≠ 0 →
     rw [hf,hf] at h
     exact b.ne_zero _ h
 
-end Proof_mo_244620
-
-theorem OMA.solution : type_of% @OMA.S_mo_244620.main := Proof_mo_244620.main

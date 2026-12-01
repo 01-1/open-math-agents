@@ -1,63 +1,37 @@
 import OMAStatements.S_mo_186301
 
+/-! All graphs of linear maps have the same vertical complement. The modularity
+relations identify their classes, even for the zero map and the identity. -/
+
 open OMA.S_mo_186301
 
-private inductive N5 : Type
-  | bot | a | b | c | top
-  deriving DecidableEq
+private theorem common_complement {A : Type} [Lattice A] [BoundedOrder A] {a b c : A}
+    (ha : IsCompl a c) (hb : IsCompl b c) : toSimp A a = toSimp A b := by
+  let e (v : A) := Finsupp.single v (1 : ℝ)
+  have relation (v : A) : e v + e c - e (v ⊔ c) - e (v ⊓ c) ∈ rel A :=
+    Submodule.subset_span (Set.mem_union_right _ ⟨(v,c),rfl⟩)
+  have h := (rel A).sub_mem (relation a) (relation b)
+  rw [ha.sup_eq_top, hb.sup_eq_top, ha.inf_eq_bot, hb.inf_eq_bot] at h
+  apply (Submodule.Quotient.eq (rel A)).2
+  convert h using 1
+  abel
 
-private def N5.le : N5 → N5 → Bool
-  | .bot, _ | _, .top | .a, .a | .a, .b | .b, .b | .c, .c => true
-  | _, _ => false
-
-private def N5.sup : N5 → N5 → N5
-  | .bot, x | x, .bot => x
-  | .a, .a => .a
-  | .a, .b | .b, .a | .b, .b => .b
-  | .c, .c => .c
-  | _, _ => .top
-
-private def N5.inf : N5 → N5 → N5
-  | .top, x | x, .top => x
-  | .a, .a | .a, .b | .b, .a => .a
-  | .b, .b => .b
-  | .c, .c => .c
-  | _, _ => .bot
-
-private instance : Lattice N5 where
-  le x y := N5.le x y = true
-  le_refl x := by cases x <;> rfl
-  le_trans x y z := by cases x <;> cases y <;> cases z <;> decide
-  le_antisymm x y := by cases x <;> cases y <;> decide
-  sup := N5.sup
-  le_sup_left x y := by cases x <;> cases y <;> rfl
-  le_sup_right x y := by cases x <;> cases y <;> rfl
-  sup_le x y z := by cases x <;> cases y <;> cases z <;> decide
-  inf := N5.inf
-  inf_le_left x y := by cases x <;> cases y <;> rfl
-  inf_le_right x y := by cases x <;> cases y <;> rfl
-  le_inf x y z := by cases x <;> cases y <;> cases z <;> decide
-
-private instance : BoundedOrder N5 where
-  top := .top
-  le_top x := by cases x <;> rfl
-  bot := .bot
-  bot_le x := by cases x <;> rfl
+private theorem graph_complement (f : ℚ →ₗ[ℚ] ℚ) :
+    IsCompl f.graph (LinearMap.ker (LinearMap.fst ℚ ℚ ℚ)) := by
+  constructor
+  · rw [disjoint_iff_inf_le]
+    rintro ⟨x,y⟩ ⟨hy,hx⟩
+    change x = 0 at hx
+    change y = f x at hy
+    subst x
+    simp_all
+  · rw [codisjoint_iff_le_sup]
+    rintro ⟨x,y⟩ _
+    exact Submodule.mem_sup.2 ⟨(x,f x),rfl,(0,y-f x),rfl,by simp⟩
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_186301.main) := by
-  intro h
-  let s : N5 → (N5 →₀ ℝ) := fun x => Finsupp.single x 1
-  have h1 : s N5.a + s N5.c - s (N5.a ⊔ N5.c) - s (N5.a ⊓ N5.c) ∈ rel N5 :=
-    Submodule.subset_span (Or.inr ⟨(N5.a, N5.c), rfl⟩)
-  have h2 : s N5.b + s N5.c - s (N5.b ⊔ N5.c) - s (N5.b ⊓ N5.c) ∈ rel N5 :=
-    Submodule.subset_span (Or.inr ⟨(N5.b, N5.c), rfl⟩)
-  have hsub : s N5.a - s N5.b ∈ rel N5 := by
-    have heq : s N5.a - s N5.b =
-        (s N5.a + s N5.c - s (N5.a ⊔ N5.c) - s (N5.a ⊓ N5.c)) -
-        (s N5.b + s N5.c - s (N5.b ⊔ N5.c) - s (N5.b ⊓ N5.c)) := by
-      change s N5.a - s N5.b =
-        (s N5.a + s N5.c - s N5.top - s N5.bot) - (s N5.b + s N5.c - s N5.top - s N5.bot)
-      abel
-    exact heq ▸ Submodule.sub_mem _ h1 h2
-  have hab : N5.a = N5.b := h N5 ((Submodule.Quotient.eq (rel N5)).mpr hsub)
-  cases hab
+  intro injective
+  have eqn := injective _ (common_complement (graph_complement 0) (graph_complement LinearMap.id))
+  have mem : ((1,0) : ℚ × ℚ) ∈ (0 : ℚ →ₗ[ℚ] ℚ).graph := rfl
+  rw [eqn] at mem
+  exact zero_ne_one (show (0:ℚ) = 1 from mem)
