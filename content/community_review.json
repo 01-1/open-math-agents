@@ -1554,6 +1554,21 @@
     "tox5tox5"
    ],
    "issue": 115819
+  },
+  "oeis-a248736": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A248736,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/116085"
+   ],
+   "reason": "Community review (issue 116085): **Checkable core.** https://oeis.org/A248736, third comment: \"The formula, however, is not exact. For instance, for base b = 60 and power n = 1, the partition number p(60) = 966467 has 6 decimal digits, while the formula gives a(60, 1) = 7. - Shiva Priyan Shanmuga Sundaram, Sep 06 2026\". The accepted disproof (merged 2026-11-29) is `h 60 1`: `partitionDigits 60 1 = 6` versus `predictedDigits 60 1 = 7`. Same instance, same numbers. **Lean statement.** `main : ∀ b n, 2 ≤ b → partitionDigits b n = ⌈(π·sqrt(2/3)·sqrt(b)^n − log 48 / 2 − n·log b)/log 10⌉`. This matches the entry's Mathematica `f[n_, b_]` (ceiling of the whole quotient). Note the origin of the formula, A077644 (Charles R Greathouse IV, Jul 10 2012), only claims it \"+ O(1)\"; exactness for all b, n is the formalizer's reading of A248736's cross-check, and the page already says it is not exact. **Recomputation.** (π·sqrt(2/3)·sqrt(60) − ln(48)/2 − ln 60)/ln 10 = 6.0103, ceiling 7. p(60) = 966467 (6 digits). The proof computes p(60) in the kernel by a bounded-part recurrence (rows up to 60), which is real work, but the fact was already published. **Assessment.** Faithful to the literal formula, correct, not new: the exact co…",
+   "reporter": "matthewalbert-tech",
+   "confirmed_by": [
+    "K0-3A",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 116085
   }
  },
  "checked": {}
