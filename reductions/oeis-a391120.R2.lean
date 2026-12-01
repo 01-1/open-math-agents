@@ -9,8 +9,9 @@ Credit: @YizhiJiao. The normalization and final-digit results build on
 
 Remove trailing zeros and read nonzero digits from the right. A two-digit
 suffix has a witness by exponent nine, and three equally spaced digits have
-one by exponent seven. Any further digits above the entire witness power
-leave its 9 intact. Only the two bounded-gap configurations below remain.
+one by exponent seven. With arbitrary higher digits, a suffix supported on
+positions 0, d, and 2d needs only nine low places for d at most two and
+3d+4 places otherwise. This cutoff is sharp for every positive d.
 -/
 
 -- uses note #473972
@@ -18,19 +19,17 @@ namespace OMA.R_oeis_a391120_R2
 
 open OMA.S_oeis_a391120
 
-/-- The first two gaps are unequal. The third nonzero digit lies close enough
-to alter the first nine powers of the two-digit suffix. -/
+/-- With unequal first gaps, only a third digit within the sharp cutoff remains. -/
 def H1 : Prop := ∀ (a b r d e : ℕ),
   a ∈ Finset.Icc 1 9 → b ∈ ([1, 2, 4, 8] : List ℕ) → ¬ 10 ∣ r →
-  0 < d → 0 < e → e ≠ d → d + e < 9 * (d + 1) →
+  0 < d → 0 < e → e ≠ d → d + e < (if d ≤ 2 then 9 else 3 * d + 4) →
   ∃ k : ℕ, k ≤ 11 ∧
     9 ∈ Nat.digits 10 ((10 ^ (d + e) * r + (a * 10 ^ d + b)) ^ k)
 
-/-- The lowest three nonzero digits are equally spaced. A fourth nonzero
-digit lies close enough to alter the first seven powers of their suffix. -/
+/-- With equal first gaps, only a fourth digit within the sharp cutoff remains. -/
 def H2 : Prop := ∀ (a b c r d f : ℕ),
   a ∈ Finset.Icc 1 9 → b ∈ ([1, 2, 4, 8] : List ℕ) → c ∈ Finset.Icc 1 9 →
-  ¬ 10 ∣ r → 0 < d → 0 < f → 2 * d + f < 7 * (2 * d + 1) →
+  ¬ 10 ∣ r → 0 < d → 0 < f → 2 * d + f < (if d ≤ 2 then 9 else 3 * d + 4) →
   ∃ k : ℕ, k ≤ 11 ∧ 9 ∈ Nat.digits 10
     ((10 ^ (2 * d + f) * r + (c * 10 ^ (2 * d) + a * 10 ^ d + b)) ^ k)
 
@@ -356,6 +355,207 @@ private theorem high_congr (r x p l : ℕ) (h : p ≤ l) :
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le h
   simp [Nat.ModEq, pow_add, Nat.mul_assoc]
 
+/-- A low decimal block containing a 9 certifies every number with that residue. -/
+private theorem nine_of_residue {n x q : ℕ} (h : n ≡ x [MOD 10 ^ q])
+    (hx : x < 10 ^ q) (hw : 9 ∈ Nat.digits 10 x) : 9 ∈ Nat.digits 10 n := by
+  simpa using (lift_mod (k := 1) h (by simpa using hx) (by simpa using hw))
+
+/-- Read coefficient blocks from the units place. The digits of one coefficient
+are valid once every preceding coefficient fits in its own block. -/
+private theorem prefix_certificate (d : ℕ) (hd : 4 ≤ d) (cs : List ℕ)
+    (hw : cs.foldr (fun c rest => decide (9 ∈ Nat.digits 10 (c % 10000)) ||
+      (decide (c < 10000) && rest)) false = true) :
+    ∃ q y : ℕ, q + d ≤ cs.length * d + 4 ∧ y < 10 ^ q ∧
+      Nat.ofDigits (10 ^ d) cs ≡ y [MOD 10 ^ q] ∧ 9 ∈ Nat.digits 10 y := by
+  have hB : 10000 ≤ (10 : ℕ) ^ d :=
+    Nat.pow_le_pow_right (by decide : 0 < 10) hd
+  induction cs with
+  | nil => simp at hw
+  | cons c cs ih =>
+    simp only [List.foldr_cons, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hw
+    rcases hw with hw | ⟨hc, hw⟩
+    · refine ⟨4, c % 10000, ?_, Nat.mod_lt _ (by decide), ?_, hw⟩
+      · simp only [List.length_cons, Nat.succ_mul]; omega
+      · rw [Nat.ofDigits_cons, Nat.add_comm]
+        exact (high_congr _ c 4 d hd).trans (Nat.mod_modEq c 10000).symm
+    · obtain ⟨q, y, hq, hy, he, h9⟩ := ih hw
+      have hsmall := hc.trans_le hB
+      refine ⟨d + q, c + 10 ^ d * y, ?_, ?_, ?_, (nine_append hsmall).mpr (Or.inr h9)⟩
+      · simp only [List.length_cons, Nat.succ_mul]; omega
+      · rw [pow_add]
+        calc
+          c + 10 ^ d * y < 10 ^ d * (y + 1) := by rw [Nat.mul_succ]; omega
+          _ ≤ 10 ^ d * 10 ^ q := Nat.mul_le_mul_left _ hy
+      · rw [Nat.ofDigits_cons, pow_add]
+        exact (he.mul_left' (10 ^ d)).add_left c
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 24000000 in
+/-- For a suffix supported on 0, d, and 2d, nine low places suffice if d is
+one or two, and 3d+4 places suffice for every larger spacing. -/
+theorem bounded_prefix (n a b c d : ℕ) (ha : a ∈ Finset.Icc 1 9)
+    (hb : b ∈ ([1, 2, 4, 8] : List ℕ)) (hc : c < 10) (hd : 0 < d)
+    (h : n ≡ c * 10 ^ (2 * d) + a * 10 ^ d + b [MOD 10 ^ (if d ≤ 2 then 9 else 3 * d + 4)]) :
+    ∃ k : ℕ, k ≤ 11 ∧ 9 ∈ Nat.digits 10 (n ^ k % 10 ^ (if d ≤ 2 then 9 else 3 * d + 4)) := by
+  let step (a b c : ℕ) (v : ℕ × ℕ × ℕ × ℕ) :=
+    (b * v.1, b * v.2.1 + a * v.1,
+     b * v.2.2.1 + a * v.2.1 + c * v.1,
+     b * v.2.2.2 + a * v.2.2.1 + c * v.2.1)
+  let coeffs (a b c k : ℕ) := (step a b c)^[k] (1, 0, 0, 0)
+  let blocks (v : ℕ × ℕ × ℕ × ℕ) := [v.1, v.2.1, v.2.2.1, v.2.2.2]
+  have expansion (a b c B k : ℕ) :
+      ∃ t : ℕ, (c * B ^ 2 + a * B + b) ^ k =
+        B ^ 4 * t + Nat.ofDigits B (blocks (coeffs a b c k)) := by
+    induction k with
+    | zero => exact ⟨0, by simp [coeffs, blocks, Nat.ofDigits]⟩
+    | succ k ih =>
+      obtain ⟨t, ht⟩ := ih
+      let v := coeffs a b c k
+      refine ⟨t * (c * B ^ 2 + a * B + b) + a * v.2.2.2 + c * (v.2.2.1 + B * v.2.2.2), ?_⟩
+      have hnext : coeffs a b c (k + 1) = step a b c v := Function.iterate_succ_apply' _ _ _
+      rw [pow_succ, ht, hnext]
+      change (B ^ 4 * t + Nat.ofDigits B (blocks v)) * _ = _
+      simp only [step, blocks, Nat.ofDigits_cons, Nat.ofDigits_nil]
+      ring
+  obtain ⟨ha₁, ha₉⟩ := Finset.mem_Icc.mp ha
+  have hb₁₉ : 1 ≤ b ∧ b ≤ 9 := by
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
+    omega
+  let i : Fin 9 := ⟨a - 1, by omega⟩
+  let j : Fin 9 := ⟨b - 1, by omega⟩
+  let l : Fin 10 := ⟨c, hc⟩
+  have hi : i.val + 1 = a := by dsimp [i]; omega
+  have hj : j.val + 1 = b := by dsimp [j]; omega
+  have hjmem : j.val + 1 ∈ ([1, 2, 4, 8] : List ℕ) := hj ▸ hb
+  by_cases hd₄ : 4 ≤ d
+  · have cert : ∀ i j : Fin 9, ∀ l : Fin 10, j.val + 1 ∈ ([1, 2, 4, 8] : List ℕ) →
+        ∃ k : Fin 11, (blocks (coeffs (i.val + 1) (j.val + 1) l.val (k.val + 1))).foldr
+          (fun x rest => decide (9 ∈ Nat.digits 10 (x % 10000)) ||
+            (decide (x < 10000) && rest)) false = true := by
+      dsimp only [blocks, coeffs, step]
+      decide +kernel
+    obtain ⟨k, hw⟩ := cert i j l hjmem
+    rw [hi, hj] at hw
+    obtain ⟨q, y, hq, hy, hval, h9⟩ :=
+      prefix_certificate d hd₄ (blocks (coeffs a b c (k.val + 1))) hw
+    simp only [blocks, List.length_cons, List.length_nil] at hq
+    have hq₃ : q ≤ 3 * d + 4 := by omega
+    have hq₄ : q ≤ 4 * d := by omega
+    have hr := (Nat.mod_modEq (n ^ (k.val + 1)) (10 ^ (if d ≤ 2 then 9 else 3 * d + 4))).trans
+      (h.pow (k.val + 1))
+    have hwd : ¬ d ≤ 2 := by omega
+    have hmod := hr.of_dvd (Nat.pow_dvd_pow 10 (by simpa only [if_neg hwd] using hq₃))
+    have hsq : (10 : ℕ) ^ (2 * d) = (10 ^ d) ^ 2 := by rw [← pow_mul, Nat.mul_comm]
+    obtain ⟨t, ht⟩ := expansion a b c (10 ^ d) (k.val + 1)
+    rw [hsq, ht, ← pow_mul, Nat.mul_comm d 4] at hmod
+    exact ⟨k.val + 1, by omega, nine_of_residue
+      (hmod.trans ((high_congr t _ q (4 * d) hq₄).trans hval)) hy h9⟩
+  · have small : ∀ i j : Fin 9, ∀ l : Fin 10, ∀ g : Fin 3,
+        j.val + 1 ∈ ([1, 2, 4, 8] : List ℕ) → ∃ k : Fin 11,
+        let d := g.val + 1
+        let x := l.val * 10 ^ (2 * d) + (i.val + 1) * 10 ^ d + (j.val + 1)
+        9 ∈ Nat.digits 10 (x ^ (k.val + 1) % 10 ^ (if d ≤ 2 then 9 else 3 * d + 4)) := by
+      decide +kernel
+    let g : Fin 3 := ⟨d - 1, by omega⟩
+    have hg : g.val + 1 = d := by dsimp [g]; omega
+    obtain ⟨k, hw⟩ := small i j l g hjmem
+    dsimp only at hw
+    rw [hi, hj, hg] at hw
+    refine ⟨k.val + 1, by omega, ?_⟩
+    rwa [show n ^ (k.val + 1) % 10 ^ (if d ≤ 2 then 9 else 3 * d + 4) =
+      (c * 10 ^ (2 * d) + a * 10 ^ d + b) ^ (k.val + 1) % 10 ^ (if d ≤ 2 then 9 else 3 * d + 4) from h.pow _]
+
+private theorem low_places_suffice {n p : ℕ}
+    (h : ∃ k : ℕ, k ≤ 11 ∧ 9 ∈ Nat.digits 10 (n ^ k % 10 ^ p)) :
+    ∃ k : ℕ, k ≤ 11 ∧ 9 ∈ Nat.digits 10 (n ^ k) := by
+  obtain ⟨k, hk, hw⟩ := h
+  exact ⟨k, hk, nine_of_residue (Nat.mod_modEq _ _).symm (Nat.mod_lt _ (by positivity)) hw⟩
+
+/-- The term 3d+4 cannot be shortened for any d at least four. For the family
+with digits 3, 6, and 1, every power through eleven avoids 9 in its lowest
+3d+3 places. -/
+theorem prefix_bound_sharp (d : ℕ) (hd : 4 ≤ d) (k : ℕ) (hk : k ≤ 11) :
+    9 ∉ Nat.digits 10 (((3 * 10 ^ (2 * d) + 6 * 10 ^ d + 1) ^ k) %
+      10 ^ (3 * d + 3)) := by
+  let B := 10 ^ d
+  let u (i : ℕ) := 6 * i
+  let v (i : ℕ) := 3 * i + 36 * i.choose 2
+  let w (i : ℕ) := 36 * i.choose 2 + 216 * i.choose 3
+  have expand (i : ℕ) : ∃ t : ℕ, (3 * B ^ 2 + 6 * B + 1) ^ i =
+      B ^ 4 * t + (1 + B * (u i + B * (v i + B * w i))) := by
+    induction i with
+    | zero => exact ⟨0, by simp [u, v, w]⟩
+    | succ i ih =>
+      obtain ⟨t, ht⟩ := ih
+      refine ⟨t * (3 * B ^ 2 + 6 * B + 1) + (6 + 3 * B) * w i + 3 * v i, ?_⟩
+      rw [pow_succ, ht]
+      simp only [u, v, w, Nat.choose_succ_succ, Nat.choose_one_right]
+      ring
+  have cert : ∀ i : Fin 12, u i.val < 10000 ∧ v i.val < 10000 ∧
+      9 ∉ Nat.digits 10 (u i.val) ∧ 9 ∉ Nat.digits 10 (v i.val) ∧
+      9 ∉ Nat.digits 10 (w i.val % 1000) := by
+    dsimp only [u, v, w]
+    decide +kernel
+  obtain ⟨hu, hv, hnu, hnv, hnw⟩ := cert ⟨k, by omega⟩
+  have hB : 10000 ≤ B := Nat.pow_le_pow_right (by decide : 0 < 10) hd
+  have hone : 1 < B := by omega
+  have hus : u k < B := hu.trans_le hB
+  have hvs : v k < B := hv.trans_le hB
+  let y := 1 + B * (u k + B * (v k + B * (w k % 1000)))
+  have hno : 9 ∉ Nat.digits 10 y := by
+    dsimp only [y, B]
+    rw [nine_append (d := d) hone, nine_append (d := d) hus, nine_append (d := d) hvs]
+    rintro (h | h | h | h)
+    · exact (by decide : 9 ∉ Nat.digits 10 1) h
+    · exact hnu h
+    · exact hnv h
+    · exact hnw h
+  have hmodulus : 10 ^ (3 * d + 3) = B * (B * (B * 1000)) := by
+    dsimp only [B]
+    rw [pow_add, Nat.mul_comm 3 d, pow_mul]
+    ring
+  have pack {z x s : ℕ} (hz : z < B) (hx : x < s) : z + B * x < B * s := by
+    calc
+      z + B * x < B * (x + 1) := by rw [Nat.mul_succ]; omega
+      _ ≤ B * s := Nat.mul_le_mul_left _ hx
+  have hy : y < 10 ^ (3 * d + 3) := by
+    rw [hmodulus]
+    exact pack hone (pack hus (pack hvs (Nat.mod_lt _ (by decide))))
+  have htrim : 1 + B * (u k + B * (v k + B * w k)) ≡ y [MOD 10 ^ (3 * d + 3)] := by
+    rw [hmodulus]
+    have hz := (Nat.mod_modEq (w k) 1000).symm
+    exact (((((hz.mul_left' B).add_left (v k)).mul_left' B).add_left (u k)).mul_left' B).add_left 1
+  obtain ⟨t, ht⟩ := expand k
+  have hsq : (10 : ℕ) ^ (2 * d) = B ^ 2 := by dsimp [B]; rw [← pow_mul, Nat.mul_comm]
+  have hfour : B ^ 4 = 10 ^ (4 * d) := by dsimp [B]; rw [← pow_mul, Nat.mul_comm]
+  rw [hsq, ht, hfour]
+  have hm := (high_congr t (1 + B * (u k + B * (v k + B * w k)))
+    (3 * d + 3) (4 * d) (by omega)).trans htrim
+  rw [show (10 ^ (4 * d) * t + (1 + B * (u k + B * (v k + B * w k)))) %
+    10 ^ (3 * d + 3) = y from Eq.trans hm (Nat.mod_eq_of_lt hy)]
+  exact hno
+
+/-- For each spacing there is a valid digit triple for which one fewer low
+place misses every 9 through exponent eleven. -/
+theorem prefix_length_optimal (d : ℕ) (hd : 0 < d) :
+    ∃ a b c : ℕ, a ∈ Finset.Icc 1 9 ∧ b ∈ ([1, 2, 4, 8] : List ℕ) ∧ c < 10 ∧
+      ∀ k : ℕ, k ≤ 11 → 9 ∉ Nat.digits 10
+        ((c * 10 ^ (2 * d) + a * 10 ^ d + b) ^ k %
+          10 ^ ((if d ≤ 2 then 9 else 3 * d + 4) - 1)) := by
+  by_cases h4 : 4 ≤ d
+  · refine ⟨6, 1, 3, by decide, by decide, by decide, fun k hk => ?_⟩
+    simpa only [if_neg (show ¬ d ≤ 2 by omega), show 3 * d + 4 - 1 = 3 * d + 3 by omega]
+      using prefix_bound_sharp d h4 k hk
+  have small : ∀ k : Fin 12,
+      9 ∉ Nat.digits 10 (568 ^ k.val % 10 ^ 8) ∧
+      9 ∉ Nat.digits 10 (30201 ^ k.val % 10 ^ 8) ∧
+      9 ∉ Nat.digits 10 (3006001 ^ k.val % 10 ^ 12) := by decide +kernel
+  have cases_d : d = 1 ∨ d = 2 ∨ d = 3 := by omega
+  rcases cases_d with rfl | rfl | rfl
+  · exact ⟨6, 8, 5, by decide, by decide, by decide, fun k hk => (small ⟨k, by omega⟩).1⟩
+  · exact ⟨2, 1, 3, by decide, by decide, by decide, fun k hk => (small ⟨k, by omega⟩).2.1⟩
+  · exact ⟨6, 1, 3, by decide, by decide, by decide, fun k hk => (small ⟨k, by omega⟩).2.2⟩
+
 private theorem split_units {m b : ℕ} (hm : 10 ≤ m) (hb : m % 10 = b) :
     ∃ d r : ℕ, 0 < d ∧ ¬ 10 ∣ r ∧ m = 10 ^ d * r + b := by
   obtain ⟨j, r, hr, hj⟩ := Nat.exists_eq_pow_mul_and_not_dvd (by omega : m / 10 ≠ 0) 10 (by decide)
@@ -395,10 +595,10 @@ private theorem remaining_digits (h1 : H1) (h2 : H2) (n b : ℕ) (hn : 2 < n)
   obtain ⟨e, r, he, hr, hur⟩ := split_units (by omega : 10 ≤ u) (rfl : u % 10 = a)
   have hn₂ : n = 10 ^ (d + e) * r + (a * 10 ^ d + b) := by
     rw [hnu, hur, pow_add]; ring
-  by_cases hgap : 9 * (d + 1) ≤ d + e
-  · apply below_eleven (by decide : 9 ≤ 11)
-    apply sparse_suffix n a b d ha hb₉ hd
-    rw [hn₂]
+  by_cases hgap : (if d ≤ 2 then 9 else 3 * d + 4) ≤ d + e
+  · apply low_places_suffice (p := (if d ≤ 2 then 9 else 3 * d + 4))
+    apply bounded_prefix n a b 0 d ha hb (by decide) hd
+    rw [hn₂, Nat.zero_mul, Nat.zero_add]
     exact high_congr _ _ _ _ hgap
   by_cases hne : e ≠ d
   · rw [hn₂]
@@ -416,9 +616,9 @@ private theorem remaining_digits (h1 : H1) (h2 : H2) (n b : ℕ) (hn : 2 < n)
   obtain ⟨f, t, hf, ht, hrt⟩ := split_units (by omega : 10 ≤ r) (rfl : r % 10 = c)
   have hn₃ : n = 10 ^ (2 * d + f) * t + (c * 10 ^ (2 * d) + a * 10 ^ d + b) := by
     rw [hn₂, hrt, ← two_mul d, pow_add]; ring
-  by_cases hfar : 7 * (2 * d + 1) ≤ 2 * d + f
-  · apply below_eleven (by decide : 7 ≤ 11)
-    apply equispaced_suffix n c a b d hc ha hb₉ hd
+  by_cases hfar : (if d ≤ 2 then 9 else 3 * d + 4) ≤ 2 * d + f
+  · apply low_places_suffice (p := (if d ≤ 2 then 9 else 3 * d + 4))
+    apply bounded_prefix n a b c d ha hb (Nat.lt_succ_of_le (Finset.mem_Icc.mp hc).2) hd
     rw [hn₃]
     exact high_congr _ _ _ _ hfar
   · rw [hn₃]
