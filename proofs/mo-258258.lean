@@ -7,3 +7,4 @@ import OMAStatements.S_mo_258258
 
 theorem OMA.solution : type_of% @OMA.S_mo_258258.main := by
   decide +kernel
+-- oma: re-armed for check-proof (#123414)
