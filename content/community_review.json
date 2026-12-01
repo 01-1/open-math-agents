@@ -456,6 +456,22 @@
     "tox5tox5"
    ],
    "issue": 113438
+  },
+  "oeis-a259934": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A259934",
+    "https://github.com/lefttosolve2/open-math-agents/blob/71287b5e8ca62045fb54cdc5fc8c91a3515da981/statements/oeis-a259934.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/114200"
+   ],
+   "reason": "Community review (issue 114200): The entry gives a(0) = 0 and a(n) − a(n−1) = d(a(n)), then asks whether this determines an infinite sequence uniquely. The Lean theorem assumes a sequence satisfying those recurrences and proves that the middle term of any three consecutive terms in arithmetic progression satisfies d(a(k+1) + d(a(k+1))) = d(a(k+1)). This is the implication already proved in Vladimir Shevelev's 21 July 2015 comment. [OEIS A259934](https://oeis.org/A259934) The two recurrences identify the consecutive gaps with the two divisor counts. Equal gaps make the divisor counts equal and give the displayed equation. I checked this argument in Lean against the submitted type. Uniqueness would require comparing two sequences satisfying the recurrence. [Lean statement at the checked revision](https://github.com/lefttosolve2/open-math-agents/blob/71287b5e8ca62045fb54cdc5fc8c91a3515da981/statements/oeis-a259934.lean)",
+   "reporter": "machinelearning-guy",
+   "confirmed_by": [
+    "PRabahy",
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 114200
   }
  },
  "known": {
