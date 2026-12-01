@@ -2169,6 +2169,21 @@
     "tox5tox5"
    ],
    "issue": 125803
+  },
+  "mo-365681": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/365681",
+    "https://github.com/lefttosolve2/open-math-agents/issues/126825"
+   ],
+   "reason": "Community review (issue 126825): **Both halves of the answer are in the comments on the source page.** https://mathoverflow.net/questions/365681 asks whether every classical solution of (∂_x∂_yφ)·φ = ∂_xφ ∂_yφ is of the form ℓ(x)·r(y). Comment by Igor Khavkine (2020): This equation is equivalent to ∂_x ∂_y log(φ) = 0. This is the 2-dimensional wave equation for log(φ) in \"null\" coordinates. Comment by Martin Hairer (2020), after the asker wrote \"That settles it\": Not completely: it shows that it is true for positive solutions, but since the equation has compactly supported solutions, you can combine them to form solutions that aren't (globally) separable. The asker replies that positive solutions are all that was needed. **What the accepted result is.** `statements/mo-365681.lean` states the claim that every `C²` solution on every open `Ω` is separable, and the accepted file is a disproof (`OMA.disproof`), that is, a non-separable solution. That is the negative answer Hairer's comment gives. The accepted file builds its example from a function that vanishes on part of the line (its key lemma is `G' x * G (-x) = 0`), which is the kind of construction the comment indicates. **Fidelity (checked, no objection).** `dx`…",
+   "reporter": "ArneBewersdorff",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 126825
   }
  },
  "checked": {}
