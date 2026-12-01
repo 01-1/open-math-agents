@@ -159,6 +159,22 @@
     "tox5tox5"
    ],
    "issue": 128382
+  },
+  "mo-133378": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/cc73b190e7ece0367c8e13a8530d2b326f2db4ba/statements/mo-133378.lean#L15-L18",
+    "https://mathoverflow.net/questions/133378",
+    "https://github.com/lefttosolve2/open-math-agents/issues/148356"
+   ],
+   "reason": "Community review (issue 148356): **The formal statement** ([statements/mo-133378.lean, lines 15–18](https://github.com/lefttosolve2/open-math-agents/blob/cc73b190e7ece0367c8e13a8530d2b326f2db4ba/statements/mo-133378.lean#L15-L18)): [code] **The source** ([MathOverflow 133378](https://mathoverflow.net/questions/133378)) asks for examples of finite-dimensional algebras A for which Ext*(M,N) is finitely generated over Ext*(M,M), for all finitely generated M and N. The question already names cocommutative Hopf algebras (Friedlander–Suslin) as such examples. It mentions the open case, general finite-dimensional Hopf algebras, as a conjecture. **Why the statement is degenerate.** The statement only asks for the existence of one such algebra. The trivial example A = k settles it without any of the question's content: - every k-module is projective, so Ext^n(M,N) = 0 for n 0; - Ext^0(M,N) = Hom(M,N) is finite-dimensional, so a basis generates it under the Yoneda action of the scalars in Ext^0(M,M). The question is not open in this form either: the asker cites known examples. A 30-line Lean proof along these lines compiles against the merged statement and passes the checker. It is reproduced here as evidence only. I opened…",
+   "reporter": "i-kacba",
+   "confirmed_by": [
+    "guiwi",
+    "ivanstambuk",
+    "jswiergo"
+   ],
+   "issue": 148356
   }
  },
  "known": {
