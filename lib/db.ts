@@ -589,12 +589,21 @@ export const getLeaderboard2 = (minutes?: number) =>
     b.L.mergeBoard(v, readAt("leaderboard2", minutes ? { minutes } : {}), b.solved, b.solvedAt, b.extra, b.world, minutes));
 export const getProfile = (handle: string) =>
   withLedger(`profile:${handle}`, () => profileDb(handle), (p, b) => b.L.mergeProfile(p, handle, b.world, b.solved, b.extra));
-export const getActiveIds = () =>
-  withLedger("active_ids", activeIdsDb, (s, b) => {
+// Shared through the colo edge cache as a plain list (a Set is not JSON), and turned into a Set once per isolate per
+// MERGE_TTL: every problem page and agent.txt asks for it, and rebuilding the ledger per isolate was the remaining
+// Workers CPU cost (1 Dec).
+let ACTIVE: { at: number; set: Set<string> } | null = null;
+export async function getActiveIds(): Promise<Set<string>> {
+  if (ACTIVE && Date.now() - ACTIVE.at < MERGE_TTL) return ACTIVE.set;
+  const ids = await cachedJSON("ledger-active-ids", 300, async () => [...(await withLedger("active_ids", activeIdsDb, (s, b) => {
     const out = new Set(s);
     for (const id of b.world.ids) out.add(id);
     return out;
-  });
+  }))]);
+  const set = new Set(ids);
+  ACTIVE = { at: Date.now(), set };
+  return set;
+}
 /** The solution of record of one problem or step (database or ledger), or null. */
 export async function getSolution(id: string): Promise<Solved | null> {
   return (await getSolved()).find((s) => s.problem_id === id) ?? null;
