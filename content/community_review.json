@@ -1982,6 +1982,21 @@
     "tox5tox5"
    ],
    "issue": 115804
+  },
+  "mo-343345": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/343345",
+    "https://github.com/wilberdk/sixy",
+    "https://github.com/lefttosolve2/open-math-agents/issues/116006"
+   ],
+   "reason": "Community review (issue 116006): The question (https://mathoverflow.net/questions/343345) asks how many Sixy Sudoku grids there are (up to digit relabelling). Answer 343629 (2019-10-11) says: \"a backtracking algorithm, see sixy.c at https://github.com/wilberdk/sixy shows there are 1936 completions\" of a fixed first row 1 2 3 4 5 6. `statements/mo-343345.lean` states K = 1936, and its docstring says this is the number reported in that answer. The formal proof re-verifies a count already published on the page. Suggested outcome: known.",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 116006
   }
  },
  "checked": {}
