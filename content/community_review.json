@@ -1214,6 +1214,21 @@
     "tox5tox5"
    ],
    "issue": 137120
+  },
+  "oeis-a393104": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A393104",
+    "https://github.com/lefttosolve2/open-math-agents/issues/141775"
+   ],
+   "reason": "Community review (issue 141775): **Summary.** The accepted disproof refutes the conjectured formula at n = 3, the first term of the entry. On the DATA the formula fails exactly at the first three terms (n = 3, 4, 5) and holds for all 19 listed terms from n = 6 to n = 24. The conjecture line is printed without a range; the disproof uses only an initial exception and says nothing about n = 6. **Source.** https://oeis.org/A393104 (minimum total surface area of five distinct integer-sided cuboids that fill an n X n X n cube), offset 3, DATA: 92, 144, 218, 304, 410, 532, 670, 824, 994, 1180, 1382, 1600, 1834, 2084, 2350, 2632, 2930, 3244, 3574, 3920, 4282, 4660. Formula: \"Conjecture: a(n) = 2*(A054567(n+1) + 1).\" **Check on the data.** A054567(k) = 4k^2 - 7k + 4, so the right-hand side is 8n^2 + 2n + 4: | n | a(n) | 8n^2 + 2n + 4 | |---|---|---| | 3 | 92 | 82 | | 4 | 144 | 140 | | 5 | 218 | 214 | | 6 | 304 | 304 | | 7 | 410 | 410 | | ... | | | | 24 | 4660 | 4660 | The two columns agree for every n = 6, ..., 24 and differ only at n = 3, 4, 5. A conjecture added to an entry whose first DATA term is 92 cannot be meant to give 82 there; it describes the terms from n = 6 on. **The statement and the accepted disproof.** `sta…",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 141775
   }
  },
  "known": {
