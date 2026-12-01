@@ -2154,6 +2154,21 @@
     "tox5tox5"
    ],
    "issue": 120837
+  },
+  "mo-386858": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/386858,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/125803"
+   ],
+   "reason": "Community review (issue 125803): **The counterexample is the posted answer on the source page.** https://mathoverflow.net/questions/386858, answer 387297 by gmvh (2021): Consider the trivial case d=1, k=1, f(x)=x^2; then x=0 is certainly a fixed point. But for the constant step size function t(x)=1 with v(x) normalized to v∈{-1,0,1}, and x_0∉ℤ, the system enters a limit cycle oscillating between two points on either side of zero. So without some condition on t, the set of fixed points is not necessarily an attractor **The statement file says the same.** `statements/mo-386858.lean`, header: \"The claim is false (answer by gmvh: `d = k = 1`, `f(x) = x²`, `t ≡ 1`, `v(x) = −sign x`; orbits fall into 2-cycles on both sides of `0`), so `main` states its negation.\" The accepted proof uses this example (step size 1, a 2-cycle through `ε • e`). **Fidelity (checked, no objection).** The definitions of descent direction, Pareto critical point and the iteration `x + t x • v x` match the question. The source does not define \"attractor\"; `main` negates the weakest common reading (an open `U ⊇ C` all of whose orbits approach `C`), so the negation covers the usual definitions, as the header explains. `k = 0` is allowed but only ma…",
+   "reporter": "ArneBewersdorff",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 125803
   }
  },
  "checked": {}
