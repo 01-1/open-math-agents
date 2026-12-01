@@ -201,13 +201,16 @@ PY
   log "#$PR ${H:0:10}: $V $(printf '%s' "$OUT" | python3 -I -c 'import json,sys;print(json.load(sys.stdin)["reason"][:120])')"
 }
 
-# did this check fail in a way that sharing the runner could have caused? (then it is checked again alone)
-contended() {  # $1 work dir
+# Retry explicit resource failures alone, or ambiguous failures when another
+# check could have competed for the runner.
+needs_solo_retry() {  # $1 work dir, $2 whether another check overlapped
   python3 -I -c 'import json,sys
 try: d = json.load(open(sys.argv[1]))
 except Exception: sys.exit(1)
 r = d.get("reason") or ""
-sys.exit(0 if d.get("verdict") in ("rejected", "fault") and (r.startswith("does not compile") or r.startswith("timeout") or r.startswith("compiler reported errors") or r.startswith("checker produced no verdict") or r.startswith("could not build")) else 1)' "$1/verdict.json"
+resource = r.startswith(("timeout:", "checker produced no verdict: out of memory"))
+ambiguous = r.startswith(("does not compile", "compiler reported errors", "checker produced no verdict", "could not build"))
+sys.exit(0 if d.get("verdict") in ("rejected", "fault") and (resource or (sys.argv[2] == "1" and ambiguous)) else 1)' "$1/verdict.json" "$2"
 }
 
 # ---- what to check next ----------------------------------------------------------------------------------------------
@@ -502,7 +505,7 @@ worker() {
     receipt_refresh_at=$(( $(date -u +%s) + 900 ))
   fi
   local -a SOLO=()
-  local -A SHARED_EXTRA=()
+  local -A LANE_OVERLAP=() SHARED_EXTRA=()
   touch "$BC/meta.tsv" "$BC/rej.tsv"
   load_worker_routes
   log "worker: shard $SHARD of $SHARDS, $LANES lanes; $(wc -l < "$BC/done.tsv") heads answered by this checker and $(wc -l < "$BC/rej.tsv") rejected by check-proof are not checked again"
@@ -510,14 +513,14 @@ worker() {
   finish() {  # $1 lane: its check ended
     local L="$1" P H M W="$BC/w$1"; read -r P H M <<< "${LANE_ITEM[$1]}"
     if { [[ -n ${SHARED_EXTRA[$L]:-} ]] && ! jq -e '.verdict == "accepted"' "$W/verdict.json" >/dev/null 2>&1; } ||
-        { (( LANES > 1 )) && contended "$W"; }; then
+        { (( LANES > 1 )) && needs_solo_retry "$W" "${LANE_OVERLAP[$L]:-0}"; }; then
       SOLO+=("$P $H $M")
       log "#$P ${H:0:10}: checking again alone at the ordinary memory limit"
     else
       record "$W" "$P" "$M" "$H"
       log "#$P checked in $(( $(date -u +%s) - ${LANE_T0[$1]:-0} )) s"
     fi
-    unset "LANE_ITEM[$1]" "LANE_PID[$1]" "LANE_T0[$1]" "SHARED_EXTRA[$1]"
+    unset "LANE_ITEM[$1]" "LANE_PID[$1]" "LANE_T0[$1]" "LANE_OVERLAP[$1]" "SHARED_EXTRA[$1]"
   }
   while :; do
     # collect the lanes whose check ended
@@ -589,6 +592,12 @@ worker() {
     if (( limit > LANES )) && ! extra_lane_ready "$(date -u +%s)"; then
       unset "LANE_ITEM[$L]" "LANE_T0[$L]"; continue
     fi
+    for active in "${!LANE_PID[@]}"; do
+      if kill -0 "${LANE_PID[$active]}" 2>/dev/null; then
+        LANE_OVERLAP[$active]=1
+        LANE_OVERLAP[$L]=1
+      fi
+    done
     if (( L == 3 && LANES == 2 )); then
       for active in "${!LANE_PID[@]}" "$L"; do SHARED_EXTRA[$active]=1; done
       log "#$P starting extra lane at 2G"
