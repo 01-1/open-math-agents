@@ -97,6 +97,21 @@
     "tox5tox5"
    ],
    "issue": 127570
+  },
+  "oeis-a060782": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A060782",
+    "https://github.com/lefttosolve2/open-math-agents/issues/132960"
+   ],
+   "reason": "Community review (issue 132960): Source: https://oeis.org/A060782 The OEIS formula section says: \"It is known that a(n) = 2n-1 for n even; a(1) = 14; a(3) = 46; and it is conjectured that a(n) = 16n-2 for n odd\" (entry by A. P. Hatzipolakis, Apr 28 2001), where a(n) is the degree of a curve attached to a triangle. The statement does not define the geometric degree at all; its docstring says \"The definition is the conjectured closed form, not the geometric degree\", and it sets `def a (n : ℕ) : ℤ := if n % 2 = 0 then 2 * (n : ℤ) - 1 else 16 * (n : ℤ) - 2`. The main is `∀ n : ℕ, 1 ≤ n → (Even n → a n = 2 * (n : ℤ) - 1) ∧ (Odd n → a n = 16 * (n : ℤ) - 2)`, which only restates that definition. The 10-line proof ends with `have h2 : n % 2 = 1 := Nat.odd_iff.mp h` and `simp [OMA.S_oeis_a060782.a, h2]`, i.e. it just unfolds `a`. Nothing about the curve degree is proved.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "K0-3A",
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 132960
   }
  },
  "known": {
