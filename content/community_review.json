@@ -428,6 +428,20 @@
     "sturdy4days"
    ],
    "issue": 111955
+  },
+  "oeis-a352329": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/113365"
+   ],
+   "reason": "Community review (issue 113365): Core, checkable: A352329's b-file (Chai Wah Wu, n = 1..3185) has term 37 = 1234608769 = 35137^2 = Sum s(i)*10^(10-i) for s = (1,2,3,4,5,10,8,7,6,9). That is a permutation of 1..10, and it is not in the Lean set. Line by line: - A352329 = \"Squares in A030299\". A030299, in M. F. Hasler's comment (Jan 28 2013), gives the precise definition needed for length ≥ 10: \"Numbers N(s) = Sum_{i=1..m} s(i)*10^(m-i), where s runs over the permutations of (1,...,m), and m=1,2,3,...\". For m ≥ 10 these are numbers with carries, not digit strings. Both Python programs in A352329 use this same weighted sum (`sum(s[i-1]*10**(m-i) ...)`). - Lean `IsPermutationNumber n` says the decimal digits of n are a permutation of 1..k. A digit is at most 9, so k ≤ 9, and the set is finite. I counted 36 squares for m ≤ 9 (python). That matches b-file terms 1..36, which are exactly the terms below 10^9. - The disproof (`perm_lt_pow`) proves exactly this: every element is 10^9, so the set is finite. It never touches the real question. Verdict: the conjecture \"infinitely many squares N(s)\" is untouched. The accepted disproof refutes a statement that is trivially false only because of how A030299 was translated. The he…",
+   "reporter": "matthewalbert-tech",
+   "confirmed_by": [
+    "K0-3A",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 113365
   }
  },
  "known": {
