@@ -157,19 +157,49 @@ prerequisite_of() {  # the file a proof of $PID waits for: its step's reduction,
 # 29 Nov 21:25, merged 30 Nov 08:58), so it is never used. No API here reads base: the slots share it, and its
 # FETCH_HEAD can be another slot's fetch (two good PRs were closed that way on 30 Nov).
 # Prints "absent", or "at <ISO time>"; fails on any doubt (an error, an odd answer, no merged pull request).
+# Resolve the oldest commit from live main on each call. The merged time tied
+# to that exact commit can be reused across worker slots on the same runner.
 prerequisite_reached() {
-  local first n at
-  read -r n first < <(timeout 20 gh api "repos/$REPO/commits?sha=main&path=$PREREQ&per_page=100" \
+  local first n at history cache_dir cache_key="" cache_file="" c_repo c_prereq c_first cached tmp
+  history=$(timeout 20 gh api "repos/$REPO/commits?sha=main&path=$PREREQ&per_page=100" \
     --jq 'if type == "array" then "\(length) \(if length > 0 then last.sha else "-" end)" else empty end' 2>/dev/null) || return 1
-  [[ $n =~ ^[0-9]+$ ]] || return 1
-  if (( n == 0 )); then echo absent; return 0; fi
+  [[ $history != *$'\n'* ]] || return 1
+  read -r n first <<< "$history"
+  [[ $n =~ ^(0|[1-9][0-9]?)$ ]] || return 1  # a full page cannot establish the oldest commit
+  if (( n == 0 )); then [[ $first == - ]] || return 1; echo absent; return 0; fi
   [[ $first =~ ^[0-9a-f]{40}$ ]] || return 1
+
+  cache_dir="${OMA_PREREQ_CACHE:-${GITHUB_WORKSPACE:+${RUNNER_TEMP:+$RUNNER_TEMP/oma-prereq-merged}}}"
+  if [[ -n "$cache_dir" ]]; then
+    if command -v sha256sum >/dev/null 2>&1; then
+      read -r cache_key _ < <(printf '%s\0%s' "$REPO" "$PREREQ" | sha256sum) || cache_key=""
+    elif command -v shasum >/dev/null 2>&1; then
+      read -r cache_key _ < <(printf '%s\0%s' "$REPO" "$PREREQ" | shasum -a 256) || cache_key=""
+    fi
+    if [[ $cache_key =~ ^[0-9a-f]{64}$ ]]; then
+      cache_file="$cache_dir/$cache_key"
+      if [[ -r "$cache_file" ]] && IFS=$'\t' read -r c_repo c_prereq c_first cached < "$cache_file" 2>/dev/null; then
+        if [[ "$c_repo" == "$REPO" && "$c_prereq" == "$PREREQ" && "$c_first" == "$first" &&
+              $cached =~ ^at\ [0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]]; then
+          echo "$cached"
+          return 0
+        fi
+      fi
+    fi
+  fi
   # Every pull request built on that commit is listed (proofs of its steps too): only the one titled with the
   # prerequisite's id is the one that brought it.
   at=$(timeout 20 gh api "repos/$REPO/commits/$first/pulls?per_page=100" 2>/dev/null |
     jq -r --arg id "$(basename "$PREREQ" .lean)" '[.[] | select(.merged_at != null and .base.ref == "main" and
       ((.title // "") | gsub("^\\s+|\\s+$"; "")) == $id) | .merged_at] | min // empty' 2>/dev/null) || return 1
-  [[ $at =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$ ]] || return 1
+  [[ $at =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] || return 1
+  if [[ -n "$cache_file" ]] && mkdir -p "$cache_dir" 2>/dev/null &&
+     tmp=$(mktemp "$cache_file.tmp.XXXXXX" 2>/dev/null); then
+    if ! printf '%s\t%s\t%s\tat %s\n' "$REPO" "$PREREQ" "$first" "$at" 2>/dev/null > "$tmp" ||
+       ! mv -f "$tmp" "$cache_file" 2>/dev/null; then
+      rm -f "$tmp" 2>/dev/null || true
+    fi
+  fi
   echo "at $at"
 }
 filed_before_prerequisite() {  # $1 = rejected (a missing prerequisite counts) or accepted (it must have been merged)
