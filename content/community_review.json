@@ -518,6 +518,21 @@
     "tox5tox5"
    ],
    "issue": 115694
+  },
+  "oeis-a126691": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A126691:",
+    "https://github.com/lefttosolve2/open-math-agents/issues/118707"
+   ],
+   "reason": "Community review (issue 118707): **Summary.** The entry contains no conjecture. It is a finite, fully listed sequence (keywords fini, full), and the word \"conjecture\" occurs only in the remark that the sequence was suggested by the Goldbach conjecture. The statement is the list of the twelve terms, and the accepted proof is a check of the numbers below 100. No open problem is involved, so nothing should be recorded as solved. **Source.** https://oeis.org/A126691: \"Prime numbers p such that 100-p is also a prime.\" DATA: 3, 11, 17, 29, 41, 47, 53, 59, 71, 83, 89, 97. Comment: \"Suggested by the Goldbach Conjecture.\" Keywords: fini, full. **The statement.** The header of `statements/oeis-a126691.lean` says: \"The catalogue row reads: Suggested by the Goldbach Conjecture. This is a remark; the Goldbach conjecture itself is NOT formalized.\" and [code] **The accepted proof.** `proofs/oeis-a126691.lean` decides the equivalence for p 100 (`bounded : ∀ p 100, ...`) and notes that 100 - p is 0 beyond. The statement is a correct transcription of the definition and of the DATA of a finite sequence, but it is not a conjecture of the source: which primes p 100 have 100 - p prime is a finite fact that the entry lists in full. The…",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "K0-3A",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 118707
   }
  },
  "known": {
