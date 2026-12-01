@@ -56,10 +56,21 @@ build_open_paths() {
     git -C "$WS" diff --name-only --no-renames "$mb" "$h" | awk -v n="$n" -v a="$a" '{ print $0 "\t" n "\t" a }' >> "$out" || return 1
   done < "$queue"
 }
-list_open_batches() {  # $1 file: "<number> <author>" of every open batch, oldest first; fails unless complete
-  timeout 120 gh api -X GET search/issues --paginate -f q="repo:$REPO is:pr is:open base:main in:title \"[batch]\"" -f sort=created \
-    -f order=asc -f per_page=100 --jq 'if .incomplete_results or .total_count > 1000 then error("incomplete search")
-      else (.items[] | select(.title | test("^\\s*\\[batch\\]"; "i")) | "\(.number) \(.user.login)") end' > "$1"
+# GitHub search returns at most 1,000 results (pages 1-10 of 100). With more open batches, this lists the 1,000 OLDEST
+# (sort=created asc) and the newer ones wait for a later pass. The filing-order map only needs the batches opened BEFORE
+# the one being checked (an earlier number, see b_pr below), and every batch of this list has all of those in it too.
+list_open_batches() {  # $1 file: "<number> <author>" of the (up to 1,000) oldest open batches, oldest first; fails unless complete
+  local page got
+  : > "$1" || return 1
+  for (( page = 1; page <= 10; page++ )); do
+    # one line per result ("-" for a pull request whose title is not a batch), so a short page is the last one
+    got=$(timeout 60 gh api -X GET search/issues -f q="repo:$REPO is:pr is:open base:main in:title \"[batch]\"" -f sort=created \
+      -f order=asc -f per_page=100 -f page="$page" --jq 'if .incomplete_results then error("incomplete search")
+        else (.items[] | if (.title | test("^\\s*\\[batch\\]"; "i")) then "\(.number) \(.user.login)" else "-" end) end') || return 1
+    grep -v '^-$' <<< "$got" | grep . >> "$1"
+    (( $(grep -c . <<< "$got") == 100 )) || break
+  done
+  return 0
 }
 gap_wait_for() {  # $1 main as fetched: seconds before a landing may push (BATCH_PUSH_GAP after the last batch landing,
                   # this job's or another's: the last batch commit on main)
