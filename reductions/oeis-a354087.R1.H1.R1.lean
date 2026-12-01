@@ -522,6 +522,351 @@ theorem permutation_iff_even_recurrence :
   rw [show n-2+2=n by omega, hn] at hhead
   exact hhead ▸ dvd_mul_right 2 (M+1)
 
+
+/-! ## Consecutive multiples of three and binary residues on an odd tail
+
+On an eventually odd tail, the two positions in any sufficiently large two-bit
+even multiple of three must agree at all sufficiently late multiples of three.
+Otherwise that even number would be forced into the history. The resulting
+agreement forces each fixed bit to equal one: an exceptional zero would force
+odd three-bit masks into the history and those would force a missing even mask.
+Consequently both repeated visits to 9 modulo 12 and repeated adjacent pairs
+of multiples of three characterize the original permutation conjecture. -/
+
+lemma positive_pop {n : ℕ} (hn : 0<n) : 0 < popcount n := by
+  have hh := Nat.getLast_digit_ne_zero 2 hn.ne'
+  have hm := List.getLast_mem (l := Nat.digits 2 n) (Nat.digits_ne_nil_iff_ne_zero.mpr hn.ne')
+  have hlt := Nat.digits_lt_base (by decide : 1<2) hm
+  have he : (Nat.digits 2 n).getLast (Nat.digits_ne_nil_iff_ne_zero.mpr hn.ne') = 1 := by omega
+  exact List.count_pos_iff.mpr (he ▸ hm)
+
+lemma odd_pop_one {n : ℕ} (ho : n%2=1) (hc : popcount n=1) : n=1 := by
+  by_contra hn
+  have hpos : 0<n := by omega
+  have hhalf : 0<n/2 := by omega
+  have hh := positive_pop hhalf
+  unfold popcount at hc hh
+  rw [Nat.digits_eq_cons_digits_div (by decide : 1<2) hpos.ne', ho, List.count_cons_self] at hc
+  omega
+
+lemma no_shared_high {j t : ℕ} (h : Odd (((terms j).headD 0))) (h' : Odd (((terms (j+1)).headD 0))) (ht : 0<t) :
+    ¬((((terms j).headD 0)).testBit t=true ∧ (((terms (j+1)).headD 0)).testBit t=true) := by
+  obtain ⟨_,_,_,hc⟩ := fresh (terms j) (heads j)
+  change popcount (((terms (j+1)).headD 0) &&& ((terms j).headD 0)) = 1 at hc
+  have ho : (((terms (j+1)).headD 0) &&& ((terms j).headD 0))%2=1 := by
+    apply Nat.mod_two_eq_one_iff_testBit_zero.mpr
+    rw [Nat.testBit_and, Nat.testBit_zero, Nat.testBit_zero, Nat.odd_iff.mp h, Nat.odd_iff.mp h']
+    decide
+  have he := odd_pop_one ho hc
+  intro ⟨hb,hb'⟩
+  have ht1 := congrArg (fun z : ℕ => z.testBit t) he
+  have hf : (1:ℕ).testBit t=false := Nat.testBit_lt_two_pow (Nat.one_lt_two_pow ht.ne')
+  change (((terms (j+1)).headD 0) &&& ((terms j).headD 0)).testBit t = (1:ℕ).testBit t at ht1
+  rw [Nat.testBit_and,hb,hb',hf] at ht1
+  contradiction
+
+lemma force_at {v j : ℕ} (hv : 1<v) (late : v<((terms (j+1)).headD 0)) (g : 1<v.gcd (((terms j).headD 0)))
+    (hbits : popcount (v &&& ((terms j).headD 0))=1) : (v ∈ Set.range (fun j : ℕ => (terms j).headD 0)) := by
+  by_contra! never
+  have hnot : v ∉ terms j := by
+    intro hm
+    obtain ⟨i,hi⟩ := of_history hm hv
+    exact never ⟨i,hi⟩
+  exact (Nat.not_le.mpr late) (least (by omega) hnot g hbits)
+
+lemma coprime_three_neighbor {x v : ℕ} (hv : 0<v) (hd : 3 ∣ x) (hd' : 3 ∣ v) :
+    1 < v.gcd x :=
+  lt_of_lt_of_le (by decide : 1<3) (Nat.le_of_dvd (Nat.gcd_pos_of_pos_left _ hv) (Nat.dvd_gcd hd' hd))
+
+/-- Positions 2i have weight 1 modulo 3. -/
+
+lemma b_rem (i : ℕ) : (2^(2*i)) % 3=1 := by
+  induction i with
+  | zero => decide
+  | succ i ih =>
+    have h : (2^(2*(i+1)))=(2^(2*i))*4 := by rw [Nat.mul_add, pow_add]; rfl
+    rw [h,Nat.mul_mod,ih]
+
+lemma b_large (i : ℕ) : i < (2^(2*i)) := by
+  have h := Nat.lt_two_pow_self (n := 2*i)
+  omega
+
+lemma b_strict {i j : ℕ} (h : i < j) : (2^(2*i))<(2^(2*j)) :=
+  Nat.pow_lt_pow_right (by decide) (by omega)
+
+lemma odd_mask (i j : ℕ) (hi : 0 < i) (hij : i < j) :
+    1 + (2^(2*i)) + (2^(2*j)) = (1 ||| (2^(2*i))) ||| (2^(2*j)) := by
+  have hl : 1 < (2^(2*i)) := by have := b_large i; omega
+  have hj : 1+(2^(2*i)) < (2^(2*j)) := by
+    have h : 2^(2*i+1) ≤ (2^(2*j)) := Nat.pow_le_pow_right (by decide) (by omega)
+    rw [Nat.pow_succ] at h
+    change (2^(2*i)) * 2 ≤ (2^(2*j)) at h
+    omega
+  rw [Nat.add_comm (1+(2^(2*i))) ((2^(2*j))), high_or hj, Nat.or_comm ((2^(2*j))), Nat.add_comm 1 ((2^(2*i))),
+    high_or hl,Nat.or_comm ((2^(2*i)))]
+
+lemma even_mask (i j k : ℕ) (hij : i < j) (hjk : j < k) :
+    (2^(2*i))+(2^(2*j))+(2^(2*k)) = ((2^(2*i)) ||| (2^(2*j))) ||| (2^(2*k)) := by
+  have h1 := b_strict hij
+  have h2 : (2^(2*i)) + (2^(2*j)) < (2^(2*k)) := by
+    have h : 2^(2*j+1) ≤ (2^(2*k)) := Nat.pow_le_pow_right (by decide) (by omega)
+    rw [Nat.pow_succ] at h
+    change (2^(2*j)) * 2 ≤ (2^(2*k)) at h
+    omega
+  rw [Nat.add_comm ((2^(2*i))+(2^(2*j))) ((2^(2*k))), high_or h2, Nat.or_comm ((2^(2*k))), Nat.add_comm ((2^(2*i))) ((2^(2*j))),
+    high_or h1, Nat.or_comm ((2^(2*j)))]
+
+lemma three_odd_mask (i j : ℕ) : 3 ∣ 1+(2^(2*i))+(2^(2*j)) := by
+  apply Nat.dvd_of_mod_eq_zero
+  simp [Nat.add_mod, b_rem]
+
+lemma three_even_mask (i j k : ℕ) : 3 ∣ (2^(2*i))+(2^(2*j))+(2^(2*k)) := by
+  apply Nat.dvd_of_mod_eq_zero
+  simp [Nat.add_mod, b_rem]
+
+
+lemma odd_compatible {x i j : ℕ} (h : Odd x) (hi : 0 < i) (hij : i < j)
+    (h1 : x.testBit (2*i) = false) (h2 : x.testBit (2*j) = false) :
+    popcount ((1+(2^(2*i))+(2^(2*j))) &&& x) = 1 := by
+  rw [odd_mask i j hi hij, Nat.and_comm, Nat.and_or_distrib_left, Nat.and_or_distrib_left]
+  have hone : x &&& 1 = 1 := by
+    change x &&& 2^0 = 1
+    rw [Nat.and_two_pow, Nat.testBit_zero, Nat.odd_iff.mp h]
+    decide
+  simp only [ Nat.and_two_pow,h1,h2,Bool.toNat_false,zero_mul,Nat.or_zero,hone]
+  decide
+
+lemma even_compatible {x i j k : ℕ} (hij : i < j) (hjk : j < k)
+    (h : (x.testBit (2*i)).toNat + (x.testBit (2*j)).toNat + (x.testBit (2*k)).toNat = 1) :
+    popcount (((2^(2*i))+(2^(2*j))+(2^(2*k))) &&& x) = 1 := by
+  rw [even_mask i j k hij hjk, Nat.and_comm, Nat.and_or_distrib_left, Nat.and_or_distrib_left]
+  simp only [Nat.and_two_pow]
+  cases hi : x.testBit (2*i) <;> cases hj : x.testBit (2*j) <;> cases hk : x.testBit (2*k) <;>
+    simp_all [count_power]
+
+lemma masks_conflict {M : ℕ} (bounded : ∀ v > M, 2 ∣ v → ¬(v ∈ Set.range (fun j : ℕ => (terms j).headD 0)))
+    (masks : ∀ {i t : ℕ}, M < i → i < t → ((1+(2^(2*i))+(2^(2*t))) ∈ Set.range (fun j : ℕ => (terms j).headD 0))) : False := by
+  let i := M+1
+  let j := i+1
+  let k := j+1
+  have hi : M < i := by dsimp [i]; omega
+  have hij : i < j := by dsimp [j]; omega
+  have hjk : j < k := by dsimp [k]; omega
+  let E := (2^(2*i))+(2^(2*j))+(2^(2*k))
+  have leE : 2^(2*i) ≤ E :=
+    (Nat.le_add_right _ (2^(2*j))).trans (Nat.le_add_right _ (2^(2*k)))
+  have hbig : M < E ∧ 1 < E :=
+    ⟨(hi.trans (b_large i)).trans_le leE,
+     ((show 1 ≤ i by omega).trans_lt (b_large i)).trans_le leE⟩
+  have ed : 2 ∣ E := dvd_add (dvd_add (even_power (by omega : 0<2*i))
+    (even_power (by omega : 0<2*j))) (even_power (by omega : 0<2*k))
+  obtain ⟨K,hK⟩ := escapes (E+1)
+  have many : ∀ A : ℕ, ∃ l ≥ A, 3 ∣ ((terms l).headD 0) ∧ popcount (E &&& ((terms l).headD 0))=1 := by
+    apply late_of_large (P := fun x => 3 ∣ x ∧ popcount (E &&& x)=1)
+    intro R
+    let t := k+R+1
+    have ht : k<t ∧ R<t := by dsimp [t]; omega
+    let y := 1+(2^(2*i))+(2^(2*t))
+    have hy := masks hi (show i < t by omega)
+    have positiveBit (v : ℕ) (hv : 0 < v) : (1:ℕ).testBit (2*v) = false :=
+      Nat.testBit_lt_two_pow (Nat.one_lt_two_pow (by omega))
+    have bit (v : ℕ) (hv : 0<v) :
+        y.testBit (2*v) = (decide (i=v) || decide (t=v)) := by
+      dsimp only [y]
+      rw [odd_mask i t (by omega) (by omega), Nat.testBit_or, Nat.testBit_or, positiveBit v hv]
+      simp [Nat.testBit_two_pow]
+    have hRy : R ≤ y := (ht.2.trans (b_large t)).le.trans (Nat.le_add_left _ _)
+    refine ⟨y,hRy,hy,three_odd_mask i t,?_⟩
+    apply even_compatible hij hjk
+    rw [bit i (by omega), bit j (by omega), bit k (by omega)]
+    simp [show i≠j by omega, show i≠k by omega, show t≠j by omega, show t≠k by omega]
+  obtain ⟨l,hl,hd,hbits⟩ := many K
+  have late : E+1 ≤ ((terms (l+1)).headD 0) := hK (l+1) (by omega)
+  exact bounded E hbig.1 ed (force_at hbig.2 (by omega : E < ((terms (l+1)).headD 0))
+    (coprime_three_neighbor (by omega) hd (three_even_mask i j k)) hbits)
+
+
+
+theorem prime_edges_of_permutation (perm : Set.BijOn a {n : ℕ | 1 ≤ n} {m : ℕ | 1 ≤ m})
+    {p : ℕ} (hp : p.Prime) : ∀ B : ℕ, ∃ j ≥ B, p ∣ ((terms j).headD 0) ∧ p ∣ ((terms (j+1)).headD 0) := by
+  intro B
+  let M := ∑ i ∈ Finset.range (B+2), a i
+  let k := M+1
+  let v := p^k
+  have hpow : 2^k ≤ v := Nat.pow_le_pow_left hp.two_le k
+  have hgt : M < v := by have := Nat.lt_two_pow_self (n := k); dsimp [k] at *; omega
+  obtain ⟨n,_,hn⟩ := perm.surjOn (show v ∈ {m : ℕ | 1 ≤ m} by change 1 ≤ v; omega)
+  have hlarge : B+2 ≤ n := by
+    by_contra! h
+    have hm : a n ≤ M := Finset.single_le_sum (f := a) (fun _ _ => Nat.zero_le _)
+      (Finset.mem_range.mpr h)
+    omega
+  let j := n-2
+  have hj : B ≤ j := by dsimp [j]; omega
+  have hhead : ((terms j).headD 0)=v := by
+    have hh := at_head j
+    rw [show j+2=n by dsimp [j]; omega, hn] at hh
+    exact hh.symm
+  obtain ⟨_,_,hg,_⟩ := fresh (terms j) (heads j)
+  change 1 < (((terms (j+1)).headD 0)).gcd (((terms j).headD 0)) at hg
+  obtain ⟨r,hr,hd⟩ := Nat.exists_prime_and_dvd (ne_of_gt hg)
+  have hrp := hd.trans (Nat.gcd_dvd_right (((terms (j+1)).headD 0)) (((terms j).headD 0)))
+  rw [hhead] at hrp
+  obtain rfl : r=p := (Nat.prime_dvd_prime_iff_eq hr hp).mp (hr.dvd_of_dvd_pow hrp)
+  refine ⟨j,hj,?_,hd.trans (Nat.gcd_dvd_left _ _)⟩
+  rw [hhead]
+  exact dvd_pow_self _ (by dsimp [k]; omega)
+
+
+open Filter
+
+lemma different_bits {x i j : ℕ} (hne : i≠j) (ha : x.testBit i ≠ x.testBit j) :
+    popcount ((2^i+2^j) &&& x) = 1 := by
+  have hh : 2^i+2^j = 2^i ||| 2^j := by
+    rcases lt_or_gt_of_ne hne with h | h
+    · rw [Nat.add_comm, high_or (Nat.pow_lt_pow_right (by decide : 1<2) h), Nat.or_comm]
+    · exact high_or (Nat.pow_lt_pow_right (by decide : 1<2) h)
+  rw [hh,Nat.and_comm,Nat.and_or_distrib_left,Nat.and_two_pow,Nat.and_two_pow]
+  cases hb : x.testBit i <;> cases hc : x.testBit j <;> simp_all [count_power]
+
+lemma sync_pair {M i j : ℕ} (bounded : ∀ v > M, 2 ∣ v → ¬(v ∈ Set.range (fun j : ℕ => (terms j).headD 0)))
+    (hi : 0 < i) (hj : 0<j) (hne : i≠j) (large : M<2^i+2^j)
+    (hd : 3 ∣ 2^i+2^j) :
+    ∀ᶠ l : ℕ in atTop, 3 ∣ ((terms l).headD 0) → (((terms l).headD 0)).testBit i=(((terms l).headD 0)).testBit j := by
+  obtain ⟨K,hK⟩ := escapes (2^i+2^j+1)
+  filter_upwards [eventually_ge_atTop K] with l hl hg
+  by_contra bad
+  have hlate : 2^i+2^j+1 ≤ ((terms (l+1)).headD 0) := hK _ (by omega)
+  have hp := Nat.two_pow_pos i
+  have hp' := Nat.two_pow_pos j
+  exact bounded _ large (dvd_add (even_power hi) (even_power hj)) (force_at (by omega)
+    (by omega : 2^i+2^j < ((terms (l+1)).headD 0)) (coprime_three_neighbor (by omega) hg hd)
+    (different_bits hne bad))
+
+lemma opposite_sum (a b : ℕ) : 3 ∣ 2^(2*a)+2^(2*b+1) := by
+  apply Nat.dvd_of_mod_eq_zero
+  rw [pow_succ,Nat.add_mod,Nat.mul_mod]
+  rw [show 2^(2*a)%3=1 from b_rem a, show 2^(2*b)%3=1 from b_rem b]
+
+lemma sync_to_even_position {M : ℕ} (bounded : ∀ v > M, 2 ∣ v → ¬(v ∈ Set.range (fun j : ℕ => (terms j).headD 0)))
+    {s i : ℕ} (hs : 0<s) (hi : M < i) :
+    ∀ᶠ l : ℕ in atTop, 3 ∣ ((terms l).headD 0) → (((terms l).headD 0)).testBit s=(((terms l).headD 0)).testBit (2*i) := by
+  have big := b_large i
+  change i < 2^(2*i) at big
+  rcases Nat.even_or_odd s with ⟨a,ha⟩ | ⟨a,ha⟩
+  · let q := 2*(M+s+i+1)+1
+    have hq : M<q ∧ s<q ∧ 2*i<q := by dsimp [q]; omega
+    have hpow : q < 2^q := Nat.lt_two_pow_self
+    have ha' : s=2*a := by omega
+    have x := sync_pair (i := s) (j := q) bounded hs (by omega : 0<q) (by omega) (lt_of_lt_of_le (hq.1.trans hpow) (Nat.le_add_left _ _))
+      (ha' ▸ opposite_sum a (M+s+i+1))
+    have y := sync_pair (i := 2*i) (j := q) bounded (by omega : 0<2*i) (by omega : 0<q) (by omega) (lt_of_lt_of_le (hq.1.trans hpow) (Nat.le_add_left _ _))
+      (opposite_sum i (M+s+i+1))
+    filter_upwards [x,y] with l hx hy hp
+    exact (hx hp).trans (hy hp).symm
+  · have ha' : s=2*a+1 := by omega
+    have hd : 3 ∣ 2^s+2^(2*i) := by simpa only [ha', Nat.add_comm (2^(2*a+1))] using opposite_sum i a
+    exact sync_pair (i := s) (j := 2*i) bounded hs (by omega) (by omega) (lt_of_lt_of_le (hi.trans big) (Nat.le_add_left _ _)) hd
+
+/-- On a hypothetical all-odd tail, each fixed positive bit is eventually
+one whenever the head is divisible by three. -/
+theorem bits_of_three_on_odd_tail (tail : ∃ B, ∀ j ≥ B, Odd (((terms j).headD 0))) {s : ℕ} (hs : 0<s) :
+    ∀ᶠ l : ℕ in atTop, 3 ∣ ((terms l).headD 0) → (((terms l).headD 0)).testBit s = true := by
+  obtain ⟨B,hB⟩ := tail
+  let M := ∑ j ∈ Finset.range B, ((terms j).headD 0)
+  have bound (v : ℕ) (hv : M<v) (he : 2 ∣ v) : ¬(v ∈ Set.range (fun j : ℕ => (terms j).headD 0)) := by
+    rintro ⟨j,rfl⟩
+    by_cases hj : B ≤ j
+    · exact (Nat.not_even_iff_odd.mpr (hB j hj)) (even_iff_two_dvd.mpr he)
+    · have hle : ((terms j).headD 0) ≤ M := Finset.single_le_sum (f := fun j : ℕ => (terms j).headD 0) (fun _ _ => Nat.zero_le _)
+        (Finset.mem_range.mpr (by omega))
+      exact (Nat.not_lt_of_ge hle) hv
+  by_contra fail
+  rw [eventually_atTop] at fail
+  push Not at fail
+  apply masks_conflict bound
+  intro i t hi ht
+  let y := 1+(2^(2*i))+(2^(2*t))
+  obtain ⟨K,hK⟩ := escapes (y+1)
+  have sync := (sync_to_even_position bound hs hi).and (sync_to_even_position bound hs (hi.trans ht))
+  obtain ⟨L,hL⟩ := eventually_atTop.mp sync
+  obtain ⟨j,hj,hd,hbit⟩ := fail (B+K+L)
+  obtain ⟨h1,h2⟩ := hL j (by omega)
+  have z1 : (((terms j).headD 0)).testBit (2*i)=false := by cases hh : (((terms j).headD 0)).testBit s <;> simp_all
+  have z2 : (((terms j).headD 0)).testBit (2*t)=false := by cases hh : (((terms j).headD 0)).testBit s <;> simp_all
+  have hp : 1<y := (show 1 < 1 + 2^(2*i) from Nat.lt_add_of_pos_right (Nat.two_pow_pos _)).trans_le (Nat.le_add_right _ _)
+  have late : y+1 ≤ ((terms (j+1)).headD 0) := hK _ (by omega)
+  exact force_at hp (by omega : y < ((terms (j+1)).headD 0)) (coprime_three_neighbor (by omega) hd (three_odd_mask i t))
+    (odd_compatible (hB j (by omega)) (by omega) ht z1 z2)
+
+/-- On an eventually odd tail, multiples of three eventually have all their
+low bits set, at every fixed precision. -/
+theorem residues_of_three_on_odd_tail (tail : ∃ B, ∀ j ≥ B, Odd (((terms j).headD 0))) (L : ℕ) :
+    ∀ᶠ j : ℕ in atTop, 3 ∣ ((terms j).headD 0) → ((terms j).headD 0) % 2^L = 2^L-1 := by
+  obtain ⟨K,hK⟩ := tail
+  have hb : ∀ᶠ j : ℕ in atTop, ∀ s ∈ Finset.range L, 3 ∣ ((terms j).headD 0) → (((terms j).headD 0)).testBit s=true := by
+    apply (eventually_all_finset _).mpr
+    intro s _
+    cases s with
+    | zero =>
+      filter_upwards [eventually_ge_atTop K] with j hj _
+      exact Nat.mod_two_eq_one_iff_testBit_zero.mp (Nat.odd_iff.mp (hK j hj))
+    | succ s => exact bits_of_three_on_odd_tail ⟨K,hK⟩ (by omega)
+  filter_upwards [hb] with j hbits hd
+  apply Nat.eq_of_testBit_eq
+  intro s
+  rw [Nat.testBit_mod_two_pow,Nat.testBit_two_pow_sub_one]
+  by_cases h : s<L
+  · rw [hbits s (Finset.mem_range.mpr h) hd]; simp [h]
+  · simp [h]
+
+theorem permutation_iff_nine_mod_twelve :
+    Set.BijOn a {n : ℕ | 1 ≤ n} {m : ℕ | 1 ≤ m} ↔
+      ∀ B : ℕ, ∃ j ≥ B, ((terms j).headD 0) % 12 = 9 := by
+  constructor
+  · intro perm B
+    let M := ∑ i ∈ Finset.range (B+2), a i
+    let v := 12*M+9
+    have hv : M<v := by dsimp [v]; omega
+    obtain ⟨n,_,hn⟩ := perm.surjOn (show v ∈ {m : ℕ | 1 ≤ m} by change 1 ≤ v; omega)
+    have hlarge : B+2 ≤ n := by
+      by_contra! h
+      have hm : a n ≤ M := Finset.single_le_sum (f := a) (fun _ _ => Nat.zero_le _)
+        (Finset.mem_range.mpr h)
+      omega
+    have hh := at_head (n-2)
+    rw [show n-2+2=n by omega, hn] at hh
+    refine ⟨n-2,by omega,?_⟩
+    rw [← hh]; dsimp [v]; omega
+  · intro recurrent
+    apply permutation_of_even_recurrence
+    by_contra fail
+    push Not at fail
+    obtain ⟨B,hB⟩ := fail
+    have oddTail : ∃ K, ∀ j ≥ K, Odd (((terms j).headD 0)) :=
+      ⟨B,fun j hj => Nat.not_even_iff_odd.mp (fun he => hB j hj he.two_dvd)⟩
+    obtain ⟨K,hK⟩ := eventually_atTop.mp (residues_of_three_on_odd_tail oddTail 2)
+    obtain ⟨j,hj,hv⟩ := recurrent K
+    have h3 : 3 ∣ ((terms j).headD 0) := by omega
+    have hc : ((terms j).headD 0)%4=3 := hK j hj h3
+    omega
+
+theorem permutation_iff_three_edges :
+    Set.BijOn a {n : ℕ | 1 ≤ n} {m : ℕ | 1 ≤ m} ↔
+      ∀ B : ℕ, ∃ j ≥ B, 3 ∣ ((terms j).headD 0) ∧ 3 ∣ ((terms (j+1)).headD 0) := by
+  refine ⟨fun perm => prime_edges_of_permutation perm Nat.prime_three, ?_⟩
+  intro edges
+  apply permutation_of_even_recurrence
+  by_contra fail
+  push Not at fail
+  obtain ⟨B,hB⟩ := fail
+  have odd (j : ℕ) (hj : B ≤ j) : Odd (((terms j).headD 0)) :=
+    Nat.not_even_iff_odd.mp fun he => hB j hj he.two_dvd
+  obtain ⟨K,hK⟩ := eventually_atTop.mp (bits_of_three_on_odd_tail ⟨B,odd⟩ (by decide : 0 < 1))
+  obtain ⟨j,hj,ha,hb⟩ := edges (max B K)
+  exact no_shared_high (odd j (by omega)) (odd (j+1) (by omega)) (by decide : 0 < 1)
+    ⟨hK j (by omega) ha, hK (j+1) (by omega) hb⟩
+
 /-- On an eventually odd trajectory, the prime divisors cannot all escape. -/
 def H1 : Prop :=
   (∃ B : ℕ, ∀ j ≥ B, Odd ((terms j).headD 0)) →
