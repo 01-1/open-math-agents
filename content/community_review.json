@@ -1427,6 +1427,20 @@
     "tox5tox5"
    ],
    "issue": 114567
+  },
+  "mo-508521": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/114569"
+   ],
+   "reason": "Community review (issue 114569): The question already had a MathOverflow answer that settles the Lean `main` in the same direction as the accepted result, posted well before the PR (2026-11-28/29): mo-508521, #68294, proof: jvvk, 2026-10-14, the hand count 3+5+14+24+32+25+13+5+1 = 122. Brute force on the Lean definitions also gives 122. This is split out of the multi-problem report #111132 so that the tally bot can check it; that report lists only one id per issue. The accepted result formalizes an existing answer and should be recorded as settled elsewhere.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 114569
   }
  },
  "checked": {}
