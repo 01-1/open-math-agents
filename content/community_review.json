@@ -1076,6 +1076,21 @@
     "tox5tox5"
    ],
    "issue": 114600
+  },
+  "mo-414812": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/114603"
+   ],
+   "reason": "Community review (issue 114603): The question already had a MathOverflow answer that settles the Lean `main` in the same direction as the accepted result, posted well before the PR (2026-11-28/29): mo-414812, #76086, proof: Abdelmalek Abdesselam, 2025-02-10: vᵀP(A₁,…)v = 1/(n−1)! Σ det(L…|v)² ≥ 0. This is split out of the multi-problem report #111132 so that the tally bot can check it; that report lists only one id per issue. The accepted result formalizes an existing answer and should be recorded as settled elsewhere.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "guiwi",
+    "ivanstambuk",
+    "tox5tox5"
+   ],
+   "issue": 114603
   }
  },
  "checked": {}
