@@ -682,6 +682,19 @@
     "tox5tox5"
    ],
    "issue": 114233
+  },
+  "oeis-a190646": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/115502"
+   ],
+   "reason": "Community review (issue 115502): Verdict: MISTRANSLATED / degenerate instance (the conjecture as written contradicts the entry's own data). Confidence: high. Core: A190646 DATA begins 4, 7, 19, ... so a(3) = 19, which is odd. Also d(18) = d(20) = 6, and no k 19 has d(k-1) = d(k+1) = 6. - Source comment (Chai Wah Wu, Mar 13 2019): \"Conjecture: if p is an odd prime, then a(p) is even.\" When he wrote it, a(3) = 19 was already in the data (the entry dates from May 2011). - Every other odd-prime term in the entry and b-file is even: a(5) = 127252, a(7) = 26890624, a(11) = 25269208984376, a(13) = 3900566650390624, a(17) = ...374, a(19) = ...374, a(23) = ...626, a(29) = ...374, a(31) = ...374, a(37) = ...626. So the meaningful claim is for primes p = 5. \"Odd prime\" is a slip for \"prime 3\". - Lean `main`: for prime p != 2, any least k = 1 with d(k-1) = d(k+1) = 2p is even. The proof plugs in p = 3, k = 19 and nothing else. The statement file's own note says the same thing: \"As written the conjecture fails at p = 3 ... the intended claim may have been for primes p = 5\". - The disproof says nothing about the intended conjecture (p = 5), which remains open. Reviewed with Claude Code (subagent reviewer; the checkable core and…",
+   "reporter": "matthewalbert-tech",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 115502
   }
  },
  "known": {
