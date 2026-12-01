@@ -1372,6 +1372,19 @@
     "jswiergo"
    ],
    "issue": 155213
+  },
+  "mo-475748": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/156854"
+   ],
+   "reason": "Community review (issue 156854): The two sides of the bound have different degrees of homogeneity in the covariance scale, so the first conjunct of `main` is false by rescaling alone: [code] With `samples v z i j = √(v j) * z (i,j)`, replacing `v` by `t • v` multiplies `weightedGram (samples v z) = ∑ᵢ ‖aᵢ‖² aᵢaᵢᵀ` by `t²`, but the right-hand side `C * (n+1) * v 0` only by `t`. For any fixed `C, p 0`, `n`, `k`, the event `{‖weightedGram‖ ≤ C (n+1) v 0}` therefore has probability tending to `0` as `t → ∞`, so `∀ n k, boundAt n k C p` fails. A disproof along these lines would say nothing about the question, which is about the order of growth in `n`, not about the scale of `Σ`. Suggested fix: make the bound scale-invariant, e.g. normalise `v 0 = 1` (the largest eigenvalue), or compare with a degree-2 quantity on the right (such as `C * (n+1) * (v 0) * (∑ j, v j)` or `C * (n+1) * (v 0)^2`, whichever matches the source's intended statement).",
+   "reporter": "jonradoff",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo"
+   ],
+   "issue": 156854
   }
  },
  "known": {
