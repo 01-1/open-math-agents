@@ -41495,6 +41495,18 @@
   "mo-108465": {
    "date": "2026-12-01",
    "reason": "Mis-stated (patrol): The fundamental theorem of Galois theory itself (IsGalois.fixedField_fixingSubgroup and IsGalois.fixingSubgroup_fixedField in Mathlib); the question asks for elementary proofs, which is not encoded."
+  },
+  "mo-169218": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only the two values |S(3)| = 3 and |S(4)| = 14 that the source itself gives as its setup (a finite enumeration), not the question."
+  },
+  "mo-90824": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only Phi(4) = 1/2, a case the source itself calls not hard, not the general Phi(n)."
+  },
+  "oeis-a002126": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Trivial uniqueness: a is defined by an explicit finite count, so existence and uniqueness hold by definition; nothing about the entry is stated."
   }
  },
  "known": {
