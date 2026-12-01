@@ -318,6 +318,20 @@
     "tox5tox5"
    ],
    "issue": 123104
+  },
+  "oeis-a022493": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A022493:",
+    "https://github.com/lefttosolve2/open-math-agents/issues/125282"
+   ],
+   "reason": "Community review (issue 125282): **Statement: faithful.** The conjecture is the formula line on https://oeis.org/A022493: \"G.f. (conjecture): Q(0), where Q(k) = 1 + (1 - (1-x)^(2*k+1))/(1 - (1-(1-x)^(2*k+2))/(1 -(1-x)^(2*k+2) + 1/Q(k+1))); (continued fraction). - Sergei N. Gladkovskii, May 13 2013\". - **The continued fraction.** Lean `cfQ k (m+1) = 1 + a·inv(1 - b·inv(b + inv(cfQ (k+1) m)))` with a = 1-(1-x)^(2k+1), b = 1-(1-x)^(2k+2), truncated with tail 1. The claim is that every coefficient eventually equals `fishburn n`. That is a correct reading of a formal continued fraction. - **The inverses.** Every `Ring.inverse` here is applied to a series with constant term 1, so the junk value 0 never occurs. - **Fishburn numbers.** `fishburn n` counts isomorphism classes of interval orders, meaning irreflexive, transitive and (2+2)-free relations on Fin n, which matches the entry's name. - **Numbers.** My own computation of the truncations gives 1, 1, 2, 5, 15, 53, 217, 1014, 5335, 31240. **Why it is not new.** The continued fraction is a two-line algebraic rewriting of Zagier's generating function. That g.f. is in the same entry (\"Zagier gives the g.f. Sum_{n=0} Product_{i=1..n} (1-(1-x)^i)\"), and it was proved befor…",
+   "reporter": "dereksix",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 125282
   }
  },
  "checked": {}
