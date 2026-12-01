@@ -1401,6 +1401,21 @@
     "jswiergo"
    ],
    "issue": 157239
+  },
+  "oeis-a112826": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/160236"
+   ],
+   "reason": "Community review (issue 160236): OEIS A112826: \"It is conjectured that there does not exist a Goldbach partition yielding a Goldbach 'gap' of n as defined, for n=58,62,82,...\". The statement defines `def IsGoldbachGap (N m : ℕ) : Prop := ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p + q = N ∧ q ≤ N / 2 ∧ q - p = m ∧ (∀ r, r.Prime → r p → ¬ (N - r).Prime) ∧ (∀ r, r.Prime → q r → r ≤ N / 2 → ¬ (N - r).Prime)` and `theorem main : ∀ m ∈ conjecturedZeros, ∀ N : ℕ, Even N → 4 ≤ N → ¬ IsGoldbachGap N m` (conjecturedZeros = the 52 listed values, all ≥ 58). Because p + q = N and q ≤ N/2 give q ≤ p, the natural-number subtraction `q - p` is always 0, so IsGoldbachGap N m forces m = 0. The accepted proof uses exactly this: `intro m hm N _ _ ⟨p, q, _, _, hpq, hqN, hm', _, _⟩; have h0 : m = 0 := by omega; subst h0; simp [conjecturedZeros] at hm`. The roles of p and q are swapped (q is required to be the smaller one), so no positive gap is ever realized and main holds for any list of positive numbers. The Goldbach-gap conjecture is not addressed.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "hermitokatt",
+    "ivanstambuk",
+    "tox5tox5"
+   ],
+   "issue": 160236
   }
  },
  "known": {
