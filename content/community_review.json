@@ -4305,6 +4305,21 @@
     "jswiergo"
    ],
    "issue": 145057
+  },
+  "oeis-a331761": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A331761",
+    "https://oeis.org/A115004",
+    "https://github.com/lefttosolve2/open-math-agents/issues/151779"
+   ],
+   "reason": "Community review (issue 151779): **Statement check (faithful).** `statements/oeis-a331761.lean` defines `a n = ∑ i ∈ Icc 1 n, ∑ j ∈ Icc 1 n, if Nat.gcd i j = 2 then (n+1-i)*(n+1-j) else 0`, which matches the OEIS name of [A331761](https://oeis.org/A331761). I recomputed the sequence in Python for n = 1..38 and it matches the OEIS data exactly (0, 1, 4, 15, 32, …, 86975). The truncated subtractions are exact because i, j ≤ n. The source conjecture (Sloane, Jul 03 2020) is \"a(n) ~ C*n^4/Pi^2, where C is about 0.3775\". The formal `main` states that there is a C with 0.37 C 0.38 and `IsEquivalent atTop a (C n^4/π^2)`. That is a reasonable reading of \"about 0.3775\". The proof in #105677 uses C = 3/8 = 0.375. Numerically a(1500)·π²/1500⁴ = 0.37600, which tends to 0.375. So Sloane's estimate 0.3775 was slightly high, but it is still inside the stated interval. **Novelty: the result follows directly from a known one.** The sibling sequence [A115004](https://oeis.org/A115004) (the same sum with gcd(i,j) = 1) records \"As n - oo, a(n) ~ (3/2)*n^4/Pi^2. This follows from Max Alekseyev's formula in A114043. - N. J. A. Sloane, Jul 03 2020\". That is the same day the A331761 conjecture was posted. Substituting i = 2u, j = 2v with…",
+   "reporter": "guiwi",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 151779
   }
  },
  "checked": {
