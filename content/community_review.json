@@ -70,6 +70,19 @@
     "tox5tox5"
    ],
    "issue": 116759
+  },
+  "erdos-558": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/125107"
+   ],
+   "reason": "Community review (issue 125107): The fourth conjunct of `OMA.S_erdos_558.main` (statements/erdos-558.lean) is [code] Take **s = t = 1**. The hypotheses hold, since `(1 - 1).factorial + 1 = 1 ≤ 1`, so the conjunct claims `R k 1 1 =Θ k`. But `R k 1 1 = 2` for every `k ≥ 1`, as the statement's own formalization notes record (*\"R_k(K_{1,1}) = 2, the known values\"*): * `Forces k 1 1 2` holds. For any colouring `c` of `K_2`, take `S = {0}` and `T = {1}`, with colour `i = c s(0, 1)`. * `Forces k 1 1 m` fails for `m ≤ 1`, because two disjoint singletons do not fit in `Fin m`. So the conjunct would give `k = O(2)`, which is false. Hence `main` is false as stated, and it can be disproved through this degenerate case alone. That is a loophole, not a result about the problem: K_{1,1} is a single edge. The source's claim (Alon–Rónyai–Szabó, R_k(K_{s,t}) ≍ k^t for s ≥ (t−1)!+1) is meant for genuine bipartite graphs. For t = 1 and s ≥ 2 (stars) the conjunct is true, since R_k(K_{1,s}) = Θ(k). **Suggested fix:** add `2 ≤ s` to the fourth conjunct. For t ≥ 2 it is already implied by `(t-1)! + 1 ≤ s`, so it removes exactly the case (s, t) = (1, 1). Requiring `2 ≤ t` would also work, but it drops the true star cases. We found this w…",
+   "reporter": "dogaozden",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 125107
   }
  },
  "known": {
