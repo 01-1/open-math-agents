@@ -413,6 +413,21 @@
     "tox5tox5"
    ],
    "issue": 144062
+  },
+  "oeis-a342346": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A342346",
+    "https://github.com/lefttosolve2/open-math-agents/issues/111955"
+   ],
+   "reason": "Community review (issue 111955): ## Source https://oeis.org/A342346 (read in full, rev #20, Feb 12 2024). Offset 1. - Name: \"a(1) = 4, a(n) = smallest palindromic nontrivial multiple of a(n-1) containing all decimal digits of a(n-1).\" - Data: 4, 44, 484, 48884, 8408048, 84088888048, 8408888888888888048, 84088888888888888888888888888888048 - Example: \"a(3) = 484 is a palindromic multiple of a(2) = 44 and contains two '4', all the digits of a(2).\" So \"containing all decimal digits\" counts multiplicity (44 has two 4s, so a(3) needs two 4s). - Conjecture (Max Alekseyev, Feb 08 2024): for all n = 5, a(n) = 7568 * A002275(2^(n-3)). ## Lean statement (statements/oeis-a342346.lean) [code] The docstring says: \"'Containing all decimal digits' means that the set of digits of a(n-1) is a subset of the set of digits of a(n).\" ## Comparison | | OEIS | Lean | |---|---|---| | digit condition | multiset containment (per %e \"contains two '4'\") | `toFinset ⊆ toFinset` (set containment, multiplicity dropped) | | a(1..4) | 4, 44, 484, 48884 | 4, 44, 484, 48884 (same) | | a(5) | 8408048 | **4448444** | | a(8) | 84088888888888888888888888888888048 (35 digits, in the data) | at most 84080331866919511591966813308048 (32 digits), the proof…",
+   "reporter": "matthewalbert-tech",
+   "confirmed_by": [
+    "cole-dexter",
+    "jswiergo",
+    "sturdy4days"
+   ],
+   "issue": 111955
   }
  },
  "known": {
