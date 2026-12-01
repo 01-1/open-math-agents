@@ -3606,6 +3606,20 @@
     "tox5tox5"
    ],
    "issue": 125823
+  },
+  "mo-287651": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/287651",
+    "https://github.com/lefttosolve2/open-math-agents/issues/126812"
+   ],
+   "reason": "Community review (issue 126812): **Both posted answers prove the claim.** https://mathoverflow.net/questions/287651 asks: \"If we have a finite set of real-rooted polynomials of the same degree such that any two of them have a common interlacing then does it imply that this set has a common interlacer?\" Answer 287670 by Nik Weaver (2017): The answer to the first question is yes. [...] f and g have a common interlacing if and only if for all 1 ≤ i n the intervals [α_i, α_{i+1}] and [β_i, β_{i+1}] intersect. But if this is true for any pair of polynomials in some family, then for each i the intervals from the ith to the (i+1)st roots must all have a common intersection, by the trivial 1-dimensional case of Helly's theorem. So there is a common interlacing. Answer 287671 by Aaron Meyerowitz (2017) gives an explicit common interlacing sequence. **Fidelity (checked, no objection).** `statements/mo-287651.lean`: `Interlaces n g f` is the question's definition (β_1 ≤ α_1 ≤ β_2 ≤ … ≤ β_n ≤ α_n on the sorted roots), and `main` states that a finite family of real-rooted degree-`n` polynomials with pairwise common interlacings has a common interlacing. The question's second part is conditional on the answer to the first being…",
+   "reporter": "ArneBewersdorff",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 126812
   }
  },
  "checked": {}
