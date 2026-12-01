@@ -3457,6 +3457,21 @@
     "tox5tox5"
    ],
    "issue": 115320
+  },
+  "mo-456683": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://arxiv.org/abs/2611.27575.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/121470"
+   ],
+   "reason": "Community review (issue 121470): The conjecture formalized in `main` was already proved in a paper that predates the PR (2026-11-28/29): arXiv 2611.27575 (2026-11-20), 'A proof of Cigler's quadratic recurrence for Hankel determinants of Motzkin path generating functions', https://arxiv.org/abs/2611.27575. From the abstract: \"We also give a proof of Cigler's companion conjecture that D_{k,n}(x,c) equals the determinant of an explicit matrix H_{k,n}(x) … recently been proved by V. Jandhyala\". `main` is exactly `hankelD = hankelH`. The accepted proof is a formal verification of a published result. It should be recorded as settled elsewhere, not as an open conjecture first solved here.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 121470
   }
  },
  "checked": {}
