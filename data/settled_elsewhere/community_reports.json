@@ -132,6 +132,17 @@
     "jswiergo",
     "tox5tox5"
    ]
+  },
+  "mo-265088": {
+   "reason": "Community review (issue 114243): Uri Bader gives a counterexample for every nonnormal subgroup in a comment on the original question. The question author responds that this settles the problem. [Prior argument](https://mathoverflow.net/questions/265088#comment654069_265088), [author’s response](https://mathoverflow.net/questions/265088#comment654076_265088) Choose λ in the subgroup whose action moves another coset. The associated unitary U fixes the base-coset vector but differs from I. Then T = (I − U)†(I − U) is a nonzero positive operator in the generated algebra whose vector-state value is zero. This is the negation of the submitted vanishing-implies-zero claim. I checked the separately submitted disproof in #112390 against this exact statement and confirmed the standard axioms. [Lean statement at the checked revision](https://github.com/lefttosolve2/open-math-agents/blob/38e6957f72b5a88ed5e96caa20339329f8d6d8a8/statements/mo-265088.lean)",
+   "source": "https://mathoverflow.net/questions/265088#comment654069_265088",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/114243",
+   "date": "2026-12-01",
+   "reporter": "machinelearning-guy",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ]
   }
  }
 }
