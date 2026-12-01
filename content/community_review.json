@@ -4348,6 +4348,20 @@
     "tox5tox5"
    ],
    "issue": 151810
+  },
+  "oeis-a172333": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A172333",
+    "https://github.com/lefttosolve2/open-math-agents/issues/151973"
+   ],
+   "reason": "Community review (issue 151973): **Statement check (faithful).** The source is Tomohiro Yamada's comment in [A172333](https://oeis.org/A172333) (Oct 03 2018): \"If 3*k-1 and 14*k-1 are both prime with k1, then n = 28*(3*k-1) belongs to this sequence. The number of such integers n = x would be asymptotically cx/(log x)^2 for some constant c 0 from the Hardy-Littlewood conjecture D\". `main` states (1) `∀ k 1, Pair k → IsTerm (28*(3k-1))` with `IsTerm m := 0 m ∧ σ m = σ (m+22)`, and (2) the asymptotic for N(x), conditional on the Hardy–Littlewood prediction for this pair of linear forms (K(y) ~ C·y/log²y). This matches the comment. Replacing \"conjecture D\" by its instance for the forms 3k-1, 14k-1 is a reasonable reading. **Novelty: both parts are elementary, and part (1) is a stated fact, not a conjecture.** - (1) Put p = 3k-1 and q = 14k-1. For k 1, p ≥ 5 is prime and p ≠ 7 (3k-1 = 7 has no integer solution), so gcd(p, 28) = 1 and σ(28p) = σ(28)(p+1) = 56·3k = 168k. Also 28p + 22 = 84k - 6 = 6q, with q ≥ 27 prime, so gcd(q, 6) = 1 and σ(6q) = 12(q+1) = 168k. This is two lines of multiplicativity of σ, and the comment states it as a fact. - (2) n = 28(3k-1) ≤ x if and only if k ≤ (x/28 + 1)/3, so N(x) = K(⌊(x+28)/84⌋…",
+   "reporter": "guiwi",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 151973
   }
  },
  "checked": {
