@@ -2574,6 +2574,20 @@
     "tox5tox5"
    ],
    "issue": 114561
+  },
+  "arxiv-2511.17034": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/114678"
+   ],
+   "reason": "Community review (issue 114678): The statement file's own docstring says that `main` is a result already proved in the source or the cited literature, so the accepted proof formalizes a known result and does not solve an open problem: . The two type C affine dual Jacobi–Trudi identities. Docstring: \"Warnaar, Conjecture 1.3, proved in Character expansions and affine Jacobi–Trudi identities, Corollary 1.4.\" This is split out of the multi-problem report #111111 so that the tally bot can check it; that report lists only one id per issue. It should be recorded as a known result, formally verified.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "ivanstambuk",
+    "tox5tox5"
+   ],
+   "issue": 114678
   }
  },
  "checked": {}
