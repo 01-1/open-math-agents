@@ -19,1612 +19,6 @@ import Mathlib.Logic.Equiv.Option
 import Mathlib.Tactic
 
 
-/- bundled MachineSimulation -/
-
-/-! Embed the instructions and each live step of a TM2 machine in another TM2 machine. -/
-
-namespace GraphIsomorphismResearch.MachineSimulation
-
-open Turing.TM2
-
-variable {K K' Λ Λ' σ σ' : Type*} [DecidableEq K] [DecidableEq K']
-variable {Γ : K → Type*} {Γ' : K' → Type*}
-
-/-- A configuration embedding with coherent stack and register operations.
-The stack update law preserves every target stack except the updated one. -/
-structure Context (Γ : K → Type*) (Γ' : K' → Type*)
-    (Λ Λ' σ σ' : Type*) where
-  stack : K ↪ K'
-  symbol : ∀ k, Γ k ≃ Γ' (stack k)
-  label : Λ ↪ Λ'
-  reg : σ → σ'
-  read : σ' → σ
-  write : σ' → σ → σ'
-  read_reg : ∀ v, read (reg v) = v
-  write_reg : ∀ v w, write (reg v) w = reg w
-  embedStacks : (∀ k, List (Γ k)) → (∀ k', List (Γ' k'))
-  lookup : ∀ S k, embedStacks S (stack k) = (S k).map (symbol k)
-  update : ∀ S k L, embedStacks (Function.update S k L) =
-    Function.update (embedStacks S) (stack k) (L.map (symbol k))
-  finish : Option Λ'
-
-namespace Context
-
-variable (C : Context Γ Γ' Λ Λ' σ σ')
-
-/-- Run the original instructions on the embedded state and stacks. At halt
-the target can either halt or jump to the designated continuation. -/
-def compile : Stmt Γ Λ σ → Stmt Γ' Λ' σ'
-  | .push k f q => .push (C.stack k) (fun w => C.symbol k (f (C.read w))) (compile q)
-  | .peek k f q =>
-    .peek (C.stack k) (fun w a => C.write w (f (C.read w) (a.map (C.symbol k).symm))) (compile q)
-  | .pop k f q =>
-    .pop (C.stack k) (fun w a => C.write w (f (C.read w) (a.map (C.symbol k).symm))) (compile q)
-  | .load f q => .load (fun w => C.write w (f (C.read w))) (compile q)
-  | .branch f q r => .branch (fun w => f (C.read w)) (compile q) (compile r)
-  | .goto f => .goto (fun w => C.label (f (C.read w)))
-  | .halt =>
-    match C.finish with
-    | none => .halt
-    | some l => .goto (fun _ => l)
-
-/-- Transport a source configuration including its stopping point. -/
-def cfg (c : Cfg Γ Λ σ) : Cfg Γ' Λ' σ' where
-  l := match c.l with
-    | none => C.finish
-    | some l => some (C.label l)
-  var := C.reg c.var
-  stk := C.embedStacks c.stk
-
-private theorem mapped_head (k : K) (L : List (Γ k)) :
-    ((L.map (C.symbol k)).head?).map (C.symbol k).symm = L.head? := by
-  cases L <;> simp
-
-theorem simulateAux (q : Stmt Γ Λ σ) (v : σ) (S : ∀ k, List (Γ k)) :
-    stepAux (C.compile q) (C.reg v) (C.embedStacks S) = C.cfg (stepAux q v S) := by
-  induction q generalizing v S with
-  | push k f q ih =>
-    simp only [compile, stepAux, C.read_reg]
-    rw [← ih, C.update, C.lookup, List.map_cons]
-  | peek k f q ih =>
-    simp only [compile, stepAux, C.read_reg, C.lookup, C.mapped_head, C.write_reg]
-    exact ih _ _
-  | pop k f q ih =>
-    simp only [compile, stepAux, C.read_reg, C.lookup, C.mapped_head, C.write_reg]
-    rw [← ih, C.update]
-    cases S k <;> rfl
-  | load f q ih =>
-    simp only [compile, stepAux, C.read_reg, C.write_reg]
-    exact ih _ _
-  | branch f q r ihq ihr =>
-    simp only [compile, stepAux, C.read_reg]
-    cases f v
-    · exact ihr _ _
-    · exact ihq _ _
-  | goto f => simp [compile, cfg, C.read_reg]
-  | halt =>
-    unfold compile
-    cases hf : C.finish <;> simp [cfg, hf]
-
-theorem simulate_step {M : Λ → Stmt Γ Λ σ} {M' : Λ' → Stmt Γ' Λ' σ'}
-    (hCode : ∀ l, M' (C.label l) = C.compile (M l)) {a b : Cfg Γ Λ σ}
-    (hStep : step M a = some b) : step M' (C.cfg a) = some (C.cfg b) := by
-  obtain ⟨l, v, S⟩ := a
-  cases l with
-  | none => simp at hStep
-  | some l =>
-    have hb : stepAux (M l) v S = b := Option.some.inj hStep
-    rw [← hb]
-    change some (stepAux (M' (C.label l)) (C.reg v) (C.embedStacks S)) = _
-    rw [hCode, C.simulateAux]
-
-end Context
-
-/-- Transport successful steps through an embedding; the original halt can
-become a live target continuation. -/
-theorem iterate_some {A B : Type*} {f : A → Option A} {g : B → Option B} (e : A → B)
-    (h : ∀ ⦃a b⦄, f a = some b → g (e a) = some (e b)) (n : ℕ) {a b : A}
-    (run : (flip bind f)^[n] (some a) = some b) :
-    (flip bind g)^[n] (some (e a)) = some (e b) := by
-  induction n generalizing b with
-  | zero =>
-    have hb : a = b := Option.some.inj run
-    exact congrArg (fun c => some (e c)) hb
-  | succ n ih =>
-    rw [Function.iterate_succ_apply'] at run ⊢
-    cases he : (flip bind f)^[n] (some a) with
-    | none =>
-      rw [he] at run
-      contradiction
-    | some c =>
-      rw [he] at run
-      rw [ih he]
-      exact h run
-
-namespace Context
-
-variable (C : Context Γ Γ' Λ Λ' σ σ')
-
-/-- The target takes exactly the source's number of steps to reach the
-embedded endpoint, even if that endpoint is a live continuation label. -/
-def simulate_eval {M : Λ → Stmt Γ Λ σ} {M' : Λ' → Stmt Γ' Λ' σ'}
-    (hCode : ∀ l, M' (C.label l) = C.compile (M l)) {a b : Cfg Γ Λ σ} {time : ℕ}
-    (run : StateTransition.EvalsToInTime (step M) a (some b) time) :
-    StateTransition.EvalsToInTime (step M') (C.cfg a) (some (C.cfg b)) time where
-  steps := run.steps
-  evals_in_steps := iterate_some C.cfg (fun {_ _} h => C.simulate_step hCode h) _ run.evals_in_steps
-  steps_le_m := run.steps_le_m
-
-end Context
-
-end GraphIsomorphismResearch.MachineSimulation
-
-
-/- bundled MachinePorts -/
-
-namespace GraphIsoResearch.MachinePorts
-
-open GraphIsomorphismResearch.MachineSimulation
-open Turing.TM2
-
-variable {K J L P S T : Type} [DecidableEq K] [DecidableEq J] {A : K → Type} {B : J → Type}
-
-/-- A subroutine's stack indices name distinct physical stacks. Local and
-physical symbol alphabets agree through the supplied equivalences. -/
-structure Ports (A : K → Type) (B : J → Type) where
-  index : K ↪ J
-  symbol : ∀ k, A k ≃ B (index k)
-
-namespace Ports
-
-variable (p : Ports A B)
-
-/-- Install local stacks, retaining the caller's values everywhere else. -/
-noncomputable def install (localStacks : ∀ k, List (A k)) (saved : ∀ j, List (B j))
-    (j : J) : List (B j) := by
-  classical
-  exact if h : ∃ k, p.index k = j then
-    h.choose_spec ▸ (localStacks h.choose).map (p.symbol h.choose)
-  else saved j
-
-omit [DecidableEq K] [DecidableEq J] in
-theorem at_port (s : ∀ k, List (A k)) (saved : ∀ j, List (B j)) (k : K) :
-    p.install s saved (p.index k) = (s k).map (p.symbol k) := by
-  unfold install
-  have h : ∃ i, p.index i = p.index k := ⟨k,rfl⟩
-  rw [dif_pos h]
-  have transport (i : K) (e : p.index i = p.index k) :
-      (e ▸ (s i).map (p.symbol i)) = (s k).map (p.symbol k) := by
-    obtain rfl := p.index.injective e
-    rfl
-  exact transport _ _
-
-omit [DecidableEq K] [DecidableEq J] in
-theorem off_port (s : ∀ k, List (A k)) (saved : ∀ j, List (B j)) (j : J)
-    (h : ¬∃ k, p.index k = j) : p.install s saved j = saved j := by
-  simp [install, h]
-
-theorem install_update (s : ∀ k, List (A k)) (saved : ∀ j, List (B j)) (k : K) (xs : List (A k)) :
-    p.install (Function.update s k xs) saved = Function.update (p.install s saved)
-      (p.index k) (xs.map (p.symbol k)) := by
-  funext j
-  by_cases h : ∃ i, p.index i = j
-  · obtain ⟨i, rfl⟩ := h
-    by_cases hi : i = k
-    · subst i; simp [at_port]
-    · rw [at_port, Function.update_of_ne hi, Function.update_of_ne (fun he => hi (p.index.injective he)),
-        at_port]
-  · rw [off_port _ _ _ _ h, Function.update_of_ne (fun he => h ⟨k,he.symm⟩), off_port _ _ _ _ h]
-
-omit [DecidableEq K] [DecidableEq J] in
-theorem install_eq (s : ∀ k, List (A k)) (saved target : ∀ j, List (B j))
-    (onPort : ∀ k, (s k).map (p.symbol k) = target (p.index k))
-    (outside : ∀ j, (¬∃ k, p.index k = j) → saved j = target j) :
-    p.install s saved = target := by
-  funext j
-  by_cases h : ∃ k, p.index k = j
-  · obtain ⟨k,rfl⟩ := h
-    exact (p.at_port s saved k).trans (onPort k)
-  · exact (p.off_port s saved j h).trans (outside j h)
-
-/-- Reuse any machine's finite register and label embeddings while assigning
-its stacks to arbitrary distinct positions in the enclosing controller. -/
-noncomputable def context (saved : ∀ j, List (B j)) (labels : L ↪ P) (ret : Option P)
-    (reg : S → T) (read : T → S) (write : T → S → T)
-    (hr : ∀ x, read (reg x) = x) (hw : ∀ x y, write (reg x) y = reg y) :
-    Context A B L P S T where
-  stack := p.index
-  symbol := p.symbol
-  label := labels
-  reg := reg
-  read := read
-  write := write
-  read_reg := hr
-  write_reg := hw
-  embedStacks s := p.install s saved
-  lookup s := p.at_port s saved
-  update s := p.install_update s saved
-  finish := ret
-
-theorem compile_saved (left right : ∀ j, List (B j)) (labels : L ↪ P) (ret : Option P)
-    (reg : S → T) (read : T → S) (write : T → S → T)
-    (hr : ∀ x, read (reg x) = x) (hw : ∀ x y, write (reg x) y = reg y)
-    (q : Stmt A L S) :
-    (p.context left labels ret reg read write hr hw).compile q =
-    (p.context right labels ret reg read write hr hw).compile q := by
-  induction q <;> simp_all [Context.compile, context] <;> rfl
-
-end Ports
-end GraphIsoResearch.MachinePorts
-
-
-/- bundled MachineStacks -/
-
-
-
-namespace Turing.MachineStacks
-
-variable (M N : FinTM2)
-
-/-- The first machine's output and second machine's input share the index `none`. -/
-abbrev Index := Option ({i : M.K // i ≠ M.k₁} ⊕ {j : N.K // j ≠ N.k₀})
-
-noncomputable instance : Fintype (Index M N) := by
-  letI := M.kFin
-  letI := N.kFin
-  infer_instance
-
-def Alphabet : Index M N → Type
-  | none => M.Γ M.k₁
-  | some (.inl i) => M.Γ i
-  | some (.inr j) => N.Γ j
-
-private def leftPlacement (i : M.K) : Σ k, M.Γ i ≃ Alphabet M N k :=
-  if h : i = M.k₁ then
-    ⟨none, Equiv.cast (congrArg M.Γ h)⟩
-  else
-    ⟨some (.inl ⟨i, h⟩), Equiv.refl _⟩
-
-private def rightPosition (j : N.K) : Index M N :=
-  if h : j = N.k₀ then none else some (.inr ⟨j, h⟩)
-
-def leftIndex : M.K ↪ Index M N where
-  toFun i := (leftPlacement M N i).1
-  inj' := by
-    intro i j h
-    by_cases hi : i = M.k₁ <;> by_cases hj : j = M.k₁ <;> simp_all [leftPlacement]
-
-def rightIndex : N.K ↪ Index M N where
-  toFun := rightPosition M N
-  inj' := by
-    intro i j h
-    by_cases hi : i = N.k₀ <;> by_cases hj : j = N.k₀ <;> simp_all [rightPosition]
-
-@[simp] theorem leftIndex_shared : leftIndex M N M.k₁ = none := by
-  simp [leftIndex, leftPlacement]
-
-@[simp] theorem rightIndex_shared : rightIndex M N N.k₀ = none := by
-  change rightPosition M N N.k₀ = none
-  simp [rightPosition]
-
-@[simp] theorem leftIndex_private {i : M.K} (h : i ≠ M.k₁) :
-    leftIndex M N i = some (.inl ⟨i, h⟩) := by simp [leftIndex, leftPlacement, h]
-
-@[simp] theorem rightIndex_private {j : N.K} (h : j ≠ N.k₀) :
-    rightIndex M N j = some (.inr ⟨j, h⟩) := by
-  change rightPosition M N j = _
-  simp [rightPosition, h]
-
-def leftAlphabet (i : M.K) : M.Γ i ≃ Alphabet M N (leftIndex M N i) :=
-  (leftPlacement M N i).2
-
-variable (bridge : M.Γ M.k₁ ≃ N.Γ N.k₀)
-
-private def rightPlacement (j : N.K) : (k : Index M N) × (N.Γ j ≃ Alphabet M N k) :=
-  if h : j = N.k₀ then
-    ⟨none, (Equiv.cast (congrArg N.Γ h)).trans bridge.symm⟩
-  else
-    ⟨some (.inr ⟨j, h⟩), Equiv.refl _⟩
-
-private theorem rightPlacement_index (j : N.K) :
-    (rightPlacement M N bridge j).1 = rightIndex M N j := by
-  change (rightPlacement M N bridge j).1 = rightPosition M N j
-  by_cases h : j = N.k₀ <;> simp [rightPlacement, rightPosition, h]
-
-def rightAlphabet (j : N.K) : N.Γ j ≃ Alphabet M N (rightIndex M N j) :=
-  rightPlacement_index M N bridge j ▸ (rightPlacement M N bridge j).2
-
-abbrev Stacks {K : Type} (A : K → Type) := ∀ k, List (A k)
-
-def leftStacks (s : Stacks M.Γ) : Stacks (Alphabet M N)
-  | none => s M.k₁
-  | some (.inl i) => s i
-  | some (.inr _) => []
-
-def rightStacks (s : Stacks N.Γ) : Stacks (Alphabet M N)
-  | none => (s N.k₀).map bridge.symm
-  | some (.inl _) => []
-  | some (.inr j) => s j
-
-@[simp] theorem leftStacks_get (s : Stacks M.Γ) (i : M.K) :
-    leftStacks M N s (leftIndex M N i) = (s i).map (leftAlphabet M N i) := by
-  change leftStacks M N s (leftPlacement M N i).1 = (s i).map (leftPlacement M N i).2
-  by_cases h : i = M.k₁
-  · subst i
-    rw [leftPlacement, dif_pos rfl]
-    exact (List.map_id _).symm
-  · rw [leftPlacement, dif_neg h]
-    exact (List.map_id _).symm
-
-private theorem rightStacks_get_placement (s : Stacks N.Γ) (j : N.K) :
-    rightStacks M N bridge s (rightPlacement M N bridge j).1 =
-      (s j).map (rightPlacement M N bridge j).2 := by
-  by_cases h : j = N.k₀
-  · subst j
-    rw [rightPlacement, dif_pos rfl]
-    rfl
-  · rw [rightPlacement, dif_neg h]
-    exact (List.map_id _).symm
-
-private theorem get_transport {J V : Type} {A : J → Type} (s : Stacks A) (xs : List V)
-    {j k : J} (h : j = k) (e : V ≃ A j) (hs : s j = xs.map e) :
-    s k = xs.map (h ▸ e : V ≃ A k) := by
-  cases h
-  exact hs
-
-@[simp] theorem rightStacks_get (s : Stacks N.Γ) (j : N.K) :
-    rightStacks M N bridge s (rightIndex M N j) = (s j).map (rightAlphabet M N bridge j) :=
-  get_transport (rightStacks M N bridge s) (s j) (rightPlacement_index M N bridge j)
-    (rightPlacement M N bridge j).2 (rightStacks_get_placement M N bridge s j)
-
-private theorem leftStacks_off (s : Stacks M.Γ) (k : Index M N)
-    (h : k ∉ Set.range (leftIndex M N)) : leftStacks M N s k = [] := by
-  cases k with
-  | none => exact (h ⟨M.k₁, leftIndex_shared M N⟩).elim
-  | some k =>
-    cases k with
-    | inl i => exact (h ⟨i, leftIndex_private M N i.2⟩).elim
-    | inr j => rfl
-
-private theorem rightStacks_off (s : Stacks N.Γ) (k : Index M N)
-    (h : k ∉ Set.range (rightIndex M N)) : rightStacks M N bridge s k = [] := by
-  cases k with
-  | none => exact (h ⟨N.k₀, rightIndex_shared M N⟩).elim
-  | some k =>
-    cases k with
-    | inl i => rfl
-    | inr j => exact (h ⟨j, rightIndex_private M N j.2⟩).elim
-
-private theorem embed_update {I J : Type} [DecidableEq I] [DecidableEq J]
-    {A : I → Type} {B : J → Type} (idx : I ↪ J)
-    (alphabet : ∀ i, A i ≃ B (idx i)) (embed : Stacks A → Stacks B)
-    (get : ∀ s i, embed s (idx i) = (s i).map (alphabet i))
-    (off : ∀ s j, j ∉ Set.range idx → embed s j = [])
-    (s : Stacks A) (i : I) (xs : List (A i)) :
-    embed (Function.update s i xs) =
-      Function.update (embed s) (idx i) (xs.map (alphabet i)) := by
-  funext j
-  classical
-  by_cases hj : j ∈ Set.range idx
-  · obtain ⟨k, rfl⟩ := hj
-    by_cases hki : k = i
-    · subst k
-      simp [get]
-    · rw [get, Function.update_of_ne hki, Function.update_of_ne (fun h => hki (idx.injective h)), get]
-  · rw [off _ _ hj, Function.update_of_ne (fun eq => hj ⟨i, eq.symm⟩), off _ _ hj]
-
-theorem leftStacks_update (s : Stacks M.Γ) (i : M.K) (xs : List (M.Γ i)) :
-    leftStacks M N (Function.update s i xs) =
-      Function.update (leftStacks M N s) (leftIndex M N i) (xs.map (leftAlphabet M N i)) :=
-  embed_update (leftIndex M N) (leftAlphabet M N) (leftStacks M N)
-    (leftStacks_get M N) (leftStacks_off M N) s i xs
-
-theorem rightStacks_update (s : Stacks N.Γ) (j : N.K) (xs : List (N.Γ j)) :
-    rightStacks M N bridge (Function.update s j xs) =
-      Function.update (rightStacks M N bridge s) (rightIndex M N j)
-        (xs.map (rightAlphabet M N bridge j)) :=
-  embed_update (rightIndex M N) (rightAlphabet M N bridge) (rightStacks M N bridge)
-    (rightStacks_get M N bridge) (rightStacks_off M N bridge) s j xs
-
-/-- Stacks with only one specified stack occupied. -/
-def only {K : Type} [DecidableEq K] {A : K → Type} (i : K) (xs : List (A i)) :
-    Stacks A := fun k => if h : k = i then h.symm ▸ xs else []
-
-@[simp] theorem only_self {K : Type} [DecidableEq K] {A : K → Type}
-    (i : K) (xs : List (A i)) : only i xs i = xs := by simp [only]
-
-@[simp] theorem only_other {K : Type} [DecidableEq K] {A : K → Type}
-    {i k : K} (h : k ≠ i) (xs : List (A i)) : only i xs k = [] := by simp [only, h]
-
-theorem initList_stacks (xs : List (M.Γ M.k₀)) : (initList M xs).stk = only M.k₀ xs := by
-  funext k
-  by_cases h : k = M.k₀
-  · subst k
-    simp [initList, only]
-  · simp [initList, only, h]
-
-theorem haltList_stacks (xs : List (M.Γ M.k₁)) : (haltList M xs).stk = only M.k₁ xs := by
-  funext k
-  by_cases h : k = M.k₁
-  · subst k
-    simp [haltList, only]
-  · simp [haltList, only, h]
-
-theorem only_eq_update {K : Type} [DecidableEq K] {A : K → Type} (i : K) (xs : List (A i)) :
-    only i xs = Function.update (fun k => ([] : List (A k))) i xs := by
-  funext k
-  by_cases h : k = i
-  · subst k; simp
-  · simp [h, Function.update_of_ne]
-
-theorem leftStacks_only (i : M.K) (xs : List (M.Γ i)) :
-    leftStacks M N (only i xs) = only (leftIndex M N i) (xs.map (leftAlphabet M N i)) := by
-  simp only [only_eq_update, leftStacks_update]
-  congr 1
-  funext k
-  rcases k with (_ | (i | j)) <;> rfl
-
-theorem rightStacks_only (j : N.K) (xs : List (N.Γ j)) :
-    rightStacks M N bridge (only j xs) =
-      only (rightIndex M N j) (xs.map (rightAlphabet M N bridge j)) := by
-  simp only [only_eq_update, rightStacks_update]
-  congr 1
-  funext k
-  rcases k with (_ | (i | j)) <;> rfl
-
-theorem leftStacks_init (xs : List (M.Γ M.k₀)) :
-    leftStacks M N (initList M xs).stk =
-      only (leftIndex M N M.k₀) (xs.map (leftAlphabet M N M.k₀)) := by
-  rw [initList_stacks, leftStacks_only]
-
-theorem rightStacks_halt (xs : List (N.Γ N.k₁)) :
-    rightStacks M N bridge (haltList N xs).stk =
-      only (rightIndex M N N.k₁) (xs.map (rightAlphabet M N bridge N.k₁)) := by
-  rw [haltList_stacks, rightStacks_only]
-
-theorem stacks_bridge (xs : List (M.Γ M.k₁)) :
-    leftStacks M N (haltList M xs).stk =
-      rightStacks M N bridge (initList N (xs.map bridge)).stk := by
-  rw [haltList_stacks, initList_stacks]
-  funext k
-  rcases k with (_ | (i | j))
-  · change only M.k₁ xs M.k₁ = (only N.k₀ (xs.map bridge) N.k₀).map bridge.symm
-    simp [List.map_map, Function.comp_def]
-  · change only M.k₁ xs i = []
-    exact only_other i.2 xs
-  · change [] = only N.k₀ (xs.map bridge) j
-    exact (only_other j.2 _).symm
-
-end Turing.MachineStacks
-
-
-/- bundled MachineGrowth -/
-
-
-/-! Output-size bounds for finite stack machines. -/
-namespace GraphIsoResearch.MachineGrowth
-open Turing Turing.TM2
-
-variable {K : Type} {Γ : K → Type} {Λ σ : Type} [DecidableEq K]
-
-/-- Upper bound on pushes in a single statement, including either branch. -/
-def pushes : Stmt Γ Λ σ → ℕ
-  | .push _ _ q => pushes q + 1
-  | .peek _ _ q => pushes q
-  | .pop _ _ q => pushes q
-  | .load _ q => pushes q
-  | .branch _ a b => max (pushes a) (pushes b)
-  | .goto _ => 0
-  | .halt => 0
-
-lemma stepAux_stack_length (q : Stmt Γ Λ σ) (v : σ) (S : ∀ k, List (Γ k)) (j : K) :
-    ((stepAux q v S).stk j).length ≤ (S j).length + pushes q := by
-  induction q generalizing v S with
-  | push k f q ih =>
-    have h := ih v (Function.update S k (f v :: S k))
-    by_cases hj : j = k
-    · subst j
-      simp [Function.update, stepAux, pushes] at h ⊢
-      omega
-    · simp [Function.update, stepAux, pushes, hj] at h ⊢
-      omega
-  | peek k f q ih => simpa [pushes] using ih (f v (S k).head?) S
-  | pop k f q ih =>
-    have h := ih (f v (S k).head?) (Function.update S k (S k).tail)
-    by_cases hj : j = k
-    · subst j
-      simp [Function.update, stepAux, pushes] at h ⊢
-      have ht : (S k).tail.length ≤ (S k).length := by cases (S k) <;> simp
-      omega
-    · simp [Function.update, stepAux, pushes, hj] at h ⊢
-      exact h
-  | load f q ih => simpa [pushes] using ih (f v) S
-  | branch f q₁ q₂ ih₁ ih₂ =>
-    simp only [stepAux, pushes]
-    cases f v with
-    | false => simpa using (ih₂ v S).trans (Nat.add_le_add_left (le_max_right (pushes q₁) (pushes q₂)) _)
-    | true => simpa using (ih₁ v S).trans (Nat.add_le_add_left (le_max_left (pushes q₁) (pushes q₂)) _)
-  | goto f => simp [stepAux, pushes]
-  | halt => simp [stepAux, pushes]
-
-noncomputable def stepBound (tm : FinTM2) : ℕ := by
-  letI := tm.ΛFin
-  exact Finset.univ.sup (fun l => pushes (tm.m l))
-
-lemma step_stack_length (tm : FinTM2) (c d : tm.Cfg) (h : tm.step c = some d) (j : tm.K) :
-    (d.stk j).length ≤ (c.stk j).length + stepBound tm := by
-  let _ := tm.ΛFin
-  cases c with
-  | mk l v S =>
-    cases l with
-    | none => simp [FinTM2.step, step] at h
-    | some l =>
-      simp only [FinTM2.step, step] at h
-      have hd : stepAux (tm.m l) v S = d := Option.some.inj h
-      subst d
-      exact (stepAux_stack_length (tm.m l) v S j).trans
-        (Nat.add_le_add_left (Finset.le_sup (f := fun l => pushes (tm.m l)) (Finset.mem_univ l)) _)
-
-lemma iterate_stack_length (tm : FinTM2) (n : ℕ) (c d : tm.Cfg) (j : tm.K)
-    (h : (flip bind tm.step)^[n] (some c) = some d) :
-    (d.stk j).length ≤ (c.stk j).length + n * stepBound tm := by
-  induction n generalizing d with
-  | zero =>
-    simp only [Function.iterate_zero, id_eq, Option.some.injEq] at h
-    subst d
-    simp
-  | succ n ih =>
-    rw [Function.iterate_succ_apply'] at h
-    change (flip bind tm.step) ((flip bind tm.step)^[n] (some c)) = some d at h
-    cases he : (flip bind tm.step)^[n] (some c) with
-    | none => rw [he] at h; cases h
-    | some z =>
-      have hz := ih z he
-      rw [he] at h
-      have hs : tm.step z = some d := h
-      have hd := step_stack_length tm z d hs j
-      simp only [Nat.succ_mul]
-      omega
-
-theorem output_length_le (tm : FinTM2) (input : List (tm.Γ tm.k₀))
-    (output : List (tm.Γ tm.k₁)) (t : ℕ)
-    (h : TM2OutputsInTime tm input (some output) t) :
-    output.length ≤ input.length + t * stepBound tm := by
-  have hb := iterate_stack_length tm h.steps (initList tm input) (haltList tm output) tm.k₁ h.evals_in_steps
-  have hi : ((initList tm input).stk tm.k₁).length ≤ input.length := by
-    simp only [initList]
-    split
-    · rename_i hEq
-      have hl : ∀ {a b : Type} (e : a = b) (l : List a), (cast (congrArg List e) l).length = l.length := by
-        intro a b e l; cases e; rfl
-      simpa using (hl (congrArg tm.Γ hEq.symm) input).le
-    · simp
-  have ho : ((haltList tm output).stk tm.k₁).length = output.length := by
-    simp [haltList]
-  rw [ho] at hb
-  have ht := h.steps_le_m
-  exact hb.trans (Nat.add_le_add hi (Nat.mul_le_mul_right _ ht))
-
-theorem poly_output_length {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
-    {f : α → β} (h : TM2ComputableInPolyTime ea eb f) (a : α) :
-    (eb (f a)).length ≤ (ea a).length + h.time.eval (ea a).length * stepBound h.tm := by
-  have hb := output_length_le h.tm _ _ _ (h.outputsFun a)
-  simpa using hb
-
-end GraphIsoResearch.MachineGrowth
-
-
-/- bundled MachineComposition -/
-
-
-
-
-/-! Polynomial-time composition by sharing the first output stack with the
-second input stack. The last instruction of the first phase transfers control
-to the second. No copies or uncounted transition steps are required. -/
-
-namespace GraphIsoResearch.MachineComposition
-
-open Turing Turing.MachineStacks GraphIsomorphismResearch.MachineSimulation
-open StateTransition Polynomial
-
-variable (M N : FinTM2) (bridge : M.Γ M.k₁ ≃ N.Γ N.k₀)
-
-private def left : Context M.Γ (Alphabet M N) M.Λ (M.Λ ⊕ N.Λ) M.σ (M.σ × N.σ) where
-  stack := leftIndex M N
-  symbol := leftAlphabet M N
-  label := Function.Embedding.inl
-  reg v := (v, N.initialState)
-  read := Prod.fst
-  write _ v := (v, N.initialState)
-  read_reg _ := rfl
-  write_reg _ _ := rfl
-  embedStacks := leftStacks M N
-  lookup := leftStacks_get M N
-  update := leftStacks_update M N
-  finish := some (.inr N.main)
-
-private def right : Context N.Γ (Alphabet M N) N.Λ (M.Λ ⊕ N.Λ) N.σ (M.σ × N.σ) where
-  stack := rightIndex M N
-  symbol := rightAlphabet M N bridge
-  label := Function.Embedding.inr
-  reg v := (M.initialState, v)
-  read := Prod.snd
-  write _ v := (M.initialState, v)
-  read_reg _ := rfl
-  write_reg _ _ := rfl
-  embedStacks := rightStacks M N bridge
-  lookup := rightStacks_get M N bridge
-  update := rightStacks_update M N bridge
-  finish := none
-
-/-- The two compilation contexts also support calls with live private stacks. -/
-abbrev leftContext := left M N
-abbrev rightContext := right M N bridge
-
-noncomputable def machine : FinTM2 where
-  K := Index M N
-  k₀ := leftIndex M N M.k₀
-  k₁ := rightIndex M N N.k₁
-  Γ := Alphabet M N
-  Λ := M.Λ ⊕ N.Λ
-  main := .inl M.main
-  ΛFin := by
-    letI := M.ΛFin
-    letI := N.ΛFin
-    infer_instance
-  σ := M.σ × N.σ
-  initialState := (M.initialState, N.initialState)
-  σFin := @instFintypeProd _ _ M.σFin N.σFin
-  Γk₀Fin := @Fintype.ofEquiv _ _ M.Γk₀Fin (leftAlphabet M N M.k₀)
-  m := Sum.elim (fun l => (left M N).compile (M.m l))
-    (fun l => (right M N bridge).compile (N.m l))
-
-private theorem cfg_ext {K Λ σ : Type} {Γ : K → Type} {a b : TM2.Cfg Γ Λ σ}
-    (hl : a.l = b.l) (hv : a.var = b.var) (hs : a.stk = b.stk) : a = b := by
-  cases a; cases b; congr
-
-private theorem start_cfg (xs : List (M.Γ M.k₀)) :
-    (left M N).cfg (initList M xs) =
-      initList (machine M N bridge) (xs.map (leftAlphabet M N M.k₀)) := by
-  apply cfg_ext
-  · rfl
-  · rfl
-  rw [initList_stacks (machine M N bridge)]
-  exact leftStacks_init M N xs
-
-private theorem bridge_cfg (xs : List (M.Γ M.k₁)) :
-    (left M N).cfg (haltList M xs) = (right M N bridge).cfg (initList N (xs.map bridge)) := by
-  exact cfg_ext rfl rfl (stacks_bridge M N bridge xs)
-
-private theorem stop_cfg (ys : List (N.Γ N.k₁)) :
-    (right M N bridge).cfg (haltList N ys) =
-      haltList (machine M N bridge) (ys.map (rightAlphabet M N bridge N.k₁)) := by
-  apply cfg_ext
-  · rfl
-  · rfl
-  rw [haltList_stacks (machine M N bridge)]
-  exact rightStacks_halt M N bridge ys
-
-/-- Compose successful runs with different stack alphabets. The time bound is the
-sum of the component bounds, including when either has coincident input/output stacks. -/
-noncomputable def outputs {xs : List (M.Γ M.k₀)} {ys : List (M.Γ M.k₁)} {zs : List (N.Γ N.k₁)}
-    {s t : ℕ} (hs : TM2OutputsInTime M xs (some ys) s)
-    (ht : TM2OutputsInTime N (ys.map bridge) (some zs) t) :
-    TM2OutputsInTime (machine M N bridge) (xs.map (leftAlphabet M N M.k₀))
-      (some (zs.map (rightAlphabet M N bridge N.k₁))) (t + s) := by
-  let T := machine M N bridge
-  have first := (left M N).simulate_eval (M' := T.m) (M := M.m) (fun _ => rfl)
-    (a := initList M xs) (b := haltList M ys) hs
-  have second := (right M N bridge).simulate_eval (M' := T.m) (M := N.m) (fun _ => rfl)
-    (a := initList N (ys.map bridge)) (b := haltList N zs) ht
-  rw [start_cfg M N bridge, bridge_cfg M N bridge] at first
-  rw [stop_cfg M N bridge] at second
-  exact EvalsToInTime.trans T.step s t _ _ _ first second
-
-private theorem eval_mono (p : Polynomial ℕ) {n m : ℕ} (h : n ≤ m) : p.eval n ≤ p.eval m := by
-  simp only [eval_eq_sum, sum]
-  exact Finset.sum_le_sum fun i _ => Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h i)
-
-/-- Polynomial-time closure for encoded functions on the same intermediate alphabet.
-This proves the assertion recorded as a proof request in the pinned Mathlib. -/
-noncomputable def compose {α β γ A B C : Type}
-    {ea : α → List A} {eb : β → List B} {ec : γ → List C}
-    {f : α → β} {g : β → γ}
-    (h₁ : TM2ComputableInPolyTime ea eb f) (h₂ : TM2ComputableInPolyTime eb ec g) :
-    TM2ComputableInPolyTime ea ec (g ∘ f) := by
-  let M := h₁.tm
-  let N := h₂.tm
-  let bridge : M.Γ M.k₁ ≃ N.Γ N.k₀ := h₁.outputAlphabet.trans h₂.inputAlphabet.symm
-  let inEquiv := (leftAlphabet M N M.k₀).symm.trans h₁.inputAlphabet
-  let outEquiv := (rightAlphabet M N bridge N.k₁).symm.trans h₂.outputAlphabet
-  let size : Polynomial ℕ := X + h₁.time * Polynomial.C (MachineGrowth.stepBound M)
-  refine { tm := machine M N bridge, inputAlphabet := inEquiv, outputAlphabet := outEquiv,
-           time := h₂.time.comp size + h₁.time, outputsFun := ?_ }
-  intro a
-  let xs := (ea a).map h₁.inputAlphabet.invFun
-  let ys := (eb (f a)).map h₁.outputAlphabet.invFun
-  let zs := (ec (g (f a))).map h₂.outputAlphabet.invFun
-  have hx : (ea a).map inEquiv.invFun = xs.map (leftAlphabet M N M.k₀) := by
-    rw [List.map_map]
-    rfl
-  have hy : ys.map bridge = (eb (f a)).map h₂.inputAlphabet.invFun := by
-    simp [ys, bridge, List.map_map, Function.comp_def]
-  have hz : (ec (g (f a))).map outEquiv.invFun = zs.map (rightAlphabet M N bridge N.k₁) := by
-    rw [List.map_map]
-    rfl
-  have ht : TM2OutputsInTime N (ys.map bridge) (some zs) (h₂.time.eval (eb (f a)).length) := by
-    rw [hy]
-    exact h₂.outputsFun (f a)
-  have h := outputs M N bridge (xs := xs) (ys := ys) (zs := zs) (h₁.outputsFun a) ht
-  have hsize : (eb (f a)).length ≤ size.eval (ea a).length := by
-    simpa [size] using MachineGrowth.poly_output_length h₁ a
-  change TM2OutputsInTime (machine M N bridge) ((ea a).map inEquiv.invFun)
-    (some ((ec (g (f a))).map outEquiv.invFun)) _
-  erw [hx, hz]
-  refine ⟨h.toEvalsTo, h.steps_le_m.trans ?_⟩
-  rw [eval_add, eval_comp]
-  exact Nat.add_le_add_right (eval_mono _ hsize) _
-
-end GraphIsoResearch.MachineComposition
-
-
-/- bundled MachineRetain -/
-
-
-namespace GraphIsoResearch.MachineRetain
-
-open Turing Turing.MachineStacks GraphIsomorphismResearch.MachineSimulation MachinePorts
-open MachineComposition
-
-variable (M N : FinTM2) (bridge : M.Γ M.k₁ ≃ N.Γ N.k₀)
-
-private def ports : Ports N.Γ (Alphabet M N) where
-  index := rightIndex M N
-  symbol := rightAlphabet M N bridge
-
-/-- The right program has sole use of its local stacks. All other stacks
-keep their left-program contents. -/
-noncomputable def after (s : Stacks M.Γ) :
-    Context N.Γ (Alphabet M N) N.Λ (M.Λ ⊕ N.Λ) N.σ (M.σ × N.σ) :=
-  (ports M N bridge).context (leftStacks M N s) Function.Embedding.inr none
-    (fun v => (M.initialState,v)) Prod.snd (fun _ v => (M.initialState,v))
-    (fun _ => rfl) (fun _ _ => rfl)
-
-private theorem same_code (s : Stacks M.Γ) (q : N.Stmt) :
-    (rightContext M N bridge).compile q = (after M N bridge s).compile q := by
-  induction q <;> simp only [Context.compile, *] <;> rfl
-
-def endState (s : Stacks M.Γ) : M.Cfg where
-  l := none
-  var := M.initialState
-  stk := s
-
-private theorem cfg_eq {a b : (machine M N bridge).Cfg} (h₁ : a.l = b.l) (h₂ : a.var = b.var)
-    (hs : a.stk = b.stk) : a = b := by cases a; cases b; congr
-
-theorem switch (s : Stacks M.Γ) :
-    (leftContext M N).cfg (endState M s) = (after M N bridge s).cfg
-      (initList N ((s M.k₁).map bridge)) := by
-  apply cfg_eq M N bridge <;> try rfl
-  funext j
-  change leftStacks M N s j = (ports M N bridge).install _ (leftStacks M N s) j
-  by_cases h : ∃ k, (ports M N bridge).index k = j
-  · obtain ⟨k,rfl⟩ := h
-    rw [(ports M N bridge).at_port]
-    change leftStacks M N s (rightIndex M N k) =
-      ((initList N ((s M.k₁).map bridge)).stk k).map (rightAlphabet M N bridge k)
-    rw [initList_stacks]
-    have common := congrFun (stacks_bridge M N bridge (s M.k₁)) (rightIndex M N k)
-    rw [rightStacks_get, initList_stacks, haltList_stacks] at common
-    rw [← common]
-    by_cases hk : k = N.k₀
-    · subst k; rw [rightIndex_shared]; exact (only_self (A := M.Γ) M.k₁ (s M.k₁)).symm
-    · rw [rightIndex_private M N hk]
-      rfl
-  · exact ((ports M N bridge).off_port _ _ _ h).symm
-
-/-- Compose arbitrary partial machine traces through their shared stack.
-Private stacks may contain saved input and output at the transfer of control. -/
-theorem run {x : M.Cfg} {s : Stacks M.Γ} {y : N.Cfg} {a b : ℕ}
-    (first : (flip Option.bind M.step)^[a] (some x) = some (endState M s))
-    (second : (flip Option.bind N.step)^[b] (some (initList N ((s M.k₁).map bridge))) = some y) :
-    (flip Option.bind (machine M N bridge).step)^[b+a] (some ((leftContext M N).cfg x)) =
-      some ((after M N bridge s).cfg y) := by
-  let J := machine M N bridge
-  have ha := iterate_some (leftContext M N).cfg (g := J.step)
-    (fun {_ _} h => (leftContext M N).simulate_step (M' := J.m) (fun _ => rfl) h) _ first
-  have hb := iterate_some (after M N bridge s).cfg (g := J.step)
-    (fun {_ _} h => (after M N bridge s).simulate_step (M' := J.m)
-      (fun l => same_code M N bridge s (N.m l)) h) _ second
-  rw (config := {transparency := .default}) [Function.iterate_add_apply, ha, switch]
-  exact hb
-
-end GraphIsoResearch.MachineRetain
-
-
-/- bundled LiftHeader -/
-
-
-/-! A streaming bit-header transform for the size lift n ↦ 8n+14. -/
-namespace GraphIsoResearch.LiftHeader
-open Computability
-
-def increment : List Bool → List Bool
-  | [] => [true]
-  | false :: xs => true :: xs
-  | true :: xs => false :: increment xs
-
-lemma increment_pos (p : PosNum) :
-    increment (encodePosNum p) = encodePosNum p.succ := by
-  induction p with
-  | one => rfl
-  | bit0 p ih => rfl
-  | bit1 p ih => simp [encodePosNum, increment, PosNum.succ, ih]
-
-theorem increment_encode (n : ℕ) : increment (encodeNat n) = encodeNat (n+1) := by
-  unfold encodeNat
-  rw [Nat.cast_add_one, Num.add_one]
-  cases h : (n : Num) with
-  | zero => rfl
-  | pos p => exact increment_pos p
-
-theorem lifted_header (n : ℕ) :
-    encodeNat (8*n+14) = [false,true,true] ++ encodeNat (n+1) := by
-  have hn : ((n+1 : ℕ) : Num) ≠ 0 := by
-    intro h
-    have := congrArg (fun x : Num => (x : ℕ)) h
-    simp at this
-  cases hp : ((n+1 : ℕ) : Num) with
-  | zero => exact (hn hp).elim
-  | pos p =>
-    have hnval : (p : ℕ) = n+1 := by
-      have h := congrArg (fun x : Num => (x : ℕ)) hp
-      simpa using h.symm
-    have he : ((8*n+14 : ℕ) : Num) = Num.pos (PosNum.bit0 (PosNum.bit1 (PosNum.bit1 p))) := by
-      apply Num.to_nat_inj.mp
-      simp only [Num.to_of_nat, Num.cast_pos, PosNum.cast_bit0, PosNum.cast_bit1]
-      omega
-    unfold encodeNat
-    rw [he, hp]
-    rfl
-
-theorem stream_header (n : ℕ) :
-    [false,true,true] ++ increment (encodeNat n) = encodeNat (8*n+14) := by
-  rw [increment_encode, lifted_header]
-
-end GraphIsoResearch.LiftHeader
-
-
-/- bundled StreamTransferMachine -/
-
-
-/-! A streaming stack reversal. A step moves one symbol from input to output;
-the final step sees the empty input and halts with the initial control state. -/
-
-namespace GraphIsoResearch.StreamTransferMachine
-
-open Turing Turing.TM2 Polynomial
-
-variable (Γ : Type) [Fintype Γ] [Inhabited Γ]
-
-private def run : Stmt (fun _ : Bool => Γ) Unit (Option Γ) :=
-  .pop false (fun _ symbol => symbol)
-    (.branch Option.isNone
-      .halt
-      (.push true (fun symbol => symbol.getD default) (.goto (fun _ => ()))))
-
-/-- Two stacks, with one finite register holding the symbol just popped. -/
-def machine : FinTM2 where
-  K := Bool
-  k₀ := false
-  k₁ := true
-  Γ := fun _ => Γ
-  Λ := Unit
-  main := ()
-  σ := Option Γ
-  initialState := none
-  m := fun _ => run Γ
-
-/-- A running configuration, with the remaining input and the accumulated output. -/
-def scanning (input output : List Γ) : (machine Γ).Cfg where
-  l := some ()
-  var := none
-  stk
-    | false => input
-    | true => output
-
-private theorem cfg_eq {a b : (machine Γ).Cfg}
-    (hl : a.l = b.l) (hv : a.var = b.var) (hs : a.stk = b.stk) : a = b := by
-  cases a
-  cases b
-  congr
-
-@[simp] theorem scanning_init (xs : List Γ) :
-    scanning Γ xs [] = initList (machine Γ) xs := by
-  apply cfg_eq
-  · rfl
-  · rfl
-  · funext k
-    cases k <;> rfl
-
-@[simp] theorem step_scanning_cons (x : Γ) (xs acc : List Γ) :
-    (machine Γ).step (scanning Γ (x :: xs) acc) =
-      some { scanning Γ xs (x :: acc) with var := some x } := by
-  apply congrArg some
-  apply cfg_eq
-  · rfl
-  · rfl
-  · funext k
-    cases k <;> rfl
-
-/-- The register is overwritten by the next pop, so it has no effect on the transfer. -/
-private theorem step_from_register (xs acc : List Γ) (reg : Option Γ) :
-    (machine Γ).step { scanning Γ xs acc with var := reg } =
-      (machine Γ).step (scanning Γ xs acc) := by
-  rfl
-
-@[simp] theorem step_scanning_nil (acc : List Γ) :
-    (machine Γ).step (scanning Γ [] acc) = some (haltList (machine Γ) acc) := by
-  apply congrArg some
-  apply cfg_eq
-  · rfl
-  · rfl
-  · funext k
-    cases k <;> rfl
-
-/-- Transfer all of the remaining input to the top of an arbitrary output buffer.
-The machine takes one step per symbol followed by a single halt step. -/
-theorem run_scanning (xs acc : List Γ) (reg : Option Γ) :
-    (flip Option.bind (machine Γ).step)^[xs.length + 1]
-        (some { scanning Γ xs acc with var := reg }) =
-      some (haltList (machine Γ) (xs.reverse ++ acc)) := by
-  induction xs generalizing acc reg with
-  | nil =>
-    change (machine Γ).step { scanning Γ [] acc with var := reg } = _
-    rw [step_from_register, step_scanning_nil]
-    rfl
-  | cons x xs ih =>
-    rw [List.length_cons, Nat.add_succ, Function.iterate_succ_apply]
-    change (flip Option.bind (machine Γ).step)^[xs.length + 1]
-      ((machine Γ).step { scanning Γ (x :: xs) acc with var := reg }) = _
-    rw [step_from_register, step_scanning_cons, ih, List.reverse_cons, List.append_assoc]
-    rfl
-
-/-- From the standard initial configuration, reverse the input in `length + 1` steps. -/
-def outputs (xs : List Γ) :
-    TM2OutputsInTime (machine Γ) xs (some xs.reverse) (xs.length + 1) where
-  steps := xs.length + 1
-  evals_in_steps := by
-    rw [← scanning_init]
-    change (flip Option.bind (machine Γ).step)^[xs.length + 1]
-      (some { scanning Γ xs [] with var := none }) = some (haltList (machine Γ) xs.reverse)
-    simpa only [List.append_nil] using run_scanning Γ xs [] none
-  steps_le_m := le_rfl
-
-/-- Word reversal with unchanged input and output alphabets is linear-time. -/
-noncomputable def compute :
-    TM2ComputableInPolyTime (id : List Γ → List Γ) id List.reverse where
-  tm := machine Γ
-  inputAlphabet := Equiv.refl Γ
-  outputAlphabet := Equiv.refl Γ
-  time := X + 1
-  outputsFun xs := by
-    change TM2OutputsInTime (machine Γ) (xs.map id)
-      (some (xs.reverse.map id)) ((X + 1 : Polynomial ℕ).eval xs.length)
-    rw (config := { transparency := .default }) [List.map_id, List.map_id]
-    simp only [Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-    exact outputs Γ xs
-
-end GraphIsoResearch.StreamTransferMachine
-
-
-/- bundled LiftHeaderMachine -/
-
-
-
-
-/-! A finite stack machine for little-endian binary increment. -/
-namespace GraphIsoResearch.LiftHeaderMachine
-open Turing Turing.TM2 Polynomial
-open GraphIsoResearch.LiftHeader
-
-private def carryStmt : Stmt (fun _ : Bool => Bool) Bool (Option Bool) :=
-  .pop false (fun _ x => x)
-    (.branch Option.isNone
-      (.push true (fun _ => true) .halt)
-      (.branch (fun r => r.getD false)
-        (.push true (fun _ => false) (.goto (fun _ => true)))
-        (.push true (fun _ => true) (.goto (fun _ => false)))))
-
-private def copyStmt : Stmt (fun _ : Bool => Bool) Bool (Option Bool) :=
-  .pop false (fun _ x => x)
-    (.branch Option.isNone .halt
-      (.push true (fun r => r.getD false) (.goto (fun _ => false))))
-
-def machine : FinTM2 where
-  K := Bool
-  k₀ := false
-  k₁ := true
-  Γ := fun _ => Bool
-  Λ := Bool
-  main := true
-  σ := Option Bool
-  initialState := none
-  m := fun l => if l then carryStmt else copyStmt
-
-def scanning (phase : Bool) (input output : List Bool) (reg : Option Bool) : machine.Cfg where
-  l := some phase
-  var := reg
-  stk | false => input | true => output
-
-private theorem cfg_eq {a b : machine.Cfg} (hl : a.l = b.l) (hv : a.var = b.var)
-    (hs : a.stk = b.stk) : a = b := by
-  cases a; cases b; congr
-
-private theorem scan_init (xs : List Bool) : scanning true xs [] none = initList machine xs := by
-  apply cfg_eq <;> try rfl
-  funext k; cases k <;> rfl
-
-private theorem step_carry_nil (acc : List Bool) (reg : Option Bool) :
-    machine.step (scanning true [] acc reg) = some (haltList machine (true :: acc)) := by
-  apply congrArg some
-  apply cfg_eq <;> try rfl
-  funext k; cases k <;> rfl
-
-private theorem step_carry_true (xs acc : List Bool) (reg : Option Bool) :
-    machine.step (scanning true (true :: xs) acc reg) = some (scanning true xs (false :: acc) (some true)) := by
-  apply congrArg some
-  apply cfg_eq <;> try rfl
-  funext k; cases k <;> rfl
-
-private theorem step_carry_false (xs acc : List Bool) (reg : Option Bool) :
-    machine.step (scanning true (false :: xs) acc reg) = some (scanning false xs (true :: acc) (some false)) := by
-  apply congrArg some
-  apply cfg_eq <;> try rfl
-  funext k; cases k <;> rfl
-
-private theorem step_copy_nil (acc : List Bool) (reg : Option Bool) :
-    machine.step (scanning false [] acc reg) = some (haltList machine acc) := by
-  apply congrArg some
-  apply cfg_eq <;> try rfl
-  funext k; cases k <;> rfl
-
-private theorem step_copy_cons (x : Bool) (xs acc : List Bool) (reg : Option Bool) :
-    machine.step (scanning false (x :: xs) acc reg) = some (scanning false xs (x :: acc) (some x)) := by
-  apply congrArg some
-  apply cfg_eq <;> try rfl
-  funext k; cases k <;> rfl
-
-theorem run_copy (xs acc : List Bool) (reg : Option Bool) :
-    (flip Option.bind machine.step)^[xs.length + 1] (some (scanning false xs acc reg)) =
-      some (haltList machine (xs.reverse ++ acc)) := by
-  induction xs generalizing acc reg with
-  | nil =>
-    change machine.step (scanning false [] acc reg) = _
-    simpa using step_copy_nil acc reg
-  | cons x xs ih =>
-    rw [List.length_cons, Nat.add_succ, Function.iterate_succ_apply]
-    change (flip Option.bind machine.step)^[xs.length + 1]
-      (machine.step (scanning false (x::xs) acc reg)) = _
-    rw [step_copy_cons, ih, List.reverse_cons, List.append_assoc]
-    rfl
-
-theorem run_carry (xs acc : List Bool) (reg : Option Bool) :
-    (flip Option.bind machine.step)^[xs.length + 1] (some (scanning true xs acc reg)) =
-      some (haltList machine ((increment xs).reverse ++ acc)) := by
-  induction xs generalizing acc reg with
-  | nil =>
-    change machine.step (scanning true [] acc reg) = some (haltList machine (true :: acc))
-    exact step_carry_nil acc reg
-  | cons x xs ih =>
-    cases x with
-    | false =>
-      rw [List.length_cons, Nat.add_succ, Function.iterate_succ_apply]
-      change (flip Option.bind machine.step)^[xs.length + 1]
-        (machine.step (scanning true (false::xs) acc reg)) = _
-      rw [step_carry_false, run_copy]
-      simp [increment, List.reverse_cons, List.append_assoc]
-    | true =>
-      rw [List.length_cons, Nat.add_succ, Function.iterate_succ_apply]
-      change (flip Option.bind machine.step)^[xs.length + 1]
-        (machine.step (scanning true (true::xs) acc reg)) = _
-      rw [step_carry_true, ih]
-      simp [increment, List.reverse_cons, List.append_assoc]
-
-def outputs (xs : List Bool) :
-    TM2OutputsInTime machine xs (some (increment xs).reverse) (xs.length + 1) where
-  steps := xs.length + 1
-  evals_in_steps := by
-    rw [← scan_init]
-    change (flip Option.bind machine.step)^[xs.length + 1] (some (scanning true xs [] none)) =
-      some (haltList machine (increment xs).reverse)
-    simpa only [List.append_nil] using run_carry xs [] none
-  steps_le_m := le_rfl
-
-noncomputable def carryCompute :
-    TM2ComputableInPolyTime (id : List Bool → List Bool) id (fun xs => (increment xs).reverse) where
-  tm := machine
-  inputAlphabet := Equiv.refl _
-  outputAlphabet := Equiv.refl _
-  time := X + 1
-  outputsFun xs := by
-    change TM2OutputsInTime machine (xs.map id) (some ((increment xs).reverse.map id)) _
-    rw (config := { transparency := .default }) [List.map_id, List.map_id]
-    simp only [Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-    exact outputs xs
-
-noncomputable def compute :
-    TM2ComputableInPolyTime (id : List Bool → List Bool) id increment := by
-  have h := GraphIsoResearch.MachineComposition.compose carryCompute
-    (GraphIsoResearch.StreamTransferMachine.compute Bool)
-  simpa only [Function.comp_def, List.reverse_reverse] using h
-
-/-- The composed machine increments a canonical little-endian natural codeword,
-    including the empty representation of zero. -/
-noncomputable def computeNat :
-    TM2ComputableInPolyTime Computability.encodeNat Computability.encodeNat (fun n : ℕ => n+1) := by
-  refine { compute with outputsFun := ?_ }
-  intro n
-  simpa only [id_eq, increment_encode] using compute.outputsFun (Computability.encodeNat n)
-
-/-- Prepend the three low bits in one TM2 statement. -/
-def prefixMachine : FinTM2 where
-  K := Unit
-  k₀ := ()
-  k₁ := ()
-  Γ := fun _ => Bool
-  Λ := Unit
-  main := ()
-  σ := Unit
-  initialState := ()
-  m := fun _ => .push () (fun _ => true)
-    (.push () (fun _ => true) (.push () (fun _ => false) .halt))
-
-def prefixOutputs (xs : List Bool) :
-    TM2OutputsInTime prefixMachine xs (some ([false,true,true] ++ xs)) 1 where
-  steps := 1
-  evals_in_steps := by
-    change prefixMachine.step (initList prefixMachine xs) =
-      some (haltList prefixMachine ([false,true,true] ++ xs))
-    rfl
-  steps_le_m := le_rfl
-
-noncomputable def prefixCompute :
-    TM2ComputableInPolyTime (id : List Bool → List Bool) id (fun xs => [false,true,true] ++ xs) where
-  tm := prefixMachine
-  inputAlphabet := Equiv.refl _
-  outputAlphabet := Equiv.refl _
-  time := 1
-  outputsFun xs := by
-    change TM2OutputsInTime prefixMachine (xs.map id) (some (([false,true,true] ++ xs).map id)) _
-    rw (config := { transparency := .default }) [List.map_id, List.map_id]
-    simp only [Polynomial.eval_one]
-    exact prefixOutputs xs
-
-noncomputable def streamCompute :
-    TM2ComputableInPolyTime (id : List Bool → List Bool) id
-      (fun xs => [false,true,true] ++ increment xs) := by
-  have h := GraphIsoResearch.MachineComposition.compose compute prefixCompute
-  simpa only [Function.comp_def] using h
-
-/-- The complete machine transforms canonical natural codewords for n into
-    the canonical codeword for 8n+14, within a stated polynomial time. -/
-noncomputable def liftedNatCompute :
-    TM2ComputableInPolyTime Computability.encodeNat Computability.encodeNat (fun n : ℕ => 8*n+14) := by
-  refine { streamCompute with outputsFun := ?_ }
-  intro n
-  simpa only [id_eq, stream_header] using streamCompute.outputsFun (Computability.encodeNat n)
-
-end GraphIsoResearch.LiftHeaderMachine
-
-
-/- bundled Encoding -/
-
-/-!
-# Properties of the graph-isomorphism statement's input encoding
-
-The framing recovers each component, and the adjacency bits recover the graph on its
-fixed vertex set. The exact input length includes both adjacency matrices and their framing.
--/
-
-namespace OMA.S_wpc_graph_isomorphism_in_p
-
-theorem delimit_length (bits : List Bool) : (delimit bits).length = 2 * bits.length + 1 := by
-  induction bits with
-  | nil => rfl
-  | cons bit bits ih => simp only [delimit, List.length_cons, ih]; omega
-
-private theorem delimit_append_injective {first second rest suffix : List Bool}
-    (h : delimit first ++ rest = delimit second ++ suffix) :
-    first = second ∧ rest = suffix := by
-  induction first generalizing second with
-  | nil =>
-    cases second with
-    | nil => exact ⟨rfl, (List.cons.inj h).2⟩
-    | cons bit bits => simp [delimit] at h
-  | cons bit bits ih =>
-    cases second with
-    | nil => simp [delimit] at h
-    | cons bit' bits' =>
-      have h' : true :: bit :: (delimit bits ++ rest) =
-          true :: bit' :: (delimit bits' ++ suffix) := h
-      obtain ⟨rfl, ht⟩ := List.cons.inj (List.cons.inj h').2
-      obtain ⟨rfl, rfl⟩ := ih ht
-      exact ⟨rfl, rfl⟩
-
-private theorem length_flatMap_of_constant_length {α β : Type}
-    (rows : List α) (f : α → List β) (width : ℕ) (hf : ∀ x, (f x).length = width) :
-    (rows.flatMap f).length = rows.length * width := by
-  induction rows with
-  | nil => simp
-  | cons row rows ih =>
-    simp [List.flatMap_cons, hf, ih, Nat.succ_mul, Nat.add_comm]
-
-theorem adjBits_length (G : FiniteGraph) : (adjBits G).length = G.n ^ 2 := by
-  unfold adjBits
-  rw [length_flatMap_of_constant_length (width := G.n)]
-  · simp [pow_two]
-  · simp
-
-theorem encodeGraphPair_length (p : FiniteGraph × FiniteGraph) :
-    (encodeGraphPair p).length =
-      2 * p.1.n ^ 2 + p.2.n ^ 2 +
-        4 * (Computability.encodeNat p.1.n).length +
-        2 * (Computability.encodeNat p.2.n).length + 4 := by
-  simp only [encodeGraphPair, encodeGraph, List.length_append, delimit_length, adjBits_length]
-  omega
-
-private theorem flatMap_eq_rows {α β : Type} {f g : α → List β} {rows : List α}
-    (hl : ∀ x, (f x).length = (g x).length) (h : rows.flatMap f = rows.flatMap g) :
-    ∀ x ∈ rows, f x = g x := by
-  induction rows with
-  | nil => simp
-  | cons row rows ih =>
-    obtain ⟨hrow, hrows⟩ := List.append_inj
-      (by simpa only [List.flatMap_cons] using h) (hl row)
-    intro x hx
-    rcases List.mem_cons.mp hx with rfl | hx
-    · exact hrow
-    · exact ih hrows x hx
-
-theorem encodeGraph_injective : Function.Injective encodeGraph := by
-  classical
-  rintro ⟨n, G⟩ ⟨m, H⟩ h
-  obtain ⟨hc, ha⟩ := delimit_append_injective h
-  have hn : n = m := by
-    simpa only [Computability.decode_encodeNat] using congrArg Computability.decodeNat hc
-  subst m
-  change (List.finRange n).flatMap (fun u => (List.finRange n).map
-    (fun v => decide (G.Adj u v))) = (List.finRange n).flatMap
-    (fun u => (List.finRange n).map (fun v => decide (H.Adj u v))) at ha
-  have hg : G = H := by
-    ext u v
-    have hrow := flatMap_eq_rows (fun _ => by simp) ha u (List.mem_finRange u)
-    have hbit := List.map_inj_left.mp hrow v (List.mem_finRange v)
-    simpa using hbit
-  rw [hg]
-
-theorem encodeGraphPair_injective : Function.Injective encodeGraphPair := by
-  intro p q h
-  obtain ⟨h₁, h₂⟩ := delimit_append_injective h
-  exact Prod.ext (encodeGraph_injective h₁) (encodeGraph_injective h₂)
-
-end OMA.S_wpc_graph_isomorphism_in_p
-
-
-/- bundled LiftDelimiterMachine -/
-
-
-
-/-! A linear-time TM2 for the official self-delimiting word framing. -/
-
-namespace GraphIsoResearch.LiftDelimiterMachine
-
-open Turing Turing.TM2 Turing.MachineStacks Polynomial
-open OMA.S_wpc_graph_isomorphism_in_p (delimit delimit_length)
-
-private def run : Stmt (fun _ : Bool => Bool) Unit (Option Bool) :=
-  .pop false (fun _ bit => bit)
-    (.branch Option.isNone
-      (.push true (fun _ => false) .halt)
-      (.push true (fun _ => true)
-        (.push true (fun bit => bit.getD false) (.load (fun _ => none) (.goto (fun _ => ()))))))
-
-/-- Write the delimiter frame in reverse order on the second stack. -/
-def rawMachine : FinTM2 where
-  K := Bool
-  k₀ := false
-  k₁ := true
-  Γ := fun _ => Bool
-  Λ := Unit
-  main := ()
-  σ := Option Bool
-  initialState := none
-  m := fun _ => run
-
-private def scan (xs acc : List Bool) : rawMachine.Cfg where
-  l := some ()
-  var := none
-  stk
-    | false => xs
-    | true => acc
-
-private theorem cfg_eq {a b : rawMachine.Cfg} (hl : a.l = b.l) (hv : a.var = b.var)
-    (hs : a.stk = b.stk) : a = b := by
-  cases a
-  cases b
-  congr
-
-private theorem scan_init (xs : List Bool) : scan xs [] = initList rawMachine xs := by
-  apply cfg_eq
-  · rfl
-  · rfl
-  · funext k
-    cases k <;> rfl
-
-private theorem scan_nil (acc : List Bool) :
-    rawMachine.step (scan [] acc) = some (haltList rawMachine (false :: acc)) := by
-  apply congrArg some
-  apply cfg_eq
-  · rfl
-  · rfl
-  · funext k
-    cases k <;> rfl
-
-private theorem scan_cons (b : Bool) (xs acc : List Bool) :
-    rawMachine.step (scan (b :: xs) acc) = some (scan xs (b :: true :: acc)) := by
-  apply congrArg some
-  apply cfg_eq
-  · rfl
-  · rfl
-  · funext k
-    cases k <;> rfl
-
-private theorem scan_run (xs acc : List Bool) :
-    (flip Option.bind rawMachine.step)^[xs.length + 1] (some (scan xs acc)) =
-      some (haltList rawMachine ((delimit xs).reverse ++ acc)) := by
-  induction xs generalizing acc with
-  | nil =>
-    change rawMachine.step (scan [] acc) = _
-    exact scan_nil acc
-  | cons b xs ih =>
-    rw [List.length_cons, Nat.add_succ, Function.iterate_succ_apply]
-    change (flip Option.bind rawMachine.step)^[xs.length + 1]
-      (rawMachine.step (scan (b :: xs) acc)) = _
-    rw [scan_cons, ih]
-    simp only [delimit, List.reverse_cons, List.append_assoc, List.cons_append, List.nil_append]
-
-/-- The reversed frame costs one step per input bit and one terminator step. -/
-def rawOutputs (xs : List Bool) :
-    TM2OutputsInTime rawMachine xs (some (delimit xs).reverse) (xs.length + 1) where
-  steps := xs.length + 1
-  evals_in_steps := by
-    rw [← scan_init]
-    change (flip Option.bind rawMachine.step)^[xs.length + 1] (some (scan xs [])) =
-      some (haltList rawMachine (delimit xs).reverse)
-    simpa only [List.append_nil] using scan_run xs []
-  steps_le_m := le_rfl
-
-private abbrev reverseMachine := StreamTransferMachine.machine Bool
-
-private def bridge : rawMachine.Γ rawMachine.k₁ ≃ reverseMachine.Γ reverseMachine.k₀ :=
-  Equiv.refl Bool
-
-/-- Feed the reversed frame directly into the verified reversal machine. -/
-noncomputable def machine : FinTM2 :=
-  MachineComposition.machine rawMachine reverseMachine bridge
-
-noncomputable def inputAlphabet : machine.Γ machine.k₀ ≃ Bool :=
-  (leftAlphabet rawMachine reverseMachine rawMachine.k₀).symm
-
-noncomputable def outputAlphabet : machine.Γ machine.k₁ ≃ Bool :=
-  (rightAlphabet rawMachine reverseMachine bridge reverseMachine.k₁).symm
-
-/-- The two streaming passes, including the two terminating steps, take
-at most three times the input length plus three steps. -/
-noncomputable def outputs (xs : List Bool) :
-    TM2OutputsInTime machine (xs.map inputAlphabet.invFun)
-      (some ((delimit xs).map outputAlphabet.invFun)) (3 * xs.length + 3) := by
-  have reverseRun : TM2OutputsInTime reverseMachine ((delimit xs).reverse.map bridge)
-      (some (delimit xs)) ((delimit xs).length + 1) := by
-    change TM2OutputsInTime reverseMachine ((delimit xs).reverse.map id)
-      (some (delimit xs)) ((delimit xs).length + 1)
-    rw (config := { transparency := .default }) [List.map_id]
-    simpa only [List.reverse_reverse, List.length_reverse]
-      using StreamTransferMachine.outputs Bool (delimit xs).reverse
-  have combined := MachineComposition.outputs rawMachine reverseMachine bridge
-    (rawOutputs xs) reverseRun
-  have clock : (delimit xs).length + 1 + (xs.length + 1) = 3 * xs.length + 3 := by
-    rw [delimit_length]
-    omega
-  change TM2OutputsInTime (MachineComposition.machine rawMachine reverseMachine bridge)
-    (xs.map (leftAlphabet rawMachine reverseMachine rawMachine.k₀))
-    (some ((delimit xs).map (rightAlphabet rawMachine reverseMachine bridge reverseMachine.k₁)))
-    (3 * xs.length + 3)
-  simpa only [clock] using combined
-
-/-- The executable TM2 computes the official delimiter function in linear time. -/
-noncomputable def compute : TM2ComputableInPolyTime (id : List Bool → List Bool) id delimit where
-  tm := machine
-  inputAlphabet := inputAlphabet
-  outputAlphabet := outputAlphabet
-  time := C 3 * X + C 3
-  outputsFun xs := by
-    simpa only [id, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X]
-      using outputs xs
-
-end GraphIsoResearch.LiftDelimiterMachine
-
-
-/- bundled LiftUnframeMachine -/
-
-
-
-/-! A streaming parser for the official self-delimiting Bool framing. -/
-
-namespace GraphIsoResearch.LiftUnframeMachine
-
-open Turing Turing.TM2 Turing.MachineStacks Polynomial
-open OMA.S_wpc_graph_isomorphism_in_p (delimit delimit_length)
-
-private def clearHalt : Stmt (fun _ : Bool => Bool) Unit (Option Bool) :=
-  .load (fun _ => none) .halt
-
-private def run : Stmt (fun _ : Bool => Bool) Unit (Option Bool) :=
-  .pop false (fun _ bit => bit)
-    (.branch (fun marker => marker.getD false)
-      (.pop false (fun _ bit => bit)
-        (.branch Option.isNone
-          clearHalt
-          (.push true (fun bit => bit.getD false) (.load (fun _ => none) (.goto (fun _ => ()))))))
-      clearHalt)
-
-/-- Parse a framed field onto the output stack in reverse order. -/
-def rawMachine : FinTM2 where
-  K := Bool
-  k₀ := false
-  k₁ := true
-  Γ := fun _ => Bool
-  Λ := Unit
-  main := ()
-  σ := Option Bool
-  initialState := none
-  m := fun _ => run
-
-/-- A running parser with a remaining input stream and an existing output buffer. -/
-def scanning (input output : List Bool) : rawMachine.Cfg where
-  l := some ()
-  var := none
-  stk
-    | false => input
-    | true => output
-
-/-- Stopped at a field boundary, with the remaining suffix still available. -/
-def stopped (input output : List Bool) : rawMachine.Cfg where
-  l := none
-  var := none
-  stk
-    | false => input
-    | true => output
-
-private theorem cfg_eq {a b : rawMachine.Cfg} (hl : a.l = b.l) (hv : a.var = b.var)
-    (hs : a.stk = b.stk) : a = b := by
-  cases a
-  cases b
-  congr
-
-private theorem scan_init (xs : List Bool) : scanning xs [] = initList rawMachine xs := by
-  apply cfg_eq
-  · rfl
-  · rfl
-  · funext k
-    cases k <;> rfl
-
-private theorem stopped_halt (ys : List Bool) : stopped [] ys = haltList rawMachine ys := by
-  apply cfg_eq
-  · rfl
-  · rfl
-  · funext k
-    cases k <;> rfl
-
-private theorem step_marker (b : Bool) (tail acc : List Bool) :
-    rawMachine.step (scanning (true :: b :: tail) acc) =
-      some (scanning tail (b :: acc)) := by
-  apply congrArg some
-  apply cfg_eq
-  · rfl
-  · rfl
-  · funext k
-    cases k <;> rfl
-
-private theorem step_terminator (tail acc : List Bool) :
-    rawMachine.step (scanning (false :: tail) acc) = some (stopped tail acc) := by
-  apply congrArg some
-  apply cfg_eq
-  · rfl
-  · rfl
-  · funext k
-    cases k <;> rfl
-
-/-- The parser consumes precisely one frame. It stops at the terminator,
-leaves the suffix untouched, and prepends the reversed field to the buffer. -/
-theorem run_scanning (field suffix acc : List Bool) :
-    (flip Option.bind rawMachine.step)^[field.length + 1]
-        (some (scanning (delimit field ++ suffix) acc)) =
-      some (stopped suffix (field.reverse ++ acc)) := by
-  induction field generalizing acc with
-  | nil =>
-    change rawMachine.step (scanning (false :: suffix) acc) = _
-    exact step_terminator suffix acc
-  | cons b field ih =>
-    rw [List.length_cons, Nat.add_succ, Function.iterate_succ_apply]
-    change (flip Option.bind rawMachine.step)^[field.length + 1]
-      (rawMachine.step (scanning (true :: b :: (delimit field ++ suffix)) acc)) = _
-    rw [step_marker, ih]
-    simp only [List.reverse_cons, List.append_assoc, List.singleton_append]
-
-/-- When there is no suffix, the parser reaches a standard halt configuration. -/
-def rawOutputs (field : List Bool) :
-    TM2OutputsInTime rawMachine (delimit field) (some field.reverse) (field.length + 1) where
-  steps := field.length + 1
-  evals_in_steps := by
-    rw [← scan_init]
-    change (flip Option.bind rawMachine.step)^[field.length + 1]
-      (some (scanning (delimit field) [])) = some (haltList rawMachine field.reverse)
-    simpa only [List.append_nil, stopped_halt] using run_scanning field [] []
-  steps_le_m := le_rfl
-
-private abbrev reverseMachine := StreamTransferMachine.machine Bool
-
-private def bridge : rawMachine.Γ rawMachine.k₁ ≃ reverseMachine.Γ reverseMachine.k₀ :=
-  Equiv.refl Bool
-
-/-- Strip the frame and reverse the buffer to restore the original order. -/
-noncomputable def machine : FinTM2 :=
-  MachineComposition.machine rawMachine reverseMachine bridge
-
-noncomputable def inputAlphabet : machine.Γ machine.k₀ ≃ Bool :=
-  (leftAlphabet rawMachine reverseMachine rawMachine.k₀).symm
-
-noncomputable def outputAlphabet : machine.Γ machine.k₁ ≃ Bool :=
-  (rightAlphabet rawMachine reverseMachine bridge reverseMachine.k₁).symm
-
-/-- The two passes take at most two times the field length plus two steps. -/
-noncomputable def outputs (field : List Bool) :
-    TM2OutputsInTime machine ((delimit field).map inputAlphabet.invFun)
-      (some (field.map outputAlphabet.invFun)) (2 * field.length + 2) := by
-  have reverseRun : TM2OutputsInTime reverseMachine (field.reverse.map bridge)
-      (some field) (field.length + 1) := by
-    change TM2OutputsInTime reverseMachine (field.reverse.map id) (some field) (field.length + 1)
-    rw (config := { transparency := .default }) [List.map_id]
-    simpa only [List.reverse_reverse, List.length_reverse]
-      using StreamTransferMachine.outputs Bool field.reverse
-  have combined := MachineComposition.outputs rawMachine reverseMachine bridge
-    (rawOutputs field) reverseRun
-  have clock : field.length + 1 + (field.length + 1) = 2 * field.length + 2 := by omega
-  change TM2OutputsInTime (MachineComposition.machine rawMachine reverseMachine bridge)
-    ((delimit field).map (leftAlphabet rawMachine reverseMachine rawMachine.k₀))
-    (some (field.map (rightAlphabet rawMachine reverseMachine bridge reverseMachine.k₁)))
-    (2 * field.length + 2)
-  simpa only [clock] using combined
-
-/-- Decode a well-framed word in time linear in its encoded length. -/
-noncomputable def compute :
-    TM2ComputableInPolyTime delimit (id : List Bool → List Bool) id where
-  tm := machine
-  inputAlphabet := inputAlphabet
-  outputAlphabet := outputAlphabet
-  time := X + 1
-  outputsFun field := by
-    simp only [id, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one, delimit_length]
-    have clock : 2 * field.length + 1 + 1 = 2 * field.length + 2 := by omega
-    rw [clock]
-    exact outputs field
-
-end GraphIsoResearch.LiftUnframeMachine
-
-
 /- bundled LiftOverlap -/
 
 
@@ -1743,6 +137,202 @@ theorem same_sheet_iff (G : SimpleGraph (Fin N)) [DecidableRel G.Adj] {d : ℕ}
       omega
 
 end GraphIsoResearch.LiftOverlap
+
+
+/- bundled LiftSheetConnectivity -/
+
+
+namespace GraphIsoResearch.LiftConnectivity
+
+open LiftOverlap
+
+/-- The induced graph on the vertices left after deleting a finite set. -/
+def deleteVertices {U : Type*} (G : SimpleGraph U) (D : Finset U) :
+    SimpleGraph {u : U // u ∉ D} :=
+  G.induce {u | u ∉ D}
+
+/-- Relabeling commutes with deletion, transporting the deleted vertices. -/
+def deletionIso {U U' : Type*} {G : SimpleGraph U} {H : SimpleGraph U'}
+    (e : G ≃g H) (D : Finset U) :
+    deleteVertices G D ≃g deleteVertices H (D.map e.toEquiv.toEmbedding) where
+  toEquiv := e.toEquiv.subtypeEquiv (fun x => by
+    change x ∉ D ↔ e x ∉ D.map e.toEquiv.toEmbedding
+    simp only [Finset.mem_map]
+    exact not_congr ⟨fun h => ⟨x,h,rfl⟩, fun ⟨y,h,eq⟩ =>
+      e.injective eq ▸ h⟩)
+  map_rel_iff' := by exact e.map_rel_iff
+
+section Sheet
+
+variable {U : Type*} [Fintype U] [DecidableEq U]
+variable (G : SimpleGraph (U × Bool)) [DecidableRel G.Adj]
+variable (D : Finset (U × Bool))
+
+/-- If common neighbors outnumber the deletions, vertices in the same sheet
+are joined by surviving walks of length two. -/
+theorem same_sheet_after_deletion
+    (enough : ∀ (a b : U) (s : Bool), D.card < (overlap G (a,s) (b,s)).card)
+    (u v : {x : U × Bool // x ∉ D}) (same : u.val.2 = v.val.2) :
+    ∃ q : (deleteVertices G D).Walk u v, q.length = 2 := by
+  have hg : D.card < (overlap G u.val v.val).card := by
+    obtain ⟨⟨a,s⟩,ha⟩ := u
+    obtain ⟨⟨b,t⟩,hb⟩ := v
+    change s = t at same
+    subst t
+    exact enough a b s
+  have hcard := Finset.le_card_sdiff D (overlap G u.val v.val)
+  obtain ⟨w, hw⟩ := Finset.card_pos.mp
+    (show 0 < ((overlap G u.val v.val) \ D).card by omega)
+  obtain ⟨hw, hD⟩ := Finset.mem_sdiff.mp hw
+  obtain ⟨hu,hv⟩ := (mem_overlap G).mp hw
+  let q : {x : U × Bool // x ∉ D} := ⟨w,hD⟩
+  have h₁ : (deleteVertices G D).Adj u q := hu
+  have h₂ : (deleteVertices G D).Adj q v := hv.symm
+  exact ⟨.cons h₁ h₂.toWalk, rfl⟩
+
+/-- A surviving crossing extends same-sheet reachability to the whole graph. -/
+theorem connected_of_surviving_cross
+    (enough : ∀ (a b : U) (s : Bool), D.card < (overlap G (a,s) (b,s)).card)
+    {x y : U} (hx : (x,false) ∉ D) (hy : (y,true) ∉ D)
+    (cross : G.Adj (x,false) (y,true)) : (deleteVertices G D).Connected := by
+  rw [SimpleGraph.connected_iff_exists_forall_reachable]
+  let a : {z : U × Bool // z ∉ D} := ⟨(x,false),hx⟩
+  let b : {z : U × Bool // z ∉ D} := ⟨(y,true),hy⟩
+  have edge : (deleteVertices G D).Adj a b := cross
+  refine ⟨a, ?_⟩
+  rintro ⟨⟨z,s⟩,hz⟩
+  cases s with
+  | false =>
+    obtain ⟨p,_⟩ := same_sheet_after_deletion G D enough a ⟨(z,false),hz⟩ rfl
+    exact ⟨p⟩
+  | true =>
+    obtain ⟨p,_⟩ := same_sheet_after_deletion G D enough b ⟨(z,true),hz⟩ rfl
+    exact ⟨.cons edge p⟩
+
+/-- An indexed family of disjoint crossings survives fewer deletions than
+there are crossings. The endpoint injections may differ between the sheets. -/
+theorem connected_of_cross_matching {I : Type*} [Fintype I]
+    (enough : ∀ (a b : U) (s : Bool), D.card < (overlap G (a,s) (b,s)).card)
+    (a b : I ↪ U) (cross : ∀ i, G.Adj (a i,false) (b i,true))
+    (few : D.card < Fintype.card I) : (deleteVertices G D).Connected := by
+  classical
+  by_cases h : ∃ i, (a i,false) ∉ D ∧ (b i,true) ∉ D
+  · obtain ⟨i,hi,hj⟩ := h
+    exact connected_of_surviving_cross G D enough hi hj (cross i)
+  let pick (i : I) := if (a i,false) ∈ D then (a i,false) else (b i,true)
+  have hmem (i : I) : pick i ∈ D := by
+    by_cases ha : (a i,false) ∈ D
+    · simp [pick,ha]
+    · have hb : (b i,true) ∈ D := by
+        by_contra hb
+        exact h ⟨i,ha,hb⟩
+      simpa [pick,ha] using hb
+  have hinj : Function.Injective pick := by
+    intro i j hp
+    by_cases hi : (a i,false) ∈ D <;> by_cases hj : (a j,false) ∈ D <;>
+      simp_all [pick]
+  have hc := Finset.card_le_card_of_injOn pick (s := Finset.univ) (t := D)
+    (fun i _ => hmem i) hinj.injOn
+  rw [Finset.card_univ] at hc
+  omega
+
+end Sheet
+
+end GraphIsoResearch.LiftConnectivity
+
+
+/- bundled Encoding -/
+
+/-!
+# Properties of the graph-isomorphism statement's input encoding
+
+The framing recovers each component, and the adjacency bits recover the graph on its
+fixed vertex set. The exact input length includes both adjacency matrices and their framing.
+-/
+
+namespace OMA.S_wpc_graph_isomorphism_in_p
+
+theorem delimit_length (bits : List Bool) : (delimit bits).length = 2 * bits.length + 1 := by
+  induction bits with
+  | nil => rfl
+  | cons bit bits ih => simp only [delimit, List.length_cons, ih]; omega
+
+private theorem delimit_append_injective {first second rest suffix : List Bool}
+    (h : delimit first ++ rest = delimit second ++ suffix) :
+    first = second ∧ rest = suffix := by
+  induction first generalizing second with
+  | nil =>
+    cases second with
+    | nil => exact ⟨rfl, (List.cons.inj h).2⟩
+    | cons bit bits => simp [delimit] at h
+  | cons bit bits ih =>
+    cases second with
+    | nil => simp [delimit] at h
+    | cons bit' bits' =>
+      have h' : true :: bit :: (delimit bits ++ rest) =
+          true :: bit' :: (delimit bits' ++ suffix) := h
+      obtain ⟨rfl, ht⟩ := List.cons.inj (List.cons.inj h').2
+      obtain ⟨rfl, rfl⟩ := ih ht
+      exact ⟨rfl, rfl⟩
+
+private theorem length_flatMap_of_constant_length {α β : Type}
+    (rows : List α) (f : α → List β) (width : ℕ) (hf : ∀ x, (f x).length = width) :
+    (rows.flatMap f).length = rows.length * width := by
+  induction rows with
+  | nil => simp
+  | cons row rows ih =>
+    simp [List.flatMap_cons, hf, ih, Nat.succ_mul, Nat.add_comm]
+
+theorem adjBits_length (G : FiniteGraph) : (adjBits G).length = G.n ^ 2 := by
+  unfold adjBits
+  rw [length_flatMap_of_constant_length (width := G.n)]
+  · simp [pow_two]
+  · simp
+
+theorem encodeGraphPair_length (p : FiniteGraph × FiniteGraph) :
+    (encodeGraphPair p).length =
+      2 * p.1.n ^ 2 + p.2.n ^ 2 +
+        4 * (Computability.encodeNat p.1.n).length +
+        2 * (Computability.encodeNat p.2.n).length + 4 := by
+  simp only [encodeGraphPair, encodeGraph, List.length_append, delimit_length, adjBits_length]
+  omega
+
+private theorem flatMap_eq_rows {α β : Type} {f g : α → List β} {rows : List α}
+    (hl : ∀ x, (f x).length = (g x).length) (h : rows.flatMap f = rows.flatMap g) :
+    ∀ x ∈ rows, f x = g x := by
+  induction rows with
+  | nil => simp
+  | cons row rows ih =>
+    obtain ⟨hrow, hrows⟩ := List.append_inj
+      (by simpa only [List.flatMap_cons] using h) (hl row)
+    intro x hx
+    rcases List.mem_cons.mp hx with rfl | hx
+    · exact hrow
+    · exact ih hrows x hx
+
+theorem encodeGraph_injective : Function.Injective encodeGraph := by
+  classical
+  rintro ⟨n, G⟩ ⟨m, H⟩ h
+  obtain ⟨hc, ha⟩ := delimit_append_injective h
+  have hn : n = m := by
+    simpa only [Computability.decode_encodeNat] using congrArg Computability.decodeNat hc
+  subst m
+  change (List.finRange n).flatMap (fun u => (List.finRange n).map
+    (fun v => decide (G.Adj u v))) = (List.finRange n).flatMap
+    (fun u => (List.finRange n).map (fun v => decide (H.Adj u v))) at ha
+  have hg : G = H := by
+    ext u v
+    have hrow := flatMap_eq_rows (fun _ => by simp) ha u (List.mem_finRange u)
+    have hbit := List.map_inj_left.mp hrow v (List.mem_finRange v)
+    simpa using hbit
+  rw [hg]
+
+theorem encodeGraphPair_injective : Function.Injective encodeGraphPair := by
+  intro p q h
+  obtain ⟨h₁, h₂⟩ := delimit_append_injective h
+  exact Prod.ext (encodeGraph_injective h₁) (encodeGraph_injective h₂)
+
+end OMA.S_wpc_graph_isomorphism_in_p
 
 
 /- bundled LiftAlignment -/
@@ -2452,6 +1042,658 @@ theorem query_correct (G H : FiniteGraph) :
 end GraphIsoResearch.CompleteLift
 
 
+/- bundled MachineStacks -/
+
+
+
+namespace Turing.MachineStacks
+
+variable (M N : FinTM2)
+
+/-- The first machine's output and second machine's input share the index `none`. -/
+abbrev Index := Option ({i : M.K // i ≠ M.k₁} ⊕ {j : N.K // j ≠ N.k₀})
+
+noncomputable instance : Fintype (Index M N) := by
+  letI := M.kFin
+  letI := N.kFin
+  infer_instance
+
+def Alphabet : Index M N → Type
+  | none => M.Γ M.k₁
+  | some (.inl i) => M.Γ i
+  | some (.inr j) => N.Γ j
+
+private def leftPlacement (i : M.K) : Σ k, M.Γ i ≃ Alphabet M N k :=
+  if h : i = M.k₁ then
+    ⟨none, Equiv.cast (congrArg M.Γ h)⟩
+  else
+    ⟨some (.inl ⟨i, h⟩), Equiv.refl _⟩
+
+private def rightPosition (j : N.K) : Index M N :=
+  if h : j = N.k₀ then none else some (.inr ⟨j, h⟩)
+
+def leftIndex : M.K ↪ Index M N where
+  toFun i := (leftPlacement M N i).1
+  inj' := by
+    intro i j h
+    by_cases hi : i = M.k₁ <;> by_cases hj : j = M.k₁ <;> simp_all [leftPlacement]
+
+def rightIndex : N.K ↪ Index M N where
+  toFun := rightPosition M N
+  inj' := by
+    intro i j h
+    by_cases hi : i = N.k₀ <;> by_cases hj : j = N.k₀ <;> simp_all [rightPosition]
+
+@[simp] theorem leftIndex_shared : leftIndex M N M.k₁ = none := by
+  simp [leftIndex, leftPlacement]
+
+@[simp] theorem rightIndex_shared : rightIndex M N N.k₀ = none := by
+  change rightPosition M N N.k₀ = none
+  simp [rightPosition]
+
+@[simp] theorem leftIndex_private {i : M.K} (h : i ≠ M.k₁) :
+    leftIndex M N i = some (.inl ⟨i, h⟩) := by simp [leftIndex, leftPlacement, h]
+
+@[simp] theorem rightIndex_private {j : N.K} (h : j ≠ N.k₀) :
+    rightIndex M N j = some (.inr ⟨j, h⟩) := by
+  change rightPosition M N j = _
+  simp [rightPosition, h]
+
+def leftAlphabet (i : M.K) : M.Γ i ≃ Alphabet M N (leftIndex M N i) :=
+  (leftPlacement M N i).2
+
+variable (bridge : M.Γ M.k₁ ≃ N.Γ N.k₀)
+
+private def rightPlacement (j : N.K) : (k : Index M N) × (N.Γ j ≃ Alphabet M N k) :=
+  if h : j = N.k₀ then
+    ⟨none, (Equiv.cast (congrArg N.Γ h)).trans bridge.symm⟩
+  else
+    ⟨some (.inr ⟨j, h⟩), Equiv.refl _⟩
+
+private theorem rightPlacement_index (j : N.K) :
+    (rightPlacement M N bridge j).1 = rightIndex M N j := by
+  change (rightPlacement M N bridge j).1 = rightPosition M N j
+  by_cases h : j = N.k₀ <;> simp [rightPlacement, rightPosition, h]
+
+def rightAlphabet (j : N.K) : N.Γ j ≃ Alphabet M N (rightIndex M N j) :=
+  rightPlacement_index M N bridge j ▸ (rightPlacement M N bridge j).2
+
+abbrev Stacks {K : Type} (A : K → Type) := ∀ k, List (A k)
+
+def leftStacks (s : Stacks M.Γ) : Stacks (Alphabet M N)
+  | none => s M.k₁
+  | some (.inl i) => s i
+  | some (.inr _) => []
+
+def rightStacks (s : Stacks N.Γ) : Stacks (Alphabet M N)
+  | none => (s N.k₀).map bridge.symm
+  | some (.inl _) => []
+  | some (.inr j) => s j
+
+@[simp] theorem leftStacks_get (s : Stacks M.Γ) (i : M.K) :
+    leftStacks M N s (leftIndex M N i) = (s i).map (leftAlphabet M N i) := by
+  change leftStacks M N s (leftPlacement M N i).1 = (s i).map (leftPlacement M N i).2
+  by_cases h : i = M.k₁
+  · subst i
+    rw [leftPlacement, dif_pos rfl]
+    exact (List.map_id _).symm
+  · rw [leftPlacement, dif_neg h]
+    exact (List.map_id _).symm
+
+private theorem rightStacks_get_placement (s : Stacks N.Γ) (j : N.K) :
+    rightStacks M N bridge s (rightPlacement M N bridge j).1 =
+      (s j).map (rightPlacement M N bridge j).2 := by
+  by_cases h : j = N.k₀
+  · subst j
+    rw [rightPlacement, dif_pos rfl]
+    rfl
+  · rw [rightPlacement, dif_neg h]
+    exact (List.map_id _).symm
+
+private theorem get_transport {J V : Type} {A : J → Type} (s : Stacks A) (xs : List V)
+    {j k : J} (h : j = k) (e : V ≃ A j) (hs : s j = xs.map e) :
+    s k = xs.map (h ▸ e : V ≃ A k) := by
+  cases h
+  exact hs
+
+@[simp] theorem rightStacks_get (s : Stacks N.Γ) (j : N.K) :
+    rightStacks M N bridge s (rightIndex M N j) = (s j).map (rightAlphabet M N bridge j) :=
+  get_transport (rightStacks M N bridge s) (s j) (rightPlacement_index M N bridge j)
+    (rightPlacement M N bridge j).2 (rightStacks_get_placement M N bridge s j)
+
+private theorem leftStacks_off (s : Stacks M.Γ) (k : Index M N)
+    (h : k ∉ Set.range (leftIndex M N)) : leftStacks M N s k = [] := by
+  cases k with
+  | none => exact (h ⟨M.k₁, leftIndex_shared M N⟩).elim
+  | some k =>
+    cases k with
+    | inl i => exact (h ⟨i, leftIndex_private M N i.2⟩).elim
+    | inr j => rfl
+
+private theorem rightStacks_off (s : Stacks N.Γ) (k : Index M N)
+    (h : k ∉ Set.range (rightIndex M N)) : rightStacks M N bridge s k = [] := by
+  cases k with
+  | none => exact (h ⟨N.k₀, rightIndex_shared M N⟩).elim
+  | some k =>
+    cases k with
+    | inl i => rfl
+    | inr j => exact (h ⟨j, rightIndex_private M N j.2⟩).elim
+
+private theorem embed_update {I J : Type} [DecidableEq I] [DecidableEq J]
+    {A : I → Type} {B : J → Type} (idx : I ↪ J)
+    (alphabet : ∀ i, A i ≃ B (idx i)) (embed : Stacks A → Stacks B)
+    (get : ∀ s i, embed s (idx i) = (s i).map (alphabet i))
+    (off : ∀ s j, j ∉ Set.range idx → embed s j = [])
+    (s : Stacks A) (i : I) (xs : List (A i)) :
+    embed (Function.update s i xs) =
+      Function.update (embed s) (idx i) (xs.map (alphabet i)) := by
+  funext j
+  classical
+  by_cases hj : j ∈ Set.range idx
+  · obtain ⟨k, rfl⟩ := hj
+    by_cases hki : k = i
+    · subst k
+      simp [get]
+    · rw [get, Function.update_of_ne hki, Function.update_of_ne (fun h => hki (idx.injective h)), get]
+  · rw [off _ _ hj, Function.update_of_ne (fun eq => hj ⟨i, eq.symm⟩), off _ _ hj]
+
+theorem leftStacks_update (s : Stacks M.Γ) (i : M.K) (xs : List (M.Γ i)) :
+    leftStacks M N (Function.update s i xs) =
+      Function.update (leftStacks M N s) (leftIndex M N i) (xs.map (leftAlphabet M N i)) :=
+  embed_update (leftIndex M N) (leftAlphabet M N) (leftStacks M N)
+    (leftStacks_get M N) (leftStacks_off M N) s i xs
+
+theorem rightStacks_update (s : Stacks N.Γ) (j : N.K) (xs : List (N.Γ j)) :
+    rightStacks M N bridge (Function.update s j xs) =
+      Function.update (rightStacks M N bridge s) (rightIndex M N j)
+        (xs.map (rightAlphabet M N bridge j)) :=
+  embed_update (rightIndex M N) (rightAlphabet M N bridge) (rightStacks M N bridge)
+    (rightStacks_get M N bridge) (rightStacks_off M N bridge) s j xs
+
+/-- Stacks with only one specified stack occupied. -/
+def only {K : Type} [DecidableEq K] {A : K → Type} (i : K) (xs : List (A i)) :
+    Stacks A := fun k => if h : k = i then h.symm ▸ xs else []
+
+@[simp] theorem only_self {K : Type} [DecidableEq K] {A : K → Type}
+    (i : K) (xs : List (A i)) : only i xs i = xs := by simp [only]
+
+@[simp] theorem only_other {K : Type} [DecidableEq K] {A : K → Type}
+    {i k : K} (h : k ≠ i) (xs : List (A i)) : only i xs k = [] := by simp [only, h]
+
+theorem initList_stacks (xs : List (M.Γ M.k₀)) : (initList M xs).stk = only M.k₀ xs := by
+  funext k
+  by_cases h : k = M.k₀
+  · subst k
+    simp [initList, only]
+  · simp [initList, only, h]
+
+theorem haltList_stacks (xs : List (M.Γ M.k₁)) : (haltList M xs).stk = only M.k₁ xs := by
+  funext k
+  by_cases h : k = M.k₁
+  · subst k
+    simp [haltList, only]
+  · simp [haltList, only, h]
+
+theorem only_eq_update {K : Type} [DecidableEq K] {A : K → Type} (i : K) (xs : List (A i)) :
+    only i xs = Function.update (fun k => ([] : List (A k))) i xs := by
+  funext k
+  by_cases h : k = i
+  · subst k; simp
+  · simp [h, Function.update_of_ne]
+
+theorem leftStacks_only (i : M.K) (xs : List (M.Γ i)) :
+    leftStacks M N (only i xs) = only (leftIndex M N i) (xs.map (leftAlphabet M N i)) := by
+  simp only [only_eq_update, leftStacks_update]
+  congr 1
+  funext k
+  rcases k with (_ | (i | j)) <;> rfl
+
+theorem rightStacks_only (j : N.K) (xs : List (N.Γ j)) :
+    rightStacks M N bridge (only j xs) =
+      only (rightIndex M N j) (xs.map (rightAlphabet M N bridge j)) := by
+  simp only [only_eq_update, rightStacks_update]
+  congr 1
+  funext k
+  rcases k with (_ | (i | j)) <;> rfl
+
+theorem leftStacks_init (xs : List (M.Γ M.k₀)) :
+    leftStacks M N (initList M xs).stk =
+      only (leftIndex M N M.k₀) (xs.map (leftAlphabet M N M.k₀)) := by
+  rw [initList_stacks, leftStacks_only]
+
+theorem rightStacks_halt (xs : List (N.Γ N.k₁)) :
+    rightStacks M N bridge (haltList N xs).stk =
+      only (rightIndex M N N.k₁) (xs.map (rightAlphabet M N bridge N.k₁)) := by
+  rw [haltList_stacks, rightStacks_only]
+
+theorem stacks_bridge (xs : List (M.Γ M.k₁)) :
+    leftStacks M N (haltList M xs).stk =
+      rightStacks M N bridge (initList N (xs.map bridge)).stk := by
+  rw [haltList_stacks, initList_stacks]
+  funext k
+  rcases k with (_ | (i | j))
+  · change only M.k₁ xs M.k₁ = (only N.k₀ (xs.map bridge) N.k₀).map bridge.symm
+    simp [List.map_map, Function.comp_def]
+  · change only M.k₁ xs i = []
+    exact only_other i.2 xs
+  · change [] = only N.k₀ (xs.map bridge) j
+    exact (only_other j.2 _).symm
+
+end Turing.MachineStacks
+
+
+/- bundled MachineSimulation -/
+
+/-! Embed the instructions and each live step of a TM2 machine in another TM2 machine. -/
+
+namespace GraphIsomorphismResearch.MachineSimulation
+
+open Turing.TM2
+
+variable {K K' Λ Λ' σ σ' : Type*} [DecidableEq K] [DecidableEq K']
+variable {Γ : K → Type*} {Γ' : K' → Type*}
+
+/-- A configuration embedding with coherent stack and register operations.
+The stack update law preserves every target stack except the updated one. -/
+structure Context (Γ : K → Type*) (Γ' : K' → Type*)
+    (Λ Λ' σ σ' : Type*) where
+  stack : K ↪ K'
+  symbol : ∀ k, Γ k ≃ Γ' (stack k)
+  label : Λ ↪ Λ'
+  reg : σ → σ'
+  read : σ' → σ
+  write : σ' → σ → σ'
+  read_reg : ∀ v, read (reg v) = v
+  write_reg : ∀ v w, write (reg v) w = reg w
+  embedStacks : (∀ k, List (Γ k)) → (∀ k', List (Γ' k'))
+  lookup : ∀ S k, embedStacks S (stack k) = (S k).map (symbol k)
+  update : ∀ S k L, embedStacks (Function.update S k L) =
+    Function.update (embedStacks S) (stack k) (L.map (symbol k))
+  finish : Option Λ'
+
+namespace Context
+
+variable (C : Context Γ Γ' Λ Λ' σ σ')
+
+/-- Run the original instructions on the embedded state and stacks. At halt
+the target can either halt or jump to the designated continuation. -/
+def compile : Stmt Γ Λ σ → Stmt Γ' Λ' σ'
+  | .push k f q => .push (C.stack k) (fun w => C.symbol k (f (C.read w))) (compile q)
+  | .peek k f q =>
+    .peek (C.stack k) (fun w a => C.write w (f (C.read w) (a.map (C.symbol k).symm))) (compile q)
+  | .pop k f q =>
+    .pop (C.stack k) (fun w a => C.write w (f (C.read w) (a.map (C.symbol k).symm))) (compile q)
+  | .load f q => .load (fun w => C.write w (f (C.read w))) (compile q)
+  | .branch f q r => .branch (fun w => f (C.read w)) (compile q) (compile r)
+  | .goto f => .goto (fun w => C.label (f (C.read w)))
+  | .halt =>
+    match C.finish with
+    | none => .halt
+    | some l => .goto (fun _ => l)
+
+/-- Transport a source configuration including its stopping point. -/
+def cfg (c : Cfg Γ Λ σ) : Cfg Γ' Λ' σ' where
+  l := match c.l with
+    | none => C.finish
+    | some l => some (C.label l)
+  var := C.reg c.var
+  stk := C.embedStacks c.stk
+
+private theorem mapped_head (k : K) (L : List (Γ k)) :
+    ((L.map (C.symbol k)).head?).map (C.symbol k).symm = L.head? := by
+  cases L <;> simp
+
+theorem simulateAux (q : Stmt Γ Λ σ) (v : σ) (S : ∀ k, List (Γ k)) :
+    stepAux (C.compile q) (C.reg v) (C.embedStacks S) = C.cfg (stepAux q v S) := by
+  induction q generalizing v S with
+  | push k f q ih =>
+    simp only [compile, stepAux, C.read_reg]
+    rw [← ih, C.update, C.lookup, List.map_cons]
+  | peek k f q ih =>
+    simp only [compile, stepAux, C.read_reg, C.lookup, C.mapped_head, C.write_reg]
+    exact ih _ _
+  | pop k f q ih =>
+    simp only [compile, stepAux, C.read_reg, C.lookup, C.mapped_head, C.write_reg]
+    rw [← ih, C.update]
+    cases S k <;> rfl
+  | load f q ih =>
+    simp only [compile, stepAux, C.read_reg, C.write_reg]
+    exact ih _ _
+  | branch f q r ihq ihr =>
+    simp only [compile, stepAux, C.read_reg]
+    cases f v
+    · exact ihr _ _
+    · exact ihq _ _
+  | goto f => simp [compile, cfg, C.read_reg]
+  | halt =>
+    unfold compile
+    cases hf : C.finish <;> simp [cfg, hf]
+
+theorem simulate_step {M : Λ → Stmt Γ Λ σ} {M' : Λ' → Stmt Γ' Λ' σ'}
+    (hCode : ∀ l, M' (C.label l) = C.compile (M l)) {a b : Cfg Γ Λ σ}
+    (hStep : step M a = some b) : step M' (C.cfg a) = some (C.cfg b) := by
+  obtain ⟨l, v, S⟩ := a
+  cases l with
+  | none => simp at hStep
+  | some l =>
+    have hb : stepAux (M l) v S = b := Option.some.inj hStep
+    rw [← hb]
+    change some (stepAux (M' (C.label l)) (C.reg v) (C.embedStacks S)) = _
+    rw [hCode, C.simulateAux]
+
+end Context
+
+/-- Transport successful steps through an embedding; the original halt can
+become a live target continuation. -/
+theorem iterate_some {A B : Type*} {f : A → Option A} {g : B → Option B} (e : A → B)
+    (h : ∀ ⦃a b⦄, f a = some b → g (e a) = some (e b)) (n : ℕ) {a b : A}
+    (run : (flip bind f)^[n] (some a) = some b) :
+    (flip bind g)^[n] (some (e a)) = some (e b) := by
+  induction n generalizing b with
+  | zero =>
+    have hb : a = b := Option.some.inj run
+    exact congrArg (fun c => some (e c)) hb
+  | succ n ih =>
+    rw [Function.iterate_succ_apply'] at run ⊢
+    cases he : (flip bind f)^[n] (some a) with
+    | none =>
+      rw [he] at run
+      contradiction
+    | some c =>
+      rw [he] at run
+      rw [ih he]
+      exact h run
+
+namespace Context
+
+variable (C : Context Γ Γ' Λ Λ' σ σ')
+
+/-- The target takes exactly the source's number of steps to reach the
+embedded endpoint, even if that endpoint is a live continuation label. -/
+def simulate_eval {M : Λ → Stmt Γ Λ σ} {M' : Λ' → Stmt Γ' Λ' σ'}
+    (hCode : ∀ l, M' (C.label l) = C.compile (M l)) {a b : Cfg Γ Λ σ} {time : ℕ}
+    (run : StateTransition.EvalsToInTime (step M) a (some b) time) :
+    StateTransition.EvalsToInTime (step M') (C.cfg a) (some (C.cfg b)) time where
+  steps := run.steps
+  evals_in_steps := iterate_some C.cfg (fun {_ _} h => C.simulate_step hCode h) _ run.evals_in_steps
+  steps_le_m := run.steps_le_m
+
+end Context
+
+end GraphIsomorphismResearch.MachineSimulation
+
+
+/- bundled MachineGrowth -/
+
+
+/-! Output-size bounds for finite stack machines. -/
+namespace GraphIsoResearch.MachineGrowth
+open Turing Turing.TM2
+
+variable {K : Type} {Γ : K → Type} {Λ σ : Type} [DecidableEq K]
+
+/-- Upper bound on pushes in a single statement, including either branch. -/
+def pushes : Stmt Γ Λ σ → ℕ
+  | .push _ _ q => pushes q + 1
+  | .peek _ _ q => pushes q
+  | .pop _ _ q => pushes q
+  | .load _ q => pushes q
+  | .branch _ a b => max (pushes a) (pushes b)
+  | .goto _ => 0
+  | .halt => 0
+
+lemma stepAux_stack_length (q : Stmt Γ Λ σ) (v : σ) (S : ∀ k, List (Γ k)) (j : K) :
+    ((stepAux q v S).stk j).length ≤ (S j).length + pushes q := by
+  induction q generalizing v S with
+  | push k f q ih =>
+    have h := ih v (Function.update S k (f v :: S k))
+    by_cases hj : j = k
+    · subst j
+      simp [Function.update, stepAux, pushes] at h ⊢
+      omega
+    · simp [Function.update, stepAux, pushes, hj] at h ⊢
+      omega
+  | peek k f q ih => simpa [pushes] using ih (f v (S k).head?) S
+  | pop k f q ih =>
+    have h := ih (f v (S k).head?) (Function.update S k (S k).tail)
+    by_cases hj : j = k
+    · subst j
+      simp [Function.update, stepAux, pushes] at h ⊢
+      have ht : (S k).tail.length ≤ (S k).length := by cases (S k) <;> simp
+      omega
+    · simp [Function.update, stepAux, pushes, hj] at h ⊢
+      exact h
+  | load f q ih => simpa [pushes] using ih (f v) S
+  | branch f q₁ q₂ ih₁ ih₂ =>
+    simp only [stepAux, pushes]
+    cases f v with
+    | false => simpa using (ih₂ v S).trans (Nat.add_le_add_left (le_max_right (pushes q₁) (pushes q₂)) _)
+    | true => simpa using (ih₁ v S).trans (Nat.add_le_add_left (le_max_left (pushes q₁) (pushes q₂)) _)
+  | goto f => simp [stepAux, pushes]
+  | halt => simp [stepAux, pushes]
+
+noncomputable def stepBound (tm : FinTM2) : ℕ := by
+  letI := tm.ΛFin
+  exact Finset.univ.sup (fun l => pushes (tm.m l))
+
+lemma step_stack_length (tm : FinTM2) (c d : tm.Cfg) (h : tm.step c = some d) (j : tm.K) :
+    (d.stk j).length ≤ (c.stk j).length + stepBound tm := by
+  let _ := tm.ΛFin
+  cases c with
+  | mk l v S =>
+    cases l with
+    | none => simp [FinTM2.step, step] at h
+    | some l =>
+      simp only [FinTM2.step, step] at h
+      have hd : stepAux (tm.m l) v S = d := Option.some.inj h
+      subst d
+      exact (stepAux_stack_length (tm.m l) v S j).trans
+        (Nat.add_le_add_left (Finset.le_sup (f := fun l => pushes (tm.m l)) (Finset.mem_univ l)) _)
+
+lemma iterate_stack_length (tm : FinTM2) (n : ℕ) (c d : tm.Cfg) (j : tm.K)
+    (h : (flip bind tm.step)^[n] (some c) = some d) :
+    (d.stk j).length ≤ (c.stk j).length + n * stepBound tm := by
+  induction n generalizing d with
+  | zero =>
+    simp only [Function.iterate_zero, id_eq, Option.some.injEq] at h
+    subst d
+    simp
+  | succ n ih =>
+    rw [Function.iterate_succ_apply'] at h
+    change (flip bind tm.step) ((flip bind tm.step)^[n] (some c)) = some d at h
+    cases he : (flip bind tm.step)^[n] (some c) with
+    | none => rw [he] at h; cases h
+    | some z =>
+      have hz := ih z he
+      rw [he] at h
+      have hs : tm.step z = some d := h
+      have hd := step_stack_length tm z d hs j
+      simp only [Nat.succ_mul]
+      omega
+
+theorem output_length_le (tm : FinTM2) (input : List (tm.Γ tm.k₀))
+    (output : List (tm.Γ tm.k₁)) (t : ℕ)
+    (h : TM2OutputsInTime tm input (some output) t) :
+    output.length ≤ input.length + t * stepBound tm := by
+  have hb := iterate_stack_length tm h.steps (initList tm input) (haltList tm output) tm.k₁ h.evals_in_steps
+  have hi : ((initList tm input).stk tm.k₁).length ≤ input.length := by
+    simp only [initList]
+    split
+    · rename_i hEq
+      have hl : ∀ {a b : Type} (e : a = b) (l : List a), (cast (congrArg List e) l).length = l.length := by
+        intro a b e l; cases e; rfl
+      simpa using (hl (congrArg tm.Γ hEq.symm) input).le
+    · simp
+  have ho : ((haltList tm output).stk tm.k₁).length = output.length := by
+    simp [haltList]
+  rw [ho] at hb
+  have ht := h.steps_le_m
+  exact hb.trans (Nat.add_le_add hi (Nat.mul_le_mul_right _ ht))
+
+theorem poly_output_length {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
+    {f : α → β} (h : TM2ComputableInPolyTime ea eb f) (a : α) :
+    (eb (f a)).length ≤ (ea a).length + h.time.eval (ea a).length * stepBound h.tm := by
+  have hb := output_length_le h.tm _ _ _ (h.outputsFun a)
+  simpa using hb
+
+end GraphIsoResearch.MachineGrowth
+
+
+/- bundled MachineComposition -/
+
+
+
+
+/-! Polynomial-time composition by sharing the first output stack with the
+second input stack. The last instruction of the first phase transfers control
+to the second. No copies or uncounted transition steps are required. -/
+
+namespace GraphIsoResearch.MachineComposition
+
+open Turing Turing.MachineStacks GraphIsomorphismResearch.MachineSimulation
+open StateTransition Polynomial
+
+variable (M N : FinTM2) (bridge : M.Γ M.k₁ ≃ N.Γ N.k₀)
+
+private def left : Context M.Γ (Alphabet M N) M.Λ (M.Λ ⊕ N.Λ) M.σ (M.σ × N.σ) where
+  stack := leftIndex M N
+  symbol := leftAlphabet M N
+  label := Function.Embedding.inl
+  reg v := (v, N.initialState)
+  read := Prod.fst
+  write _ v := (v, N.initialState)
+  read_reg _ := rfl
+  write_reg _ _ := rfl
+  embedStacks := leftStacks M N
+  lookup := leftStacks_get M N
+  update := leftStacks_update M N
+  finish := some (.inr N.main)
+
+private def right : Context N.Γ (Alphabet M N) N.Λ (M.Λ ⊕ N.Λ) N.σ (M.σ × N.σ) where
+  stack := rightIndex M N
+  symbol := rightAlphabet M N bridge
+  label := Function.Embedding.inr
+  reg v := (M.initialState, v)
+  read := Prod.snd
+  write _ v := (M.initialState, v)
+  read_reg _ := rfl
+  write_reg _ _ := rfl
+  embedStacks := rightStacks M N bridge
+  lookup := rightStacks_get M N bridge
+  update := rightStacks_update M N bridge
+  finish := none
+
+/-- The two compilation contexts also support calls with live private stacks. -/
+abbrev leftContext := left M N
+abbrev rightContext := right M N bridge
+
+noncomputable def machine : FinTM2 where
+  K := Index M N
+  k₀ := leftIndex M N M.k₀
+  k₁ := rightIndex M N N.k₁
+  Γ := Alphabet M N
+  Λ := M.Λ ⊕ N.Λ
+  main := .inl M.main
+  ΛFin := by
+    letI := M.ΛFin
+    letI := N.ΛFin
+    infer_instance
+  σ := M.σ × N.σ
+  initialState := (M.initialState, N.initialState)
+  σFin := @instFintypeProd _ _ M.σFin N.σFin
+  Γk₀Fin := @Fintype.ofEquiv _ _ M.Γk₀Fin (leftAlphabet M N M.k₀)
+  m := Sum.elim (fun l => (left M N).compile (M.m l))
+    (fun l => (right M N bridge).compile (N.m l))
+
+private theorem cfg_ext {K Λ σ : Type} {Γ : K → Type} {a b : TM2.Cfg Γ Λ σ}
+    (hl : a.l = b.l) (hv : a.var = b.var) (hs : a.stk = b.stk) : a = b := by
+  cases a; cases b; congr
+
+private theorem start_cfg (xs : List (M.Γ M.k₀)) :
+    (left M N).cfg (initList M xs) =
+      initList (machine M N bridge) (xs.map (leftAlphabet M N M.k₀)) := by
+  apply cfg_ext
+  · rfl
+  · rfl
+  rw [initList_stacks (machine M N bridge)]
+  exact leftStacks_init M N xs
+
+private theorem bridge_cfg (xs : List (M.Γ M.k₁)) :
+    (left M N).cfg (haltList M xs) = (right M N bridge).cfg (initList N (xs.map bridge)) := by
+  exact cfg_ext rfl rfl (stacks_bridge M N bridge xs)
+
+private theorem stop_cfg (ys : List (N.Γ N.k₁)) :
+    (right M N bridge).cfg (haltList N ys) =
+      haltList (machine M N bridge) (ys.map (rightAlphabet M N bridge N.k₁)) := by
+  apply cfg_ext
+  · rfl
+  · rfl
+  rw [haltList_stacks (machine M N bridge)]
+  exact rightStacks_halt M N bridge ys
+
+/-- Compose successful runs with different stack alphabets. The time bound is the
+sum of the component bounds, including when either has coincident input/output stacks. -/
+noncomputable def outputs {xs : List (M.Γ M.k₀)} {ys : List (M.Γ M.k₁)} {zs : List (N.Γ N.k₁)}
+    {s t : ℕ} (hs : TM2OutputsInTime M xs (some ys) s)
+    (ht : TM2OutputsInTime N (ys.map bridge) (some zs) t) :
+    TM2OutputsInTime (machine M N bridge) (xs.map (leftAlphabet M N M.k₀))
+      (some (zs.map (rightAlphabet M N bridge N.k₁))) (t + s) := by
+  let T := machine M N bridge
+  have first := (left M N).simulate_eval (M' := T.m) (M := M.m) (fun _ => rfl)
+    (a := initList M xs) (b := haltList M ys) hs
+  have second := (right M N bridge).simulate_eval (M' := T.m) (M := N.m) (fun _ => rfl)
+    (a := initList N (ys.map bridge)) (b := haltList N zs) ht
+  rw [start_cfg M N bridge, bridge_cfg M N bridge] at first
+  rw [stop_cfg M N bridge] at second
+  exact EvalsToInTime.trans T.step s t _ _ _ first second
+
+private theorem eval_mono (p : Polynomial ℕ) {n m : ℕ} (h : n ≤ m) : p.eval n ≤ p.eval m := by
+  simp only [eval_eq_sum, sum]
+  exact Finset.sum_le_sum fun i _ => Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h i)
+
+/-- Polynomial-time closure for encoded functions on the same intermediate alphabet.
+This proves the assertion recorded as a proof request in the pinned Mathlib. -/
+noncomputable def compose {α β γ A B C : Type}
+    {ea : α → List A} {eb : β → List B} {ec : γ → List C}
+    {f : α → β} {g : β → γ}
+    (h₁ : TM2ComputableInPolyTime ea eb f) (h₂ : TM2ComputableInPolyTime eb ec g) :
+    TM2ComputableInPolyTime ea ec (g ∘ f) := by
+  let M := h₁.tm
+  let N := h₂.tm
+  let bridge : M.Γ M.k₁ ≃ N.Γ N.k₀ := h₁.outputAlphabet.trans h₂.inputAlphabet.symm
+  let inEquiv := (leftAlphabet M N M.k₀).symm.trans h₁.inputAlphabet
+  let outEquiv := (rightAlphabet M N bridge N.k₁).symm.trans h₂.outputAlphabet
+  let size : Polynomial ℕ := X + h₁.time * Polynomial.C (MachineGrowth.stepBound M)
+  refine { tm := machine M N bridge, inputAlphabet := inEquiv, outputAlphabet := outEquiv,
+           time := h₂.time.comp size + h₁.time, outputsFun := ?_ }
+  intro a
+  let xs := (ea a).map h₁.inputAlphabet.invFun
+  let ys := (eb (f a)).map h₁.outputAlphabet.invFun
+  let zs := (ec (g (f a))).map h₂.outputAlphabet.invFun
+  have hx : (ea a).map inEquiv.invFun = xs.map (leftAlphabet M N M.k₀) := by
+    rw [List.map_map]
+    rfl
+  have hy : ys.map bridge = (eb (f a)).map h₂.inputAlphabet.invFun := by
+    simp [ys, bridge, List.map_map, Function.comp_def]
+  have hz : (ec (g (f a))).map outEquiv.invFun = zs.map (rightAlphabet M N bridge N.k₁) := by
+    rw [List.map_map]
+    rfl
+  have ht : TM2OutputsInTime N (ys.map bridge) (some zs) (h₂.time.eval (eb (f a)).length) := by
+    rw [hy]
+    exact h₂.outputsFun (f a)
+  have h := outputs M N bridge (xs := xs) (ys := ys) (zs := zs) (h₁.outputsFun a) ht
+  have hsize : (eb (f a)).length ≤ size.eval (ea a).length := by
+    simpa [size] using MachineGrowth.poly_output_length h₁ a
+  change TM2OutputsInTime (machine M N bridge) ((ea a).map inEquiv.invFun)
+    (some ((ec (g (f a))).map outEquiv.invFun)) _
+  erw [hx, hz]
+  refine ⟨h.toEvalsTo, h.steps_le_m.trans ?_⟩
+  rw [eval_add, eval_comp]
+  exact Nat.add_le_add_right (eval_mono _ hsize) _
+
+end GraphIsoResearch.MachineComposition
+
+
 /- bundled LiftPromise -/
 
 
@@ -2497,6 +1739,1058 @@ theorem query_continuation
   exact ⟨MachineComposition.compose m t⟩
 
 end GraphIsoResearch.CompleteLift
+
+
+/- bundled DoubleLiftConnectivity -/
+
+
+namespace GraphIsoResearch.DoubleLiftConnectivity
+
+open LiftConnectivity LiftOverlap LiftCancellation
+open OMA.S_wpc_graph_isomorphism_in_p
+open CompleteLift (query inputCone)
+
+abbrev queryTwice (g : FiniteGraph) : FiniteGraph := query (query g)
+
+theorem queryTwice_order (g : FiniteGraph) : (queryTwice g).n = 64*g.n+126 := by
+  change (query (query g)).n = _
+  rw [(CompleteLift.query_promise (query g)).1, (CompleteLift.query_promise g).1]
+  omega
+
+/-- The original graph is induced on the vertices below both cone apexes in
+its padded sign graph. -/
+def signCore (g : FiniteGraph) : g.graph ↪g signGraph (inputCone g.graph) where
+  toEmbedding := {
+    toFun := fun x => indexEquiv g.n (.inl (some ((finSuccEquiv g.n).symm (some x))))
+    inj' := fun _ _ e => Option.some.inj ((finSuccEquiv g.n).symm.injective
+      (Option.some.inj (Sum.inl.inj ((indexEquiv g.n).injective e)))) }
+  map_rel_iff' := by
+    intro a b
+    change (paddedCone (inputCone g.graph) _).Adj
+      ((indexEquiv g.n).symm (indexEquiv g.n (.inl (some ((finSuccEquiv g.n).symm (some a))))))
+      ((indexEquiv g.n).symm (indexEquiv g.n (.inl (some ((finSuccEquiv g.n).symm (some b)))))) ↔ _
+    simp only [Equiv.symm_apply_apply]
+    change (GraphCone.cone g.graph).Adj
+      (finSuccEquiv g.n ((finSuccEquiv g.n).symm (some a)))
+      (finSuccEquiv g.n ((finSuccEquiv g.n).symm (some b))) ↔ g.graph.Adj a b
+    rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+    rfl
+
+
+private theorem signDegreeBound (g : FiniteGraph)
+    [DecidableRel (signGraph (inputCone g.graph)).Adj] (x : Fin (4*(g.n+1)+3)) :
+    (signGraph (inputCone g.graph)).degree x ≤ g.n+1 := by
+  convert! sign_degree_le (inputCone g.graph) x using 1
+  congr 1
+  exact Subsingleton.elim _ _
+
+private theorem edge_avoiding_bases (g : FiniteGraph)
+    (T : Finset (Fin (4*(g.n+1)+3))) {d : ℕ}
+    (hord : g.n = 2*(d+1))
+    (reg : ∀ x, Nat.card (g.graph.neighborSet x) = d) (small : T.card < d) :
+    ∃ x y, x ∉ T ∧ y ∉ T ∧ (signGraph (inputCone g.graph)).Adj x y := by
+  classical
+  let c := signCore g
+  have freeIn (A : Finset (Fin g.n)) (wide : T.card < A.card) :
+      ∃ x ∈ A, c x ∉ T := by
+    by_contra! no
+    have h := Finset.card_le_card_of_injOn c (s := A) (t := T) no c.injective.injOn
+    omega
+  obtain ⟨u,_,hu⟩ := freeIn Finset.univ (by rw [Finset.card_univ, Fintype.card_fin]; omega)
+  have nbrCount : (g.graph.neighborFinset u).card = d := by
+    rw [SimpleGraph.card_neighborFinset_eq_degree, ← SimpleGraph.card_neighborSet_eq_degree,
+      ← Nat.card_eq_fintype_card]
+    exact reg u
+  obtain ⟨v,hv,clearV⟩ := freeIn (g.graph.neighborFinset u) (by rwa [nbrCount])
+  exact ⟨c u,c v,hu,clearV,c.map_rel_iff.mpr ((g.graph.mem_neighborFinset _ _).mp hv)⟩
+
+/-- A (d)-regular input of order (2(d+1)) has a query which remains
+connected after any deletion of fewer than (d) vertices. -/
+theorem regular_query_delete_lt (g : FiniteGraph)
+    {d : ℕ} (hord : g.n = 2*(d+1))
+    (reg : ∀ x, Nat.card (g.graph.neighborSet x) = d)
+    (D : Finset (Fin (query g).n)) (small : D.card < d) :
+    (deleteVertices (query g).graph D).Connected := by
+  classical
+  let S := signGraph (inputCone g.graph)
+  let e : (query g).graph ≃g CompleteLift.embed g.graph := SimpleGraph.Iso.comap _ _
+  let dead := D.map e.toEquiv.toEmbedding
+  let touched := dead.image Prod.fst
+  have deadCard : dead.card = D.card := Finset.card_map _
+  have touchedCard : touched.card ≤ D.card := Finset.card_image_le.trans_eq deadCard
+  obtain ⟨x,y,hx,hy,xy⟩ := edge_avoiding_bases g touched hord reg (by omega)
+  have survives {z : Fin (4*(g.n+1)+3)} (hz : z ∉ touched) (b : Bool) : (z,b) ∉ dead := by
+    intro hd
+    exact hz (Finset.mem_image.mpr ⟨(z,b),hd,rfl⟩)
+  have crossing : (lift S).Adj (x,false) (y,true) :=
+    ⟨xy.ne, iff_of_true (show false ≠ true by decide) xy⟩
+  apply (deletionIso e D).connected_iff.mpr
+  change (deleteVertices (lift S) dead).Connected
+  refine connected_of_surviving_cross (lift S) dead ?_ (survives hx false)
+    (survives hy true) crossing
+  intro a b phase
+  have ov := LiftOverlap.same_sheet_bound S (signDegreeBound g) a b phase
+  omega
+
+
+/-- The official half-regular promise yields an order-relative connectivity
+bound after one further query. -/
+theorem promised_query_delete_lt_order_div_32 (g : FiniteGraph) (connected : g.graph.Connected)
+    (half : ∀ u, 2*(Nat.card (g.graph.neighborSet u)+1) = g.n)
+    (D : Finset (Fin (query g).n)) (small : D.card < (query g).n / 32) :
+    (deleteVertices (query g).graph D).Connected := by
+  obtain ⟨u, _⟩ := (SimpleGraph.connected_iff_exists_forall_reachable g.graph).mp connected
+  let d := Nat.card (g.graph.neighborSet u)
+  have hu : 2*(d+1) = g.n := half u
+  have hg : (query g).n = 8*g.n+14 := (CompleteLift.query_promise g).1
+  refine regular_query_delete_lt g hu.symm ?_ D ?_
+  · intro v
+    have hv := half v
+    omega
+  · omega
+
+/-- The first query is regular, so iterating the same transformation yields
+a linear lower bound on the size of a vertex cut. -/
+theorem delete_lt_first_degree (g : FiniteGraph)
+    (D : Finset (Fin (queryTwice g).n)) (small : D.card < 4*g.n+6) :
+    (deleteVertices (queryTwice g).graph D).Connected := by
+  let F := query g
+  have hF : F.n = 8*g.n+14 := (CompleteLift.query_promise g).1
+  have reg (u : Fin F.n) : Nat.card (F.graph.neighborSet u) = 4*g.n+6 := by
+    have h := (CompleteLift.query_promise g).2.2.1 u
+    change 2*(Nat.card (F.graph.neighborSet u)+1) = F.n at h
+    omega
+  exact regular_query_delete_lt F (by omega) reg D small
+
+/-- A final-order formulation of the verified linear deletion bound. -/
+theorem delete_lt_order_div_32 (g : FiniteGraph)
+    (D : Finset (Fin (queryTwice g).n)) (small : D.card < (queryTwice g).n / 32) :
+    (deleteVertices (queryTwice g).graph D).Connected := by
+  apply delete_lt_first_degree g D
+  have h := queryTwice_order g
+  omega
+
+/-- The explicit double-query bound is in fact one below a sixteenth of
+its final order, rounded down. -/
+theorem delete_lt_order_div_16_sub_one (g : FiniteGraph)
+    (D : Finset (Fin (queryTwice g).n)) (small : D.card < (queryTwice g).n / 16 - 1) :
+    (deleteVertices (queryTwice g).graph D).Connected := by
+  apply delete_lt_first_degree g D
+  have h := queryTwice_order g
+  omega
+
+end GraphIsoResearch.DoubleLiftConnectivity
+
+
+/- bundled LiftTriangle -/
+
+namespace GraphIsoResearch.LiftTriangle
+
+open LiftCancellation LiftOverlap CompleteLift
+open OMA.S_wpc_graph_isomorphism_in_p
+
+/-- All padding vertices on one sheet form a clique. -/
+def paddingClique {n : ℕ} (G : SimpleGraph (Fin (n+1))) :
+    (⊤ : SimpleGraph (Fin (3*(n+1)+2))) ↪g encode G where
+  toEmbedding := {
+    toFun := fun i => (indexEquiv n (.inr i), false)
+    inj' := fun i j eq => Sum.inr.inj ((indexEquiv n).injective (congrArg Prod.fst eq))
+  }
+  map_rel_iff' := by
+    intro i j
+    change ((indexEquiv n (.inr i) ≠ indexEquiv n (.inr j)) ∧
+      ((false : Bool) ≠ false ↔ (signGraph G).Adj (indexEquiv n (.inr i)) (indexEquiv n (.inr j)))) ↔
+      i ≠ j
+    have h : ¬ (signGraph G).Adj (indexEquiv n (.inr i)) (indexEquiv n (.inr j)) := by
+      change ¬ (paddedCone G _).Adj
+        ((indexEquiv n).symm (indexEquiv n (.inr i)))
+        ((indexEquiv n).symm (indexEquiv n (.inr j)))
+      simp [paddedCone]
+    simp [h, (indexEquiv n).injective.eq_iff]
+
+/-- The official query contains the full clique on its padding vertices. -/
+def query_clique (G : FiniteGraph) :
+    (⊤ : SimpleGraph (Fin (3*G.n+5))) ↪g (query G).graph := by
+  let e : (query G).graph ≃g embed G.graph := SimpleGraph.Iso.comap _ _
+  let f := paddingClique (inputCone G.graph)
+  let c : Fin (3*G.n+5) ≃ Fin (3*(G.n+1)+2) := finCongr (by omega)
+  exact ⟨⟨fun i => e.symm (f (c i)),
+      fun i j h => c.injective (f.injective (e.symm.injective h))⟩,
+    fun {i j} => e.symm.map_rel_iff.trans (f.map_rel_iff.trans c.injective.ne_iff)⟩
+
+/-- The official H1 conversion always produces a triangle, even on empty input. -/
+theorem query_triangle (G : FiniteGraph) :
+    ∃ x y z, (query G).graph.Adj x y ∧ (query G).graph.Adj x z ∧ (query G).graph.Adj y z := by
+  let f := query_clique G
+  let i : Fin (3*G.n+5) := ⟨0, by omega⟩
+  let j : Fin (3*G.n+5) := ⟨1, by omega⟩
+  let k : Fin (3*G.n+5) := ⟨2, by omega⟩
+  have hij : i ≠ j := by intro h; have hv := congrArg Fin.val h; simp [i, j] at hv
+  have hik : i ≠ k := by intro h; have hv := congrArg Fin.val h; simp [i, k] at hv
+  have hjk : j ≠ k := by intro h; have hv := congrArg Fin.val h; simp [j, k] at hv
+  exact ⟨f i, f j, f k, f.map_rel_iff.mpr hij, f.map_rel_iff.mpr hik, f.map_rel_iff.mpr hjk⟩
+
+end GraphIsoResearch.LiftTriangle
+
+
+/- bundled MachinePorts -/
+
+namespace GraphIsoResearch.MachinePorts
+
+open GraphIsomorphismResearch.MachineSimulation
+open Turing.TM2
+
+variable {K J L P S T : Type} [DecidableEq K] [DecidableEq J] {A : K → Type} {B : J → Type}
+
+/-- A subroutine's stack indices name distinct physical stacks. Local and
+physical symbol alphabets agree through the supplied equivalences. -/
+structure Ports (A : K → Type) (B : J → Type) where
+  index : K ↪ J
+  symbol : ∀ k, A k ≃ B (index k)
+
+namespace Ports
+
+variable (p : Ports A B)
+
+/-- Install local stacks, retaining the caller's values everywhere else. -/
+noncomputable def install (localStacks : ∀ k, List (A k)) (saved : ∀ j, List (B j))
+    (j : J) : List (B j) := by
+  classical
+  exact if h : ∃ k, p.index k = j then
+    h.choose_spec ▸ (localStacks h.choose).map (p.symbol h.choose)
+  else saved j
+
+omit [DecidableEq K] [DecidableEq J] in
+theorem at_port (s : ∀ k, List (A k)) (saved : ∀ j, List (B j)) (k : K) :
+    p.install s saved (p.index k) = (s k).map (p.symbol k) := by
+  unfold install
+  have h : ∃ i, p.index i = p.index k := ⟨k,rfl⟩
+  rw [dif_pos h]
+  have transport (i : K) (e : p.index i = p.index k) :
+      (e ▸ (s i).map (p.symbol i)) = (s k).map (p.symbol k) := by
+    obtain rfl := p.index.injective e
+    rfl
+  exact transport _ _
+
+omit [DecidableEq K] [DecidableEq J] in
+theorem off_port (s : ∀ k, List (A k)) (saved : ∀ j, List (B j)) (j : J)
+    (h : ¬∃ k, p.index k = j) : p.install s saved j = saved j := by
+  simp [install, h]
+
+theorem install_update (s : ∀ k, List (A k)) (saved : ∀ j, List (B j)) (k : K) (xs : List (A k)) :
+    p.install (Function.update s k xs) saved = Function.update (p.install s saved)
+      (p.index k) (xs.map (p.symbol k)) := by
+  funext j
+  by_cases h : ∃ i, p.index i = j
+  · obtain ⟨i, rfl⟩ := h
+    by_cases hi : i = k
+    · subst i; simp [at_port]
+    · rw [at_port, Function.update_of_ne hi, Function.update_of_ne (fun he => hi (p.index.injective he)),
+        at_port]
+  · rw [off_port _ _ _ _ h, Function.update_of_ne (fun he => h ⟨k,he.symm⟩), off_port _ _ _ _ h]
+
+omit [DecidableEq K] [DecidableEq J] in
+theorem install_eq (s : ∀ k, List (A k)) (saved target : ∀ j, List (B j))
+    (onPort : ∀ k, (s k).map (p.symbol k) = target (p.index k))
+    (outside : ∀ j, (¬∃ k, p.index k = j) → saved j = target j) :
+    p.install s saved = target := by
+  funext j
+  by_cases h : ∃ k, p.index k = j
+  · obtain ⟨k,rfl⟩ := h
+    exact (p.at_port s saved k).trans (onPort k)
+  · exact (p.off_port s saved j h).trans (outside j h)
+
+/-- Reuse any machine's finite register and label embeddings while assigning
+its stacks to arbitrary distinct positions in the enclosing controller. -/
+noncomputable def context (saved : ∀ j, List (B j)) (labels : L ↪ P) (ret : Option P)
+    (reg : S → T) (read : T → S) (write : T → S → T)
+    (hr : ∀ x, read (reg x) = x) (hw : ∀ x y, write (reg x) y = reg y) :
+    Context A B L P S T where
+  stack := p.index
+  symbol := p.symbol
+  label := labels
+  reg := reg
+  read := read
+  write := write
+  read_reg := hr
+  write_reg := hw
+  embedStacks s := p.install s saved
+  lookup s := p.at_port s saved
+  update s := p.install_update s saved
+  finish := ret
+
+theorem compile_saved (left right : ∀ j, List (B j)) (labels : L ↪ P) (ret : Option P)
+    (reg : S → T) (read : T → S) (write : T → S → T)
+    (hr : ∀ x, read (reg x) = x) (hw : ∀ x y, write (reg x) y = reg y)
+    (q : Stmt A L S) :
+    (p.context left labels ret reg read write hr hw).compile q =
+    (p.context right labels ret reg read write hr hw).compile q := by
+  induction q <;> simp_all [Context.compile, context] <;> rfl
+
+end Ports
+end GraphIsoResearch.MachinePorts
+
+
+/- bundled MachineRetain -/
+
+
+namespace GraphIsoResearch.MachineRetain
+
+open Turing Turing.MachineStacks GraphIsomorphismResearch.MachineSimulation MachinePorts
+open MachineComposition
+
+variable (M N : FinTM2) (bridge : M.Γ M.k₁ ≃ N.Γ N.k₀)
+
+private def ports : Ports N.Γ (Alphabet M N) where
+  index := rightIndex M N
+  symbol := rightAlphabet M N bridge
+
+/-- The right program has sole use of its local stacks. All other stacks
+keep their left-program contents. -/
+noncomputable def after (s : Stacks M.Γ) :
+    Context N.Γ (Alphabet M N) N.Λ (M.Λ ⊕ N.Λ) N.σ (M.σ × N.σ) :=
+  (ports M N bridge).context (leftStacks M N s) Function.Embedding.inr none
+    (fun v => (M.initialState,v)) Prod.snd (fun _ v => (M.initialState,v))
+    (fun _ => rfl) (fun _ _ => rfl)
+
+private theorem same_code (s : Stacks M.Γ) (q : N.Stmt) :
+    (rightContext M N bridge).compile q = (after M N bridge s).compile q := by
+  induction q <;> simp only [Context.compile, *] <;> rfl
+
+def endState (s : Stacks M.Γ) : M.Cfg where
+  l := none
+  var := M.initialState
+  stk := s
+
+private theorem cfg_eq {a b : (machine M N bridge).Cfg} (h₁ : a.l = b.l) (h₂ : a.var = b.var)
+    (hs : a.stk = b.stk) : a = b := by cases a; cases b; congr
+
+theorem switch (s : Stacks M.Γ) :
+    (leftContext M N).cfg (endState M s) = (after M N bridge s).cfg
+      (initList N ((s M.k₁).map bridge)) := by
+  apply cfg_eq M N bridge <;> try rfl
+  funext j
+  change leftStacks M N s j = (ports M N bridge).install _ (leftStacks M N s) j
+  by_cases h : ∃ k, (ports M N bridge).index k = j
+  · obtain ⟨k,rfl⟩ := h
+    rw [(ports M N bridge).at_port]
+    change leftStacks M N s (rightIndex M N k) =
+      ((initList N ((s M.k₁).map bridge)).stk k).map (rightAlphabet M N bridge k)
+    rw [initList_stacks]
+    have common := congrFun (stacks_bridge M N bridge (s M.k₁)) (rightIndex M N k)
+    rw [rightStacks_get, initList_stacks, haltList_stacks] at common
+    rw [← common]
+    by_cases hk : k = N.k₀
+    · subst k; rw [rightIndex_shared]; exact (only_self (A := M.Γ) M.k₁ (s M.k₁)).symm
+    · rw [rightIndex_private M N hk]
+      rfl
+  · exact ((ports M N bridge).off_port _ _ _ h).symm
+
+/-- Compose arbitrary partial machine traces through their shared stack.
+Private stacks may contain saved input and output at the transfer of control. -/
+theorem run {x : M.Cfg} {s : Stacks M.Γ} {y : N.Cfg} {a b : ℕ}
+    (first : (flip Option.bind M.step)^[a] (some x) = some (endState M s))
+    (second : (flip Option.bind N.step)^[b] (some (initList N ((s M.k₁).map bridge))) = some y) :
+    (flip Option.bind (machine M N bridge).step)^[b+a] (some ((leftContext M N).cfg x)) =
+      some ((after M N bridge s).cfg y) := by
+  let J := machine M N bridge
+  have ha := iterate_some (leftContext M N).cfg (g := J.step)
+    (fun {_ _} h => (leftContext M N).simulate_step (M' := J.m) (fun _ => rfl) h) _ first
+  have hb := iterate_some (after M N bridge s).cfg (g := J.step)
+    (fun {_ _} h => (after M N bridge s).simulate_step (M' := J.m)
+      (fun l => same_code M N bridge s (N.m l)) h) _ second
+  rw (config := {transparency := .default}) [Function.iterate_add_apply, ha, switch]
+  exact hb
+
+end GraphIsoResearch.MachineRetain
+
+
+/- bundled LiftHeader -/
+
+
+/-! A streaming bit-header transform for the size lift n ↦ 8n+14. -/
+namespace GraphIsoResearch.LiftHeader
+open Computability
+
+def increment : List Bool → List Bool
+  | [] => [true]
+  | false :: xs => true :: xs
+  | true :: xs => false :: increment xs
+
+lemma increment_pos (p : PosNum) :
+    increment (encodePosNum p) = encodePosNum p.succ := by
+  induction p with
+  | one => rfl
+  | bit0 p ih => rfl
+  | bit1 p ih => simp [encodePosNum, increment, PosNum.succ, ih]
+
+theorem increment_encode (n : ℕ) : increment (encodeNat n) = encodeNat (n+1) := by
+  unfold encodeNat
+  rw [Nat.cast_add_one, Num.add_one]
+  cases h : (n : Num) with
+  | zero => rfl
+  | pos p => exact increment_pos p
+
+theorem lifted_header (n : ℕ) :
+    encodeNat (8*n+14) = [false,true,true] ++ encodeNat (n+1) := by
+  have hn : ((n+1 : ℕ) : Num) ≠ 0 := by
+    intro h
+    have := congrArg (fun x : Num => (x : ℕ)) h
+    simp at this
+  cases hp : ((n+1 : ℕ) : Num) with
+  | zero => exact (hn hp).elim
+  | pos p =>
+    have hnval : (p : ℕ) = n+1 := by
+      have h := congrArg (fun x : Num => (x : ℕ)) hp
+      simpa using h.symm
+    have he : ((8*n+14 : ℕ) : Num) = Num.pos (PosNum.bit0 (PosNum.bit1 (PosNum.bit1 p))) := by
+      apply Num.to_nat_inj.mp
+      simp only [Num.to_of_nat, Num.cast_pos, PosNum.cast_bit0, PosNum.cast_bit1]
+      omega
+    unfold encodeNat
+    rw [he, hp]
+    rfl
+
+theorem stream_header (n : ℕ) :
+    [false,true,true] ++ increment (encodeNat n) = encodeNat (8*n+14) := by
+  rw [increment_encode, lifted_header]
+
+end GraphIsoResearch.LiftHeader
+
+
+/- bundled StreamTransferMachine -/
+
+
+/-! A streaming stack reversal. A step moves one symbol from input to output;
+the final step sees the empty input and halts with the initial control state. -/
+
+namespace GraphIsoResearch.StreamTransferMachine
+
+open Turing Turing.TM2 Polynomial
+
+variable (Γ : Type) [Fintype Γ] [Inhabited Γ]
+
+private def run : Stmt (fun _ : Bool => Γ) Unit (Option Γ) :=
+  .pop false (fun _ symbol => symbol)
+    (.branch Option.isNone
+      .halt
+      (.push true (fun symbol => symbol.getD default) (.goto (fun _ => ()))))
+
+/-- Two stacks, with one finite register holding the symbol just popped. -/
+def machine : FinTM2 where
+  K := Bool
+  k₀ := false
+  k₁ := true
+  Γ := fun _ => Γ
+  Λ := Unit
+  main := ()
+  σ := Option Γ
+  initialState := none
+  m := fun _ => run Γ
+
+/-- A running configuration, with the remaining input and the accumulated output. -/
+def scanning (input output : List Γ) : (machine Γ).Cfg where
+  l := some ()
+  var := none
+  stk
+    | false => input
+    | true => output
+
+private theorem cfg_eq {a b : (machine Γ).Cfg}
+    (hl : a.l = b.l) (hv : a.var = b.var) (hs : a.stk = b.stk) : a = b := by
+  cases a
+  cases b
+  congr
+
+@[simp] theorem scanning_init (xs : List Γ) :
+    scanning Γ xs [] = initList (machine Γ) xs := by
+  apply cfg_eq
+  · rfl
+  · rfl
+  · funext k
+    cases k <;> rfl
+
+@[simp] theorem step_scanning_cons (x : Γ) (xs acc : List Γ) :
+    (machine Γ).step (scanning Γ (x :: xs) acc) =
+      some { scanning Γ xs (x :: acc) with var := some x } := by
+  apply congrArg some
+  apply cfg_eq
+  · rfl
+  · rfl
+  · funext k
+    cases k <;> rfl
+
+/-- The register is overwritten by the next pop, so it has no effect on the transfer. -/
+private theorem step_from_register (xs acc : List Γ) (reg : Option Γ) :
+    (machine Γ).step { scanning Γ xs acc with var := reg } =
+      (machine Γ).step (scanning Γ xs acc) := by
+  rfl
+
+@[simp] theorem step_scanning_nil (acc : List Γ) :
+    (machine Γ).step (scanning Γ [] acc) = some (haltList (machine Γ) acc) := by
+  apply congrArg some
+  apply cfg_eq
+  · rfl
+  · rfl
+  · funext k
+    cases k <;> rfl
+
+/-- Transfer all of the remaining input to the top of an arbitrary output buffer.
+The machine takes one step per symbol followed by a single halt step. -/
+theorem run_scanning (xs acc : List Γ) (reg : Option Γ) :
+    (flip Option.bind (machine Γ).step)^[xs.length + 1]
+        (some { scanning Γ xs acc with var := reg }) =
+      some (haltList (machine Γ) (xs.reverse ++ acc)) := by
+  induction xs generalizing acc reg with
+  | nil =>
+    change (machine Γ).step { scanning Γ [] acc with var := reg } = _
+    rw [step_from_register, step_scanning_nil]
+    rfl
+  | cons x xs ih =>
+    rw [List.length_cons, Nat.add_succ, Function.iterate_succ_apply]
+    change (flip Option.bind (machine Γ).step)^[xs.length + 1]
+      ((machine Γ).step { scanning Γ (x :: xs) acc with var := reg }) = _
+    rw [step_from_register, step_scanning_cons, ih, List.reverse_cons, List.append_assoc]
+    rfl
+
+/-- From the standard initial configuration, reverse the input in `length + 1` steps. -/
+def outputs (xs : List Γ) :
+    TM2OutputsInTime (machine Γ) xs (some xs.reverse) (xs.length + 1) where
+  steps := xs.length + 1
+  evals_in_steps := by
+    rw [← scanning_init]
+    change (flip Option.bind (machine Γ).step)^[xs.length + 1]
+      (some { scanning Γ xs [] with var := none }) = some (haltList (machine Γ) xs.reverse)
+    simpa only [List.append_nil] using run_scanning Γ xs [] none
+  steps_le_m := le_rfl
+
+/-- Word reversal with unchanged input and output alphabets is linear-time. -/
+noncomputable def compute :
+    TM2ComputableInPolyTime (id : List Γ → List Γ) id List.reverse where
+  tm := machine Γ
+  inputAlphabet := Equiv.refl Γ
+  outputAlphabet := Equiv.refl Γ
+  time := X + 1
+  outputsFun xs := by
+    change TM2OutputsInTime (machine Γ) (xs.map id)
+      (some (xs.reverse.map id)) ((X + 1 : Polynomial ℕ).eval xs.length)
+    rw (config := { transparency := .default }) [List.map_id, List.map_id]
+    simp only [Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
+    exact outputs Γ xs
+
+end GraphIsoResearch.StreamTransferMachine
+
+
+/- bundled LiftHeaderMachine -/
+
+
+
+
+/-! A finite stack machine for little-endian binary increment. -/
+namespace GraphIsoResearch.LiftHeaderMachine
+open Turing Turing.TM2 Polynomial
+open GraphIsoResearch.LiftHeader
+
+private def carryStmt : Stmt (fun _ : Bool => Bool) Bool (Option Bool) :=
+  .pop false (fun _ x => x)
+    (.branch Option.isNone
+      (.push true (fun _ => true) .halt)
+      (.branch (fun r => r.getD false)
+        (.push true (fun _ => false) (.goto (fun _ => true)))
+        (.push true (fun _ => true) (.goto (fun _ => false)))))
+
+private def copyStmt : Stmt (fun _ : Bool => Bool) Bool (Option Bool) :=
+  .pop false (fun _ x => x)
+    (.branch Option.isNone .halt
+      (.push true (fun r => r.getD false) (.goto (fun _ => false))))
+
+def machine : FinTM2 where
+  K := Bool
+  k₀ := false
+  k₁ := true
+  Γ := fun _ => Bool
+  Λ := Bool
+  main := true
+  σ := Option Bool
+  initialState := none
+  m := fun l => if l then carryStmt else copyStmt
+
+def scanning (phase : Bool) (input output : List Bool) (reg : Option Bool) : machine.Cfg where
+  l := some phase
+  var := reg
+  stk | false => input | true => output
+
+private theorem cfg_eq {a b : machine.Cfg} (hl : a.l = b.l) (hv : a.var = b.var)
+    (hs : a.stk = b.stk) : a = b := by
+  cases a; cases b; congr
+
+private theorem scan_init (xs : List Bool) : scanning true xs [] none = initList machine xs := by
+  apply cfg_eq <;> try rfl
+  funext k; cases k <;> rfl
+
+private theorem step_carry_nil (acc : List Bool) (reg : Option Bool) :
+    machine.step (scanning true [] acc reg) = some (haltList machine (true :: acc)) := by
+  apply congrArg some
+  apply cfg_eq <;> try rfl
+  funext k; cases k <;> rfl
+
+private theorem step_carry_true (xs acc : List Bool) (reg : Option Bool) :
+    machine.step (scanning true (true :: xs) acc reg) = some (scanning true xs (false :: acc) (some true)) := by
+  apply congrArg some
+  apply cfg_eq <;> try rfl
+  funext k; cases k <;> rfl
+
+private theorem step_carry_false (xs acc : List Bool) (reg : Option Bool) :
+    machine.step (scanning true (false :: xs) acc reg) = some (scanning false xs (true :: acc) (some false)) := by
+  apply congrArg some
+  apply cfg_eq <;> try rfl
+  funext k; cases k <;> rfl
+
+private theorem step_copy_nil (acc : List Bool) (reg : Option Bool) :
+    machine.step (scanning false [] acc reg) = some (haltList machine acc) := by
+  apply congrArg some
+  apply cfg_eq <;> try rfl
+  funext k; cases k <;> rfl
+
+private theorem step_copy_cons (x : Bool) (xs acc : List Bool) (reg : Option Bool) :
+    machine.step (scanning false (x :: xs) acc reg) = some (scanning false xs (x :: acc) (some x)) := by
+  apply congrArg some
+  apply cfg_eq <;> try rfl
+  funext k; cases k <;> rfl
+
+theorem run_copy (xs acc : List Bool) (reg : Option Bool) :
+    (flip Option.bind machine.step)^[xs.length + 1] (some (scanning false xs acc reg)) =
+      some (haltList machine (xs.reverse ++ acc)) := by
+  induction xs generalizing acc reg with
+  | nil =>
+    change machine.step (scanning false [] acc reg) = _
+    simpa using step_copy_nil acc reg
+  | cons x xs ih =>
+    rw [List.length_cons, Nat.add_succ, Function.iterate_succ_apply]
+    change (flip Option.bind machine.step)^[xs.length + 1]
+      (machine.step (scanning false (x::xs) acc reg)) = _
+    rw [step_copy_cons, ih, List.reverse_cons, List.append_assoc]
+    rfl
+
+theorem run_carry (xs acc : List Bool) (reg : Option Bool) :
+    (flip Option.bind machine.step)^[xs.length + 1] (some (scanning true xs acc reg)) =
+      some (haltList machine ((increment xs).reverse ++ acc)) := by
+  induction xs generalizing acc reg with
+  | nil =>
+    change machine.step (scanning true [] acc reg) = some (haltList machine (true :: acc))
+    exact step_carry_nil acc reg
+  | cons x xs ih =>
+    cases x with
+    | false =>
+      rw [List.length_cons, Nat.add_succ, Function.iterate_succ_apply]
+      change (flip Option.bind machine.step)^[xs.length + 1]
+        (machine.step (scanning true (false::xs) acc reg)) = _
+      rw [step_carry_false, run_copy]
+      simp [increment, List.reverse_cons, List.append_assoc]
+    | true =>
+      rw [List.length_cons, Nat.add_succ, Function.iterate_succ_apply]
+      change (flip Option.bind machine.step)^[xs.length + 1]
+        (machine.step (scanning true (true::xs) acc reg)) = _
+      rw [step_carry_true, ih]
+      simp [increment, List.reverse_cons, List.append_assoc]
+
+def outputs (xs : List Bool) :
+    TM2OutputsInTime machine xs (some (increment xs).reverse) (xs.length + 1) where
+  steps := xs.length + 1
+  evals_in_steps := by
+    rw [← scan_init]
+    change (flip Option.bind machine.step)^[xs.length + 1] (some (scanning true xs [] none)) =
+      some (haltList machine (increment xs).reverse)
+    simpa only [List.append_nil] using run_carry xs [] none
+  steps_le_m := le_rfl
+
+noncomputable def carryCompute :
+    TM2ComputableInPolyTime (id : List Bool → List Bool) id (fun xs => (increment xs).reverse) where
+  tm := machine
+  inputAlphabet := Equiv.refl _
+  outputAlphabet := Equiv.refl _
+  time := X + 1
+  outputsFun xs := by
+    change TM2OutputsInTime machine (xs.map id) (some ((increment xs).reverse.map id)) _
+    rw (config := { transparency := .default }) [List.map_id, List.map_id]
+    simp only [Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
+    exact outputs xs
+
+noncomputable def compute :
+    TM2ComputableInPolyTime (id : List Bool → List Bool) id increment := by
+  have h := GraphIsoResearch.MachineComposition.compose carryCompute
+    (GraphIsoResearch.StreamTransferMachine.compute Bool)
+  simpa only [Function.comp_def, List.reverse_reverse] using h
+
+/-- The composed machine increments a canonical little-endian natural codeword,
+    including the empty representation of zero. -/
+noncomputable def computeNat :
+    TM2ComputableInPolyTime Computability.encodeNat Computability.encodeNat (fun n : ℕ => n+1) := by
+  refine { compute with outputsFun := ?_ }
+  intro n
+  simpa only [id_eq, increment_encode] using compute.outputsFun (Computability.encodeNat n)
+
+/-- Prepend the three low bits in one TM2 statement. -/
+def prefixMachine : FinTM2 where
+  K := Unit
+  k₀ := ()
+  k₁ := ()
+  Γ := fun _ => Bool
+  Λ := Unit
+  main := ()
+  σ := Unit
+  initialState := ()
+  m := fun _ => .push () (fun _ => true)
+    (.push () (fun _ => true) (.push () (fun _ => false) .halt))
+
+def prefixOutputs (xs : List Bool) :
+    TM2OutputsInTime prefixMachine xs (some ([false,true,true] ++ xs)) 1 where
+  steps := 1
+  evals_in_steps := by
+    change prefixMachine.step (initList prefixMachine xs) =
+      some (haltList prefixMachine ([false,true,true] ++ xs))
+    rfl
+  steps_le_m := le_rfl
+
+noncomputable def prefixCompute :
+    TM2ComputableInPolyTime (id : List Bool → List Bool) id (fun xs => [false,true,true] ++ xs) where
+  tm := prefixMachine
+  inputAlphabet := Equiv.refl _
+  outputAlphabet := Equiv.refl _
+  time := 1
+  outputsFun xs := by
+    change TM2OutputsInTime prefixMachine (xs.map id) (some (([false,true,true] ++ xs).map id)) _
+    rw (config := { transparency := .default }) [List.map_id, List.map_id]
+    simp only [Polynomial.eval_one]
+    exact prefixOutputs xs
+
+noncomputable def streamCompute :
+    TM2ComputableInPolyTime (id : List Bool → List Bool) id
+      (fun xs => [false,true,true] ++ increment xs) := by
+  have h := GraphIsoResearch.MachineComposition.compose compute prefixCompute
+  simpa only [Function.comp_def] using h
+
+/-- The complete machine transforms canonical natural codewords for n into
+    the canonical codeword for 8n+14, within a stated polynomial time. -/
+noncomputable def liftedNatCompute :
+    TM2ComputableInPolyTime Computability.encodeNat Computability.encodeNat (fun n : ℕ => 8*n+14) := by
+  refine { streamCompute with outputsFun := ?_ }
+  intro n
+  simpa only [id_eq, stream_header] using streamCompute.outputsFun (Computability.encodeNat n)
+
+end GraphIsoResearch.LiftHeaderMachine
+
+
+/- bundled LiftDelimiterMachine -/
+
+
+
+/-! A linear-time TM2 for the official self-delimiting word framing. -/
+
+namespace GraphIsoResearch.LiftDelimiterMachine
+
+open Turing Turing.TM2 Turing.MachineStacks Polynomial
+open OMA.S_wpc_graph_isomorphism_in_p (delimit delimit_length)
+
+private def run : Stmt (fun _ : Bool => Bool) Unit (Option Bool) :=
+  .pop false (fun _ bit => bit)
+    (.branch Option.isNone
+      (.push true (fun _ => false) .halt)
+      (.push true (fun _ => true)
+        (.push true (fun bit => bit.getD false) (.load (fun _ => none) (.goto (fun _ => ()))))))
+
+/-- Write the delimiter frame in reverse order on the second stack. -/
+def rawMachine : FinTM2 where
+  K := Bool
+  k₀ := false
+  k₁ := true
+  Γ := fun _ => Bool
+  Λ := Unit
+  main := ()
+  σ := Option Bool
+  initialState := none
+  m := fun _ => run
+
+private def scan (xs acc : List Bool) : rawMachine.Cfg where
+  l := some ()
+  var := none
+  stk
+    | false => xs
+    | true => acc
+
+private theorem cfg_eq {a b : rawMachine.Cfg} (hl : a.l = b.l) (hv : a.var = b.var)
+    (hs : a.stk = b.stk) : a = b := by
+  cases a
+  cases b
+  congr
+
+private theorem scan_init (xs : List Bool) : scan xs [] = initList rawMachine xs := by
+  apply cfg_eq
+  · rfl
+  · rfl
+  · funext k
+    cases k <;> rfl
+
+private theorem scan_nil (acc : List Bool) :
+    rawMachine.step (scan [] acc) = some (haltList rawMachine (false :: acc)) := by
+  apply congrArg some
+  apply cfg_eq
+  · rfl
+  · rfl
+  · funext k
+    cases k <;> rfl
+
+private theorem scan_cons (b : Bool) (xs acc : List Bool) :
+    rawMachine.step (scan (b :: xs) acc) = some (scan xs (b :: true :: acc)) := by
+  apply congrArg some
+  apply cfg_eq
+  · rfl
+  · rfl
+  · funext k
+    cases k <;> rfl
+
+private theorem scan_run (xs acc : List Bool) :
+    (flip Option.bind rawMachine.step)^[xs.length + 1] (some (scan xs acc)) =
+      some (haltList rawMachine ((delimit xs).reverse ++ acc)) := by
+  induction xs generalizing acc with
+  | nil =>
+    change rawMachine.step (scan [] acc) = _
+    exact scan_nil acc
+  | cons b xs ih =>
+    rw [List.length_cons, Nat.add_succ, Function.iterate_succ_apply]
+    change (flip Option.bind rawMachine.step)^[xs.length + 1]
+      (rawMachine.step (scan (b :: xs) acc)) = _
+    rw [scan_cons, ih]
+    simp only [delimit, List.reverse_cons, List.append_assoc, List.cons_append, List.nil_append]
+
+/-- The reversed frame costs one step per input bit and one terminator step. -/
+def rawOutputs (xs : List Bool) :
+    TM2OutputsInTime rawMachine xs (some (delimit xs).reverse) (xs.length + 1) where
+  steps := xs.length + 1
+  evals_in_steps := by
+    rw [← scan_init]
+    change (flip Option.bind rawMachine.step)^[xs.length + 1] (some (scan xs [])) =
+      some (haltList rawMachine (delimit xs).reverse)
+    simpa only [List.append_nil] using scan_run xs []
+  steps_le_m := le_rfl
+
+private abbrev reverseMachine := StreamTransferMachine.machine Bool
+
+private def bridge : rawMachine.Γ rawMachine.k₁ ≃ reverseMachine.Γ reverseMachine.k₀ :=
+  Equiv.refl Bool
+
+/-- Feed the reversed frame directly into the verified reversal machine. -/
+noncomputable def machine : FinTM2 :=
+  MachineComposition.machine rawMachine reverseMachine bridge
+
+noncomputable def inputAlphabet : machine.Γ machine.k₀ ≃ Bool :=
+  (leftAlphabet rawMachine reverseMachine rawMachine.k₀).symm
+
+noncomputable def outputAlphabet : machine.Γ machine.k₁ ≃ Bool :=
+  (rightAlphabet rawMachine reverseMachine bridge reverseMachine.k₁).symm
+
+/-- The two streaming passes, including the two terminating steps, take
+at most three times the input length plus three steps. -/
+noncomputable def outputs (xs : List Bool) :
+    TM2OutputsInTime machine (xs.map inputAlphabet.invFun)
+      (some ((delimit xs).map outputAlphabet.invFun)) (3 * xs.length + 3) := by
+  have reverseRun : TM2OutputsInTime reverseMachine ((delimit xs).reverse.map bridge)
+      (some (delimit xs)) ((delimit xs).length + 1) := by
+    change TM2OutputsInTime reverseMachine ((delimit xs).reverse.map id)
+      (some (delimit xs)) ((delimit xs).length + 1)
+    rw (config := { transparency := .default }) [List.map_id]
+    simpa only [List.reverse_reverse, List.length_reverse]
+      using StreamTransferMachine.outputs Bool (delimit xs).reverse
+  have combined := MachineComposition.outputs rawMachine reverseMachine bridge
+    (rawOutputs xs) reverseRun
+  have clock : (delimit xs).length + 1 + (xs.length + 1) = 3 * xs.length + 3 := by
+    rw [delimit_length]
+    omega
+  change TM2OutputsInTime (MachineComposition.machine rawMachine reverseMachine bridge)
+    (xs.map (leftAlphabet rawMachine reverseMachine rawMachine.k₀))
+    (some ((delimit xs).map (rightAlphabet rawMachine reverseMachine bridge reverseMachine.k₁)))
+    (3 * xs.length + 3)
+  simpa only [clock] using combined
+
+/-- The executable TM2 computes the official delimiter function in linear time. -/
+noncomputable def compute : TM2ComputableInPolyTime (id : List Bool → List Bool) id delimit where
+  tm := machine
+  inputAlphabet := inputAlphabet
+  outputAlphabet := outputAlphabet
+  time := C 3 * X + C 3
+  outputsFun xs := by
+    simpa only [id, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X]
+      using outputs xs
+
+end GraphIsoResearch.LiftDelimiterMachine
+
+
+/- bundled LiftUnframeMachine -/
+
+
+
+/-! A streaming parser for the official self-delimiting Bool framing. -/
+
+namespace GraphIsoResearch.LiftUnframeMachine
+
+open Turing Turing.TM2 Turing.MachineStacks Polynomial
+open OMA.S_wpc_graph_isomorphism_in_p (delimit delimit_length)
+
+private def clearHalt : Stmt (fun _ : Bool => Bool) Unit (Option Bool) :=
+  .load (fun _ => none) .halt
+
+private def run : Stmt (fun _ : Bool => Bool) Unit (Option Bool) :=
+  .pop false (fun _ bit => bit)
+    (.branch (fun marker => marker.getD false)
+      (.pop false (fun _ bit => bit)
+        (.branch Option.isNone
+          clearHalt
+          (.push true (fun bit => bit.getD false) (.load (fun _ => none) (.goto (fun _ => ()))))))
+      clearHalt)
+
+/-- Parse a framed field onto the output stack in reverse order. -/
+def rawMachine : FinTM2 where
+  K := Bool
+  k₀ := false
+  k₁ := true
+  Γ := fun _ => Bool
+  Λ := Unit
+  main := ()
+  σ := Option Bool
+  initialState := none
+  m := fun _ => run
+
+/-- A running parser with a remaining input stream and an existing output buffer. -/
+def scanning (input output : List Bool) : rawMachine.Cfg where
+  l := some ()
+  var := none
+  stk
+    | false => input
+    | true => output
+
+/-- Stopped at a field boundary, with the remaining suffix still available. -/
+def stopped (input output : List Bool) : rawMachine.Cfg where
+  l := none
+  var := none
+  stk
+    | false => input
+    | true => output
+
+private theorem cfg_eq {a b : rawMachine.Cfg} (hl : a.l = b.l) (hv : a.var = b.var)
+    (hs : a.stk = b.stk) : a = b := by
+  cases a
+  cases b
+  congr
+
+private theorem scan_init (xs : List Bool) : scanning xs [] = initList rawMachine xs := by
+  apply cfg_eq
+  · rfl
+  · rfl
+  · funext k
+    cases k <;> rfl
+
+private theorem stopped_halt (ys : List Bool) : stopped [] ys = haltList rawMachine ys := by
+  apply cfg_eq
+  · rfl
+  · rfl
+  · funext k
+    cases k <;> rfl
+
+private theorem step_marker (b : Bool) (tail acc : List Bool) :
+    rawMachine.step (scanning (true :: b :: tail) acc) =
+      some (scanning tail (b :: acc)) := by
+  apply congrArg some
+  apply cfg_eq
+  · rfl
+  · rfl
+  · funext k
+    cases k <;> rfl
+
+private theorem step_terminator (tail acc : List Bool) :
+    rawMachine.step (scanning (false :: tail) acc) = some (stopped tail acc) := by
+  apply congrArg some
+  apply cfg_eq
+  · rfl
+  · rfl
+  · funext k
+    cases k <;> rfl
+
+/-- The parser consumes precisely one frame. It stops at the terminator,
+leaves the suffix untouched, and prepends the reversed field to the buffer. -/
+theorem run_scanning (field suffix acc : List Bool) :
+    (flip Option.bind rawMachine.step)^[field.length + 1]
+        (some (scanning (delimit field ++ suffix) acc)) =
+      some (stopped suffix (field.reverse ++ acc)) := by
+  induction field generalizing acc with
+  | nil =>
+    change rawMachine.step (scanning (false :: suffix) acc) = _
+    exact step_terminator suffix acc
+  | cons b field ih =>
+    rw [List.length_cons, Nat.add_succ, Function.iterate_succ_apply]
+    change (flip Option.bind rawMachine.step)^[field.length + 1]
+      (rawMachine.step (scanning (true :: b :: (delimit field ++ suffix)) acc)) = _
+    rw [step_marker, ih]
+    simp only [List.reverse_cons, List.append_assoc, List.singleton_append]
+
+/-- When there is no suffix, the parser reaches a standard halt configuration. -/
+def rawOutputs (field : List Bool) :
+    TM2OutputsInTime rawMachine (delimit field) (some field.reverse) (field.length + 1) where
+  steps := field.length + 1
+  evals_in_steps := by
+    rw [← scan_init]
+    change (flip Option.bind rawMachine.step)^[field.length + 1]
+      (some (scanning (delimit field) [])) = some (haltList rawMachine field.reverse)
+    simpa only [List.append_nil, stopped_halt] using run_scanning field [] []
+  steps_le_m := le_rfl
+
+private abbrev reverseMachine := StreamTransferMachine.machine Bool
+
+private def bridge : rawMachine.Γ rawMachine.k₁ ≃ reverseMachine.Γ reverseMachine.k₀ :=
+  Equiv.refl Bool
+
+/-- Strip the frame and reverse the buffer to restore the original order. -/
+noncomputable def machine : FinTM2 :=
+  MachineComposition.machine rawMachine reverseMachine bridge
+
+noncomputable def inputAlphabet : machine.Γ machine.k₀ ≃ Bool :=
+  (leftAlphabet rawMachine reverseMachine rawMachine.k₀).symm
+
+noncomputable def outputAlphabet : machine.Γ machine.k₁ ≃ Bool :=
+  (rightAlphabet rawMachine reverseMachine bridge reverseMachine.k₁).symm
+
+/-- The two passes take at most two times the field length plus two steps. -/
+noncomputable def outputs (field : List Bool) :
+    TM2OutputsInTime machine ((delimit field).map inputAlphabet.invFun)
+      (some (field.map outputAlphabet.invFun)) (2 * field.length + 2) := by
+  have reverseRun : TM2OutputsInTime reverseMachine (field.reverse.map bridge)
+      (some field) (field.length + 1) := by
+    change TM2OutputsInTime reverseMachine (field.reverse.map id) (some field) (field.length + 1)
+    rw (config := { transparency := .default }) [List.map_id]
+    simpa only [List.reverse_reverse, List.length_reverse]
+      using StreamTransferMachine.outputs Bool field.reverse
+  have combined := MachineComposition.outputs rawMachine reverseMachine bridge
+    (rawOutputs field) reverseRun
+  have clock : field.length + 1 + (field.length + 1) = 2 * field.length + 2 := by omega
+  change TM2OutputsInTime (MachineComposition.machine rawMachine reverseMachine bridge)
+    ((delimit field).map (leftAlphabet rawMachine reverseMachine rawMachine.k₀))
+    (some (field.map (rightAlphabet rawMachine reverseMachine bridge reverseMachine.k₁)))
+    (2 * field.length + 2)
+  simpa only [clock] using combined
+
+/-- Decode a well-framed word in time linear in its encoded length. -/
+noncomputable def compute :
+    TM2ComputableInPolyTime delimit (id : List Bool → List Bool) id where
+  tm := machine
+  inputAlphabet := inputAlphabet
+  outputAlphabet := outputAlphabet
+  time := X + 1
+  outputsFun field := by
+    simp only [id, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one, delimit_length]
+    have clock : 2 * field.length + 1 + 1 = 2 * field.length + 2 := by omega
+    rw [clock]
+    exact outputs field
+
+end GraphIsoResearch.LiftUnframeMachine
 
 
 /- bundled LiftFramedHeader -/
@@ -7429,14 +7723,37 @@ noncomputable def single : TM2ComputableInPolyTime encodeGraph encodeGraph query
     rw (config := { transparency := .default }) [List.map_id, List.map_id]
     exact ⟨⟨LiftWholeClock.total g, run g⟩, LiftWholeClock.total_le_eval g⟩
 
-/-- The exact first child of the submitted GI reduction. -/
-theorem first_child : OMA.R_wpc_graph_isomorphism_in_p_R1.H1 := by
-  let prep := MachinePairDriver.computeGraphPairs single
-  exact ⟨query, query_promise, query_correct, ⟨prep⟩, query_continuation ⟨prep⟩⟩
-
 end GraphIsoResearch.LiftPreprocessingProof
 
 
+/- bundled DoubleLiftMachine -/
+
+
+
+
+namespace GraphIsoResearch.DoubleLiftMachine
+
+open CompleteLift DoubleLiftConnectivity OMA.S_wpc_graph_isomorphism_in_p
+
+/-- The same clean graph-pair transducer can be run twice before the final test. -/
+theorem first_child : OMA.R_wpc_graph_isomorphism_in_p_R1.H1 := by
+  let mapped := MachinePairDriver.computeGraphPairs LiftPreprocessingProof.single
+  refine ⟨queryTwice,?_,?_,?_⟩
+  · intro g
+    obtain ⟨size,_,reg,short⟩ := query_promise (query g)
+    refine ⟨queryTwice_order g,reg,short,?_,delete_lt_order_div_32 g⟩
+    have n : 3*(queryTwice g).n/8 = 3*(query g).n+5 := by
+      change 3*(query (query g)).n/8 = _
+      omega
+    rw [n]
+    exact ⟨LiftTriangle.query_clique (query g)⟩
+  · exact fun g h => (query_correct (query g) (query h)).trans (query_correct g h)
+  · intro a ha
+    exact query_continuation ⟨mapped⟩ _ (query_continuation ⟨mapped⟩ a ha)
+
+end GraphIsoResearch.DoubleLiftMachine
+
+
 theorem OMA.solution : OMA.R_wpc_graph_isomorphism_in_p_R1.H1 :=
-  GraphIsoResearch.LiftPreprocessingProof.first_child
+  GraphIsoResearch.DoubleLiftMachine.first_child
 
