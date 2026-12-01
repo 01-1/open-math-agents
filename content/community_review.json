@@ -884,6 +884,19 @@
     "tox5tox5"
    ],
    "issue": 117318
+  },
+  "oeis-a172236": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/117321"
+   ],
+   "reason": "Community review (issue 117321): In the entry only the z(n,p) proportions are marked conjectured. `main` is strong divisibility, which the entry states as fact. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 117321
   }
  },
  "known": {
