@@ -370,6 +370,22 @@
     "tox5tox5"
    ],
    "issue": 114191
+  },
+  "mo-249345": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/249345",
+    "https://github.com/lefttosolve2/open-math-agents/blob/e24e92ec887a7b46036f6a1dde7dfdd8a8e35d08/statements/mo-249345.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/114229"
+   ],
+   "reason": "Community review (issue 114229): The source gives the jobs (13, 9, 9, 6, 6, 6) on three machines and the ratio 19/18 to motivate its question about the largest possible ratio over all instances, using the larger makespan for objective ties. The Lean type fixes these six jobs and three machines, and asks for the two optima in exactly that example. [Original question](https://mathoverflow.net/questions/249345) I enumerated all 729 assignments. The optimal makespan is 18 and the minimum squared-load sum is 811, with makespan 19 for every minimizer of that sum. The general supremum and the source's proposed 7/6 bound are outside the declaration. [Lean statement at the checked revision](https://github.com/lefttosolve2/open-math-agents/blob/e24e92ec887a7b46036f6a1dde7dfdd8a8e35d08/statements/mo-249345.lean)",
+   "reporter": "machinelearning-guy",
+   "confirmed_by": [
+    "PRabahy",
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 114229
   }
  },
  "known": {
