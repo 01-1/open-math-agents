@@ -406,6 +406,19 @@
     "tox5tox5"
    ],
    "issue": 144078
+  },
+  "arxiv-2401.12883": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/144404"
+   ],
+   "reason": "Community review (issue 144404): **Source.** Asgarli, Krehbiel, Levinson and Russell, \"Counting subgraphs of coloring graphs\", arXiv:2401.12883v2. \"Conjecture 6.1. If two graphs G1 and G2 satisfy π^(P2)_{G1}(k) = π^(P2)_{G2}(k), then π_{G1}(k) = π_{G2}(k).\" (π^(P2) counts pairs of proper k-colourings differing at exactly one vertex.) **Already settled.** Simon MacLean, \"Counting subgraphs of coloring graphs using shadow graphs\", arXiv:2505.05807v2 (4 Oct 2025): \"Finally, we present a counterexample to the conjecture of Asgarli, Krehbiel, Levinson and Russell. The authors conjectured [AKLR25, Conjecture 5.2] that if two graphs G1 and G2 satisfy π^(P2)_{G1}(k) = π^(P2)_{G2}(k), then π_{G1}(k) = π_{G2}(k). The counterexample below was found quickly using a computer program … We also have another counterexample where both graphs are connected.\" Section 6 is titled \"Counterexample to Conjecture 5.2 of Asgarli et al.\" (the journal version numbers the conjecture 5.2; the arXiv version 6.1). A web search also shows a journal article with this result (DOI 10.1007/s00026-026-00809-x). **The accepted disproof itself is correct.** Its two 8-vertex graphs are A = K4 on {0,1,2,3} with vertex 4 joined to 0 and 1, a pendant verte…",
+   "reporter": "ricakristian11",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 144404
   }
  },
  "checked": {}
