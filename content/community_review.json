@@ -1446,6 +1446,21 @@
     "tox5tox5"
    ],
    "issue": 122237
+  },
+  "oeis-a247485": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A247485,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/141768"
+   ],
+   "reason": "Community review (issue 141768): **Summary.** The comment of the entry states Andrica's conjecture with the inequality reversed: it prints \"a(n) = A001223(n)\", while Andrica's conjecture says that the prime gap is smaller than 2*sqrt(prime(n)) + 1, that is A001223(n) = a(n). The statement formalizes the printed direction, which is false at every listed term, and the accepted disproof is the first term. Andrica's conjecture itself is neither stated nor touched. VERIFY.md, section 3: \"a disproof that only exploits a misprint in the source (..., a sign)\". **Source.** https://oeis.org/A247485, \"Integer part of 2*sqrt(prime(n)) + 1.\" DATA: 3, 4, 5, 6, 7, 8, 9, 9, 10, 11, 12, 13, ... Comment: \"Andrica's conjecture: a(n) = A001223(n).\" (A001223 = prime gaps: 1, 2, 2, 4, 2, 4, 2, 4, 6, ...) **What Andrica's conjecture says.** sqrt(prime(n+1)) - sqrt(prime(n)) 1 for all n, equivalently prime(n+1) - prime(n) 2*sqrt(prime(n)) + 1. Since 2*sqrt(prime(n)) + 1 is never an integer, this is A001223(n) = floor(2*sqrt(prime(n)) + 1) = a(n): the gap is at most a(n), not the other way round. **Check on the data.** For the 67 listed terms: - a(n) = A001223(n), as printed: false for all 67 (already 3 = 1 at n = 1); - A001223(n) = a(n):…",
+   "reporter": "chalu72",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 141768
   }
  },
  "known": {
