@@ -91,9 +91,9 @@ EOF
 run() { WS="$fx/ws" BC="$fx/bc" LANES=2 bash "$fx/repo/tools/batch_pr.sh" 7 > "$fx/out" 2> "$fx/err"; }
 due_now() {  # the held credit of batch 7 is due now: its ok marker says so (as 48 hours later)
   local r c
-  for r in $(git --git-dir="$fx/origin.git" for-each-ref --format='%(refname)' refs/batch-credit/ok/7/); do
+  for r in $(git --git-dir="$fx/origin.git" for-each-ref --format='%(refname)' refs/tags/batch-credit/ok/7/); do
     c=$(git --git-dir="$fx/origin.git" rev-parse "$r"); git --git-dir="$fx/origin.git" update-ref -d "$r"
-    git --git-dir="$fx/origin.git" update-ref refs/batch-credit/ok/7/1 "$c"
+    git --git-dir="$fx/origin.git" update-ref refs/tags/batch-credit/ok/7/1 "$c"
   done
 }
 
@@ -126,8 +126,8 @@ for want in '3 merged in' '`proofs/orphan.lean` | rejected | no statement' '`sta
 done
 [[ ! -e $fx/closed ]] || fail "a batch with merges was closed"
 git --git-dir="$fx/origin.git" log -1 --format=%s "$tip" | grep -qx '\[batch\] 3 files from @Alice (#7)' || fail "commit subject"
-[[ -n $(git --git-dir="$fx/origin.git" for-each-ref "refs/batch-credit/ok/7/") ]] || fail "no ok marker after a batch with held credit"
-! git --git-dir="$fx/origin.git" show-ref -q --verify refs/batch-credit/paid/7 || fail "paid marker with credit still held"
+[[ -n $(git --git-dir="$fx/origin.git" for-each-ref "refs/tags/batch-credit/ok/7/") ]] || fail "no ok marker after a batch with held credit"
+! git --git-dir="$fx/origin.git" show-ref -q --verify refs/tags/batch-credit/paid/7 || fail "paid marker with credit still held"
 
 # 4. A prerequisite that changes on main while the batch is checked: that proof is left out, the rest lands.
 setup
@@ -171,7 +171,7 @@ due_now
 WS="$fx/ws" BC="$fx/bc" HOLD_HOURS=0 bash "$fx/repo/tools/batch_pr.sh" --sweep > "$fx/out" 2> "$fx/err" || fail "sweep: $(tail -5 "$fx/err")"
 grep -qF "7 proofs/new.lean https://github.com/o/r/pull/7#proofs/new.lean" "$fx/credits.log" || fail "sweep did not credit the held proof: $(cat "$fx/credits.log")"
 [[ $(wc -l < "$fx/credits.log") == 3 && ! -e $fx/comment.json ]] || fail "sweep resent or commented: $(cat "$fx/credits.log")"
-git --git-dir="$fx/origin.git" show-ref -q --verify refs/batch-credit/paid/7 || fail "no paid marker once all credit went out"
+git --git-dir="$fx/origin.git" show-ref -q --verify refs/tags/batch-credit/paid/7 || fail "no paid marker once all credit went out"
 WS="$fx/ws" BC="$fx/bc" HOLD_HOURS=0 bash "$fx/repo/tools/batch_pr.sh" --sweep > "$fx/out" 2> "$fx/err" || fail "sweep again: $(tail -5 "$fx/err")"
 [[ $(wc -l < "$fx/credits.log") == 3 ]] || fail "a paid batch was swept again: $(cat "$fx/credits.log")"
 # 7b. A proof of a statement that reached main less than 48 h earlier by another path (not this batch) is held too.
@@ -259,7 +259,7 @@ git -C "$fx/seed" add -A && git -C "$fx/seed" commit -qm batch8 && git -C "$fx/s
 head8=$(git -C "$fx/seed" rev-parse HEAD)
 jq -n --arg h "$head8" '{number: 8, state: "open", title: "[batch] eight", user: {login: "Bob"}, base: {ref: "main"}, head: {sha: $h}, html_url: "https://github.com/o/r/pull/8", created_at: "2026-12-01T00:00:00Z", body: ""}' > "$fx/pr8.json"
 printf '7 Alice\n8 Bob\n' > "$fx/search.txt"
-# counts the pushes that update main (the credit markers are pushes to refs/batch-credit/*, not to main)
+# counts the pushes that update main (the credit markers are pushes to refs/tags/batch-credit/*, not to main)
 printf '#!/bin/sh\nwhile read -r o n r; do [ "$r" = refs/heads/main ] || continue; c=$(cat "%s/pushes" 2>/dev/null || echo 0); echo $((c + 1)) > "%s/pushes"; done\n' "$fx" "$fx" > "$fx/origin.git/hooks/pre-receive"
 chmod +x "$fx/origin.git/hooks/pre-receive"; rm -f "$fx/pushes"
 WS="$fx/ws" BC="$fx/bc" BATCH_LOOP_SECONDS=3 BATCH_IDLE_SLEEP=1 \
