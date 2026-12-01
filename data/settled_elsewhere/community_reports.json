@@ -165,6 +165,18 @@
     "guiwi",
     "tox5tox5"
    ]
+  },
+  "oeis-a366417": {
+   "reason": "Community review (issue 138277): Mats Granvik conjectured that two sequences agree at every squarefree index. Both are the squarefree coefficients of the elliptic curve $E: y^2+y=x^3-x^2$. This identifies all indices, including multiples of the bad prime 11. [Original conjecture](https://oeis.org/A366417) · [Elliptic curve 11.a3](https://www.lmfdb.org/EllipticCurve/Q/11/a/3) Write $N_p$ for the number of affine solutions of the displayed equation modulo $p$. For squarefree $m$, rewrite the numerator of A366450 as a sum over residue pairs $(x,y)$ modulo $m$. The weight of a pair is the product of $1-p$ over primes $p$ dividing both $m$ and $x^3-x^2-y^2-y$. By the Chinese remainder theorem the sum factors into independent local sums. At $p$, exactly $N_p$ pairs have weight $1-p$ and the other $p^2-N_p$ pairs have weight 1. The local sum is $p(p-N_p)$. Dividing by $m$ gives $$A366450(m)=\\prod_{p\\mid m}(p-N_p).$$ For $m=1$ both sides are 1. The squarefree factorization also appears in the independent Lean submission. [PR #112428](https://github.com/lefttosolve2/open-math-agents/pull/112428) For $p\\ne 11$ the reduction of $E$ is good and its projective model has one point at infinity. The Frobenius trace is therefore $…",
+   "source": "https://oeis.org/A366417",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/138277",
+   "date": "2026-12-01",
+   "reporter": "sunidhiashtekar",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo",
+    "tox5tox5"
+   ]
   }
  }
 }
