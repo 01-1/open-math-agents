@@ -41475,6 +41475,22 @@
   "mo-67270": {
    "date": "2026-12-01",
    "reason": "Mis-stated (patrol): One explicit 8x8 example; the statement itself says the question's transposed-block variant is not addressed."
+  },
+  "mo-321210": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only the standard fact (AB).charpoly = (BA).charpoly (Matrix.charpoly_mul_comm in Mathlib), described as merely relevant to the question."
+  },
+  "mo-412023": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only abelian groups, where derived subgroups are trivial (a one-liner), not the decision question asked."
+  },
+  "mo-431967": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only nonnegative f on [0,1], where the bound is immediate from exp(exp(xt)) >= e; the statement makes no claim about signed f."
+  },
+  "arxiv-2109.07985": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only the paper's worked Example 1.3 (a finite computation with the 2x2 deformed Cartan matrix of type C2), not its conjecture."
   }
  },
  "known": {
