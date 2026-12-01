@@ -2429,6 +2429,20 @@
     "tox5tox5"
    ],
    "issue": 115500
+  },
+  "mo-303772": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/303772",
+    "https://github.com/lefttosolve2/open-math-agents/issues/116014"
+   ],
+   "reason": "Community review (issue 116014): The question (https://mathoverflow.net/questions/303772) asks whether finitely many rational solutions can be detected from reductions modulo finitely many primes. Answer 303808 (2018-06-27) says: \"There are easy examples of finite type ℤ-algebras R such that R ⊗ 𝔽_p has Krull dimension 0 for any given finite set of primes p, but R ⊗ ℚ has positive dimension. Example. … R = ℤ[x,y]/(nx−1)\". It then refines the example to get dimension 0 instead of −∞. `main` states the same phenomenon, with equations X_i(1 − m X₀) for m a product of the test primes, which is the answer's construction. Suggested outcome: known (answer 303808, 2018).",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 116014
   }
  },
  "checked": {}
