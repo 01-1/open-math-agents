@@ -806,6 +806,19 @@
     "tox5tox5"
    ],
    "issue": 116651
+  },
+  "oeis-a322599": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/116763"
+   ],
+   "reason": "Community review (issue 116763): In `statements/oeis-a322599.lean`, `a n` is the quasi-polynomial `97/144 n^3 - 5/6 n^2 + … + c2 n / 72` (a closed form for the conjectured g.f.), and `main` states that `PowerSeries.mk a` times `(1-x)^4 (1+x)^2 (1+x^2)(1+x+x^2)` is the numerator polynomial, plus the recurrence. That is pure algebra about the formula. The conjecture (Colin Barker) is that the *number of unlabeled rank-3 graded lattices with 4 coatoms and n atoms* has this g.f.; lattices do not appear in the file. This is the \"sequence defined by the very formula the statement claims to prove\" case of VERIFY.md; the accepted proof (#48165) settles nothing.",
+   "reporter": "ThomasRbr",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 116763
   }
  },
  "known": {
