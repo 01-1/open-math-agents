@@ -3823,6 +3823,20 @@
     "tox5tox5"
    ],
    "issue": 131713
+  },
+  "oeis-a330423": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://arxiv.org/abs/2607.29566",
+    "https://github.com/lefttosolve2/open-math-agents/issues/131827"
+   ],
+   "reason": "Community review (issue 131827): **Statement** (`statements/oeis-a330423.lean`): `a n` = least nonsquare `k` coprime to `n` that is a quadratic residue mod `n`; `main : a n / n → 0`. This is the OEIS comment \"it seems that lim a(n)/n = 0\". **Prior result.** K. Soundararajan, J. C. C. Vargas, *The least quadratic residue and integers represented by quadratic forms*, arXiv:2607.29566, v1 **31 Jul 2026** (https://arxiv.org/abs/2607.29566). Their `ℓ(n)` is the least squarefree `r 1` with `(r, n) = 1` and `r ≡ x² (mod n)`. Theorem 1.1: `ℓ(n) ≤ C k² 4^k` with `k` the number of odd prime factors of `n`. Since `k ≤ (1 + o(1)) log n / log log n`, this gives `ℓ(n) = n^{o(1)}`, as the paper notes right after the theorem. A squarefree `r 1` is a nonsquare, so `a(n) ≤ ℓ(n)`, and hence `a(n)/n → 0`. The paper also remarks that this upper bound is \"a straightforward application of the pigeonhole principle\". **Attribution in the accepted proof.** Header of `proofs/oeis-a330423.lean`: \"The limit follows from the bound for the least nontrivial reduced quadratic residue in Soundararajan and Vargas, *The least quadratic residue and integers represented by quadratic forms*, Theorem 1.1 and equation (2)\". The preprint predates the PR (…",
+   "reporter": "Ezio99",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 131827
   }
  },
  "checked": {}
