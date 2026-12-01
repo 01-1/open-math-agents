@@ -3220,6 +3220,19 @@
     "tox5tox5"
    ],
    "issue": 120781
+  },
+  "oeis-a005840": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/120784"
+   ],
+   "reason": "Community review (issue 120784): **The statement.** `statements/oeis-a005840.lean` formalizes the OEIS comment \"Conjecture: A285868 (with offset 1) shows the associated connected threshold graphs. - R. J. Mathar, Apr 29 2019\": for n ≥ 1 the number of connected labeled threshold graphs on n vertices equals A285868(n − 1). Its own header adds that the entry gives \"23 against 20 at n = 4\" and that the statement \"is expected to be refutable\". **The entry already answers it.** OEIS A005840: \"Re: above conjecture - the number of connected threshold graphs on n labeled vertices is A317057 (see also A053525). [David Galvin, Oct 18 2021]\". A285868 shifted by one is 1, 1, 4, 20, 126, 962; A317057 is 1, 1, 4, 23, 166, 1437. **It is in print.** D. Galvin, G. Wesley, B. Zacovic, \"Enumerating threshold graphs and some related graph classes\", J. Integer Seq. 25 (2022), Article 22.2.7, arXiv:2110.08953: \"For n ≥ 2, we claim that half of all labelled threshold graphs on [n] are connected\" (so the count is t_n/2 = 1, 4, 23, 166, …), and \"at OEIS A005840 there is an incorrect conjecture concerning the number of connected labelled threshold graphs.\" **Check.** Brute force over all graphs on n ≤ 6 labeled vertices, with the definition…",
+   "reporter": "ivanstambuk",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 120784
   }
  },
  "checked": {}
