@@ -1330,6 +1330,20 @@
     "tox5tox5"
    ],
    "issue": 151833
+  },
+  "oeis-a308016": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A308016",
+    "https://github.com/lefttosolve2/open-math-agents/issues/152050"
+   ],
+   "reason": "Community review (issue 152050): **Source.** [A308016](https://oeis.org/A308016): \"The terms of A308007 appear to lie on two lines; set a(n) = 0 if A308007(n) is on the lower line (defined by A308009(n) = n), a(n) = 1 if it is on the upper line\". The comment adds: \"It is only a (strong) conjecture that the terms of A308007 lie on two lines.\" **The statement is degenerate.** `statements/oeis-a308016.lean` does not define the sequence from A308007 or A308009. It hard-codes `a n := if n ≤ 7 then 1 else if n % 3 = 2 then 0 else 1`, and then states `main : ∀ n ≤ 7, a n = 1`. That is true by unfolding the definition. The merged proof is `intros; decide +revert +kernel`. The conjecture, that the terms of A308007 lie on two lines, is not stated at all. **The hard-coded `a` is also wrong.** Compared with the 95 terms in the OEIS data, it differs at 33 indices, starting at n = 9, 12, 15, 18, 21, 24 (OEIS 0, definition 1). The real pattern is 1,0,0 repeating with irregular shifts (for example 0,0,0,0 at n = 38..41), not \"0 iff n ≡ 2 mod 3\". **Consequence:** the accepted proof says nothing about A308007 or A308016, and the problem should not be marked solved. A faithful statement needs A308007 and A308009 (or their defining r…",
+   "reporter": "guiwi",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 152050
   }
  },
  "known": {
