@@ -1226,6 +1226,19 @@
     "tox5tox5"
    ],
    "issue": 109960
+  },
+  "oeis-a078441": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/111112"
+   ],
+   "reason": "Community review (issue 111112): `main` is Garner's 1985 conjecture: for every L there are L consecutive positive integers whose Collatz trajectories reach 1 after the same number of steps (`∀ L, ∃ n t, 1 ≤ n ∧ ∀ i L, ReachesIn (n + i) t`). It was proved, with a Lean 4 formalization, before this PR: - Omar Javier Said Duran, \"Arbitrarily long runs of consecutive integers with the same Collatz height\", Zenodo doi:10.5281/zenodo.23003526, created 2026-09-28. The record says: \"Garner (1985) conjectured that there are arbitrarily long runs of consecutive integers with the same height [...]\". - The same author's \"Formal proofs in Lean 4 of conjectures of Gao, Garner and Wu on consecutive integers in the Collatz (3x+1) problem\", Zenodo doi:10.5281/zenodo.23003500, created 2026-09-27 (Lean 4.32.2 + Mathlib). The merged proof says it is a port: \"Omar Javier Said Duran proved Lynn E. Garner's conjecture in Arbitrarily long runs of consecutive integers with the same Collatz height, Theorem 1.1 and Corollary 1.2, doi:10.5281/zenodo.23003526. The following development adapts the author's Lean software, version 1.0.0, doi:10.5281/zenodo.23003500.\" The solve here was recorded on 2026-11-28. Suggested outcome: **known** (an earl…",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 111112
   }
  },
  "checked": {}
