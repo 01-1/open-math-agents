@@ -3648,6 +3648,20 @@
     "tox5tox5"
    ],
    "issue": 126831
+  },
+  "mo-335458": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/335458.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/127056"
+   ],
+   "reason": "Community review (issue 127056): **Source:** https://mathoverflow.net/questions/335458. The question's own \"Edit\" already answers the second question, before any PR: \"I found an easy counterexample for the non-vanishing statement for SU(2). Indeed in that case, χ_Ad(diag(e^{iθ}, e^{-iθ})) = sin(3θ)/sin(θ) which therefore vanishes at the regular point θ = π/3.\" **Lean statement** (`statements/mo-335458.lean`): `theorem main : ∃ n ≥ 2, ∃ g : specialUnitaryGroup (Fin n) ℂ, (∃ d, ↑g = diagonal d ∧ Function.Injective d) ∧ adChar g = 0`. This asks for exactly one regular torus point with vanishing adjoint character for some n ≥ 2, which is the asker's SU(2) example (n = 2, d = (e^{iπ/3}, e^{-iπ/3}), regular because the two entries differ). **Check:** for SU(2), Ad has eigenvalues e^{2iθ}, 1, e^{-2iθ}, so the real trace is 1 + 2cos 2θ = sin 3θ / sin θ, which is 0 at θ = π/3 (cos 2π/3 = -1/2). The merged proof uses ω = e^{iπ/3} = (1/2, √3/2) and d = (ω, conj ω), as in the source. **Also:** the question's first part (the maximal and minimal values of the character on the torus) is not formalized and not addressed by the PR. **Suggested outcome:** not a new result; the statement was settled in the question text itself. It s…",
+   "reporter": "JackyFlip",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 127056
   }
  },
  "checked": {}
