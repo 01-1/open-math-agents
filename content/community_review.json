@@ -4852,6 +4852,20 @@
     "tox5tox5"
    ],
    "issue": 114085
+  },
+  "mo-123189": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/213289.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/114092"
+   ],
+   "reason": "Community review (issue 114092): Accepted result: **disproof** of `main`, which begins `theorem main : ∀ (n : ℕ) (a : Fin n → ℝ), ∑ i, a i ^ 2 = 1 → ∀ t : ℝ, 0 t → (∑ ε : Fin n → Bool, Real.exp (-t * (∑ i, a i * (if ε i then 1 else -1)) ^ 2)) / 2 ^ n ≤ ∫ z, Real.exp (-t * z ^ 2) ∂(ProbabilityTheory.gaussianReal 0 1) := by sorry end …`. The question already had an answer on MathOverflow that settles `main` in the same direction, with a proof or an explicit (counter)example: **Iosif Pinelis, 2015-08-07** (score 1), https://mathoverflow.net/a/213289. It predates the PR (2026-11-28/29). The answer begins: This would be a fascinating inequality. Unfortunately, it is false in general. Indeed, let $n$ and the $a_i$'s be such that $p:=P(v=0)0$; e.g., one can take $n=2$ and $a_1=a_2=1/\\sqrt2$. Then $Ee^{-tv^{2}}\\ge p0$ for all $t0$, whereas $Ee^{-tz^{2}}\\to0$ as $t\\to\\infty$ (by the dominated convergence or direct calculation of $Ee^{-tz^{2}}$). … I checked that the answer's conclusion has the same polarity as the accepted result and addresses the formal `main`. The accepted result is therefore a formalization of an existing answer and should be recorded as settled elsewhere. (This is the same pattern as #110967, #111044,…",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "596050",
+    "tox5tox5"
+   ],
+   "issue": 114092
   }
  },
  "checked": {
