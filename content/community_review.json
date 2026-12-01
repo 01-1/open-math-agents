@@ -42,6 +42,20 @@
     "tox5tox5"
    ],
    "issue": 122564
+  },
+  "oeis-a243677": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/113414"
+   ],
+   "reason": "Community review (issue 113414): **Checkable core.** Let W(n) = Sum_{i=0..n} Sum_{j=0..i} (-2)^(n-i) C(i,j) C(5i+j,n) C(n+1,i)/(n+1) (Weiner's conjectured formula). Then W(0..9) = 1, 11, 171, 3101, 61381, 1285663, 28015735, 628599577, 14424917769, 336976627571, while the OEIS data (offset 0) is a(0..10) = 1, 1, 11, 171, 3101, 61381, 1285663, 28015735, 628599577, 14424917769, 336976627571. So W(n) = a(n+1) for n = 0..9: the formula is the sequence without its leading term. The literal reading \"a(n) = W(n)\" holds only at n = 0 and fails at n = 1 (a(1) = 1, W(1) = 5 + 6 = 11). **Which instance the proof uses.** n = 1 only: it proves `a 1 = 1` (the only 5-parking function of length 1 is the word [1]) and evaluates the double sum at n = 1 by `norm_num` (it is 11). No hypoplactic combinatorics beyond length 1 is involved. **Source (OEIS A243677, formula section):** \"a(n) = Sum_{i=0..n} Sum_{j=0..i} (-2)^(n-i)*binomial(i,j)*binomial(5i+j, n)*binomial(n+1,i)/(n+1) (conjectured). - Michael D. Weiner, May 25 2017\". Offset 0, data 1, 1, 11, 171, 3101, ... **Lean:** `∀ n : ℕ, (a n : ℚ) = ∑ i ∈ range (n+1), ∑ j ∈ range (i+1), (-2)^(n-i) * C(i,j) * C(5i+j, n) * C(n+1, i) / (n+1)`, with `a n` = number of hypoplactic classes of 5…",
+   "reporter": "matthewalbert-tech",
+   "confirmed_by": [
+    "K0-3A",
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 113414
   }
  },
  "known": {
