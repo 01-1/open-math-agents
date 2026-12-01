@@ -1611,6 +1611,20 @@
     "tox5tox5"
    ],
    "issue": 116289
+  },
+  "mo-17632": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/17632",
+    "https://github.com/lefttosolve2/open-math-agents/issues/116304"
+   ],
+   "reason": "Community review (issue 116304): The question (https://mathoverflow.net/questions/17632) asks whether a non-increasing ℓ² sequence is determined by its power sums Σ c_n^p, p ≥ 2. Answer 17737 (the asker, 2010-03-10) says: \"If one does have arbitrary precision, take c₁ = |c|_∞ = lim |c|_p … Then to get c₂, subtract c₁^p from all the |c|_p^p's and repeat to get c₂, and so on\". `main` states exactly this uniqueness, and the docstring calls it \"the mathematical content of that answer\". Suggested outcome: known (answer 17737, 2010).",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 116304
   }
  },
  "checked": {}
