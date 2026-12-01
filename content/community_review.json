@@ -2054,6 +2054,20 @@
     "jswiergo"
    ],
    "issue": 116142
+  },
+  "mo-192279": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/192279",
+    "https://github.com/lefttosolve2/open-math-agents/issues/116252"
+   ],
+   "reason": "Community review (issue 116252): The question (https://mathoverflow.net/questions/192279) asks whether the independence number of the Hamming graph H(d,q) is known. Answer 203152 (2015-04-17) says: \"the answer to (1) is discussed in http://en.wikipedia.org/wiki/Singleton_bound: There is a straightforward bound to the independence number of q^{d−1} and it is attained by the set of codewords of 'MDS codes'\". `main` states α(H(d,q)) = q^{d−1}. The statement's docstring itself cites the answers at the source for both directions: two words of an independent set must differ in the first d−1 coordinates, and the parity-check code (c₁, …, c_{d−1}, Σc_i) over ℤ/q attains the bound. This is the classical Singleton bound together with the trivial MDS code. Suggested outcome: known.",
+   "reporter": "Valentinhse",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 116252
   }
  },
  "checked": {}
