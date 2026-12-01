@@ -1883,6 +1883,20 @@
     "tox5tox5"
    ],
    "issue": 114533
+  },
+  "mo-242802": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/114535"
+   ],
+   "reason": "Community review (issue 114535): The question already had a MathOverflow answer that settles the Lean `main` in the same direction as the accepted result, posted well before the PR (2026-11-28/29): **mo-242802**, #59313, proof: Denis Serre, 2016-06-24: \"The answer is already No for n=1 … It is still No for n=2\". `main` is exactly the n ∈ {1,2} case. This is split out of the multi-problem report #111044 so that the tally bot can check it; that report lists only one id per issue. The accepted result formalizes an existing answer and should be recorded as settled elsewhere.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 114535
   }
  },
  "checked": {}
