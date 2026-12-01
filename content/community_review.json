@@ -940,6 +940,21 @@
     "tox5tox5"
    ],
    "issue": 114108
+  },
+  "mo-63881": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/240400.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/114113"
+   ],
+   "reason": "Community review (issue 114113): Accepted result: **proof** of `main`, which begins `theorem main : ∀ k : ℕ, 0 k → (∃ L : ℕ, ∀ l : ℕ, L ≤ l → ((h k l : ℕ) : ℝ) (l : ℝ) ^ ((1 : ℝ) + 1 / (2 * (k : ℝ)))) → ∀ r : ℕ, ∃ (N : ℕ) (G : SimpleGraph (Fin N)), G.chromaticNumber = r ∧ ¬ ShortCycle G k := by sorry end OMA.S_mo_63881 …`. The question already had an answer on MathOverflow that settles `main` in the same direction, with a proof or an explicit (counter)example: **Thomas Kalinowski, 2016-06-04** (score 1), https://mathoverflow.net/a/240400. It predates the PR (2026-11-28/29). The answer begins: To get a graph that has girth at least $k$ and needs at least $r$ colors, take an $n$ (number of vertices) so large that $nr^{1+1/2k}\\leqslant n^{1+1/2k}$ and apply your given inequality with $l=n/r$. … I checked that the answer's conclusion has the same polarity as the accepted result and addresses the formal `main`. The accepted result is therefore a formalization of an existing answer and should be recorded as settled elsewhere. (This is the same pattern as #110967, #111044, #111132 and #113918.)",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "ivanstambuk",
+    "tox5tox5"
+   ],
+   "issue": 114113
   }
  },
  "checked": {}
