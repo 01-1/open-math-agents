@@ -1771,6 +1771,20 @@
     "tox5tox5"
    ],
    "issue": 114502
+  },
+  "mo-300661": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/114506"
+   ],
+   "reason": "Community review (issue 114506): The question already had a MathOverflow answer that settles the Lean `main` in the same direction as the accepted result, posted well before the PR (2026-11-28/29): **mo-300661** (#76198, proof; a Świątkowski function with closed graph is continuous): Taras Banakh, 2018-05-20: \"this problem has been answered affirmatively in this paper of T. Banakh, M. Filipczak and J. Wodka\". This is split out of the multi-problem report #110967 so that the tally bot can check it; that report lists only one id per issue. The accepted result formalizes an existing answer and should be recorded as settled elsewhere.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "PRabahy",
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 114506
   }
  },
  "checked": {}
