@@ -4,6 +4,7 @@
 # Needs: GH_TOKEN REPO RUN_URL RUN_ID RUN_ATTEMPT HEAD_SHA [OMA_SITE]; the current directory holds artifact/ (the run's
 # verdict artifact) and base/ (main, with tools/ and data/).
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/gh_get.sh"
 if [[ -r base/tools/merger_spacing.sh ]]; then
   source base/tools/merger_spacing.sh
 elif [[ ${OMA_WRITER_SPACING:-} == 1 ]]; then
@@ -43,13 +44,20 @@ release_rejected_turn() {
 }
 if release_rejected_turn; then tick nonwriter; fi
 tick pr
+read_pr_rest() {
+  gh_get "repos/$REPO/pulls/$PR" pr.json '
+    type == "object" and
+    (.state == "closed" or
+     (.state == "open" and (.base.ref | type == "string" and length > 0) and
+      (.head.sha | type == "string" and test("^[0-9a-f]{40}$"))))'
+}
 read_pr() {
   if [[ -n ${GITHUB_WORKSPACE:-} && -r "$GITHUB_WORKSPACE/base/.github/merger-pr-reads" ]]; then
     source base/tools/merger_step_read.sh
     source base/tools/merger_pr_read.sh
-    read_current_review_pr
+    read_current_review_pr read_pr_rest
   else
-    gh api "repos/$REPO/pulls/$PR" > pr.json
+    read_pr_rest
   fi
 }
 # A deleted pull request (its author's account removed or flagged: #81694 and #104222-#106105 on 30 Nov) answers
@@ -111,7 +119,9 @@ json.dump([{"filename": r[-1], "status": st.get(r[0][0], r[0])} for r in rows], 
   git -C base rev-parse FETCH_HEAD^1 > mergebase.txt   # main as GitHub merged it (parent shas kept: later fetches move FETCH_HEAD)
   GITREF=1
 else
-  gh api "repos/$REPO/pulls/$PR/files" > files.json
+  gh_get "repos/$REPO/pulls/$PR/files" files.json '
+    type == "array" and all(.[]; type == "object" and
+    (.filename | type == "string") and (.status | type == "string"))'
 fi
 tick refs; python3 -I - <<'PY' > decision.txt
 import json, re
