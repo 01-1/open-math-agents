@@ -4085,6 +4085,20 @@
     "tox5tox5"
    ],
    "issue": 127720
+  },
+  "oeis-a048651": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A048651",
+    "https://github.com/lefttosolve2/open-math-agents/issues/127747"
+   ],
+   "reason": "Community review (issue 127747): Source: https://oeis.org/A048651 OEIS A048651: \"(Sum_{k0} (4^k-1)/(Product_{i=1..k} ((4^i-1)*(2*4^i-1))))*2 = 2/7 + ... (conjecture). - Werner Schulte, Dec 22 2016\" and, in Bala's block of Dec 15 2020: \"Constant C = Sum_{n = 0} (-1)^n/( Product_{k = 1..n} (2^k - 1) ). The above conjectural result by Schulte follows by adding terms of this series in pairs.\" Lean main: `∏' k, (1 - 1/2^(k+1)) = 2 * ∑' k, (4^(k+1)-1)/∏_{i=1..k+1} ((4^i-1)(2·4^i-1))`, which is Schulte's identity. Bala's proof uses Euler's q-series for (1/2;1/2)_∞ and pairs consecutive terms.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "tox5tox5"
+   ],
+   "issue": 127747
   }
  },
  "checked": {
