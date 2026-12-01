@@ -3149,6 +3149,20 @@
     "tox5tox5"
    ],
    "issue": 120079
+  },
+  "mo-230456": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/230584",
+    "https://github.com/lefttosolve2/open-math-agents/issues/120085"
+   ],
+   "reason": "Community review (issue 120085): Split out of the multi-problem report #111213 so that the tally bot can check it (the bot reads one id per issue). Source page answer: [answer 230584](https://mathoverflow.net/a/230584) (2016-02-08, Viktor B, score 1) Derives the exponential tail bound P{N t} ≤ C e^{−γt} of `main` by covering [0,1]^d with 2^{kd} small cubes. I read `main` (`statements/mo-230456.lean`, upstream main 025d2f0) and the answer text (Stack Exchange API). The answer predates the PR. Suggested outcome: **known**.",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 120085
   }
  },
  "checked": {}
