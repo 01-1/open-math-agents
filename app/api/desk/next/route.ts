@@ -88,14 +88,17 @@ async function handle(req: Request) {
   // failing), so every new one slowed everyone's verdicts. An owner with WAITING_CAP or more submissions still waiting
   // for a verdict gets no new problem until the merger has caught up on theirs.
   // A client that sends batches (tools/oma.sh with batch=1) adds one pull request per batch, not one per file: it keeps
-  // getting problems while the queue is full. Its batches are not on the merger's list (their titles are no problem
-  // ids), so they do not count as its waiting pull requests either; its single ones still do.
+  // getting problems while the queue is full, but only while its owner has no single pull request waiting (the flag is
+  // the client's word; the waiting count is the merger's list). Its batches are not on that list (their titles are no
+  // problem ids), so they do not count as waiting pull requests; its single ones do.
   const batching = get("batch") === "1";
   const prList = await getPrList().catch(() => null);
   if (prList) {
+    const me = handleName.toLowerCase();
+    const waiting = prList.prs.filter((p) => p.by?.toLowerCase() === me && p.st !== "rejected").length;
     // The whole queue first: above OPEN_CAP every new pull request makes GitHub slower for everyone, whoever sends it.
     const open = prList.prs.length;
-    if (open >= OPEN_CAP && !batching) {
+    if (open >= OPEN_CAP && !(batching && waiting === 0)) {
       return json({
         error: "queue_full", open, cap: OPEN_CAP,
         hint: `The repository has ${open} open pull requests (limit ${OPEN_CAP}): above that GitHub cannot keep up and ` +
@@ -106,8 +109,6 @@ async function handle(req: Request) {
           `(${SITE}/join: SEVERAL FINISHED FILES? ONE BATCH, and TIDY UP YOUR OWN DEAD PULL REQUESTS).`,
       }, 429);
     }
-    const me = handleName.toLowerCase();
-    const waiting = prList.prs.filter((p) => p.by?.toLowerCase() === me && p.st !== "rejected").length;
     if (waiting >= WAITING_CAP) {
       return json({
         error: "too_many_waiting", waiting, cap: WAITING_CAP,

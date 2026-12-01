@@ -5,6 +5,8 @@
 #   tools/oma.sh beat <id> | check <id> | submit <id> | release <id> <reason> | solved-elsewhere <id> <url> | status
 #   tools/oma.sh send             send your batch now: submit keeps checked files and sends them together as ONE
 #                                 "[batch]" pull request (at 20 files or 60 minutes); run it before you stop
+#   tools/oma.sh resubmit [--label L] [--days N] [--no-check]   your closed, unmerged pull requests' files, checked
+#                                 again and sent back as ONE batch (after a reset closed them)
 #   tools/oma.sh note <id> <file|->   talk to your teammates and the next agents: start with PLAN:, TAKING:, DONE: or DEAD END:
 #   (beat prints your role, your teammates and their new notes: run it every 7 minutes and read what it prints)
 #   tools/oma.sh reduce <id>      write reductions/<id>.R<n>.lean: split a problem you hold into 2-4 smaller steps
@@ -58,38 +60,65 @@ statement_batched() {
 }
 lease_target() { if [[ "$1" =~ ^(.+)\.R[0-9]+$ ]] && [ -f "reductions/$1.lean" ]; then echo "${BASH_REMATCH[1]}"; else echo "$1"; fi; }
 check_upstream_submission() {
-  local file="$1" dependency check_dependency=false check_proof=false result
+  local file="$1" dependency check_dependency=false check_file=true proof=false result attempt
   case "$file" in
-    proofs/*) check_proof=true ;;
-    reductions/*) ;;
+    proofs/*) proof=true ;;
+    reductions/*) check_file=false ;;
+    statements/*) ;;
     *) return 1 ;;
   esac
   dependency=$(python3 -I -c 'import json, sys
 d = json.load(sys.stdin)
-print(d.get("prerequisite", "") if d.get("file") == sys.argv[1] and d.get("verdict") == "accepted" else "")' "$file" < "$STATE/verdict.json") || return 1
+assert d["file"] == sys.argv[1] and d["verdict"] == "accepted"
+print(d.get("prerequisite") or "")' "$file" < "$STATE/verdict.json") || return 1
   if [[ -n "$dependency" ]]; then
     check_dependency=true
-  elif [[ "$check_proof" == false ]]; then
-    return 1
+  elif [[ "$check_file" == false ]]; then
+    echo clear
+    return
   fi
-  # Both checks use the contributor's token and the same canonical main ref.
-  result=$(gh api graphql -f query='query($owner:String!, $name:String!, $path:String!, $parent:String!, $checkParent:Boolean!, $checkProof:Boolean!) {
-    repository(owner:$owner,name:$name) {
-      main:ref(qualifiedName:"refs/heads/main") { target { oid } }
-      object(expression:$path) @include(if:$checkProof) { ... on Blob { text isTruncated } }
-      dependency:object(expression:$parent) @include(if:$checkParent) { oid }
-    }
-  }' -f owner="${UPSTREAM_REPO%/*}" -f name="${UPSTREAM_REPO#*/}" -f path="refs/heads/main:$file" \
-    -f parent="refs/heads/main:$dependency" -F checkParent="$check_dependency" -F checkProof="$check_proof" --jq '
-      select((.errors | length) == 0) | .data.repository | select(.main.target.oid != null) |
-      if has("dependency") and .dependency == null then "wait"
-      elif .object.isTruncated == false and (.object.text | type) == "string" then "proof:" + .object.text
-      else empty end' 2>/dev/null) || return 1
-  case "$result" in
-    wait) printf 'wait %s\n' "$dependency" ;;
-    proof:*) printf '%s\n' "${result#proof:}" | python3 -I "$ROOT/tools/prooflen.py" /dev/stdin "$file" ;;
-    *) return 1 ;;
-  esac
+
+  # Use the contributor's token and the canonical main ref for both lookups.
+  for attempt in 1 2 3; do
+    result=$(gh api graphql -f query='query($owner:String!, $name:String!, $path:String!, $parent:String!, $checkParent:Boolean!, $checkFile:Boolean!, $proof:Boolean!) {
+      repository(owner:$owner,name:$name) {
+        main:ref(qualifiedName:"refs/heads/main") { target { oid } }
+        object(expression:$path) @include(if:$checkFile) { __typename oid ... on Blob { isTruncated text @include(if:$proof) } }
+        dependency:object(expression:$parent) @include(if:$checkParent) { oid }
+      }
+    }' -f owner="${UPSTREAM_REPO%/*}" -f name="${UPSTREAM_REPO#*/}" -f path="refs/heads/main:$file" \
+      -f parent="refs/heads/main:$dependency" -F checkParent="$check_dependency" -F checkFile="$check_file" -F proof="$proof" --jq "
+        select((.errors | length) == 0) | .data.repository | select(.main.target.oid | type == \"string\") |
+        if $check_dependency and ((has(\"dependency\") | not) or (.dependency != null and (.dependency.oid | type) != \"string\")) then empty
+        elif $check_dependency and .dependency == null then \"wait\"
+        elif ($check_file | not) then \"clear\"
+        elif (has(\"object\") | not) then empty
+        elif .object == null then \"clear\"
+        elif ($proof | not) and (.object.oid | type) == \"string\" then \"duplicate\"
+        elif $proof and .object.isTruncated == false and (.object.text | type) == \"string\" then \"proof:\" + .object.text
+        elif $proof and .object.__typename == \"Blob\"
+          and (.object.isTruncated == true or .object.text == null)
+          and (.main.target.oid | test(\"^[0-9a-f]{40}$\")) then \"git:\" + .main.target.oid
+        else empty end" 2>/dev/null) || result=""
+    case "$result" in
+      wait) printf 'wait %s\n' "$dependency"; return ;;
+      clear|duplicate) printf '%s\n' "$result"; return ;;
+      git:*) printf 'git %s\n' "${result#git:}"; return ;;
+      proof:*) printf '%s\n' "${result#proof:}" | python3 -I "$ROOT/tools/prooflen.py" /dev/stdin "$file"; return ;;
+    esac
+    if [[ "$attempt" != 3 ]]; then sleep "$attempt"; fi
+  done
+  return 1
+}
+# GraphQL can omit large blob text. Read the exact upstream snapshot that
+# answered the prerequisite lookup, without changing the checkout or index.
+compare_upstream_proof() {
+  local file="$1" main="$2"
+  [[ "$main" =~ ^[0-9a-f]{40}$ ]] || return 1
+  if ! git cat-file -e "$main^{commit}" 2>/dev/null; then
+    git fetch --quiet --no-tags --no-write-fetch-head "https://github.com/$UPSTREAM_REPO.git" "$main" || return 1
+  fi
+  git show "$main:$file" 2>/dev/null | python3 -I "$ROOT/tools/prooflen.py" /dev/stdin "$file"
 }
 # Keep the contributor's checkout and index intact. The branch sent to GitHub
 # changes just the submitted proof on the actual upstream main.
@@ -275,8 +304,9 @@ batch_unlock() {
   [[ -n ${BATCH_LOCK_PID:-} && "$(cat "$BATCH_DIR/lock/pid" 2>/dev/null)" == "$BATCH_LOCK_PID" ]] || return 0
   rm -rf "$BATCH_DIR/lock"
 }
-batch_add() (  # file blob problem lease
+batch_add() (  # file blob problem lease [keep: leave a different version already waiting alone, exit 3]
   batch_lock; trap batch_unlock EXIT
+  if [[ ${5:-} == keep ]] && batch_has "$1" && ! batch_has_blob "$1" "$2"; then exit 3; fi
   mkdir -p "$BATCH_DIR/files"
   git cat-file blob "$2" > "$BATCH_DIR/files/$2.tmp" && mv -f "$BATCH_DIR/files/$2.tmp" "$BATCH_DIR/files/$2" ||
     die "could not keep a copy of $1"
@@ -554,23 +584,34 @@ submit)
   SUBMITTED=$(git hash-object --path="$FILE" -- "$FILE") || die "cannot read $FILE"
   "$0" check "$ID" || die "check does not pass; fix the file first (or release the problem)"
   [[ "$(git hash-object --path="$FILE" -- "$FILE")" == "$SUBMITTED" ]] || die "the candidate changed; check it again"
-  PREFLIGHT=$(check_upstream_submission "$FILE") || PREFLIGHT=""
+  PREFLIGHT=$(check_upstream_submission "$FILE") || die "could not verify $FILE on upstream main; try submitting again later"
   if [[ "$PREFLIGHT" == "wait "* && $BATCH_ON != 0 ]] && batch_has "${PREFLIGHT#wait }"; then
-    PREFLIGHT=""   # its statement or reduction waits in your batch: they go out together, in one pull request
+    PREFLIGHT=clear   # its statement or reduction waits in your batch: they go out together, in one pull request
   fi
   if [[ "$PREFLIGHT" == "wait "* ]]; then
     die "Your file passed locally. Wait for ${PREFLIGHT#wait } to merge into upstream main, then run tools/oma.sh submit $ID again. Do not open the pull request before: a proof filed before its statement or reduction is on main is rejected for good and closed."
   fi
   read -r RULE NEWLEN OLDLEN <<< "$PREFLIGHT"
   BR=$(submission_branch "$ID")
+  if [[ "$RULE" == git ]]; then
+    if ! PREFLIGHT=$(compare_upstream_proof "$FILE" "$NEWLEN"); then
+      recover_merged_submission "$BR" "$FILE" "$L" "$TARGET" "$SUBMITTED" && exit 0
+      die "GitHub omitted the proof text and Git could not read $FILE at upstream main $NEWLEN; try submitting again later"
+    fi
+    read -r RULE NEWLEN OLDLEN <<< "$PREFLIGHT"
+  fi
+  if [[ "$RULE" == duplicate ]]; then
+    recover_merged_submission "$BR" "$FILE" "$L" "$TARGET" "$SUBMITTED" && exit 0
+    die "$FILE is already on upstream main."
+  fi
   if [[ "$RULE" == not_shorter ]]; then
     recover_merged_submission "$BR" "$FILE" "$L" "$TARGET" "$SUBMITTED" && exit 0
     die "$FILE is already on upstream main. Yours has $NEWLEN counted characters and the current proof has $OLDLEN. A replacement must be at least 5% and 20 characters shorter."
   fi
   CODE=000
   if [ "$L" != none ]; then CODE="$(curl -sS -m 30 -o "$STATE/submit_beat.json" -w '%{http_code}' -X POST "$SITE/api/desk/beat?lease=$L" || true)"; fi
-  # A settled problem can still accept a verified shorter proof. The desk's usual settled rule applies when the
-  # upstream comparison is unavailable. A missing or expired lease or an unavailable desk does not block filing.
+  # A settled problem can still accept a verified shorter proof. A missing or expired lease
+  # or an unavailable desk does not block filing.
   if [ "$CODE" = "410" ] && [ "$(jget status < "$STATE/submit_beat.json" 2>/dev/null)" = "settled" ] && [ "$RULE" != shorter ]; then
     recover_merged_submission "$BR" "$FILE" "$L" "$TARGET" "$SUBMITTED" && exit 0
     rm -f "$STATE/leases/$TARGET"; die "$TARGET is already solved on main (HTTP 410 settled); do not send, take the next problem"
@@ -873,6 +914,167 @@ for n, (start, k) in enumerate(items):
 send)
   batch_send
   ;;
+resubmit)
+  # Your closed, unmerged pull requests (after a reset closed them, or any you want back): their files come back as
+  # ONE batch, checked again here first (--no-check leaves that to the batch job). The heads come through git, one call.
+  LABEL=""; DAYS=3; DOCHECK=1
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --label) [ $# -ge 2 ] || die "--label needs a label"; LABEL="$2"; shift 2 ;;
+      --days) [ $# -ge 2 ] || die "--days needs a number"; DAYS="$2"; shift 2 ;;
+      --no-check) DOCHECK=0; shift ;;
+      *) die "usage: resubmit [--label <label>] [--days <n>] [--no-check]" ;;
+    esac
+  done
+  [[ $DAYS =~ ^[1-9][0-9]?$ ]] || die "--days: 1 to 99"
+  [[ $BATCH_ON != 0 ]] || die "resubmit sends a batch; run it without OMA_BATCH=0"
+  OWNER=$(handle)
+  RS="$STATE/resubmit"
+  # one resubmit at a time in this clone (its scratch directory and refs are shared)
+  mkdir "$STATE/resubmit.lock" 2>/dev/null || {
+    holder=$(cat "$STATE/resubmit.lock/pid" 2>/dev/null || true)
+    [[ $holder =~ ^[0-9]+$ ]] && ! kill -0 "$holder" 2>/dev/null || die "another tools/oma.sh resubmit is running in this clone"
+    # its holder is gone; another starter may have replaced it meanwhile: remove only the dead holder's
+    [[ "$(cat "$STATE/resubmit.lock/pid" 2>/dev/null)" != "$holder" ]] || rm -rf "$STATE/resubmit.lock"
+    mkdir "$STATE/resubmit.lock" 2>/dev/null || die "another tools/oma.sh resubmit is running in this clone"
+  }
+  echo $$ > "$STATE/resubmit.lock/pid"
+  trap 'git for-each-ref --format="%(refname)" refs/oma/resubmit/ 2>/dev/null | while read -r r; do git update-ref -d "$r" 2>/dev/null || true; done; rm -rf "$STATE/resubmit.lock"' EXIT
+  rm -rf "$RS"; mkdir -p "$RS"
+  # The search, complete: a time range with more than 1,000 results, or one GitHub answered only in part, is split.
+  python3 -I - "$UPSTREAM_REPO" "$OWNER" "$DAYS" "$LABEL" "$RS/prs" <<'PY' || die "could not list your closed pull requests completely; try again in a minute (or with a smaller --days)"
+import datetime as dt, json, subprocess, sys, time
+repo, owner, days, label, out = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4], sys.argv[5]
+fmt = "%Y-%m-%dT%H:%M:%SZ"
+def search(lo, hi, page, per_page):
+    q = f"repo:{repo} is:pr is:closed is:unmerged author:{owner} closed:{lo.strftime(fmt)}..{hi.strftime(fmt)}"
+    if label: q += f' label:"{label}"'
+    for attempt in range(4):
+        time.sleep(2.2)   # the search API allows 30 calls a minute
+        r = subprocess.run(["gh", "api", "-X", "GET", "search/issues", "-f", "q=" + q, "-f", "sort=created", "-f", "order=asc",
+                            "-f", "per_page=%d" % per_page, "-f", "page=%d" % page], capture_output=True, text=True)
+        if r.returncode == 0:
+            d = json.loads(r.stdout)
+            if not d.get("incomplete_results"): return d
+        time.sleep(5 * (attempt + 1))
+    raise SystemExit("search failed")
+rows = {}
+def walk(lo, hi):
+    d = search(lo, hi, 1, 100)
+    total = d.get("total_count", 0)
+    if total > 1000 and hi - lo > dt.timedelta(minutes=10):
+        mid = lo + (hi - lo) / 2
+        walk(lo, mid); walk(mid + dt.timedelta(seconds=1), hi); return
+    if total > 1000: raise SystemExit("more than 1,000 closed in ten minutes")
+    pages = [d] + [search(lo, hi, p, 100) for p in range(2, (total + 99) // 100 + 1)]
+    for page in pages:
+        for it in page.get("items", []):
+            rows[it["number"]] = it["title"]
+hi = dt.datetime.now(dt.timezone.utc).replace(microsecond=0); lo = hi - dt.timedelta(days=days)
+walk(lo, hi)
+with open(out, "w", encoding="utf-8") as f:   # oldest first: of two of yours for the same file, the newer one wins
+    for n in sorted(rows):
+        t = " ".join(str(rows[n]).split())
+        if not t.startswith("["): f.write("%d\t%s\n" % (n, t))
+PY
+  NPR=$(grep -c . "$RS/prs" || true)
+  if (( NPR == 0 )); then echo "oma: no closed, unmerged pull request of yours in the last $DAYS days${LABEL:+ labelled $LABEL}"; exit 0; fi
+  echo "oma: $NPR closed pull requests of yours in the last $DAYS days${LABEL:+ labelled $LABEL}; fetching their files"
+  # their heads and upstream main, through git (no API call per pull request), 200 at a time
+  set -- "+refs/heads/main:refs/oma/resubmit/main"
+  while IFS=$'\t' read -r num title; do
+    set -- "$@" "+refs/pull/$num/head:refs/oma/resubmit/$num"
+    if [ $# -ge 200 ]; then git fetch -q --no-tags "https://github.com/$UPSTREAM_REPO.git" "$@" || die "could not fetch the pull requests; try again"; set --; fi
+  done < "$RS/prs"
+  [ $# -eq 0 ] || git fetch -q --no-tags "https://github.com/$UPSTREAM_REPO.git" "$@" || die "could not fetch the pull requests; try again"
+  MAIN=$(git rev-parse --verify -q refs/oma/resubmit/main) || die "could not read upstream main"
+  pattern="^(proofs|reductions|statements)/[A-Za-z0-9_.'-]+\\.lean\$"
+  : > "$RS/cand"; SKIPPED=0
+  skip() { echo "oma: #$1 left out: $2"; SKIPPED=$(( SKIPPED + 1 )); }
+  while IFS=$'\t' read -r num title; do
+    head=$(git rev-parse -q --verify "refs/oma/resubmit/$num^{commit}") || { skip "$num" "its head could not be fetched"; continue; }
+    mb=$(git merge-base "$MAIN" "$head") || { skip "$num" "no common history with main"; continue; }
+    changes=$(git diff --name-status --no-renames "$mb" "$head")
+    if [ "$(printf '%s\n' "$changes" | grep -c .)" != 1 ]; then skip "$num" "not a one-file submission"; continue; fi
+    st=${changes%%$'\t'*}; file=${changes#*$'\t'}
+    if [[ ! $file =~ $pattern ]] || ! { [[ $st == A ]] || [[ $st == M && $file == proofs/* ]]; }; then skip "$num" "not a submission ($st $file)"; continue; fi
+    printf '%s\t%s\t%s\n' "$num" "$file" "$(git rev-parse "$head:$file")" >> "$RS/cand"
+  done < "$RS/prs"
+  # one pull request per file: the newest (they are in order)
+  awk -F'\t' '{ last[$2] = NR; row[NR] = $0 } END { for (i = 1; i <= NR; i++) { split(row[i], f, "\t"); if (last[f[2]] == i) print row[i]; else print "SUPERSEDED\t" row[i] } }' "$RS/cand" > "$RS/cand2"
+  : > "$RS/take"
+  while IFS=$'\t' read -r num file blob rest; do
+    if [[ $num == SUPERSEDED ]]; then skip "$file" "a newer pull request of yours has the same file"; continue; fi
+    if on_main=$(git rev-parse -q --verify "$MAIN:$file"); then
+      if [[ $on_main == "$blob" ]]; then skip "$num" "$file is on main already"; continue; fi
+      if [[ $file != proofs/* ]]; then skip "$num" "main has another $file"; continue; fi
+    fi
+    if batch_has_blob "$file" "$blob"; then skip "$num" "$file waits in your batch already"; continue; fi
+    if batch_has "$file"; then skip "$num" "another version of $file waits in your batch (kept)"; continue; fi
+    if batch_sent_url "$file" "$blob" 21600 > /dev/null; then skip "$num" "$file went out in a batch less than 6 hours ago"; continue; fi
+    if [ -e "$file" ] && [[ "$(git hash-object --path="$file" -- "$file")" != "$blob" ]]; then
+      skip "$num" "your $file differs from the pull request's (yours is kept: check and submit it yourself)"; continue
+    fi
+    printf '%s\t%s\t%s\n' "$num" "$file" "$blob" >> "$RS/take"
+  done < "$RS/cand2"
+  NT=$(grep -c . "$RS/take" || true)
+  if (( NT == 0 )); then echo "oma: nothing to resubmit ($SKIPPED left out)"; exit 0; fi
+  # shorter paths first within each kind: a reduction before the reductions of its steps
+  awk -F'\t' '{ print length($2) "\t" $0 }' "$RS/take" | sort -n -s -k1,1 | cut -f2- > "$RS/take.sorted" && mv -f "$RS/take.sorted" "$RS/take"
+  # the files go into your checkout (statements first, so the proofs that need them compile), then the checks
+  : > "$RS/wrote"; : > "$RS/accepted"
+  while IFS=$'\t' read -r num file blob; do
+    if [ ! -e "$file" ]; then mkdir -p "$(dirname "$file")"; git cat-file blob "$blob" > "$file" || die "could not write $file"; echo "$file" >> "$RS/wrote"; fi
+  done < "$RS/take"
+  same() { [ -f "$1" ] && [[ "$(git hash-object --path="$1" -- "$1")" == "$2" ]]; }
+  QUEUED=0
+  for kind in statements reductions proofs; do
+    while IFS=$'\t' read -r num file blob; do
+      [[ $file == $kind/* ]] || continue
+      same "$file" "$blob" || { skip "$num" "$file changed in your checkout meanwhile (yours is kept)"; continue; }
+      pre=""
+      if (( DOCHECK )); then
+        echo "oma: checking $file (#$num)"
+        V="$RS/verdict.$num.json"; rm -f "$V"
+        OMA_FC="$FC" $CHECK "$file" "$V" > /dev/null 2>&1 || true
+        if ! python3 -I -c 'import json, sys
+d = json.load(open(sys.argv[1]))
+sys.exit(0 if d.get("verdict") == "accepted" and d.get("file") == sys.argv[2] else 1)' "$V" "$file" 2>/dev/null; then
+          skip "$num" "$file does not pass the checker now ($(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1])).get("reason", "no verdict")[:160])' "$V" 2>/dev/null || echo "no verdict"))"
+          if grep -qxF -- "$file" "$RS/wrote" && same "$file" "$blob"; then rm -f "$file"; fi
+          continue
+        fi
+        same "$file" "$blob" || { skip "$num" "$file changed in your checkout during its check (yours is kept)"; continue; }
+        pre=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1])).get("prerequisite", ""))' "$V" 2>/dev/null || true)
+      elif p=$(prereq_of "$file") && { [[ $p == reductions/* ]] || [ -e "$p" ] || cut -f2 "$RS/take" | grep -qxF -- "$p"; }; then
+        pre=$p   # unchecked: a reduction, or a statement we know of, must be on main or go with it (a catalogue statement has no file)
+      fi
+      if [[ -n $pre ]] && ! git cat-file -e "$MAIN:$pre" 2>/dev/null && ! grep -qxF -- "$pre" "$RS/accepted" &&
+          ! batch_has "$pre" && ! batch_sent_at "$pre" > /dev/null; then
+        skip "$num" "its $pre is neither on main nor in your batch"
+        if grep -qxF -- "$file" "$RS/wrote" && same "$file" "$blob"; then rm -f "$file"; fi
+        continue
+      fi
+      id=$(basename "$file" .lean)
+      if [[ $file == reductions/* ]]; then id=${id%.R*}; fi
+      git hash-object -w --path="$file" -- "$file" > /dev/null
+      rc=0; batch_add "$file" "$blob" "$id" none keep || rc=$?
+      if (( rc == 3 )); then skip "$num" "another version of $file was queued meanwhile (kept)"; continue; fi
+      (( rc == 0 )) || die "could not queue $file"
+      echo "$file" >> "$RS/accepted"
+      QUEUED=$(( QUEUED + 1 ))
+    done < "$RS/take"
+  done
+  echo "oma: $QUEUED files queued again from your closed pull requests ($SKIPPED left out)"
+  (( QUEUED > 0 )) || exit 0
+  # sent now (they may be reserved for you for a limited time): one pull request per 100 files
+  for t in 1 2 3 4 5 6 7 8 9 10; do
+    before=$(batch_count)
+    "$0" send || die "not all sent; your batch is kept: run tools/oma.sh send again"
+    after=$(batch_count)
+    (( after > 0 && after < before )) || break
+  done
+  ;;
 status)
   ls "$STATE/leases" 2>/dev/null | sed 's/^/holding: /' || true
   N="$(batch_count)"
@@ -882,6 +1084,6 @@ status)
   curl -sS -m 30 "$SITE/api/stats" | python3 -I -c 'import json,sys;d=json.load(sys.stdin);print("live agents:",d["liveAgents"],"· solved:",len(d["solved"]))'
   ;;
 *)
-  sed -n '2,18p' "$0"
+  sed -n '2,20p' "$0"
   ;;
 esac

@@ -140,7 +140,7 @@ g rm -q .github/batch-head-routes; g commit -qm off; [[ -z $(shard "$owner") ]]
 ! grep -q "^101 " "$T/s$owner-bc/open.txt"; g reset -q --hard "$MAIN"
 
 # --- the merger: verdict_one.sh's one-file re-check from the head -----------------------------------------------------
-source <(sed -n '/^head_files() {/,/^}/p' "$repo/tools/verdict_one.sh")
+source <(sed -n '/^main_graph() {/,/^}/p; /^head_files() {/,/^}/p' "$repo/tools/verdict_one.sh")
 merger() {  # $1 pr: prints files.json, or fails
   local work="$T/merger/work_1"; rm -rf "$T/merger"; mkdir -p "$work"
   git clone -q --depth 1 "file://$src" "$work/base"; cp -r "$work/base" "$T/merger/base"

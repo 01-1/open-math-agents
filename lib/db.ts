@@ -581,12 +581,23 @@ async function withLedger<T>(key: string, raw: () => Promise<T>, merge: (v: T, b
 // reads the merge another isolate made instead of rebuilding the whole ledger (1 Dec: the main Workers CPU cost).
 export const getStats = () => cachedJSON("ledger-merged-stats", 300, () =>
   withLedger("stats", statsDb, (s, b) => b.L.mergeStats(s, b.extra, b.world)));
+const solvedMerged = () => withLedger("solved", solvedDb, (_v, b) => b.L.mergeSolved(b.solved, b.extra, b.world));
+// How long past its 5 minutes the merged solved list may still be shown by getSolvedForPage while it is redone in the
+// background. The colo keeps its copy that long for every reader, but only getSolvedForPage is ever served one past
+// 5 minutes: getSolved (agents' briefs, /api/solved, /api/problems/[id], certificates) and getStats (which the desk
+// uses to skip solved problems) stay at most 5 minutes old.
+const SOLVED_PAGE_STALE = 1800;
 /** Every solved problem and step with its solver of record (oma_solved_list), and the ledger's the database lacks. */
-export const getSolved = () => cachedJSON("ledger-merged-solved", 300, () =>
-  withLedger("solved", solvedDb, (_v, b) => b.L.mergeSolved(b.solved, b.extra, b.world)));
-export const getLeaderboard2 = (minutes?: number) =>
+export const getSolved = () => cachedJSON("ledger-merged-solved", 300, solvedMerged, { keepFor: SOLVED_PAGE_STALE });
+/** getSolved for the /solved pages only (display): past 5 minutes the last list is shown at once (up to
+ * SOLVED_PAGE_STALE) and the merge is redone in the background, so a render no longer waits 2-6 s for it (the slow
+ * "cold renders" of /solved). The same cache key as getSolved: one merge per colo serves both. */
+export const getSolvedForPage = () => cachedJSON("ledger-merged-solved", 300, solvedMerged, { staleFor: SOLVED_PAGE_STALE });
+// Shared through the colo edge cache too (plain JSON): /contributors (also reached by client-side navigation, which
+// the page cache does not serve) rebuilt the whole ledger per isolate, 4+ s per view (1 Dec).
+export const getLeaderboard2 = (minutes?: number) => cachedJSON(`ledger-merged-lb2:${minutes ?? ""}`, minutes ? 60 : 300, () =>
   withLedger(`lb2:${minutes ?? ""}`, () => leaderboard2Db(minutes), (v, b) =>
-    b.L.mergeBoard(v, readAt("leaderboard2", minutes ? { minutes } : {}), b.solved, b.solvedAt, b.extra, b.world, minutes));
+    b.L.mergeBoard(v, readAt("leaderboard2", minutes ? { minutes } : {}), b.solved, b.solvedAt, b.extra, b.world, minutes)));
 export const getProfile = (handle: string) =>
   withLedger(`profile:${handle}`, () => profileDb(handle), (p, b) => b.L.mergeProfile(p, handle, b.world, b.solved, b.extra));
 // Shared through the colo edge cache as a plain list (a Set is not JSON), and turned into a Set once per isolate per

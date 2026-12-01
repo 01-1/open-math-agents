@@ -5,17 +5,17 @@ open scoped ENNReal
 
 namespace OMA.S_mo_485791
 
-/-- Expected minimum cardinality of a finite subcover of the unit circle by
-the open balls of radius 1/j, j ≥ m, with independent uniform centers. -/
-noncomputable def expectedSize (m : ℕ) : ℝ≥0∞ :=
-  ∫⁻ (x : ℕ → UnitAddCircle), sInf {a : ℝ≥0∞ | ∃ J : Finset ℕ, a = J.card ∧
-    (∀ j ∈ J, m ≤ j) ∧ ∀ t : UnitAddCircle, ∃ j ∈ J, t ∈ Metric.ball (x j) (1 / (j : ℝ))}
-    ∂(Measure.infinitePi (fun _ : ℕ => (volume : Measure UnitAddCircle)))
+/-- The least size of a finite subcover, with value infinity if none exists. -/
+private noncomputable def subcoverSize (n₀ : ℕ) (x : ℕ → UnitAddCircle) : ℝ≥0∞ :=
+  sInf {k | ∃ s : Finset ℕ, k = s.card ∧ (∀ n ∈ s, n₀ ≤ n) ∧
+    ∀ t : UnitAddCircle, ∃ n ∈ s, t ∈ Metric.ball (x n) (1 / (n : ℝ))}
 
-/-- MathOverflow 485791 asks for finiteness and bounds in the starting index.
-The expectation has linear order for all m > 1. The upper constant is explicit. -/
-theorem main : ∀ m : ℕ, 1 < m →
-    ENNReal.ofReal ((m:ℝ)/2) ≤ expectedSize m ∧ expectedSize m ≤ ENNReal.ofReal (400*(m:ℝ)) := by
+/-- MathOverflow 485791. Independent uniform centers on the circle of
+circumference one, with open balls of radius one over the index. -/
+theorem main :
+    ∀ n₀ : ℕ, 1 < n₀ →
+      (∫⁻ x, subcoverSize n₀ x
+        ∂(Measure.infinitePi (fun _ : ℕ => (volume : Measure UnitAddCircle)))) < ⊤ := by
   sorry
 
 end OMA.S_mo_485791

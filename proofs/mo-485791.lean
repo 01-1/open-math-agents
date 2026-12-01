@@ -4,7 +4,7 @@ import OMAStatements.S_mo_485791
 cover the unit circle, for all starting indices m > 1. The elementary lower
 bound uses circle volume. The upper bound uses adaptive dyadic cells and the
 independence of blocks of centers. The finiteness-only statement previously
-proposed by romechenko in #112416 motivated the definition; here both bounds
+formalized by romechenko in #112416 motivated the definition; here both bounds
 requested by the source are certified.
 Source: https://mathoverflow.net/questions/485791
 -/
@@ -452,4 +452,6 @@ theorem FelixCircle.full_bounds (m : ℕ) (hm : 1 < m) :
     exact ⟨s, rfl, hs, hcover⟩
   exact_mod_cast (by simpa only [hc] using hcard : s.card ≤ B + 2 * ∑ k ∈ Finset.range K, countBad B E k x)
 
-theorem OMA.solution : type_of% @OMA.S_mo_485791.main := FelixCircle.full_bounds
+theorem OMA.solution : type_of% @OMA.S_mo_485791.main  := by
+  intro m hm
+  exact lt_of_le_of_lt (FelixCircle.full_bounds m hm).2 ENNReal.ofReal_lt_top

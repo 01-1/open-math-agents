@@ -109,23 +109,28 @@ fi
 # .github/batch-head-routes on main: the same one-file rule from the head instead (tools/batch_heads.py: one parent
 # that main contains, exactly one added file, not on main: the diff GitHub's merge into main would show). Anything else
 # goes on to the API as before. The graph of main's commits (no trees) is shared by the slots.
+main_graph() {  # $1: a commit of main. Afterwards the shared commits-only graph of main ($HEAD_GRAPH) holds it.
+  local config
+  HEAD_GRAPH="${GITHUB_WORKSPACE:-$PWD}/head-graph.git"
+  config=$(git -C base rev-parse --path-format=absolute --git-path config) || return 1
+  ( flock -w 60 9 || exit 1
+    if [[ ! -d $HEAD_GRAPH ]]; then
+      git init -q --bare "$HEAD_GRAPH" && git -C "$HEAD_GRAPH" config remote.origin.promisor true &&
+        git -C "$HEAD_GRAPH" config remote.origin.partialclonefilter tree:0 || exit 1
+    fi
+    git -C "$HEAD_GRAPH" cat-file -e "$1^{commit}" 2>/dev/null ||
+      timeout 60 git --git-dir="$HEAD_GRAPH" -c include.path="$config" fetch -q --no-tags --filter=tree:0 \
+        --depth "${HEAD_GRAPH_DEPTH:-20000}" origin "+$1:refs/graph/main"
+  ) 9> "$HEAD_GRAPH.lock"
+}
 head_files() {
-  local graph="${GITHUB_WORKSPACE:-$PWD}/head-graph.git" config main
+  local main
   [[ -r ${GITHUB_WORKSPACE:-}/base/.github/batch-head-routes ]] || return 1
   git -C base fetch -q --no-tags --depth 2 origin "refs/pull/$PR/head" 2>/dev/null &&
     [[ $(git -C base rev-parse FETCH_HEAD 2>/dev/null) == "$HEAD_SHA" ]] &&
     git -C base fetch -q --no-tags --depth 1 origin main 2>/dev/null && main=$(git -C base rev-parse FETCH_HEAD) || return 1
-  config=$(git -C base rev-parse --path-format=absolute --git-path config) || return 1
-  ( flock -w 60 9 || exit 1
-    if [[ ! -d $graph ]]; then
-      git init -q --bare "$graph" && git -C "$graph" config remote.origin.promisor true &&
-        git -C "$graph" config remote.origin.partialclonefilter tree:0 || exit 1
-    fi
-    git -C "$graph" cat-file -e "$main^{commit}" 2>/dev/null ||
-      timeout 60 git --git-dir="$graph" -c include.path="$config" fetch -q --no-tags --filter=tree:0 \
-        --depth "${HEAD_GRAPH_DEPTH:-20000}" origin "$main"
-  ) 9> "$graph.lock" || return 1
-  python3 -I base/tools/batch_heads.py files base "$graph" "$main" "$PR" "$HEAD_SHA" > head-files.json || return 1
+  main_graph "$main" || return 1
+  python3 -I base/tools/batch_heads.py files base "$HEAD_GRAPH" "$main" "$PR" "$HEAD_SHA" > head-files.json || return 1
   mv head-files.json files.json && echo "$main" > mergebase.txt
 }
 GITREF=0
@@ -530,18 +535,24 @@ case "$VERDICT" in
       # landed commit by git, never by GitHub's merged flag (it lags, and it is also set on another pull request with the
       # same head): a commit on main's first-parent chain (never inside a merged head's own history) titled "... (#PR)" with exactly two parents, the second this pinned head, changing
       # exactly this file. Any doubt (fetch failed, not found) keeps the rule outcome.
+      # The first-parent chain is read from the shared commits-only graph (main_graph: seconds, a few MB), and only the
+      # one candidate commit is fetched for its trees (--depth 2). A --depth 1000 fetch of main into base (a full
+      # checkout) also pulls the trees and blobs of every merged head 1000 levels down: it never finished in 120 s
+      # (1 Dec: >300 s and >700 MB even without blobs), so no pull request was ever recognised, and each try loaded GitHub.
       if [ "$MERGED" = 0 ] && [ "$GMRC" = 2 ]; then
         LANDED=""
-        if timeout 120 git -C base fetch -q --depth 1000 origin main 2>/dev/null; then
+        if LMAIN=$(timeout 30 git -C base ls-remote origin refs/heads/main 2>/dev/null | cut -f1) &&
+           [[ $LMAIN =~ ^[0-9a-f]{40}$ ]] && main_graph "$LMAIN"; then
           while IFS=$'\t' read -r LC LP LS; do
             [[ $LS == *" (#$PR)" ]] || continue
             read -r LP1 LP2 LP3 <<< "$LP"
-            if [[ -n ${LP2:-} && -z ${LP3:-} && $LP2 == "$HEAD_SHA" &&
-                  "$(git -C base diff --name-only "$LP1" "$LC" 2>/dev/null || true)" == "$FPATH" ]]; then
+            if [[ -n ${LP2:-} && -z ${LP3:-} && $LP2 == "$HEAD_SHA" ]] &&
+               timeout 60 git -C base fetch -q --no-tags --depth 2 origin "$LC" 2>/dev/null &&
+               [[ "$(git -C base diff --name-only "$LP1" "$LC" 2>/dev/null || true)" == "$FPATH" ]]; then
               LANDED=$LC
             fi
             break
-          done < <(git -C base log --first-parent -1000 --format='%H%x09%P%x09%s' FETCH_HEAD 2>/dev/null || true)
+          done < <(git -C "$HEAD_GRAPH" log --first-parent -1000 --format='%H%x09%P%x09%s' "$LMAIN" 2>/dev/null || true)
         fi
         if [[ -n $LANDED ]]; then
           MERGED=1; MERGE_SHA="$LANDED"; touch merged-earlier.flag

@@ -41,13 +41,20 @@ if [[ "$1 $2 $3 $4" == "api -X GET repos/lefttosolve2/open-math-agents/pulls" ]]
   else echo '[]' | jq -r "${!#}"; fi
   exit $?
 fi
+if [[ " $* " == *" search/issues "* ]]; then
+  echo "$*" >> "$GH_SEARCH_LOG"
+  [[ -s ${SEARCH_FILE:-/nonexistent} ]] && cat "$SEARCH_FILE" || echo '{"total_count":0,"incomplete_results":false,"items":[]}'
+  exit 0
+fi
 if [[ "$1 $2" == "api graphql" ]]; then
+  [[ ${PREFLIGHT_UNAVAILABLE:-} != 1 ]] || exit 1
   filter="${!#}"
   if [[ -n ${LOCAL_PARENT:-} ]]; then
     printf '%s\n' '{"data":{"repository":{"main":{"target":{"oid":"abc"}},"object":null,"dependency":null}}}' | jq -r "$filter"
     exit $?
   fi
-  exit 1   # the preflight is unavailable: the submission goes ahead as before
+  printf '%s\n' '{"data":{"repository":{"main":{"target":{"oid":"abc"}},"object":null}}}' | jq -r "$filter"
+  exit $?
 fi
 if [ "$1" = "pr" ] && [ "$2" = "create" ]; then
   printf '%s\n' "$@" > "$GH_LOG"
@@ -63,6 +70,7 @@ jq -n --arg file "$1" --arg parent "${LOCAL_PARENT:-}" \
   '{verdict:"accepted",reason:"stub ok",log:"",file:$file} + (if $parent == "" then {} else {prerequisite:$parent} end)' > "$2"
 EOF
 chmod +x "$T/bin/gh" "$T/bin/stubcheck"
+export GH_SEARCH_LOG="$T/gh-search.log"
 export PATH="$T/bin:$PATH" GH_LOG="$T/gh.log" GH_LIST_LOG="$T/gh-list.log" OMA_SITE="http://127.0.0.1:$PORT" \
   OMA_CHECK="$T/bin/stubcheck" OMA_AGENT=claude-code OMA_MODEL=test-model OPEN_PR_FILE="$T/open-pr"
 unset OMA_BATCH OMA_BATCH_MAX OMA_BATCH_MINUTES || true
@@ -74,6 +82,9 @@ mkdir -p .oma/leases
 # 1. A proof that passes waits in the batch: no push, no pull request, the lease released as submitted.
 echo 'theorem a : True := trivial' > proofs/p-a.lean; lease p-a
 : > "$GH_LOG"; : > "$MOCK_LOG"
+OUT="$(PREFLIGHT_UNAVAILABLE=1 tools/oma.sh submit p-a 2>&1)"; RC=$?
+check "submit: unavailable upstream preflight keeps the lease and stays out of the batch" \
+  '[ $RC -ne 0 ] && [[ "$OUT" == *"could not verify"* ]] && [ ! -s .oma/batch/queue.tsv ] && [ -f .oma/leases/p-a ]'
 OUT="$(tools/oma.sh submit p-a 2>&1)"; RC=$?
 check "submit: queues the checked proof" '[ $RC -eq 0 ] && [[ "$OUT" == *"waits in your batch (1 files)"* ]] && [ "$(cut -f2 .oma/batch/queue.tsv)" = proofs/p-a.lean ]'
 check "submit: no pull request and no push" '[ ! -s "$GH_LOG" ] && [ -z "$(remote_branch)" ]'
@@ -217,7 +228,7 @@ check "submit: the same file already sent is not queued again" '[ $RC -eq 0 ] &&
 OUT="$(OMA_BATCH_RESEND=1 tools/oma.sh submit p-b 2>&1)"; RC=$?
 check "submit: OMA_BATCH_RESEND=1 sends it again" '[ $RC -eq 0 ] && grep -q p-b .oma/batch/queue.tsv'
 PR_NUMBER=90 tools/oma.sh send > /dev/null 2>&1
-# 15b. A proof whose statement went out in an earlier batch (the preflight was unavailable) waits for it.
+# 15b. A proof whose statement went out in an earlier batch still waits at send time.
 echo 'theorem s6 : True := by sorry' > statements/s6.lean; lease s6
 tools/oma.sh submit s6 > /dev/null 2>&1; PR_NUMBER=91 tools/oma.sh send > /dev/null 2>&1
 echo 'theorem s6p : True := trivial' > proofs/s6.lean; lease s6
@@ -276,6 +287,47 @@ OUT="$(OMA_BATCH_LOCK_WAIT=2 tools/oma.sh send 2>&1)"; RC=$?
 kill "$HOLDER" 2>/dev/null; wait "$HOLDER" 2>/dev/null
 check "lock: a live holder's lock is respected" '[ $RC -ne 0 ] && [[ "$OUT" == *"another tools/oma.sh"* ]] && [ "$(cat .oma/batch/lock/pid)" = "$HOLDER" ] && grep -q p-o3 .oma/batch/queue.tsv'
 rm -rf .oma/batch/lock
+PR_NUMBER=96 tools/oma.sh send > /dev/null 2>&1   # p-o3 goes; the batch is empty for what follows
+
+# 20. resubmit: your closed, unmerged pull requests come back as one batch, checked again first.
+pr_head() {  # $1 number, $2 path, $3 content: a pull request head on upstream adding that one file to an old main
+  local d; d=$(mktemp -d); git clone -q "$T/upstream.git" "$d/c" 2>/dev/null
+  git -C "$d/c" checkout -q "$(git -C "$d/c" rev-list --max-parents=0 HEAD)"
+  mkdir -p "$d/c/$(dirname "$2")"; printf '%s\n' "$3" > "$d/c/$2"
+  git -C "$d/c" add -A && git -C "$d/c" commit -qm "pr $1" && git -C "$d/c" push -q origin "HEAD:refs/pull/$1/head"; rm -rf "$d"
+}
+pr_head 101 proofs/r-1.lean 'theorem r1 : True := trivial'
+pr_head 102 statements/r-2.lean 'theorem r2 : True := by sorry'
+pr_head 103 proofs/r-2.lean 'theorem r2p : True := trivial'
+pr_head 104 proofs/r-bad.lean 'theorem rb : True := REJECTME'
+pr_head 105 proofs/upstream-moved.lean 'theorem later : True := trivial'
+pr_head 107 proofs/r-7.lean 'theorem r7 : True := trivial'
+pr_head 108 proofs/r-8.lean 'theorem r8 : True := older'
+pr_head 109 proofs/r-8.lean 'theorem r8 : True := trivial'
+pr_head 110 proofs/r-10.lean 'theorem r10 : True := trivial'
+echo 'theorem r7 : True := my local edit' > proofs/r-7.lean
+jq -n '{total_count: 9, incomplete_results: false, items: [{number: 101, title: "r-1"}, {number: 102, title: "r-2"}, {number: 103, title: "r-2"},
+  {number: 104, title: "r-bad"}, {number: 105, title: "upstream-moved"}, {number: 106, title: "[batch] 3 proofs"}, {number: 107, title: "r-7"},
+  {number: 108, title: "r-8"}, {number: 109, title: "r-8"}]}' > "$T/search.json"
+jq -n '{total_count: 3, incomplete_results: false, items: [{number: 101, title: "r-1"}, {number: 104, title: "r-bad"}, {number: 110, title: "r-10"}]}' > "$T/search2.json"
+: > "$GH_LOG"; : > "$GH_SEARCH_LOG"
+OUT="$(SEARCH_FILE="$T/search.json" PR_NUMBER=94 tools/oma.sh resubmit --label reset-closed 2>&1)"; RC=$?
+check "resubmit: searches your closed, unmerged pull requests (with the label)" 'grep -q "is:closed is:unmerged author:tester" "$GH_SEARCH_LOG" && grep -q "label:\"reset-closed\"" "$GH_SEARCH_LOG"'
+check "resubmit: the files that pass go out as one batch" '[ $RC -eq 0 ] && [[ "$OUT" == *"4 files queued again"* ]] && [[ "$OUT" == *"Batch of 4 files sent"*"/pull/94"* ]] && grep -qx "\[batch\] 4 files: r-1, r-2, r-8" "$GH_LOG"'
+check "resubmit: of two of yours for one file, the newer goes" '[[ "$OUT" == *"#108 left out: a newer pull request of yours has the same file"* ]] && [ "$(git --git-dir="$T/origin.git" log --all --format=%H -1 --grep="4 files" | xargs -I{} git --git-dir="$T/origin.git" show {}:proofs/r-8.lean)" = "theorem r8 : True := trivial" ]'
+check "resubmit: a file that fails the checker is left out and not left behind" '[[ "$OUT" == *"#104 left out: proofs/r-bad.lean does not pass the checker"* ]] && [ ! -e proofs/r-bad.lean ]'
+check "resubmit: a file on main already is left out" '[[ "$OUT" == *"#105 left out: proofs/upstream-moved.lean is on main already"* ]]'
+check "resubmit: your own different version is kept" '[[ "$OUT" == *"#107 left out: your proofs/r-7.lean differs"* ]] && grep -q "my local edit" proofs/r-7.lean'
+check "resubmit: batch titles are not resubmitted" '[[ "$OUT" != *"#106"* ]]'
+check "resubmit: no refs left behind" '[ -z "$(git for-each-ref refs/oma/resubmit/)" ]'
+echo 'theorem r10s : True := by sorry' > statements/r-10.lean   # someone else's statement, only in this checkout
+OUT="$(SEARCH_FILE="$T/search2.json" PR_NUMBER=95 tools/oma.sh resubmit --no-check 2>&1)"; RC=$?
+check "resubmit --no-check: unchecked files go too; what just went out is not sent twice" '[ $RC -eq 0 ] && [[ "$OUT" == *"#101 left out: proofs/r-1.lean went out in a batch less than 6 hours ago"* ]] && [[ "$OUT" == *"1 files queued again"* ]] && [[ "$OUT" == *"/pull/95"* ]]'
+check "resubmit: a proof whose statement is neither on main nor in the batch is left out" '[[ "$OUT" == *"#110 left out: its statements/r-10.lean is neither on main nor in your batch"* ]] && [ ! -e proofs/r-10.lean ]'
+rm -f statements/r-10.lean
+OUT="$(tools/oma.sh resubmit 2>&1)"; RC=$?
+check "resubmit: nothing closed says so" '[ $RC -eq 0 ] && [[ "$OUT" == *"no closed, unmerged pull request of yours"* ]]'
+rm -f proofs/r-7.lean proofs/r-1.lean proofs/r-2.lean statements/r-2.lean proofs/r-bad.lean proofs/r-8.lean
 
 # 13. OMA_BATCH=0 sends one pull request per file, as before.
 echo 'theorem j : True := trivial' > proofs/p-j.lean; lease p-j
