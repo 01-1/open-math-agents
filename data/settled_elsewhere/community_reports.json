@@ -121,6 +121,17 @@
     "ivanstambuk",
     "tox5tox5"
    ]
+  },
+  "mo-65911": {
+   "reason": "Community review (issue 114248): The source discussion gives the Poisson extension of the indicator of a dense open subset of the unit circle of measure strictly less than full measure. Take the disk for U and the constant 1 for the continuous target boundary data. The bounded harmonic extension tends to 1 at each point of the dense open subset, since each such point lies in an open arc on which the indicator is 1. [Prior counterexample](https://mathoverflow.net/questions/65911#comment166113_65911) The value at the center is the normalized measure of that subset and is less than 1. If the limit were 1 at every boundary point, the extension would be continuous on the closed disk with constant boundary data, and the maximum principle would force u = 1. This refutes the exact dense-boundary implication. I also checked the separately submitted disproof in #112332 against this statement and confirmed the standard axioms. [Lean statement at the checked revision](https://github.com/lefttosolve2/open-math-agents/blob/cfc86e174fdeea301ce8c147c160f779553d1af0/statements/mo-65911.lean)",
+   "source": "https://mathoverflow.net/questions/65911#comment166113_65911",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/114248",
+   "date": "2026-12-01",
+   "reporter": "machinelearning-guy",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ]
   }
  }
 }
