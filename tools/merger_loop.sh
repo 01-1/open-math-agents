@@ -136,6 +136,7 @@ source "$ROOT/base/tools/merger_step_read.sh" || exit 1
 source "$ROOT/base/tools/merger_order.sh" || exit 1
 source "$ROOT/base/tools/merger_pick.sh" || exit 1
 source "$ROOT/base/tools/merger_batch_dispatch.sh" || exit 1
+source "$ROOT/base/tools/merger_backoff.sh" || exit 1
 source "$ROOT/base/tools/flagged_hold.sh" || exit 1   # flagged statements: proofs held (verdict_one.sh)
 ORDER_DIR=""; ORDER_ROWS="$ROOT/review-rows"
 ORDER_SEQ=0; ORDER_ADMIT_AFTER=0; LAST_ORDER_RETRY=0
@@ -754,6 +755,8 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
   ( cd "$W" && VERDICT_MODE="$MODE" RELINT="$W/relint.json" RUN_ID="$ID" RUN_ATTEMPT="$ATT" HEAD_SHA="$SHA" RUN_URL="$URL" REMERGE="$RM" \
       timeout 900 bash "$B/tools/verdict_one.sh" ) > "$W/log.txt" 2>&1
   local RC=$? SUM VT; VT=$(( $(date +%s) - VT0 ))
+  # GitHub health for the dispatcher's back-off (tools/merger_backoff.sh)
+  if declare -F github_backoff_record >/dev/null; then github_backoff_record "$RC" "$W/log.txt" || true; fi
   SUM="#$PR run $ID.$ATT: ${VT}s ${STEP_NOTE}$(grep -m1 'group commit:' "$W/git_merge.log" 2>/dev/null | sed -E 's/ in one push \([0-9a-f]+\)//') $(grep -m1 -oE '^T[a-z_]+=[0-9 a-z_=]+' "$W/log.txt" 2>/dev/null)exit $RC $(grep -m1 -oiE 'merged by git|comment deferred|without a comment|skip: stale|rate limit|ACCEPTED|REJECTED|FAULT|already on main|not into main|secondary' "$W/log.txt" || true)"
   # a rejection whose comment GitHub refused (secondary rate limit on comments): the verdict is not given yet, retry
   # it later (three times at most), instead of marking it given with nobody told
@@ -1200,6 +1203,7 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
   finish_slot_sync
   reclaim_review_disk
   running_reviews
+  if declare -F github_backoff_update >/dev/null; then github_backoff_update "$NOW" "$TARGET_SLOTS"; fi
   NEW_CHECKOUT=0
   for (( i=1; i<=HIGH_SLOT; i++ )); do
     if [ -n "${SPID[$i]:-}" ] && kill -0 "${SPID[$i]}" 2>/dev/null; then continue; fi
@@ -1209,6 +1213,8 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
     fi
     unset "SLOT_HEADS[$i]" "SLOT_TICKET[$i]" "SLOT_ROW[$i]" "SLOT_FAST[$i]"
     (( QI < ${#QL[@]} && NOW >= ORDER_ADMIT_AFTER )) && can_admit_review_slot "$i" || continue
+    # While GitHub fails most worker reads, admit fewer reviews and pause (tools/merger_backoff.sh)
+    if declare -F github_backoff_admits >/dev/null && ! github_backoff_admits "$NOW"; then continue; fi
     ready_review_slot "$i" || continue
     PICKED_HEAD=""; PICKED_SETTLED=0
     if [[ "$OMA_ORDER_MODE" = use ]] || (( COALESCE_REVIEWS || ${#HELD_BATCH_ROWS[@]} || ${#DURABLE_WRITER_HEADS[@]} )); then pick_merger_row || continue; fi
