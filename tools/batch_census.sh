@@ -48,12 +48,20 @@ newest() {  # $1 artifact name, $2 directory: unpack its newest trusted copy the
     sleep $(( ${CENSUS_RETRY_PAUSE:-10} * TRY ))
   done
   while IFS=$'\t' read -r AID RID; do
+    if [[ ${EARLY_SEED:-0} == 1 && $RID == "${GITHUB_RUN_ID:-}" ]]; then continue; fi
     [ -n "$AID" ] && trusted "$RID" || continue
     rm -rf "$2"; mkdir -p "$2"
     timeout 120 gh api "repos/$REPO/actions/artifacts/$AID/zip" > "$2/a.zip" && (cd "$2" && unzip -o -q a.zip) && { echo "$1: run $RID"; return 0; }
   done <<< "$A"
   return 1
 }
+if [[ ${1:-} == --early-seed ]]; then
+  EARLY_SEED=1
+  newest bcensus "$OUT/census" && newest bv-0 "$OUT/shard" &&
+    [[ -f "$OUT/census/done.tsv" && -f "$OUT/shard/done.tsv" &&
+       ( -f "$OUT/census/rej.tsv" || -f "$OUT/census/rej-partial.tsv" ) ]]
+  exit $?
+fi
 CURSOR=0
 declare -A PREVIOUS_GAP=()
 iso() { date -u -d "@$1" +%FT%TZ; }

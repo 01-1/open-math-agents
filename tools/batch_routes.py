@@ -1,5 +1,6 @@
 """Reuse file routing derived from immutable merge commits in trusted shard artifacts."""
 
+import json
 from pathlib import Path
 import re
 import sys
@@ -78,11 +79,62 @@ def publish_exact(open_path, meta_path):
             yield b"\t".join((pr, head, merge, path)) + b"\n"
 
 
+def early_candidates(seed, live, catalog, limit, shards):
+    """Pick standalone shard-zero proofs. The worker re-derives every live diff."""
+    standalone = {
+        f"proofs/{problem['id']}.lean".encode()
+        for problem in catalog["problems"]
+        if problem["module"] == "Mathlib" or problem["module"].startswith("FormalConjectures.")
+    }
+    files = {}
+    for filename in ("census/routes.tsv", "shard/routes.tsv", "census/discovery.tsv"):
+        path = seed / filename
+        if not path.is_file():
+            continue
+        lines = path.read_bytes().splitlines(keepends=True)
+        if filename.endswith("discovery.tsv"):
+            hints = ((head, file) for (_, head, _), file in exact_routes(lines).items())
+        else:
+            hints = (fields[1:] for line in lines if len(fields := line.rstrip(b"\n").split(b"\t")) == 3
+                     and OID.fullmatch(fields[0]))
+        for head, file in hints:
+            if not OID.fullmatch(head) or not FILE.fullmatch(file):
+                continue
+            if files.setdefault(head, file) != file:
+                files[head] = None
+
+    excluded = set()
+    for filename in ("census/done.tsv", "shard/done.tsv", "census/rej.tsv",
+                     "census/rej-partial.tsv", "census/reviewed.tsv", "census/recheck.tsv"):
+        path = seed / filename
+        if path.is_file():
+            excluded.update(tuple(line.split()[:2]) for line in path.read_bytes().splitlines())
+    seen = set()
+    for line in live:
+        pr, head, merge = line.split()
+        file = files.get(head)
+        if not PR.fullmatch(pr) or not OID.fullmatch(merge):
+            continue
+        if file not in standalone or zlib.crc32(file) % shards:
+            continue
+        if file in seen or (pr, head) in excluded:
+            continue
+        seen.add(file)
+        yield b" ".join((pr, head, merge, file)) + b"\n"
+        if len(seen) == limit:
+            break
+
+
 if __name__ == "__main__":
     mode, source, target, *extra = sys.argv[1:]
     if mode == "publish-exact":
         for line in publish_exact(source, target):
             sys.stdout.buffer.write(line)
+        sys.exit()
+    if mode == "early":
+        catalog, shards = extra
+        with open(target, "rb") as live, open(catalog, encoding="utf-8") as data:
+            sys.stdout.buffer.writelines(early_candidates(Path(source), live, json.load(data), 12, int(shards)))
         sys.exit()
     target = Path(target)
     temporary = target.with_suffix(".tmp")

@@ -613,6 +613,59 @@ gap_head_eligible() {  # PR number, exact head
   ' <<< "$response" > /dev/null
 }
 
+early_inputs() {  # Accepted standalone proofs only. Merged library inputs can change while the census runs.
+  local W="$1" project trusted lint
+  jq -e '.ok and .type == "proof" and (.imports == "Mathlib" or (.imports | startswith("FormalConjectures.")))' \
+    "$W/lint.json" >/dev/null 2>&1 || return 1
+  project=$(git -C "$OMA_FC" rev-parse HEAD) || return 1
+  trusted=$(git -C "$WS" rev-parse HEAD:tools HEAD:data) || return 1
+  lint=$(git -C "$WS" hash-object "$W/lint.json") || return 1
+  printf '%s\n' "$project" "$trusted" "$lint" | git -C "$WS" hash-object --stdin
+}
+
+early_check() {  # seed directory, provisional output directory
+  local seed="$1" output="$2" W="$BC/provisional" P H M F key
+  [[ $SHARD == 0 ]] || return 1
+  mkdir -p "$output" || return 1
+  touch "$BC/meta.tsv" || return 1
+  read_open_refs || return 1
+  python3 -I "$WS/tools/batch_routes.py" early "$seed" "$BC/open.txt" "$WS/data/catalog.json" "$SHARDS" \
+    > "$BC/early.txt" || return 1
+  cut -d' ' -f1-3 "$BC/early.txt" > "$BC/new.txt" || return 1
+  describe_pending
+  log "early shard 0: checking up to $(wc -l < "$BC/early.txt") candidates"
+  while read -r P H M F; do
+    if past_deadline; then break; fi
+    # A previous route only suggests a candidate. The fetched merge and its
+    # complete local diff must agree before any check is started.
+    awk -F '\t' -v m="$M" -v h="$H" -v f="$F" \
+      '$1 == m && $2 == h && $4 == 1 && $5 == f && $6 == 1 {found=1} END {exit !found}' "$BC/meta.tsv" || continue
+    if prepare "$W" "$P" "$M"; then continue; fi
+    key=$(early_inputs "$W") || continue
+    log "early shard 0: starting #$P ${H:0:10}"
+    sandbox "$W"
+    if jq -e --arg head "$H" --arg merge "$M" --arg inputs "$key" --arg file "$F" \
+         'select(.verdict == "accepted" and .ok and .file == $file) | {head: $head, merge: $merge, inputs: $inputs, result: .}' \
+         "$W/verdict.json" > "$W/provisional.json" && mv "$W/provisional.json" "$output/$P.json"; then
+      log "early shard 0: saved provisional acceptance for #$P ${H:0:10}"
+    fi
+  done < "$BC/early.txt"
+}
+
+reuse_early_check() {  # work dir, PR, head, merge, whether census history is partial
+  local W="$1" P="$2" H="$3" M="$4" key
+  local receipt="${BATCH_EARLY_RESULTS:-/mnt/oma/early-results}/$P.json"
+  [[ $SHARD == 0 && -f "$receipt" ]] || return 1
+  key=$(early_inputs "$W") || return 1
+  jq -e --arg head "$H" --arg merge "$M" --arg inputs "$key" --arg file "$(<"$W/file")" \
+    'select(.head == $head and .merge == $merge and .inputs == $inputs and
+            .result.verdict == "accepted" and .result.ok == true and .result.file == $file) | .result' \
+    "$receipt" > "$W/early.json" 2>/dev/null || return 1
+  if (( $5 )) && ! gap_head_eligible "$P" "$H"; then return 1; fi
+  mv "$W/early.json" "$W/verdict.json" || return 1
+  log "early shard 0: reused acceptance for #$P ${H:0:10}"
+}
+
 worker() {
   declare -A LANE_ITEM=() LANE_PID=() LANE_T0=()
   local LAST_MAIN=0 LAST_REFS=0 EXTRA_UNTIL=0 L PICKS=0 active occupied
@@ -709,6 +762,13 @@ worker() {
     if prepare "$BC/w$L" "$P" "$M"; then
       record "$BC/w$L" "$P" "$M" "$H"
       log "#$P decided before compiling"; unset "LANE_ITEM[$L]" "LANE_T0[$L]"; continue
+    fi
+    # Selection used the current census, complete local diffs and the normal
+    # filing order. The provisional artifact cannot add new picks or receipts.
+    if reuse_early_check "$BC/w$L" "$P" "$H" "$M" "$degraded"; then
+      record "$BC/w$L" "$P" "$M" "$H"
+      unset "LANE_ITEM[$L]" "LANE_T0[$L]"
+      continue
     fi
     if (( limit > LANES )) && ! extra_lane_ready "$(date -u +%s)"; then
       unset "LANE_ITEM[$L]" "LANE_T0[$L]"; continue
@@ -808,9 +868,10 @@ once() {  # $1 PR
 
 case "$CMD" in
   worker) worker ;;
+  early) early_check "$2" "$3" ;;
   discover) discover "$2" "$3" "$4" "$5" ;;
   once) once "${2:?pull request number}" ;;
   publish) publish ;;
   stop) stop ;;
-  *) echo "usage: batch_check.sh worker|publish|stop|once <pr>" >&2; exit 2 ;;
+  *) echo "usage: batch_check.sh worker|early <seed> <output>|publish|stop|once <pr>" >&2; exit 2 ;;
 esac
