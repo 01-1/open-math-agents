@@ -276,6 +276,20 @@
     "tox5tox5"
    ],
    "issue": 115834
+  },
+  "mo-385731": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/385731",
+    "https://github.com/lefttosolve2/open-math-agents/issues/120283"
+   ],
+   "reason": "Community review (issue 120283): The statement asks whether a bijection σ of ℕ with |σ(n_k) − n_k| → ∞ always changes the sum of some convergent series. fedja answered this under the question on 2021-03-06 (comment 983024, https://mathoverflow.net/questions/385731): \"Not necessarily. ... the necessary and sufficient condition for the series ∑ a_{σ(n)} to converge to the same sum as ∑ a_n every time the latter series converges is that there exists M such that for every n, σ({1,...,n}) is a union of ≤ M intervals\". The asker thanked him the same day. The accepted proof's header says: \"That is false, and this is known: a comment by fedja under the MathOverflow question 385731 says so ... Nothing new is claimed here.\"",
+   "reporter": "borkchop",
+   "confirmed_by": [
+    "jswiergo",
+    "tox5tox5"
+   ],
+   "issue": 120283
   }
  },
  "checked": {}
