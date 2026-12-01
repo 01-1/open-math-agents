@@ -196,8 +196,15 @@ PY
     local T; T=$(( $(cat "$BC/tries.$PR.$H" 2>/dev/null || echo 0) + 1 )); echo "$T" > "$BC/tries.$PR.$H"
     if [ "$T" -lt 3 ]; then log "#$PR ${H:0:10}: fault (attempt $T), retried later: $(printf '%s' "$OUT" | head -c 300)"; return 0; fi
   fi
+  local finished; finished=$(date -u +%s)
   printf '%s\n' "$OUT" >> "$BC/verdicts.jsonl"
-  printf '%s\t%s\t%s\n' "$PR" "$H" "$(date -u +%s)" >> "$BC/done.tsv"; RECORDED=1
+  printf '%s\t%s\t%s\n' "$PR" "$H" "$finished" >> "$BC/done.tsv"; RECORDED=1
+  if [[ $V == accepted && -s "$W/file" ]]; then
+    local file; file=$(<"$W/file")
+    if [[ $file == proofs/* ]]; then
+      printf '%s\t%s\t%s\t%s\n' "$PR" "$H" "$finished" "$file" >> "$BC/recent-accepts.tsv"
+    fi
+  fi
   log "#$PR ${H:0:10}: $V $(printf '%s' "$OUT" | python3 -I -c 'import json,sys;print(json.load(sys.stdin)["reason"][:120])')"
 }
 
@@ -410,20 +417,33 @@ def rows(name, k):
     return [l.rstrip("\n").split("\t") if "\t" in l else l.split() for l in open(path) if len(l.split()) >= k]
 meta = {r[0]: r for r in rows("meta.tsv", 4)}
 recheck = {tuple(r[:3]) for r in rows("recheck.tsv", 3)}
+recheck_heads = {tuple(r[:2]) for r in recheck}
 done = {(r[0], r[1]) for r in rows("done.tsv", 2) if tuple(r[:3]) not in recheck}
-done.update((r[0], r[1]) for name in ("rej.tsv", "reviewed.tsv") for r in rows(name, 2))
+reviewed = {(r[0], r[1]) for r in rows("reviewed.tsv", 2)}
+done.update(reviewed)
+done.update((r[0], r[1]) for r in rows("rej.tsv", 2))
 running = {r[0] for r in rows("running.txt", 1)}
 deferred = {tuple(r[:2]) for r in rows("deferred.tsv", 2)}
+now = int(time.time())
+recent = {(p, h, path) for p, h, ts, path, *_ in rows("recent-accepts.tsv", 4)
+          if len(ts) == 10 and ts.isascii() and ts.isdecimal() and 0 <= now - int(ts) < 600}
 groups = {}
+waiting = {}
 for p, h, m in rows("open.txt", 3):
     d = meta.get(m)
-    if not d or d[1] != h or d[5] != "1" or (p, h) in done:
-        continue   # not described yet, merge ref older than the head, no submission, or already answered
+    if not d or d[1] != h or d[5] != "1":
+        continue   # not described yet, merge ref older than the head, or no submission
     key = d[4] if d[3] == "1" else "#" + p
+    if (p, h) in done:
+        if (p, h, key) in recent and (p, h) not in reviewed:
+            pr = int(p)
+            waiting[key] = min(pr, waiting.get(key, pr))
+        continue
     if zlib.crc32(key.encode()) % shards != shard:
         continue
     groups.setdefault(key, []).append((int(p), h, m, int(d[2])))
 cands = []
+sibling_wait = set()
 for key, items in groups.items():
     if any(str(i[0]) in running for i in items):
         continue   # one check per file at a time
@@ -432,6 +452,8 @@ for key, items in groups.items():
     if (str(p), h) in deferred:
         continue   # an uncertain first filing still holds its place
     cands.append((max(i[3] for i in items), p, h, m))
+    if key in waiting and waiting[key] < p:
+        sibling_wait.add(p)
 def settled(pool):
     # Heads committed 15 minutes before the census: check-proof has had time to answer them, and the census lists
     # its answers (rej.tsv), so what is left among them has no verdict at all. A newer head is usually one that
@@ -447,20 +469,25 @@ if cands:
     # One pick in three: the group with the freshest head (a new submission answered in minutes); one in three: the
     # freshest among heads the census could already see; one in three: the oldest pull request (filing order).
     c = min(cands, key=lambda c: c[1]) if n % 3 == 2 else max(settled(cands) if n % 3 == 1 else cands, key=lambda c: (c[0], -c[1]))
-    # On fresh turns only, prefer an eligible file whose first filing still needs a check.
-    # A queued result is a scheduling hint. Keep the oldest turn and the all-green fallback.
-    if n % 3 != 2 and shards == 64 and 32 <= shard < 40:
+    # Prefer fresh work on another file while a result waits for the merger.
+    # Preserve the oldest turn, explicit recovery, and the fallback when every
+    # remaining file is waiting. Hints never change verdicts or filing order.
+    if n % 3 != 2:
         try:
             with open(os.path.join(os.environ.get("BATCH_CENSUS", "/mnt/oma/census"), "green-queue.tsv")) as source:
-                age = time.time() - int(source.readline())
+                age = now - int(source.readline())
                 green = {tuple(line.split()) for line in source} if 0 <= age < 7200 else set()
         except (OSError, ValueError):
             green = set()
-        if (str(c[1]), c[2]) in green:
-            unchecked = (item for item in cands if (str(item[1]), item[2]) not in green)
-            preferred = max(unchecked, key=lambda item: (item[0], -item[1]), default=c)
+        def awaiting_merge(item):
+            _, pr, head, _ = item
+            revision = str(pr), head
+            return revision not in recheck_heads and (revision in green or pr in sibling_wait)
+        if awaiting_merge(c):
+            preferred = max((item for item in cands if not awaiting_merge(item)),
+                            key=lambda item: (item[0], -item[1]), default=c)
             if preferred != c:
-                print(f"batch: chose unchecked PR #{preferred[1]} while #{c[1]} waits for the merger", file=sys.stderr)
+                print(f"batch: chose PR #{preferred[1]} while #{c[1]} or an older proof for its file waits for the merger", file=sys.stderr)
             c = preferred
     print(c[1], c[2], c[3])
 PY
