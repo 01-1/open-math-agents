@@ -4838,6 +4838,20 @@
     "tox5tox5"
    ],
    "issue": 114084
+  },
+  "mo-106066": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/a/229215.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/114085"
+   ],
+   "reason": "Community review (issue 114085): Accepted result: **disproof** of `main`, which begins `theorem main : ∀ q : ℝ, ∃ p : ℝ, ∀ x y z : ℝ, 0 x → 0 y → 0 z → qprod q x (y + z) = qprod p x y + qprod p x z := by sorry end OMA.S_mo_106066 …`. The question already had an answer on MathOverflow that settles `main` in the same direction, with a proof or an explicit (counter)example: **Wolfgang, 2016-01-25** (score 1), https://mathoverflow.net/a/229215. It predates the PR (2026-11-28/29). The answer begins: It is very easy to see that this is not feasible. It suffices to try $q=0$, so we'd look for a function $f(\\cdot,\\cdot)$ such that $x+y+z-1=f(x,y)+f(x,z)$. As we can switch variables, this would yield $f\\equiv const$, which is impossible. … I checked that the answer's conclusion has the same polarity as the accepted result and addresses the formal `main`. The accepted result is therefore a formalization of an existing answer and should be recorded as settled elsewhere. (This is the same pattern as #110967, #111044, #111132 and #113918.)",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "596050",
+    "tox5tox5"
+   ],
+   "issue": 114085
   }
  },
  "checked": {
