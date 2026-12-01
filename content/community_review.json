@@ -737,6 +737,21 @@
     "tox5tox5"
    ],
    "issue": 122261
+  },
+  "mo-369735": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/369735",
+    "https://github.com/lefttosolve2/open-math-agents/blob/5ad3daaf1b3b7b0d01931e2930828f6af1b8e990/statements/mo-369735.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/114263"
+   ],
+   "reason": "Community review (issue 114263): The Lean theorem gives the integer square root from sums of odd numbers and explains decimal truncation by multiplying the input by powers of 100. Those are the first procedure already described in the source. The question explicitly asks for a counterpart of the second, iterative remainder procedure for cube roots, fourth roots and higher roots. [Original question](https://mathoverflow.net/questions/369735) The declaration contains no iteration using the remainder and no root of order greater than two. [Lean statement at the checked revision](https://github.com/lefttosolve2/open-math-agents/blob/5ad3daaf1b3b7b0d01931e2930828f6af1b8e990/statements/mo-369735.lean)",
+   "reporter": "machinelearning-guy",
+   "confirmed_by": [
+    "PRabahy",
+    "tox5tox5"
+   ],
+   "issue": 114263
   }
  },
  "known": {
