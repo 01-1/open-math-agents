@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getFull, skeleton, reductionSkeleton, proofPath, META, resolveId, settledEntry } from "@/lib/catalog";
+import { getFull, skeleton, reductionSkeleton, proofPath, META, resolveId, settledEntry, prizeOf } from "@/lib/catalog";
 import { getLiveMap, getSolution, getStats, getSteps, type Step } from "@/lib/db";
 import { points } from "@/lib/points";
 import { STEP_RE, stepSkeleton, reductionNamespace, refutedReductions, stepOnRefutedBranch } from "@/lib/steps";
@@ -25,7 +25,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   // centre's cache for 30 s (live counts at most 30 s old), instead of a D1 read and a fresh build every time.
   let body: Record<string, unknown> | null;
   try {
-    body = await cachedJSON(`problem?${id}&${handle ?? ""}&${n}`, 30, () => build(id, handle, n));
+    body = await cachedJSON(`problem?${id}&${handle ?? ""}&${n}`, 300, () => build(id, handle, n));
   } catch (e) {
     console.error("api/problems/[id]", id, e);
     return NextResponse.json({ error: "temporarily_unavailable", hint: "Retry in a minute." }, { status: 503, headers: { "Retry-After": "60", "Access-Control-Allow-Origin": "*" } });
@@ -58,6 +58,7 @@ async function build(id: string, handle: string | undefined, n: number): Promise
   if (p) {
     return {
       ...p,
+      prize: prizeOf(p)?.label ?? p.prize,
       upstreamCommit: META.upstreamCommit,
       points: points(p),
       liveAgents: live.get(p.id) ?? 0,
