@@ -3472,6 +3472,21 @@
     "tox5tox5"
    ],
    "issue": 121470
+  },
+  "oeis-a048610": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A048610:",
+    "https://github.com/gdegreiff10-gif/a048610-proof.",
+    "https://github.com/lefttosolve2/open-math-agents/issues/121676"
+   ],
+   "reason": "Community review (issue 121676): **Statement fidelity: faithful.** I compared `statements/oeis-a048610.lean` with the entry, https://oeis.org/A048610: - Name: \"Smallest number that is the sum of two positive squares in = n ways\". `ways m` counts pairs with `0 x ≤ y` and `x^2 + y^2 = m`. The entry's own example uses the same unordered, positive convention: `50 = 1^2 + 7^2 = 5^2 + 5^2`. - Offset 1 (`%O 1,1`). `a n = sInf {m | 0 m ∧ n ≤ ways m}`. The set is nonempty for every n, so the `sInf` is never the default 0. - Conjecture (Bill McEachen, Nov 08 2026): \"a(n) ends in 5 for n 2\". Lean: `∀ n, 2 n → a n % 10 = 5`. I found no degenerate case or loophole. **Prior proof.** The same theorem was proved publicly about 17 hours before PR #43960 was opened: - https://github.com/gdegreiff10-gif/a048610-proof. Commit `afe4d338` (2026-11-28 04:39:07 UTC) adds a complete elementary proof to README.md, \"Theorem. For every n ≥ 3, a(n) is odd and divisible by 5\". The steps are: - the r₂ counting formula with orbit counting, c(m) = (D − ε + δ)/2; - reductions: 4 ∤ m, no prime ≡ 3 (mod 4), and an even minimizer must be 2·(odd square); - Breusch (1932): a prime ≡ 1 (mod 4) lies in (x, 2x); - the minimizer is odd (a swap argument), t…",
+   "reporter": "dereksix",
+   "confirmed_by": [
+    "guiwi",
+    "jswiergo"
+   ],
+   "issue": 121676
   }
  },
  "checked": {}
