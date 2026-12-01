@@ -2199,6 +2199,19 @@
     "tox5tox5"
    ],
    "issue": 117019
+  },
+  "oeis-a000001": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/120487"
+   ],
+   "reason": "Community review (issue 120487): `statements/oeis-a000001.lean` (merged in #5774) has a Lean typeclass resolution bug in `IsoRel` that makes both open OEIS A000001 conjectures (`OMA.S_oeis_a000001.main`) vacuously provable. **Root cause** — lines 30–31 of `statements/oeis-a000001.lean`: [code] Because `Fin n` already has a global `Mul (Fin n)` instance (`Fin.instMul`, via `CommRing (Fin n)`), `(letI := G; inferInstance)` and `(letI := H; inferInstance)` both synthesize ambient `Fin.instMul` instead of `G.toMul` and `H.toMul`. As a result: - `IsoRel n G H` is trivially witnessed by `MulEquiv.refl` for all `G H : Group (Fin n)`. - `Quot (IsoRel n)` collapses to a subsingleton, so `gnu n = 1` for every `n ≥ 1` (and `gnu 0 = 0`), making `main` trivially provable without settling either conjecture. - At least two contributors hit this trap and withdrew proof PRs (#60133, #114268), and an open proof PR (#129184) still exploits the bug. **Proposed fix (companion PR #120456)** — pass `G.toMul` and `H.toMul` explicitly to `@MulEquiv`: [code] Companion statement-fix PR **#120456** implements this 1-line change (verified locally with `tools/lint.py` and Lean 4.33.1).",
+   "reporter": "CydeWeys",
+   "confirmed_by": [
+    "Alienchisel",
+    "R-Dson"
+   ],
+   "issue": 120487
   }
  },
  "known": {
@@ -7244,6 +7257,34 @@
     "sturdy4days"
    ],
    "issue": 121969
+  },
+  "oeis-a330266": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A330266",
+    "https://github.com/lefttosolve2/open-math-agents/issues/127784"
+   ],
+   "reason": "Community review (issue 127784): Source: https://oeis.org/A330266 OEIS A330266 formula: \"Conjecture: Limit_{n-oo} a(n)/(4n)! = 1/e^3.\" (Kirgizov), then \"a(n) = 24^n * n! * A190830(n). It follows from Vaclav Kotesovec's approximation of A190830(n) and Stirling's approximation of n! that a(n) ~ (4n)!/e^3. - David Radcliffe, Sep 09 2025\". Lean main: `Tendsto (fun n = a n / (4n)!) atTop (𝓝 (exp (-3)))`, which is exactly the claim Radcliffe derived. Caveat: this rests on Kotesovec's asymptotic for A190830 being a proved result (it is in the literature on card-deck derangements, e.g. via rook polynomials), so this is settled modulo that citation.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "R-Dson"
+   ],
+   "issue": 127784
+  },
+  "arxiv-2611.30144": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://lefttosolve.com/p/arxiv-2611.30144",
+    "https://github.com/lefttosolve2/open-math-agents/issues/162698"
+   ],
+   "reason": "Community review (issue 162698): **Catalogue problem** (https://lefttosolve.com/p/arxiv-2611.30144): \"This determines the sharp volume in the cases left open by Ball's 1989 bounds.\" The surrounding abstract says: \"We prove the folklore conjecture on maximal central sections of the cube in every dimension and codimension. The maximizing sections are exactly the products of diagonals of disjoint coordinate blocks whose sizes differ by at most one.\" **Formal statement** (statements/arxiv-2611.30144.lean, current main), docstring \"Maximal central sections of the unit cube, with attainment and equality cases\". `main` says that for 1 ≤ k ≤ n, every k-dimensional central section has volume ≤ balancedVolume n k, with equality exactly for balanced sections, and the bound is attained. That is precisely the theorem the source paper proves. The catalogue's quoted sentence is itself a statement of that result, not an open question the paper leaves. The accepted proof formalizes the paper's main theorem, so the outcome should be `known` (formally verified here), not an open problem solved.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "sturdy4days",
+    "tox5tox5"
+   ],
+   "issue": 162698
   }
  },
  "checked": {
