@@ -4,11 +4,11 @@ import FormalConjectures.Mathoverflow.«17560»
 
 open Real Set Finset Filter Topology
 
-private def delta : ℕ → (ℝ → ℝ) → ℝ → ℝ
+def delta : ℕ → (ℝ → ℝ) → ℝ → ℝ
   | 0, f, t => f t
   | k + 1, f, t => delta k (fun s => f (s + 1) - f s) t
 
-private lemma delta_int (k N : ℕ) (f : ℝ → ℝ) (hf : ∀ i : ℕ, ∃ z : ℤ, f (↑N + ↑i) = z) :
+lemma delta_int (k N : ℕ) (f : ℝ → ℝ) (hf : ∀ i : ℕ, ∃ z : ℤ, f (↑N + ↑i) = z) :
     ∃ z : ℤ, delta k f ↑N = z := by
   induction k generalizing f with
   | zero => simpa [delta] using hf 0
@@ -17,7 +17,7 @@ private lemma delta_int (k N : ℕ) (f : ℝ → ℝ) (hf : ∀ i : ℕ, ∃ z :
     obtain ⟨z1, r3⟩ := hf (i + 1); obtain ⟨z0, q4⟩ := hf i
     exact ⟨z1 - z0, by rw [show (N : ℝ) + i + 1 = N + ↑(i + 1) by push_cast; ring, r3, q4]; simp⟩
 
-private lemma delta_has (k : ℕ) (f : ℝ → ℝ) {t : ℝ} (ht : 0 < t)
+lemma delta_has (k : ℕ) (f : ℝ → ℝ) {t : ℝ} (ht : 0 < t)
     (h : ContDiffOn ℝ k f (Ioi 0)) :
     ∃ ξ, t ≤ ξ ∧ ξ ≤ t + k ∧ delta k f t = iteratedDeriv k f ξ := by
   induction k generalizing f t with
@@ -78,19 +78,11 @@ theorem OMA.solution : type_of% @Mathoverflow17560.mathoverflow_17560.variants.a
     rw [show x - (m : ℝ) = -((m : ℝ) - x) by ring, rpow_neg q9.le,
       mul_inv_lt_iff₀ (rpow_pos_of_pos q9 _)]
     linarith [r1 N (le_max_left _ _)]
-  have iter : ∀ k t, 0 < t → iteratedDeriv k (fun s => s ^ x) t = (∏ i ∈ range k, (x - ↑i)) * t ^ (x - ↑k) := by
-    intro k; induction k with
-    | zero => intros; simp
-    | succ k ih =>
-      intro t ht
-      rw [iteratedDeriv_succ, (Filter.eventuallyEq_of_mem (Ioi_mem_nhds ht) fun s hs => ih s hs).deriv_eq,
-        ((hasDerivAt_rpow_const (Or.inl ht.ne')).const_mul _).deriv, prod_range_succ,
-        show x - ↑(k + 1) = x - ↑k - 1 by push_cast; ring]
-      ring
   obtain ⟨ξ, r5, -, hδ⟩ := delta_has m (fun s => s ^ x) q9 <|
     (contDiff_id.contDiffOn (s := Ioi (0 : ℝ))).rpow_const_of_ne fun _ hs => ne_of_gt hs
   have r0 : 0 < ξ := q9.trans_le r5
-  have p7 : delta m (fun s => s ^ x) N = c * ξ ^ (x - m) := by rw [hδ, iter m ξ r0]
+  have p7 : delta m (fun s => s ^ x) N = c * ξ ^ (x - m) := by
+    rw [hδ, iteratedDeriv_eq_iterate, iter_deriv_rpow_const, descPochhammer_eval_eq_prod_range]
   have p5 : 0 < delta m (fun s => s ^ x) N := p7 ▸ mul_pos p1 (rpow_pos_of_pos r0 _)
   have p8 : delta m (fun s => s ^ x) N < 1 := p7 ▸ (mul_le_mul_of_nonneg_left (by
     rw [rpow_def_of_pos r0, rpow_def_of_pos q9]
