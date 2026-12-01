@@ -624,15 +624,31 @@ finish_group() {
   done
 }
 
+# Wait for the main lock in short slices and look for this request's result between them. The leader writes each
+# result atomically (mv), so it can be read without the lock. Before, a slot whose merge had just landed still waited
+# for the lock to read its result, and a new leader that took the lock first held it through the whole next push gap
+# (1 Dec: at 300 s that came within ~90 s of the 900 s worker limit; landed merges then timed out and were redone).
+# 0: lock held; 1: result ready without the lock; 2: no lock and no result after 900 s.
+wait_main_lock() {
+  local waited=0
+  until flock -w 5 8; do
+    [ -f "$Q/res/$RID" ] && return 1
+    waited=$(( waited + 5 ))
+    (( waited < 900 )) || return 2
+  done
+  return 0
+}
 for (( ROUND=1; ROUND<=12; ROUND++ )); do
-  if ! flock -w 900 8; then
+  wait_main_lock; GOT=$?
+  if (( GOT == 2 )); then
     [[ $RID != *.handoff ]] || fail "handed-off review is still waiting for the writer" 3
     rm -f "$Q/req/$RID"; fail "main locked"
   fi
-  [ -f "$Q/res/$RID" ] || lead
+  LOCKED=0
+  if (( GOT == 0 )); then LOCKED=1; [ -f "$Q/res/$RID" ] || lead; fi
   if [ -f "$Q/res/$RID" ]; then
     IFS=$'\t' read -r S X < "$Q/res/$RID"; rm -f "$Q/res/$RID"
-    flock -u 8
+    (( LOCKED )) && flock -u 8
     if [[ $RID == *.handoff ]]; then
       case "$S" in JOURNALED|RULE) ;; *) fail "handed-off review needs the ordinary retry queue" 3 ;; esac
     fi
@@ -645,7 +661,7 @@ for (( ROUND=1; ROUND<=12; ROUND++ )); do
       *) merge_alone ;;
     esac
   fi
-  flock -u 8
+  (( LOCKED )) && flock -u 8
   if [[ ${OMA_WRITER_SPACING:-} == 1 ]]; then
     # The outer verdict timeout bounds a wait. Keep the registered request
     # while another publisher owns this window, without occupying its lock.
