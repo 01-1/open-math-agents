@@ -631,8 +631,8 @@ private theorem split_levels (e : ℕ) (base : 256 ∣ e) (ht : 15 ∣ e)
     have h105 : 105 ∣ e := (by decide : Nat.Coprime 15 7).mul_dvd_of_dvd_of_dvd ht seven
     have mix : 55050240 ∣ e := (by decide : Nat.Coprime 105 524288).mul_dvd_of_dvd_of_dvd h105 d19
     have up := next_divisor (by decide) mix h19
-    have over : 1048576 ∣ e := (by decide : 1048576 ∣ 2*55050240).trans up
-    have zero := Nat.mod_eq_zero_of_dvd over
+    have twoPow20Divides : 1048576 ∣ e := (by decide : 1048576 ∣ 2*55050240).trans up
+    have zero := Nat.mod_eq_zero_of_dvd twoPow20Divides
     clear * - at19 zero
     omega
   have d20 : 1048576 ∣ e := next_divisor (by decide) d19 at19
