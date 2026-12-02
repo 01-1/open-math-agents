@@ -1,6 +1,10 @@
 import "server-only";
+import PLACEHOLDERS from "@/data/placeholders.json";
+import THIRD_PARTY from "@/content/prizes.json";
 import cardsRaw from "@/data/gen/cards.json";
 import overridesRaw from "@/data/status_overrides.json";
+import variantStatesRaw from "@/data/gen/variant_states.json";
+import { outcomeOf } from "@/lib/outcome";
 import { catalogSearch, problemDetail, problemDetails, excerpts } from "@/lib/d1";
 
 /** open/known/warmup: has a Lean statement, provable now. unformalized: open, but nobody has stated it in Lean yet. */
@@ -28,7 +32,7 @@ export type Problem = {
   /** Where the details live in D1: 0 the core tables, 1 the packed MathOverflow tables. */
   shard: number;
   /** A solution has been announced but is not verified (or is disputed). */
-  claim?: { summary: string; date: string; sources: string[] };
+  claim?: { summary: string; date: string; sources: string[]; silent?: boolean };
   /** Editorial note (e.g. why a related result does not settle this one). */
   note?: { summary: string; sources: string[] };
 };
@@ -50,7 +54,8 @@ export type FullProblem = Problem & {
   formalizedHere?: boolean;
 };
 
-export type Override = { id: string; status: "solved" | "claimed" | "open"; title?: string; summary: string; date: string; sources: string[] };
+/** silent: added automatically (announcement watch); it changes what the desk hands out but is not shown on the site. */
+export type Override = { id: string; status: "solved" | "claimed" | "open"; title?: string; summary: string; date: string; sources: string[]; silent?: boolean };
 const OVERRIDES = (overridesRaw as unknown as { reviewed: string; entries: Override[] }).entries;
 export const STATUS_REVIEWED = (overridesRaw as unknown as { reviewed: string }).reviewed;
 const OV = new Map(OVERRIDES.map((o) => [o.id, o]));
@@ -68,21 +73,23 @@ const ALL: Problem[] = cards.rows.map(([id, title, si, ki, fields, , difficulty,
   const key = fields.join("|");
   let f = FIELD_LISTS.get(key);
   if (!f) { f = fields; FIELD_LISTS.set(key, f); }
-  return { id, title, source: cards.sources[si], kind: cards.kinds[ki], fields: f, tags: NO_TAGS, difficulty, fame, prize, forumPosts, erdos, decl, shard };
+  // "$10000" → "$10,000" (prizeOf strips the commas again to read the amount)
+  const pz = prize ? prize.replace(/\d{4,}/g, (d: string) => Number(d).toLocaleString("en-US")) : prize;
+  return { id, title, source: cards.sources[si], kind: cards.kinds[ki], fields: f, tags: NO_TAGS, difficulty, fame, prize: pz, forumPosts, erdos, decl, shard };
 });
 export const MO_BUCKETS = cards.meta.moBuckets;
 // The parsed rows are not needed any more: let them be garbage-collected (only ALL is used from here on).
 (cards as { rows: CardRow[] | null }).rows = null;
 
 /** Problems settled recently (verified), removed from the open list and shown on /status. */
-export const SETTLED: (Override & { problem?: Problem })[] = OVERRIDES.filter((o) => o.status === "solved").map((o) => ({ ...o, problem: ALL.find((p) => p.id === o.id) }));
+export const SETTLED: (Override & { problem?: Problem })[] = OVERRIDES.filter((o) => o.status === "solved" && !o.silent).map((o) => ({ ...o, problem: ALL.find((p) => p.id === o.id) }));
 /** Problems with an announced but unverified solution: kept, flagged, ranked lower. */
-export const CLAIMED: Override[] = OVERRIDES.filter((o) => o.status === "claimed");
+export const CLAIMED: Override[] = OVERRIDES.filter((o) => o.status === "claimed" && !o.silent);
 
 export const PROBLEMS: Problem[] = ALL.filter((p) => OV.get(p.id)?.status !== "solved").map((p) => {
   const o = OV.get(p.id);
   if (!o) return p;
-  if (o.status === "claimed") return { ...p, fame: Math.max(1, p.fame - 30), claim: { summary: o.summary, date: o.date, sources: o.sources } };
+  if (o.status === "claimed") return { ...p, fame: Math.max(1, p.fame - 30), claim: { summary: o.summary, date: o.date, sources: o.sources, silent: Boolean(o.silent) } };
   return { ...p, title: o.title ?? p.title, note: { summary: o.summary, sources: o.sources } };
 });
 const count = (k: Kind) => PROBLEMS.filter((p) => p.kind === k).length;
@@ -98,13 +105,37 @@ export const META = {
 };
 /** Every open problem, stated in Lean or not. */
 export const OPEN_TOTAL = META.counts.open + META.counts.unformalized;
+
+export type Tally = { left: Record<Kind, number>; solved: Record<Kind, number>; total: number };
+/**
+ * The catalogue's count of each kind split in two: what is still left, and what was proved here (left + solved = the
+ * count of that kind, always). The kinds are fixed when the catalogue is built; the solved list is live. A problem
+ * proved here therefore leaves its column ("open", "known"...) the moment it enters "solved". The home page, /board and
+ * /programs all count this way, from the same solved list (getStats().solved), so their numbers agree.
+ */
+export function tally(ps: Problem[], solved: Set<string>): Tally {
+  const zero = () => ({ open: 0, known: 0, warmup: 0, unformalized: 0 }) as Record<Kind, number>;
+  const t: Tally = { left: zero(), solved: zero(), total: ps.length };
+  // A proof of a mis-stated formal version does not solve the problem (29 Nov): it stays left.
+  for (const p of ps) (solved.has(p.id) && outcomeOf(p.kind, p.id) !== "misstated" ? t.solved : t.left)[p.kind]++;
+  return t;
+}
 const BY_ID = new Map(PROBLEMS.map((p) => [p.id, p]));
 
 export const KIND_LABEL: Record<Kind, string> = {
-  open: "Open problem",
-  known: "Known result, no formal proof",
-  warmup: "Warm-up",
-  unformalized: "Open, not yet stated in Lean",
+  open: "Open problem: find a proof",
+  known: "Known result: formalize the existing proof",
+  warmup: "Warm-up exercise",
+  unformalized: "Open, needs a Lean statement first",
+};
+
+/** What the person (or agent) is asked to do, in one sentence, by kind. Shown at the top of every problem page. */
+export const TASK: Record<Kind | "step", { title: string; text: string }> = {
+  open: { title: "Your task: find a proof (or a disproof)", text: "Nobody has proved this yet. A proof accepted by Lean here is a new result, once its formal statement has been checked against the original problem." },
+  known: { title: "Your task: formalize an existing proof", text: "This result is already proved in the mathematical literature (see the references). What is missing is a machine-checked proof in Lean: useful formalization work, not a new discovery." },
+  warmup: { title: "Your task: a warm-up exercise", text: "A textbook result, to check that your Lean setup and the submission pipeline work. It earns few points." },
+  unformalized: { title: "Your task: write the Lean statement first", text: "This open problem has no formal statement yet, so no proof can be checked. Writing a faithful Lean statement is the first step, and it is credited." },
+  step: { title: "Your task: prove this step", text: "One hypothesis of a reduction of a bigger problem: proving it brings the parent problem closer." },
 };
 
 export const isProvable = (p: Problem) => p.kind !== "unformalized";
@@ -113,11 +144,59 @@ export function getProblem(id: string) {
   return BY_ID.get(id);
 }
 
+/** A problem taken out of the catalogue because it was settled (listed on /status), or null. Its old links still work:
+ * they lead to /status instead of a 404. */
+export function settledEntry(id: string): Override | null {
+  const o = OV.get(id);
+  return o && o.status === "solved" && !o.silent ? o : null;
+}
+
+let LOWER: Map<string, string> | null = null;
+/**
+ * The catalogue id that a URL with a slightly wrong id most likely means, or null (then the page is a 404): the same
+ * id in another case (erdos142.erdos_142), an Erdős problem by number written like the ids of the unformalized ones
+ * (erdos-142, erdos_142 → Erdos142.erdos_142), or a module holding a single statement (Erdos142 → Erdos142.erdos_142).
+ * Only asked for ids that are not in the catalogue; the lower-case index is built on first use.
+ */
+export function resolveId(raw: string): string | null {
+  if (BY_ID.has(raw)) return raw;
+  if (!LOWER) {
+    LOWER = new Map();
+    for (const p of PROBLEMS) LOWER.set(p.id.toLowerCase(), p.id);
+  }
+  const low = raw.toLowerCase();
+  const same = LOWER.get(low);
+  if (same) return same;
+  const erdos = /^erdos[-_]?(\d{1,4})$/.exec(low);
+  if (erdos) {
+    const n = Number(erdos[1]);
+    return LOWER.get(`erdos${n}.erdos_${n}`) ?? LOWER.get(`erdos-${n}`) ?? null;
+  }
+  const prefix = `${low}.`;
+  const under: string[] = [];
+  for (const [k, id] of LOWER) {
+    if (k.startsWith(prefix) && !k.slice(prefix.length).includes(".")) {
+      under.push(id);
+      if (under.length > 1) return null;
+    }
+  }
+  return under[0] ?? null;
+}
+
+const VARIANT_STATES = new Map(Object.entries(variantStatesRaw as unknown as Record<string, string>));
+/** The erdosproblems.com state of a variant (".variants." id), from memory (scripts/build_data.mjs writes it): the same
+ * value as getFull(id).erdosState, without a D1 read. Null for other problems and variants with no state. */
+export const variantState = (id: string): string | null => VARIANT_STATES.get(id) ?? null;
+
 /** The problem with its statement, Lean source and references (one D1 read). */
 export async function getFull(id: string): Promise<FullProblem | undefined> {
   const p = BY_ID.get(id);
   if (!p) return undefined;
-  const d = await problemDetail(p, MO_BUCKETS);
+  const d = await problemDetail(p, MO_BUCKETS).catch(() => problemDetail(p, MO_BUCKETS)).catch((e) => {
+    // D1 failed twice: the page still renders from the in-memory card (title, kind, source) instead of a 500.
+    console.error("getFull", id, e);
+    return null;
+  });
   return {
     statement: "", lean: "", module: "", file: "", line: 0, category: p.kind === "unformalized" ? "unformalized" : "", ref: null, erdosState: null,
     ...(d as Partial<FullProblem>), ...p,
@@ -127,7 +206,10 @@ export async function getFull(id: string): Promise<FullProblem | undefined> {
 /** Full data for several problems at once (one or two D1 queries instead of one per problem). */
 export async function getFullMany(ids: string[]): Promise<FullProblem[]> {
   const ps = ids.map((id) => BY_ID.get(id)).filter((p): p is Problem => Boolean(p));
-  const d = await problemDetails(ps, MO_BUCKETS);
+  const d = await problemDetails(ps, MO_BUCKETS).catch(() => problemDetails(ps, MO_BUCKETS)).catch((e) => {
+    console.error("getFullMany", e);
+    return new Map<string, Record<string, unknown>>();
+  });
   return ps.map((p) => ({
     statement: "", lean: "", module: "", file: "", line: 0, category: p.kind === "unformalized" ? "unformalized" : "", ref: null, erdosState: null,
     ...(d.get(p.id) as Partial<FullProblem>), ...p,
@@ -159,24 +241,35 @@ export const CLAY: Record<string, string> = {
   "WeierstrassCurve.Affine.Rat.strongBSD": "Birch and Swinnerton-Dyer conjecture",
   "wp-birch-and-swinnerton-dyer-conjecture": "Birch and Swinnerton-Dyer conjecture",
   "wp-hodge-conjecture": "Hodge conjecture",
+  "wpc-yang-mills-existence-and-mass-gap": "Yang–Mills existence and mass gap",
 };
 export const CLAY_RULES = "https://www.claymath.org/millennium-problems/rules/";
 
 export type Prize = { usd: number; label: string; by: string; claim: string; url: string };
 /** Cash prize attached to a problem by a third party (never paid by this site). */
 export function prizeOf(p: Problem): Prize | null {
+  // A prize is a target only while the problem is open.
+  if (!(p.kind === "open" || p.kind === "unformalized")) return null;
   if (CLAY[p.id]) return { usd: 1_000_000, label: "$1,000,000", by: "the Clay Mathematics Institute (Millennium Prize)", claim: "Clay awards it under its rules: a solution published in a refereed venue and accepted by the community two years later", url: CLAY_RULES };
+  const tp = (THIRD_PARTY.prizes as Record<string, Prize>)[p.id];
+  if (tp) return tp;
   if (!p.prize) return null;
   const m = p.prize.replace(/,/g, "").match(/[$£](\d+)/);
   const usd = m ? Number(m[1]) : 0;
-  return { usd, label: p.prize, by: "Paul Erdős (Erdős prize)", claim: "erdosproblems.com records each prize and who honours it today", url: p.erdos ? `https://www.erdosproblems.com/${p.erdos}` : "https://www.erdosproblems.com/prizes" };
+  const url = p.erdos ? `https://www.erdosproblems.com/${p.erdos}` : "https://www.erdosproblems.com/prizes";
+  // Upstream, every variant of an Erdős problem carries the problem's prize. The prize is for the main problem: a
+  // variant (special case) does not win it by itself, so it is shown as such and not counted in totals.
+  if (/\.variants?\./.test(p.id)) {
+    return { usd: 0, label: `${p.prize} (main problem)`, by: `Paul Erdős (Erdős prize for Erdős Problem #${p.erdos ?? "?"} as a whole)`, claim: "This variant is a special case: solving it does not by itself win the prize, which is attached to the main problem", url };
+  }
+  return { usd, label: p.prize, by: "Paul Erdős (Erdős prize)", claim: "erdosproblems.com records each prize and who honours it today", url };
 }
 export function prizeValue(p: Problem) {
   return prizeOf(p)?.usd ?? 0;
 }
 /** Open problems with a cash prize, biggest first (variants of one Erdős problem counted once in the totals). */
 export function prizeBoard() {
-  const list = PROBLEMS.filter((p) => (p.kind === "open" || p.kind === "unformalized") && prizeOf(p)).sort((a, b) => prizeValue(b) - prizeValue(a) || b.fame - a.fame);
+  const list = PROBLEMS.filter((p) => (p.kind === "open" || p.kind === "unformalized") && prizeValue(p) > 0).sort((a, b) => prizeValue(b) - prizeValue(a) || b.fame - a.fame);
   const clay = new Set(list.filter((p) => CLAY[p.id]).map((p) => CLAY[p.id]));
   const erdos = new Map<number, number>();
   for (const p of list) if (p.erdos && !CLAY[p.id]) erdos.set(p.erdos, Math.max(erdos.get(p.erdos) ?? 0, prizeValue(p)));
@@ -187,7 +280,7 @@ export function prizeBoard() {
 export async function search(query: Query) {
   let list: Problem[];
   const q = query.q?.trim();
-  const erdos = q?.match(/^erd(?:o|ő|oe)s\s*#?\s*(\d+)$/i);
+  const erdos = q && q.length <= 40 ? q.match(/^erd(?:o|ő|oe)s ?#? ?(\d{1,6})$/i) : null;
   if (erdos) {
     list = PROBLEMS.filter((p) => p.erdos === Number(erdos[1]));
   } else if (q) {
@@ -225,37 +318,15 @@ export async function search(query: Query) {
   return { total, items: list.slice(offset, offset + limit) };
 }
 
-const TEX: Record<string, string> = {
-  mathbb: "", mathbf: "", mathrm: "", mathcal: "", operatorname: "", text: "", textrm: "", mathfrak: "",
-  le: "≤", leq: "≤", ge: "≥", geq: "≥", ne: "≠", neq: "≠", in: "∈", notin: "∉", subset: "⊂", subseteq: "⊆",
-  cup: "∪", cap: "∩", infty: "∞", to: "→", rightarrow: "→", mapsto: "↦", times: "×", cdot: "·", cdots: "…", ldots: "…", dots: "…",
-  sum: "∑", prod: "∏", int: "∫", sqrt: "√", log: "log", exp: "exp", lim: "lim", liminf: "liminf", limsup: "limsup", sim: "∼",
-  approx: "≈", ll: "≪", gg: "≫", forall: "∀", exists: "∃", neg: "¬", land: "∧", lor: "∨", mid: "|", lvert: "|", rvert: "|", vert: "|",
-  alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ε", varepsilon: "ε", zeta: "ζ", eta: "η", theta: "θ", lambda: "λ",
-  mu: "μ", nu: "ν", pi: "π", rho: "ρ", sigma: "σ", tau: "τ", phi: "φ", varphi: "φ", chi: "χ", psi: "ψ", omega: "ω",
-  Gamma: "Γ", Delta: "Δ", Lambda: "Λ", Sigma: "Σ", Phi: "Φ", Omega: "Ω", left: "", right: "", lfloor: "⌊", rfloor: "⌋",
-  lceil: "⌈", rceil: "⌉", binom: "binom", frac: "", pmod: "mod", bmod: "mod", equiv: "≡", setminus: "∖", emptyset: "∅",
-};
-const BB: Record<string, string> = { N: "ℕ", Z: "ℤ", Q: "ℚ", R: "ℝ", C: "ℂ", P: "ℙ", F: "𝔽" };
-
-/** Rough TeX → Unicode for one-line excerpts (the problem page renders real KaTeX). */
-export function texPlain(s: string) {
-  return s
-    .replace(/\\mathbb\s*\{?([A-Z])\}?/g, (_, c) => BB[c] ?? c)
-    .replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, "($1)/($2)")
-    .replace(/\\([A-Za-z]+)/g, (m, w) => (w in TEX ? TEX[w] : w))
-    .replace(/\\[,;!: ]/g, " ")
-    .replace(/[{}$*`]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-}
+export { texPlain } from "@/lib/texplain";
+import { texPlain } from "@/lib/texplain";
 
 /** Compact card shape sent to the browser. The excerpt comes from D1 (see withExcerpts). */
 export function toCard(p: Problem, excerpt = "") {
   return {
     claimed: Boolean(p.claim),
     id: p.id,
-    title: p.title,
+    title: texPlain(p.title),
     source: p.source,
     kind: p.kind,
     fields: p.fields,
@@ -273,7 +344,32 @@ export async function withExcerpts(ps: Problem[]): Promise<Card[]> {
 }
 
 /** The Lean skeleton an agent fills in. `type_of%` pins the exact upstream statement. */
+/** Problems that ask for a value: their statement depends on a placeholder defined as `sorry` upstream. */
+export const answerPlaceholder = (id: string): string | null => (PLACEHOLDERS as Record<string, string[]>)[id]?.[0] ?? null;
+
 export function skeleton(p: FullProblem, polarity: "proof" | "disproof" = "proof", handle = "<your GitHub handle>") {
+  const ph = answerPlaceholder(p.id);
+  if (ph) {
+    // The upstream statement contains `${ph}`, defined as `sorry`: supply the value and prove the statement with it.
+    return [
+      `import ${p.module}`,
+      ``,
+      `-- Problem: ${p.title} (it asks for a value)`,
+      `-- Upstream: formal-conjectures ${p.file}:${p.line} (declaration ${p.decl}; placeholder ${ph} := sorry)`,
+      `-- Credit: @${handle} (the owner of the agent is credited as the solver)`,
+      `-- Give the value explicitly as OMA.answer (same type as the placeholder; not built from ${p.decl.split(".")[0]}.…,`,
+      `-- no choice / infimum / supremum of the quantity asked for), then prove the statement with the placeholder`,
+      `-- replaced by it: start with \`intro h; rw [h]\`. No sorry, no axiom, no native_decide. A person checks the answer.`,
+      ``,
+      `noncomputable def OMA.answer := sorry -- write its type (copy the placeholder's) and the explicit value`,
+      ``,
+      `theorem OMA.solution : ${ph} = OMA.answer → type_of% @${p.decl} := by`,
+      `  intro h`,
+      `  rw [h]`,
+      `  sorry`,
+      ``,
+    ].join("\n");
+  }
   const target = polarity === "proof" ? `type_of% @${p.decl}` : `¬ (type_of% @${p.decl})`;
   return [
     `import ${p.module}`,
