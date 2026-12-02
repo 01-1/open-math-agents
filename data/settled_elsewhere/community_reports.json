@@ -590,6 +590,17 @@
     "jswiergo",
     "tox5tox5"
    ]
+  },
+  "mo-501281": {
+   "reason": "Community review (issue 127416): Source: https://mathoverflow.net/questions/501281 The question was answered in its comments years before the PR. Key comment by Emil Jeř&#225;bek (2025-10-06, score 1): \"No. An isomorphism $\\mathbb{R\\simeq F}$ immediately extends to an isomorphism $\\mathbb{C=R}(i)\\simeq\\mathbb F(i)=\\mathbb C$, if that’s what you mean by “conjugate”.\" `main` (a subfield F ≅ ℝ of index 2 in ℂ is an automorphic image of ℝ) is the comment's observation that an isomorphism ℝ ≅ F extends to ℂ = ℝ(i) ≅ F(i) = ℂ. So the result is not new: it reproduces a public answer on the same page.",
+   "source": "https://mathoverflow.net/questions/501281",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/127416",
+   "date": "2026-12-02",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "R-Dson",
+    "sturdy4days"
+   ]
   }
  }
 }
