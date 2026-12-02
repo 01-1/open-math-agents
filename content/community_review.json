@@ -7636,6 +7636,20 @@
     "tox5tox5"
    ],
    "issue": 120788
+  },
+  "oeis-a361683": {
+   "date": "2026-12-02",
+   "evidence": [
+    "https://oeis.org/A361683",
+    "https://github.com/lefttosolve2/open-math-agents/issues/137160"
+   ],
+   "reason": "Community review (issue 137160): Source: https://oeis.org/A361683 A361683 records: \"Conjecture: For primes q p, a(q) a(p). - Thomas Scheuerle, Mar 22 2023\". The merged main line includes `∀ p q : ℕ, p.Prime → q.Prime → p q → a p a q`. PR #88402 (opened 2026-11-29) disproves it with p = 19, q = 23: `wit 23 2 47 ...` shows 2^46 qualifies for n = 23, and `lemma low (k : ℕ) (h : P 19 k) : 2 ^ 46 ≤ k` shows every witness for n = 19 is at least 2^46. I checked the witness by hand: τ(2^46) = 47, 2 has order 23 mod 47, so 47 divides σ_23(2^46) = Σ_{j47} 2^{23j} ≡ 47, while σ(2^46) = 2^47 − 1 ≡ 1 (mod 47). This is a genuine counterexample beyond the DATA (a(19) is not known; Scheuerle only gives a(19) = 2^190*11), not an initial-term artifact. The entry still lists the conjecture. Caveat: I did not re-verify the Lean proof line by line (it compiles in CI). This confirmation covers the statement comparison and the literature search; the entry still lists the claim as a conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "cole-dexter"
+   ],
+   "issue": 137160
   }
  }
 }
