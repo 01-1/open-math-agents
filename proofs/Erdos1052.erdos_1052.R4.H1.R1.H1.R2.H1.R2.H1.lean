@@ -24,7 +24,7 @@ which immediately gives the cardinality bound since `#(f '' T) = #T`.
 namespace OMAStep1052
 
 /-- Greedy chain-splitting with the strengthened (covering) invariant. -/
-theorem exists_splitting (S : Finset ℕ) :
+theorem e (S : Finset ℕ) :
     ∀ (f : ℕ → ℕ), (∀ p ∈ S, f p < p) →
       ∃ T : Finset ℕ, T ⊆ S ∧ Set.InjOn f (T : Set ℕ) ∧
         (S.image f) ⊆ T ∪ T.image f ∧ Disjoint T (T.image f) := by
@@ -32,11 +32,7 @@ theorem exists_splitting (S : Finset ℕ) :
   induction S using Finset.induction_on_max with
   | empty =>
       intro f _
-      refine ⟨∅, Finset.empty_subset _, ?_, ?_, ?_⟩
-      · intro x hx
-        exact absurd hx (by simp)
-      · simp
-      · simp
+      exact ⟨∅, by simp, by simp, by simp, by simp⟩
   | insert a s hlt ih =>
       intro f hf
       -- hypotheses on the old part and on the new element
@@ -100,7 +96,7 @@ end OMAStep1052
 theorem OMA.solution :
     OMA.R_Erdos1052_erdos_1052_R4_H1_R1_H1_R2_H1_R2.H1 := by
   intro S f hf
-  obtain ⟨T, hT, hinj, hcov, hdisj⟩ := OMAStep1052.exists_splitting S f hf
+  obtain ⟨T, hT, hinj, hcov, hdisj⟩ := OMAStep1052.e S f hf
   refine ⟨T, hT, hinj, hdisj, ?_⟩
   calc (S.image f).card ≤ (T ∪ T.image f).card := Finset.card_le_card hcov
     _ ≤ T.card + (T.image f).card := Finset.card_union_le T (T.image f)
