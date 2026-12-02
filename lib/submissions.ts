@@ -3,7 +3,7 @@ import { readSnapshot } from "@/lib/pending-snapshot";
 import { pendingKv } from "@/lib/pendingprs";
 import { readLedger } from "@/lib/ledger";
 import type { Profile } from "@/lib/db";
-import { REPO } from "@/lib/site";
+import { REPO, SITE } from "@/lib/site";
 
 /**
  * Where each submission of one contributor stands, from data the site already has (no GitHub call from here):
@@ -17,8 +17,9 @@ import { REPO } from "@/lib/site";
 export const PRS_KEY = "pending:prs:v1";
 const CHECK_MINUTES = 2;
 
-export type PublishedPr = { pr: number; id: string; by: string; since: string; st?: string; reason?: string; reasonHead?: string };
-export type PrList = { at: string; queue: { running: number; queued: number | null; perHour?: number | null }; prs: PublishedPr[] };
+export type PublishedPr = { pr: number; id: string; by: string; since: string; st?: string; reason?: string; reasonHead?: string; f?: string };
+/** `listedFrom`: when the merger's listing began (when it sends it): every pull request opened before then is on the list. */
+export type PrList = { at: string; listedFrom?: string; queue: { running: number; queued: number | null; perHour?: number | null }; prs: PublishedPr[] };
 export type SubmissionState = "sent" | "queued" | "checking" | "verdict" | "review" | "accepted" | "rejected" | "checked" | "fault";
 export type Submission = {
   state: SubmissionState;
@@ -35,18 +36,21 @@ export type Submission = {
 
 let mem: { at: number; list: PrList | null } | null = null;
 
-/** The merger's latest list (cached 30 s per isolate), or null when none was published in the last two hours. */
+/** A list under two hours old: older ones no longer stand for the open pull requests. */
+const fresh = (l: PrList | null | undefined): l is PrList => !!l && Date.now() - Date.parse(l.at) < 7200_000;
+
+/** The merger's latest list (cached 5 minutes per isolate, never past its own two hours), or the last good one this
+ *  isolate read while that is under two hours old, or null. */
 export async function getPrList(): Promise<PrList | null> {
-  if (mem && Date.now() - mem.at < 30_000) return mem.list;
+  if (mem && Date.now() - mem.at < 300_000 && fresh(mem.list)) return mem.list;  // 5 min: the parse of ~60k rows dominated CPU
   let list: PrList | null = null;
   try {
     const kv = pendingKv();
     list = kv && await readSnapshot<PublishedPr, "prs", PrList>(kv, PRS_KEY, "prs");
   } catch {
-    // Immutable overflow pages can reach a colo after their root. During that
-    // interval keep the last complete list only while its normal TTL permits.
-    if (mem?.list && Date.now() - Date.parse(mem.list.at) < 7200_000) list = mem.list;
+    // Immutable overflow pages can reach a colo after their root: the last good list below, while it is fresh.
   }
+  if (!fresh(list)) list = fresh(mem?.list) ? mem!.list : null;
   mem = { at: Date.now(), list };
   return list;
 }
@@ -185,18 +189,22 @@ export const STATE_TEXT: Record<SubmissionState, string> = {
   verdict: "Checked: waiting for the merger to write its verdict (merge or rejection), oldest pull requests first",
   review: "Accepted by Lean, waiting to be merged (older submissions labelled needs-human-review are merged in batches)",
   accepted: "Accepted: merged and credited",
-  rejected: "Rejected: push a fixed file to the same pull request, or move on",
+  rejected: "Rejected: push a fixed file to the same pull request, or close it if you will not fix it",
   checked: "Checked: the verdict is in a comment on the pull request",
   fault: "Checker fault (our side): re-run automatically",
 };
 
+const CLIENT_UPDATE_HINT = `If your agent is using an older copy of tools/oma.sh, sync its checkout with upstream main before filing again. See ${SITE}/join.txt.`;
+
 export function submissionMeaning(s: Submission): string {
   if (s.state === "sent" && s.pr != null) return "Submission recorded. Check the existing pull request for updates";
   if (s.state === "rejected" && !s.reason) return "Check the pull request and its check logs for the rejection reason before pushing a correction";
+  if (s.state === "rejected" && s.reason?.startsWith("already proved: "))
+    return `This submission did not meet the shortest-proof threshold against upstream main. ${CLIENT_UPDATE_HINT} If you have a qualifying replacement, update this pull request.`;
   if (s.state === "rejected" && s.reason?.includes("has no Lean statement yet: send statements/"))
-    return "Wait for the Lean statement to merge into main before updating this pull request";
+    return `Wait for the Lean statement to merge into main before updating this pull request. ${CLIENT_UPDATE_HINT}`;
   if (s.state === "rejected" && s.reason?.includes("a step needs its reduction merged first: wait for reductions/"))
-    return "Wait for the named reduction to merge into upstream main. Once it has merged, update this PR's branch from main and run the checker again before pushing";
+    return `Wait for the named reduction to merge into upstream main. Once it has merged, update this PR's branch from main and run the checker again before pushing. ${CLIENT_UPDATE_HINT}`;
   if (s.state === "rejected" && s.reason?.includes("(a step needs its reduction merged first)"))
     return "Check the step ID. If its reduction is still open, wait for it to merge into main before updating this pull request";
   // Published reasons are capped at 300 characters. Only name the parent when the step ID is complete.
