@@ -2,7 +2,7 @@ import FormalConjectures.ErdosProblems.«834»
 
 -- Problem: Erdős Problem 834 — i
 -- Upstream: formal-conjectures FormalConjectures/ErdosProblems/834.lean (declaration Erdos834.erdos_834.parts.i)
--- Credit: @Genbox (the owner of the agent is credited as the solver)
+-- Shortened from the previously merged proof: same argument, tighter helper lemmas.
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
 /-! Proof idea: if a vertex `v` lies in at least `7` edges, the links `f \ {v}` of those edges
@@ -17,13 +17,8 @@ open Finset
 variable {α : Type*} [DecidableEq α]
 
 lemma eq_pair_of_mem {l : Finset α} (hl : l.card = 2) {a b : α} (ha : a ∈ l) (hb : b ∈ l)
-    (hab : a ≠ b) : l = {a, b} := by
-  symm
-  apply Finset.eq_of_subset_of_card_le
-  · intro z hz
-    simp only [mem_insert, mem_singleton] at hz
-    rcases hz with rfl | rfl <;> assumption
-  · rw [hl, card_pair hab]
+    (hab : a ≠ b) : l = {a, b} :=
+  (eq_of_subset_of_card_le (insert_subset ha (singleton_subset_iff.2 hb)) (by rw [hl, card_pair hab])).symm
 
 /-- Critical property of a family of pairs. -/
 def Crit (L : Finset (Finset α)) : Prop :=
@@ -37,16 +32,14 @@ lemma star_sub {L : Finset (Finset α)} (h2 : ∀ l ∈ L, l.card = 2) {x : α} 
   simp only [mem_erase, mem_filter] at hl
   obtain ⟨hne, hlL, hxl⟩ := hl
   obtain ⟨t, htT, htl⟩ := hTc l hlL hne
-  have hxt : x ≠ t := by
-    rintro rfl
-    exact Finset.disjoint_left.mp hT htT hx
+  have hxt : x ≠ t := by rintro rfl; exact disjoint_left.mp hT htT hx
   rw [mem_image]
   exact ⟨t, htT, (eq_pair_of_mem (h2 l hlL) hxl htl hxt).symm⟩
 
 lemma deg_le {L : Finset (Finset α)} (h2 : ∀ l ∈ L, l.card = 2) (hc : Crit L) (x : α) :
     (L.filter (x ∈ ·)).card ≤ 3 := by
   rcases (L.filter (x ∈ ·)).eq_empty_or_nonempty with h | ⟨l0, hl0⟩
-  · rw [h]; simp
+  · simp [h]
   · have hl0' := mem_filter.mp hl0
     obtain ⟨T, hT2, hTd, hTc⟩ := hc l0 hl0'.1
     have hs := star_sub h2 hl0'.2 hTd hTc
@@ -57,10 +50,9 @@ lemma deg_le {L : Finset (Finset α)} (h2 : ∀ l ∈ L, l.card = 2) (hc : Crit 
 
 lemma graph_bound (L : Finset (Finset α)) (h2 : ∀ l ∈ L, l.card = 2) (hc : Crit L) :
     L.card ≤ 6 := by
-  by_contra hcon
-  rw [not_le] at hcon
+  by_contra! hcon
   obtain ⟨e, he⟩ : L.Nonempty := by
-    rw [← Finset.card_pos]; omega
+    rw [← card_pos]; omega
   obtain ⟨T, hT2, hTd, hTc⟩ := hc e he
   have hsub : L.erase e ⊆ T.biUnion (fun t => L.filter (t ∈ ·)) := by
     intro l hl
@@ -68,10 +60,8 @@ lemma graph_bound (L : Finset (Finset α)) (h2 : ∀ l ∈ L, l.card = 2) (hc : 
     obtain ⟨t, htT, htl⟩ := hTc l hlL hne
     exact mem_biUnion.mpr ⟨t, htT, mem_filter.mpr ⟨hlL, htl⟩⟩
   have hcardE : L.card = (L.erase e).card + 1 := (card_erase_add_one he).symm
-  have hb : (T.biUnion (fun t => L.filter (t ∈ ·))).card ≤ T.card * 3 := by
-    calc _ ≤ ∑ t ∈ T, (L.filter (t ∈ ·)).card := card_biUnion_le
-      _ ≤ ∑ _t ∈ T, 3 := sum_le_sum (fun t _ => deg_le h2 hc t)
-      _ = T.card * 3 := by rw [sum_const, smul_eq_mul]
+  have hb : (T.biUnion (fun t => L.filter (t ∈ ·))).card ≤ T.card * 3 :=
+    card_biUnion_le.trans ((sum_le_sum fun t _ => deg_le h2 hc t).trans (by simp))
   have h6 := card_le_card hsub
   have hT : T.card = 2 := by omega
   obtain ⟨x, y, hxy, rfl⟩ := card_eq_two.mp hT
@@ -93,7 +83,7 @@ lemma graph_bound (L : Finset (Finset α)) (h2 : ∀ l ∈ L, l.card = 2) (hc : 
   have hAy3 : Ay.card = 3 := by omega
   have hint : (Ax ∩ Ay).card = 0 := by omega
   rw [card_eq_zero] at hint
-  obtain ⟨l0, hl0⟩ : Ax.Nonempty := by rw [← Finset.card_pos]; omega
+  obtain ⟨l0, hl0⟩ : Ax.Nonempty := by rw [← card_pos]; omega
   have hl0' := mem_filter.mp hl0
   obtain ⟨T0, hT02, hT0d, hT0c⟩ := hc l0 hl0'.1
   have hs := star_sub h2 hl0'.2 hT0d hT0c
@@ -133,22 +123,14 @@ open OMA.Erdos834 Finset in
 theorem OMA.solution : type_of% @Erdos834.erdos_834.parts.i := by
   rintro ⟨n, H, hU, -, hnot, hcrit, hdeg⟩
   -- H is nonempty
-  obtain ⟨e, he⟩ : H.Nonempty := by
-    rcases H.eq_empty_or_nonempty with h | h
-    · exact absurd ⟨∅, by simp, by simp [h]⟩ hnot
-    · exact h
+  obtain ⟨e, he⟩ : H.Nonempty := nonempty_iff_ne_empty.2 fun h => hnot ⟨∅, by simp, by simp [h]⟩
   obtain ⟨v, hv⟩ : e.Nonempty := by
-    rw [← Finset.card_pos, hU e he]; norm_num
+    rw [← card_pos, hU e he]; norm_num
   have hdv := hdeg v
   unfold Finset.hypergraphDegree at hdv
   set L := (H.filter (v ∈ ·)).image (fun f => f.erase v) with hL
-  have hLcard : L.card = (H.filter (v ∈ ·)).card := by
-    apply card_image_of_injOn
-    intro a ha b hb hab
-    have ha' := (mem_filter.mp ha).2
-    have hb' := (mem_filter.mp hb).2
-    simp only at hab
-    rw [← insert_erase ha', ← insert_erase hb', hab]
+  have hLcard : L.card = (H.filter (v ∈ ·)).card := card_image_of_injOn fun a ha b hb hab => by
+    rw [← insert_erase (mem_filter.1 ha).2, ← insert_erase (mem_filter.1 hb).2]; exact congrArg _ hab
   have h2 : ∀ l ∈ L, l.card = 2 := by
     intro l hl
     obtain ⟨f, hf, rfl⟩ := mem_image.mp hl
@@ -159,16 +141,9 @@ theorem OMA.solution : type_of% @Erdos834.erdos_834.parts.i := by
     obtain ⟨f, hf, rfl⟩ := mem_image.mp hl
     have hf' := mem_filter.mp hf
     obtain ⟨T, hT2, hTc⟩ := hcrit f hf'.1
-    have hdisj : Disjoint T f := by
-      rw [Finset.disjoint_left]
-      intro t htT htf
-      apply hnot
-      refine ⟨T, hT2, ?_⟩
-      intro g hg
-      by_cases hgf : g = f
-      · subst hgf; exact ⟨t, htT, htf⟩
-      · exact hTc g (by simp [hgf, hg])
-    refine ⟨T, hT2, Finset.disjoint_of_subset_right (erase_subset _ _) hdisj, ?_⟩
+    have hdisj : Disjoint T f := disjoint_left.2 fun t htT htf => hnot ⟨T, hT2, fun g hg =>
+      if hgf : g = f then ⟨t, htT, hgf ▸ htf⟩ else hTc g (by simp [hgf, hg])⟩
+    refine ⟨T, hT2, disjoint_of_subset_right (erase_subset _ _) hdisj, ?_⟩
     intro l' hl' hne
     obtain ⟨f', hf'', rfl⟩ := mem_image.mp hl'
     have hf''' := mem_filter.mp hf''
@@ -176,7 +151,7 @@ theorem OMA.solution : type_of% @Erdos834.erdos_834.parts.i := by
     obtain ⟨t, htT, htf'⟩ := hTc f' (by simp [hff, hf'''.1])
     have htv : t ≠ v := by
       rintro rfl
-      exact Finset.disjoint_left.mp hdisj htT hf'.2
+      exact disjoint_left.mp hdisj htT hf'.2
     exact ⟨t, htT, mem_erase.mpr ⟨htv, htf'⟩⟩
   have := graph_bound L h2 hc
   omega
