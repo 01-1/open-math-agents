@@ -3,6 +3,8 @@ import Mathlib
 import Mathlib.Algebra.Polynomial.Eval.Defs
 import Mathlib.Data.Nat.Digits.Lemmas
 import Mathlib.Tactic
+-- oeis-a230496: shorter proof (unused auxiliary lemmas removed)
+-- Credit: @yongukpark
 
 /-!
 # Simultaneously odious powers
@@ -167,14 +169,6 @@ theorem coeff_support {m n i : ℕ} {r : Fin m → Fin (n+1)} (h : coeff i r ≠
   by_contra! hz
   exact h (by simp [coeff,hz.not_ge])
 
-theorem coeff_le_total {m n i : ℕ} (hi : i ≤ n) (r : Fin m → Fin (n+1)) :
-    coeff i r ≤ (m+1)^i := by
-  have h := power_expand n m 1 i hi
-  simp only [one_pow, mul_one, sum_const, card_univ, Fintype.card_fin, smul_eq_mul] at h
-  have h' : coeff i r ≤ ∑ t : Fin m → Fin (n+1), coeff i t :=
-    single_le_sum (fun t _ => Nat.zero_le (coeff i t)) (mem_univ r)
-  simpa [add_comm] using h'.trans_eq h.symm
-
 theorem coeff_const_eq_zero {m n i : ℕ} (hi : i < m) (c : Fin (n+1)) (hc : c ≠ 0) :
     coeff i (fun _ : Fin m => c) = 0 := by
   by_contra h
@@ -265,23 +259,6 @@ theorem cyclic_weight_mod_two {α : Type*} [Fintype α] (a₀ : α) (h : ℕ)
   simp only [Fintype.card_fin, Nat.card_fin,Nat.ModEq] at hc
   convert! hc
 
-theorem odd_weight_sum (h n i : ℕ) (hi : i < 2^h)
-    (w : (Fin (2^h) → Fin (n+1)) → ℕ)
-    (rot : ∀ r, w (fun j => r (j+1)) = w r) :
-    (∑ r : Fin (2^h) → Fin (n+1), if (∑ j, (r j).val) ≤ i then w r else 0) % 2 =
-      w (fun _ => 0) % 2 := by
-  let f (r : Fin (2^h) → Fin (n+1)) := if (∑ j, (r j).val) ≤ i then w r else 0
-  have hr (r : Fin (2^h) → Fin (n+1)) : f (fun j => r (j+1)) = f r := by
-    have ss := Equiv.sum_comp (Equiv.addRight (1 : Fin (2^h))) (fun j => (r j).val)
-    change (∑ j, (r (j+1)).val) = _ at ss
-    simp only [f,ss,rot]
-  have hc (a : Fin (n+1)) (ha : a ≠ 0) : f (fun _ => a) = 0 := by
-    have apos : 0 < a.val := by exact Nat.pos_of_ne_zero (fun e => ha (Fin.ext e))
-    have bound : i < 2^h * a.val := hi.trans_le (by simpa only [Nat.mul_one] using Nat.mul_le_mul_left (2^h) apos)
-    simp [f,bound.not_ge]
-  apply (cyclic_weight_mod_two (0 : Fin (n+1)) h f hr hc).trans
-  simp [f]
-
 end Odious230
 
 namespace Odious230
@@ -346,12 +323,6 @@ theorem pack_sum {α : Type*} (s : Finset α) (e c : α → ℕ) (L : ℕ)
         omega
       obtain ⟨hv, hw⟩ := ih t ht he
       exact ⟨hv.trans_le (Nat.pow_le_pow_right (by positivity) (by omega)), hw⟩
-
-/-- Evaluate a natural polynomial in disjoint binary blocks. -/
-theorem pack_eval (P : Polynomial ℕ) (L : ℕ) (h : ∀ j ∈ P.support, P.coeff j < 2^L) :
-    (Nat.digits 2 (P.eval (2^L))).count 1 = ∑ j ∈ P.support, (Nat.digits 2 (P.coeff j)).count 1 := by
-  rw [Polynomial.eval_eq_sum, Polynomial.sum_def]
-  exact pack_sum P.support id P.coeff L Function.injective_id.injOn h
 
 end Odious230
 
@@ -442,83 +413,6 @@ end Odious230
 
 namespace Odious230
 
-/-- Each positive coordinate is marked with an equal share of `n!` copies of its
-word's weight. Summing first over the marked coordinate gives a multiple of `H*n!`. -/
-theorem marked_weight_mod {α : Type*} [Fintype α] [DecidableEq α]
-    (a₀ : α) (H n : ℕ) (hH : 0 < H) (w : (Fin (H*n.factorial) → α) → ℕ)
-    (perm : ∀ r (σ : Equiv.Perm (Fin (H*n.factorial))), w (r ∘ σ) = w r)
-    (cut : ∀ r, n < (Finset.univ.filter fun j => r j ≠ a₀).card → w r = 0) :
-    (∑ r, w r) % H = w (fun _ => a₀) % H := by
-  classical
-  let I := Fin (H*n.factorial)
-  let blank : I → α := fun _ => a₀
-  let size (r : I → α) := (Finset.univ.filter fun j => r j ≠ a₀).card
-  let share (r : I → α) := w r * (n.factorial / size r)
-  let rest (r : I → α) := if r = blank then 0 else w r
-  let mark (r : I → α) (j : I) := if r j ≠ a₀ then share r else 0
-  let slice (j : I) := ∑ r : I → α, mark r j
-  let o : I := ⟨0,Nat.mul_pos hH n.factorial_pos⟩
-  have szperm (r : I → α) (σ : Equiv.Perm I) : size (r ∘ σ) = size r := by
-    have hs := Equiv.sum_comp σ (fun j => if r j ≠ a₀ then (1 : ℕ) else 0)
-    simpa only [size, Function.comp_apply, Finset.sum_boole, Nat.cast_id] using hs
-  have same_slice (j : I) : slice j = slice o := by
-    let σ := Equiv.swap o j
-    let rearr : (I → α) ≃ (I → α) :=
-      { toFun := fun r => r ∘ σ
-        invFun := fun r => r ∘ σ.symm
-        left_inv := by intro r; funext k; simp
-        right_inv := by intro r; funext k; simp }
-    calc
-      slice j = ∑ r : I → α, mark (r ∘ σ) o := by
-        apply Finset.sum_congr rfl
-        intro r _
-        simp only [mark, share, perm, szperm, Function.comp_apply]
-        rw [show σ o = j from Equiv.swap_apply_left o j]
-      _ = slice o := Equiv.sum_comp rearr (fun r => mark r o)
-  have per_word (r : I → α) : (∑ j : I, mark r j) = n.factorial * rest r := by
-    have count : (∑ j : I, mark r j) = size r * share r := by
-      simp only [mark, ← Finset.sum_filter, Finset.sum_const, smul_eq_mul, size]
-    rw [count]
-    by_cases hz : r = blank
-    · subst r
-      simp [size, blank, rest]
-    · have pos : 0 < size r := by
-        apply Finset.card_pos.mpr
-        by_contra! ha
-        apply hz
-        funext j
-        by_contra hj
-        exact (Finset.eq_empty_iff_forall_notMem.mp ha) j (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hj⟩)
-      rw [show rest r = w r from if_neg hz]
-      by_cases hs : size r ≤ n
-      · have hcan := Nat.div_mul_cancel (Nat.dvd_factorial pos hs)
-        calc
-          size r * share r = (n.factorial / size r * size r) * w r := by dsimp [share]; ring
-          _ = n.factorial * w r := by rw [hcan]
-      · simp [share, cut r (Nat.lt_of_not_ge hs)]
-  have balance : n.factorial * (∑ r, rest r) = n.factorial * (H * slice o) := by
-    calc
-      n.factorial * (∑ r, rest r) = ∑ r, ∑ j, mark r j := by
-        rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl (fun r _ => (per_word r).symm)
-      _ = ∑ j : I, slice j := Finset.sum_comm
-      _ = n.factorial * (H * slice o) := by
-        simp only [same_slice, Finset.sum_const, Finset.card_univ, smul_eq_mul]
-        rw [show Fintype.card I = H * n.factorial from Fintype.card_fin _]
-        ring
-  have mul := Nat.eq_of_mul_eq_mul_left n.factorial_pos balance
-  have split (r : I → α) : w r = (if r = blank then w blank else 0) + rest r := by
-    by_cases h : r = blank <;> simp [rest, h]
-  have total : (∑ r, w r) = w blank + H * slice o := by
-    calc
-      _ = ∑ r : I → α, ((if r = blank then w blank else 0) + rest r) :=
-        Finset.sum_congr rfl (fun r _ => split r)
-      _ = _ := by
-        rw [Finset.sum_add_distrib, mul, Finset.sum_ite_eq' _ blank (fun _ => w blank)]
-        simp
-  rw [total]
-  exact Nat.add_mul_mod_self_left _ _ _
-
 end Odious230
 
 namespace Odious230
@@ -529,112 +423,9 @@ with coefficient vector a at d plus q times the sum of the separated places. -/
 def scaledBlock {m n : ℕ} (a : Fin (n+1) → ℕ) (d q : ℕ) (r : Fin m → Fin (n+1)) : ℕ :=
   ∑ i : Fin (n+1), a i * (coeff i.val r * d^(i.val-weight r) * q^(weight r))
 
-theorem expand_scaled_blocks (n m B d q : ℕ) (a : Fin (n+1) → ℕ) :
-    (∑ i : Fin (n+1), a i * (d + q * ∑ j : Fin m, B^((n+1)^j.val))^i.val) =
-    ∑ r : Fin m → Fin (n+1), scaledBlock a d q r * B^(encode r) := by
-  have e (i : Fin (n+1)) := power_expand_scaled n m B i.val d q (Nat.le_of_lt_succ i.isLt)
-  simp_rw [e,Finset.mul_sum]
-  rw [Finset.sum_comm]
-  unfold scaledBlock
-  simp only [Finset.sum_mul,Nat.mul_assoc]
-
-theorem scaled_block_perm {m n : ℕ} (a : Fin (n+1) → ℕ) (d q : ℕ) (r : Fin m → Fin (n+1)) (σ : Equiv.Perm (Fin m)) :
-    scaledBlock a d q (r ∘ σ) = scaledBlock a d q r := by
-  have hw : weight (r ∘ σ) = weight r := Equiv.sum_comp σ (fun j => (r j : ℕ))
-  simp only [scaledBlock,coeff_perm,hw]
-
-theorem scaled_zero {m n : ℕ} (a : Fin (n+1) → ℕ) (d q : ℕ) :
-    scaledBlock a d q (0 : Fin m → Fin (n+1)) = ∑ i : Fin (n+1), a i*d^i.val := by
-  simp [scaledBlock,coeff_zero,weight]
-
-theorem scaled_cut {m n : ℕ} (a : Fin (n+1) → ℕ) (d q : ℕ) (r : Fin m → Fin (n+1))
-    (large : n < (Finset.univ.filter (fun j => r j ≠ 0)).card) : scaledBlock a d q r = 0 := by
-  have le : (Finset.univ.filter (fun j => r j ≠ 0)).card ≤ weight r := by
-    rw [Finset.card_eq_sum_ones,Finset.sum_filter]
-    apply Finset.sum_le_sum
-    intro j _
-    split
-    · exact Nat.pos_of_ne_zero (fun z => by rename_i h; exact h (Fin.ext z))
-    · exact Nat.zero_le _
-  unfold scaledBlock
-  apply Finset.sum_eq_zero
-  intro i _
-  have hw : ¬weight r ≤ i.val := by have := i.isLt; omega
-  simp [coeff,hw]
-
-/-- For any modulus H of binary digit weights, and any residue d modulo q,
-all the given polynomials realize at arbitrarily large x in that residue
-the same weight residues that they realized at d. -/
-theorem progression_weight_residues (n A d q M H : ℕ) (hq : 0 < q) (hH : 0 < H) (a : Fin A → Fin (n+1) → ℕ) :
-    ∃ x : ℕ, M < x ∧ x ≡ d [MOD q] ∧ ∀ t : Fin A,
-      (Nat.digits 2 (∑ i : Fin (n+1), a t i*x^i.val)).count 1 % H =
-      (Nat.digits 2 (∑ i : Fin (n+1), a t i*d^i.val)).count 1 % H := by
-  classical
-  let m := H*n.factorial
-  have hm : 0 < m := Nat.mul_pos hH (Nat.factorial_pos n)
-  let total := ∑ t : Fin A, ∑ r : Fin m → Fin (n+1), scaledBlock (a t) d q r
-  let L := M + Nat.size total + 1
-  let B := 2^L
-  let S := ∑ j : Fin m, B^((n+1)^j.val)
-  have bnd (t : Fin A) (r : Fin m → Fin (n+1)) : scaledBlock (a t) d q r < B := by
-    have c₁ : scaledBlock (a t) d q r ≤ ∑ s : Fin m → Fin (n+1), scaledBlock (a t) d q s :=
-      Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ r)
-    have c₂ : (∑ s : Fin m → Fin (n+1), scaledBlock (a t) d q s) ≤ total :=
-      Finset.single_le_sum (fun t _ => Nat.zero_le (∑ r : Fin m → Fin (n+1), scaledBlock (a t) d q r)) (Finset.mem_univ t)
-    exact (c₁.trans c₂).trans_lt (total.lt_size_self.trans_le (Nat.pow_le_pow_right (by decide) (show Nat.size total ≤ L by dsimp [L]; omega)))
-  let j₀ : Fin m := ⟨0,hm⟩
-  have single : B^((n+1)^j₀.val) ≤ S :=
-    Finset.single_le_sum (fun j _ => Nat.zero_le (B^((n+1)^j.val))) (Finset.mem_univ j₀)
-  have bS : B ≤ S := by simpa [j₀] using single
-  have Mb : M < B := (show M ≤ L by dsimp [L]; omega).trans_lt L.lt_two_pow_self
-  have s_le : S ≤ q*S := Nat.le_mul_of_pos_left S hq
-  refine ⟨d+q*S,by omega,?_,?_⟩
-  · exact Nat.add_comm d (q*S) ▸ Nat.ModEq.modulus_mul_add
-  · intro t
-    have exp := expand_scaled_blocks n m B d q (a t)
-    rw [show (∑ i : Fin (n+1), a t i*(d+q*S)^i.val) = _ from exp,
-      pack_sum Finset.univ encode (scaledBlock (a t) d q) L (encode_injective n m).injOn (fun r _ => bnd t r)]
-    let w (r : Fin m → Fin (n+1)) := (Nat.digits 2 (scaledBlock (a t) d q r)).count 1
-    have inv (r : Fin m → Fin (n+1)) (σ : Equiv.Perm (Fin m)) : w (r ∘ σ) = w r :=
-      congrArg (fun v => (Nat.digits 2 v).count 1) (scaled_block_perm (a t) d q r σ)
-    have vanish (r : Fin m → Fin (n+1)) (large : n < (Finset.univ.filter (fun j => r j ≠ 0)).card) : w r = 0 := by
-      change (Nat.digits 2 (scaledBlock (a t) d q r)).count 1 = 0
-      rw [scaled_cut (a t) d q r large]
-      rfl
-    change (∑ r, w r) % H = _
-    rw [marked_weight_mod (0 : Fin (n+1)) H n hH w inv vanish]
-    change (Nat.digits 2 (scaledBlock (a t) d q (0 : Fin m → Fin (n+1)))).count 1 % H = _
-    rw [scaled_zero]
-
-theorem simultaneous_progression (n A d q M : ℕ) (hq : 0 < q) (a : Fin A → Fin (n+1) → ℕ) :
-    ∃ x : ℕ, M < x ∧ x ≡ d [MOD q] ∧ ∀ t : Fin A,
-      (Nat.digits 2 (∑ i : Fin (n+1), a t i*x^i.val)).count 1 % 2 =
-      (Nat.digits 2 (∑ i : Fin (n+1), a t i*d^i.val)).count 1 % 2 :=
-  progression_weight_residues n A d q M 2 hq (by decide) a
-
 end Odious230
 
 namespace Odious230
-
-/-- Every finite tuple of polynomial binary-weight residues attained at `d` occurs
-arbitrarily far along every arithmetic progression through `d`. -/
-theorem polynomial_weight_recurrence
-    {ι : Type*} [Fintype ι] (P : ι → Polynomial ℕ) (d q M H : ℕ) (hq : 0 < q) (hH : 0 < H) :
-    ∃ x > M, x ≡ d [MOD q] ∧ ∀ u : ι,
-      (Nat.digits 2 ((P u).eval x)).count 1 % H =
-      (Nat.digits 2 ((P u).eval d)).count 1 % H := by
-  classical
-  let n := Finset.univ.sup fun u => (P u).natDegree
-  let e := Fintype.equivFin ι
-  let a (v : Fin (Fintype.card ι)) (i : Fin (n+1)) := (P (e.symm v)).coeff i.val
-  obtain ⟨x,hx,hmod,hw⟩ := progression_weight_residues n (Fintype.card ι) d q M H hq hH a
-  refine ⟨x,hx,hmod,?_⟩
-  intro u
-  have hdeg : (P u).natDegree < n+1 :=
-    Nat.lt_succ_of_le (Finset.le_sup (f := fun v => (P v).natDegree) (Finset.mem_univ u))
-  rw [Polynomial.eval_eq_sum_range' hdeg x, Polynomial.eval_eq_sum_range' hdeg d,
-    ← Fin.sum_univ_eq_sum_range, ← Fin.sum_univ_eq_sum_range]
-  simpa only [a, Equiv.symm_apply_apply] using hw (e u)
 
 end Odious230
 
