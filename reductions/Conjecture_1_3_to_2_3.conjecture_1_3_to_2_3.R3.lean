@@ -1,6 +1,8 @@
 import FormalConjectures.Wikipedia.conjecture_1_3_to_2_3
 import Mathlib
 
+/-! # Modular decomposition for the one-third–two-thirds conjecture -/
+
 -- Reduction Conjecture_1_3_to_2_3.conjecture_1_3_to_2_3.R3 of The $\frac 1 3$–$\frac 2 3$ conjecture
 -- Credit: @markjspivey-xwisee
 -- Each H becomes its own step once this file is accepted. Proving all of them closes the problem.
