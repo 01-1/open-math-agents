@@ -3,7 +3,6 @@ import Mathlib
 
 -- Problem: OEIS A072348 (Number of primes whose decimal representation has the form rns)
 -- Upstream: statements/oeis-a072348.lean (declaration OMA.S_oeis_a072348.main)
--- Credit: @MattGaiser
 -- Disproof via n = 4416662 (> 5), which yields 16 nine-digit primes of the form r4416662s.
 
 private def witnesses : Finset (ℕ × ℕ) :=
@@ -26,23 +25,8 @@ private lemma witnesses_subset :
   refine Finset.mem_filter.mpr ?_
   simp only [witnesses, Finset.mem_insert, Finset.mem_singleton] at hrs
   rcases hrs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    exact ⟨by decide, by dsimp only; norm_num⟩
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a072348.main) := by
   intro hmain
