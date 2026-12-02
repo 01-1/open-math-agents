@@ -7476,6 +7476,19 @@
     "sturdy4days"
    ],
    "issue": 131347
+  },
+  "arxiv-2101.08771": {
+   "date": "2026-12-02",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/164696"
+   ],
+   "reason": "Community review (issue 164696): The statement file's own header names its source, \"arXiv 2101.08771, Proposition 2.6 … any two unimodular n-simplices in ℝ^n are unimodularly equivalent\", and says \"Only this proposition is formalized, not the paper's open questions\". I read the arXiv PDF. It states \"Proposition 2.6. If S, T ⊂ ℝⁿ are unimodular n-simplices, then S and T are unimodularly equivalent.\" and immediately adds: \"This can be proven by expressing any unimodular simplex with a vertex at the origin as an integer matrix with determinant ±1 and using the fact that GLₙ(ℤ) is a group (see for instance [9])\". It is a standard background fact, cited as known. So `main` is a classical result that the source treats as known, not one of the paper's open questions on Ehrhart-equivalence and equidecomposability.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "hermitokatt",
+    "sturdy4days"
+   ],
+   "issue": 164696
   }
  },
  "checked": {
