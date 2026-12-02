@@ -43,16 +43,18 @@ def pending(root):
                 waiting[record] = None
     for number in exact_numbers:
         waiting.pop(number, None)
+    tries = {}
     for event in records(root / "credit_attempts.log"):
         kind, _, record = event.partition(b" ")
         if record in waiting:
             if kind == b"done":
                 del waiting[record]
             elif kind == b"try":
-                # If the retry failed or was interrupted, give other PRs a turn.
-                del waiting[record]
-                waiting[record] = None
-    return waiting
+                tries[record] = tries.get(record, 0) + 1
+    # Fewest failed tries first (a failed or interrupted retry gives other PRs a turn), then parents first: a
+    # reduction's children are merged after it (higher PR number), and their credit fails with
+    # step_not_registered_yet until the parent's is recorded, so one pass in this order settles a whole chain.
+    return dict.fromkeys(sorted(waiting, key=lambda r: (tries.get(r, 0), int(r.split(b" ")[0]))))
 
 
 def batch_limit(root):
@@ -98,7 +100,7 @@ def merged_input(repo, number, row):
     return pr, [{"filename": path, "status": status.lower()}]
 
 
-def batch_inputs(numbers):
+def batch_inputs(numbers, *, exact=None):
     repo = os.environ.get("REPO", "")
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         return {}
@@ -107,6 +109,8 @@ def batch_inputs(numbers):
         return {}
     fields = """number merged mergedAt createdAt baseRefName mergeCommit { oid } url
                 author { __typename login } body changedFiles files(first:2) { totalCount nodes { path changeType } }"""
+    if exact is not None:
+        fields += " headRefOid"
     aliases = " ".join(f"p{int(n)}:pullRequest(number:{int(n)}){{{fields}}}" for n in numbers)
     query = ('query($owner:String!,$name:String!){ rateLimit{remaining} '
              'repository(owner:$owner,name:$name){ nameWithOwner ' + aliases + ' }}')
@@ -121,7 +125,13 @@ def batch_inputs(numbers):
         result = data["repository"]
         if response.get("errors") or result["nameWithOwner"] != repo or data["rateLimit"]["remaining"] < 1000:
             return {}
-        return {n: entry for n in numbers if (entry := merged_input(repo, n, result.get(f"p{int(n)}")))}
+        entries = {}
+        for number in numbers:
+            row = result.get(f"p{int(number)}")
+            entry = merged_input(repo, number, row)
+            if entry and (exact is None or (row.get("headRefOid"), entry[0]["merge_commit_sha"]) == exact.get(number)):
+                entries[number] = entry
+        return entries
     except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
         return {}
 

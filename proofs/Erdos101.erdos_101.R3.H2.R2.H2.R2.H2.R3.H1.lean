@@ -13,9 +13,6 @@ From `16 * C + 1 ≤ T.card` and `B.card ^ 2 ≤ C * T.card`, squaring gives
 
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3.H1 := by
   intro C T B hT hBT hB
-  have h1 : 4 * B.card < T.card := by
-    nlinarith
-  have hcard : (T \ B).card = T.card - B.card := by
-    rw [Finset.card_sdiff, Finset.inter_eq_left.mpr hBT]
-  have hle : B.card ≤ T.card := Finset.card_le_card hBT
-  exact ⟨h1, by omega⟩
+  have hsmall : 4 * B.card < T.card := by nlinarith
+  have hcard := Finset.card_sdiff_add_card_eq_card hBT
+  exact ⟨hsmall, by omega⟩
