@@ -438,6 +438,7 @@ private theorem low_exclusions_at {n z : ℕ} (hn : Erdos1052.IsUnitaryPerfect n
     exact distinct_shifts_square hn sparse (by decide : Nat.Prime 5) (by decide) (by decide)
       (by decide) m0_3 m1_4 d0_3 d1_4
 
+set_option maxRecDepth 8192 in
 private theorem low_exclusions {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (pm : 926510094425921 ∈ n.primeFactors)
     (sparse : ∀ t, t.Prime → 5 ≤ t → t ≤ 374857981681 → ¬ t ^ 2 ∣ n) :
