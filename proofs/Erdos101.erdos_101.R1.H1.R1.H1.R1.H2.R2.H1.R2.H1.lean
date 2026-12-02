@@ -1,177 +1,145 @@
 import OMAReductions.R_Erdos101_erdos_101_R1_H1_R1_H1_R1_H2_R2_H1_R2
-import Mathlib
 
-namespace E101P54931H1
+-- Step Erdos101.erdos_101.R1.H1.R1.H1.R1.H2.R2.H1.R2.H1: hypothesis H1 of reduction Erdos101.erdos_101.R1.H1.R1.H1.R1.H2.R2.H1.R2
+-- Credit: @heftystepon123-bit
 
-open scoped BigOperators Classical
-
-theorem h1_sol : OMA.R_Erdos101_erdos_101_R1_H1_R1_H1_R1_H2_R2_H1_R2.H1 := by
-  intro α β ι T key C w hcap hw hdist
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R1_H1_R1_H2_R2_H1_R2.H1 := by
   classical
+  intro α β ι T key C w hfib hw hinj
   let K : Finset β := T.image key
-  let F : β → Finset α := fun k => T.filter (fun t => key t = k)
-  let A₀ : β → Finset α := fun k => if h : (F k).Nonempty then {h.choose} else ∅
-  let A₁ : β → Finset α := fun k => if h : (F k).Nonempty then (F k).erase h.choose else ∅
-  have hA₀_sub (k : β) : A₀ k ⊆ F k := by
-    by_cases h : (F k).Nonempty
-    · simp only [A₀, dif_pos h, Finset.singleton_subset_iff]
-      exact h.choose_spec
-    · simp [A₀, dif_neg h]
-  have hA₁_sub (k : β) : A₁ k ⊆ F k := by
-    by_cases h : (F k).Nonempty
-    · simp only [A₁, dif_pos h]
-      exact Finset.erase_subset _ _
-    · simp [A₁, dif_neg h]
-  have hA₀_card (k : β) : (A₀ k).card ≤ 1 := by
-    by_cases h : (F k).Nonempty <;> simp [A₀, h]
-  have hA₁_card (k : β) : (A₁ k).card ≤ 1 := by
-    by_cases h : (F k).Nonempty
-    · simp only [A₁, dif_pos h, Finset.card_erase_of_mem h.choose_spec]
-      have hk : (F k).card ≤ 2 := by simpa [F, Finset.filter_congr_decidable] using hcap k
-      omega
-    · simp [A₁, dif_neg h]
-  have hF_cov (k : β) {t : α} (ht : t ∈ F k) (ht1 : t ∉ A₁ k) : t ∈ A₀ k := by
-    have hne : (F k).Nonempty := ⟨t, ht⟩
-    simp only [A₁, dif_pos hne, Finset.mem_erase, not_and_or, not_ne_iff] at ht1
-    simp only [A₀, dif_pos hne, Finset.mem_singleton]
-    rcases ht1 with hteq | hnot
-    · exact hteq
-    · exact (hnot ht).elim
-  let sel : Finset β → β → Finset α := fun B k => if k ∈ B then A₁ k else A₀ k
-  let M : Finset β → Finset α := fun B => K.biUnion (sel B)
-  have hsel_sub (B : Finset β) (k : β) : sel B k ⊆ F k := by
-    by_cases hk : k ∈ B <;> simp only [sel, hk, ↓reduceIte]
-    · exact hA₁_sub k
-    · exact hA₀_sub k
-  have hsel_card (B : Finset β) (k : β) : (sel B k).card ≤ 1 := by
-    by_cases hk : k ∈ B <;> simp only [sel, hk, ↓reduceIte]
-    · exact hA₁_card k
-    · exact hA₀_card k
-  have hM_sub (B : Finset β) : M B ⊆ T := by
-    intro t ht
-    obtain ⟨k, _, htk⟩ := Finset.mem_biUnion.mp ht
-    exact (Finset.mem_filter.mp (hsel_sub B k htk)).1
-  have hM_inj (B : Finset β) : Set.InjOn key (M B : Set α) := by
-    intro t₁ ht₁ t₂ ht₂ hkeq
-    obtain ⟨k₁, _, htk₁⟩ := Finset.mem_biUnion.mp (Finset.mem_coe.mp ht₁)
-    obtain ⟨k₂, _, htk₂⟩ := Finset.mem_biUnion.mp (Finset.mem_coe.mp ht₂)
-    have hk₁ : key t₁ = k₁ := (Finset.mem_filter.mp (hsel_sub B k₁ htk₁)).2
-    have hk₂ : key t₂ = k₂ := (Finset.mem_filter.mp (hsel_sub B k₂ htk₂)).2
-    have hk12 : k₁ = k₂ := hk₁.symm.trans (hkeq.trans hk₂)
-    subst hk12
-    exact Finset.card_le_one.mp (hsel_card B k₁) t₁ htk₁ t₂ htk₂
-  let good : Finset β → C → Prop := fun B e => ∀ j : Fin 4, w e j ∈ M B
-  let D : Finset β → Finset ι := fun B =>
-    (C.attach.filter (fun e => good B e)).map ⟨Subtype.val, Subtype.val_injective⟩
-  have hD_sub (B : Finset β) : D B ⊆ C := by
-    intro x hx
-    obtain ⟨e, _, rfl⟩ := Finset.mem_map.mp hx
-    exact e.property
-  have hD_keep (B : Finset β) (e : C) (he : (e : ι) ∈ D B) (j : Fin 4) : w e j ∈ M B := by
-    obtain ⟨e', he', hval⟩ := Finset.mem_map.mp he
-    have heeq : e' = e := Subtype.ext hval
-    subst heeq
+  have hFne : ∀ k : K, (T.filter (fun t => key t = k.1)).Nonempty := by
+    intro k
+    obtain ⟨t, htT, htk⟩ := Finset.mem_image.mp k.2
+    exact ⟨t, Finset.mem_filter.mpr ⟨htT, htk⟩⟩
+  let a0 : K → α := fun k => (hFne k).choose
+  have ha0 : ∀ k : K, a0 k ∈ T.filter (fun t => key t = k.1) := fun k => (hFne k).choose_spec
+  let a1 : K → α := fun k =>
+    if h : ((T.filter (fun t => key t = k.1)).erase (a0 k)).Nonempty then h.choose else a0 k
+  have ha1 : ∀ k : K, a1 k ∈ T.filter (fun t => key t = k.1) := by
+    intro k
+    dsimp only [a1]
+    split_ifs with h
+    · exact Finset.mem_of_mem_erase h.choose_spec
+    · exact ha0 k
+  let pick : K → Bool → α := fun k b => if b then a1 k else a0 k
+  have hpick_mem : ∀ k b, pick k b ∈ T ∧ key (pick k b) = k.1 := by
+    intro k b
+    cases b
+    · exact Finset.mem_filter.mp (ha0 k)
+    · exact Finset.mem_filter.mp (ha1 k)
+  have hpick_cov : ∀ (k : K) (t : α), t ∈ T → key t = k.1 → ∃ b : Bool, pick k b = t := by
+    intro k t htT htk
+    have htF : t ∈ T.filter (fun x => key x = k.1) := Finset.mem_filter.mpr ⟨htT, htk⟩
+    by_cases hta : t = a0 k
+    · exact ⟨false, hta.symm⟩
+    · have hte : t ∈ (T.filter (fun x => key x = k.1)).erase (a0 k) :=
+        Finset.mem_erase.mpr ⟨hta, htF⟩
+      have hne : ((T.filter (fun x => key x = k.1)).erase (a0 k)).Nonempty := ⟨t, hte⟩
+      have hcard : ((T.filter (fun x => key x = k.1)).erase (a0 k)).card ≤ 1 := by
+        have h1 := Finset.card_erase_of_mem (ha0 k)
+        have h2 := hfib k.1
+        omega
+      have heq : hne.choose = t :=
+        Finset.card_le_one.mp hcard _ hne.choose_spec _ hte
+      refine ⟨true, ?_⟩
+      simp only [pick, a1, ite_true, dif_pos hne, heq]
+  let M : (K → Bool) → Finset α := fun σ => K.attach.image (fun k => pick k (σ k))
+  let Dsub : (K → Bool) → Finset C := fun σ =>
+    C.attach.filter (fun e => ∀ j : Fin 4, w e j ∈ M σ)
+  have hcount : ∀ e : C,
+      Fintype.card (K → Bool) ≤
+        16 * (Finset.univ.filter (fun σ : K → Bool => ∀ j : Fin 4, w e j ∈ M σ)).card := by
+    intro e
+    let kj : Fin 4 → K := fun j => ⟨key (w e j), Finset.mem_image_of_mem key (hw e j)⟩
+    have hkj_inj : Function.Injective kj := by
+      intro j1 j2 h
+      exact hinj e (congrArg Subtype.val h)
+    have hbj_ex : ∀ j : Fin 4, ∃ b : Bool, pick (kj j) b = w e j :=
+      fun j => hpick_cov (kj j) (w e j) (hw e j) rfl
+    let bj : Fin 4 → Bool := fun j => (hbj_ex j).choose
+    have hbj : ∀ j : Fin 4, pick (kj j) (bj j) = w e j := fun j => (hbj_ex j).choose_spec
+    let Good : Finset (K → Bool) :=
+      Finset.univ.filter (fun σ : K → Bool => ∀ j : Fin 4, σ (kj j) = bj j)
+    let ψ : (K → Bool) → (Fin 4 → Bool) × (K → Bool) := fun σ =>
+      (fun j => σ (kj j), fun k => if h : ∃ j : Fin 4, kj j = k then bj h.choose else σ k)
+    have hψ_maps : ∀ σ ∈ (Finset.univ : Finset (K → Bool)),
+        ψ σ ∈ (Finset.univ : Finset (Fin 4 → Bool)) ×ˢ Good := by
+      intro σ _
+      rw [Finset.mem_product]
+      refine ⟨Finset.mem_univ _, Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun j => ?_⟩⟩
+      dsimp only [ψ]
+      have hex : ∃ j' : Fin 4, kj j' = kj j := ⟨j, rfl⟩
+      rw [dif_pos hex]
+      have : hex.choose = j := hkj_inj hex.choose_spec
+      rw [this]
+    have hψ_inj : Set.InjOn ψ (Finset.univ : Finset (K → Bool)) := by
+      intro σ1 _ σ2 _ h
+      have h1 : (ψ σ1).1 = (ψ σ2).1 := congrArg Prod.fst h
+      have h2 : (ψ σ1).2 = (ψ σ2).2 := congrArg Prod.snd h
+      funext k
+      by_cases hex : ∃ j : Fin 4, kj j = k
+      · obtain ⟨j, rfl⟩ := hex
+        exact congrFun h1 j
+      · have hk := congrFun h2 k
+        dsimp only [ψ] at hk
+        rwa [dif_neg hex, dif_neg hex] at hk
+    have hle1 : (Finset.univ : Finset (K → Bool)).card ≤
+        ((Finset.univ : Finset (Fin 4 → Bool)) ×ˢ Good).card :=
+      Finset.card_le_card_of_injOn ψ hψ_maps hψ_inj
+    rw [Finset.card_product, Finset.card_univ, Finset.card_univ] at hle1
+    have h16 : Fintype.card (Fin 4 → Bool) = 16 := by decide
+    rw [h16] at hle1
+    have hsub : Good ⊆ Finset.univ.filter (fun σ : K → Bool => ∀ j : Fin 4, w e j ∈ M σ) := by
+      intro σ hσ
+      have hσ' := (Finset.mem_filter.mp hσ).2
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun j => ?_⟩
+      refine Finset.mem_image.mpr ⟨kj j, Finset.mem_attach _ _, ?_⟩
+      rw [hσ' j, hbj j]
+    exact hle1.trans (Nat.mul_le_mul_left 16 (Finset.card_le_card hsub))
+  have hsum_le : C.card * Fintype.card (K → Bool) ≤ 16 * ∑ σ : K → Bool, (Dsub σ).card := by
+    have h1 : C.card * Fintype.card (K → Bool) = ∑ _e ∈ C.attach, Fintype.card (K → Bool) := by
+      rw [Finset.sum_const, Finset.card_attach, smul_eq_mul]
+    have h2 : ∑ e ∈ C.attach,
+        (Finset.univ.filter (fun σ : K → Bool => ∀ j : Fin 4, w e j ∈ M σ)).card =
+        ∑ σ : K → Bool, (Dsub σ).card := by
+      simp only [Dsub, Finset.card_filter]
+      exact Finset.sum_comm
+    calc C.card * Fintype.card (K → Bool)
+        = ∑ _e ∈ C.attach, Fintype.card (K → Bool) := h1
+      _ ≤ ∑ e ∈ C.attach, 16 * (Finset.univ.filter (fun σ : K → Bool => ∀ j : Fin 4, w e j ∈ M σ)).card :=
+          Finset.sum_le_sum fun e _ => hcount e
+      _ = 16 * ∑ e ∈ C.attach, (Finset.univ.filter (fun σ : K → Bool => ∀ j : Fin 4, w e j ∈ M σ)).card :=
+          (Finset.mul_sum _ _ _).symm
+      _ = 16 * ∑ σ : K → Bool, (Dsub σ).card := by rw [h2]
+  have hex_σ : ∃ σ : K → Bool, C.card ≤ 16 * (Dsub σ).card := by
+    by_contra hno
+    push_neg at hno
+    have hlt : ∑ σ : K → Bool, 16 * (Dsub σ).card < ∑ _σ : K → Bool, C.card :=
+      Finset.sum_lt_sum_of_nonempty (Finset.univ_nonempty_iff.mpr ⟨fun _ => false⟩)
+        fun σ _ => hno σ
+    rw [← Finset.mul_sum, Finset.sum_const, Finset.card_univ, smul_eq_mul] at hlt
+    rw [Nat.mul_comm] at hsum_le
+    omega
+  obtain ⟨σ, hσ⟩ := hex_σ
+  refine ⟨M σ, ?_, ?_, (Dsub σ).image Subtype.val, ?_, ?_, ?_⟩
+  · intro x hx
+    obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp hx
+    exact (hpick_mem k (σ k)).1
+  · intro x hx y hy hxy
+    obtain ⟨k1, _, rfl⟩ := Finset.mem_image.mp hx
+    obtain ⟨k2, _, rfl⟩ := Finset.mem_image.mp hy
+    have hk : k1 = k2 := Subtype.ext (by
+      rw [← (hpick_mem k1 (σ k1)).2, ← (hpick_mem k2 (σ k2)).2, hxy])
+    rw [hk]
+  · intro x hx
+    obtain ⟨e, _, rfl⟩ := Finset.mem_image.mp hx
+    exact e.2
+  · have hcardD : ((Dsub σ).image Subtype.val).card = (Dsub σ).card :=
+      Finset.card_image_of_injective _ Subtype.val_injective
+    rw [hcardD]
+    exact hσ
+  · intro e he j
+    obtain ⟨e', he', heq⟩ := Finset.mem_image.mp he
+    have hee : e' = e := Subtype.ext heq
+    rw [← hee]
     exact (Finset.mem_filter.mp he').2 j
-  have hD_card (B : Finset β) : (D B).card = (C.attach.filter (fun e => good B e)).card :=
-    Finset.card_map _
-  have hfiber (e : C) :
-      K.powerset.card ≤ 16 * (K.powerset.filter (fun B => good B e)).card := by
-    let S_e : Finset β := Finset.univ.image (fun j : Fin 4 => key (w e j))
-    let B_pos : Finset β :=
-      (Finset.univ.filter (fun j : Fin 4 => w e j ∈ A₁ (key (w e j)))).image (fun j => key (w e j))
-    have hSe_sub : S_e ⊆ K := by
-      intro k hk
-      obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hk
-      exact Finset.mem_image_of_mem key (hw e j)
-    have hSe_card : S_e.card = 4 := by
-      rw [Finset.card_image_of_injective _ (hdist e), Finset.card_fin]
-    have hBpos_sub : B_pos ⊆ S_e := by
-      intro k hk
-      obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hk
-      exact Finset.mem_image_of_mem _ (Finset.mem_univ j)
-    let f : Finset β → Finset β := fun R => R ∪ B_pos
-    have hf_maps : Set.MapsTo f ((K \ S_e).powerset : Set (Finset β))
-        ((K.powerset.filter (fun B => good B e)) : Set (Finset β)) := by
-      intro R hR
-      have hRsub : R ⊆ K \ S_e := Finset.mem_powerset.mp (Finset.mem_coe.mp hR)
-      rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_powerset]
-      refine ⟨Finset.union_subset (hRsub.trans Finset.sdiff_subset) (hBpos_sub.trans hSe_sub), ?_⟩
-      intro j
-      let k := key (w e j)
-      have hkK : k ∈ K := Finset.mem_image_of_mem key (hw e j)
-      have hkSe : k ∈ S_e := Finset.mem_image_of_mem _ (Finset.mem_univ j)
-      have hknotR : k ∉ R := fun hmem => (Finset.mem_sdiff.mp (hRsub hmem)).2 hkSe
-      have hwF : w e j ∈ F k := Finset.mem_filter.mpr ⟨hw e j, rfl⟩
-      refine Finset.mem_biUnion.mpr ⟨k, hkK, ?_⟩
-      by_cases hw1 : w e j ∈ A₁ k
-      · have hkB : k ∈ B_pos :=
-          Finset.mem_image.mpr ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j, hw1⟩, rfl⟩
-        have hkf : k ∈ f R := Finset.mem_union_right R hkB
-        simpa [sel, hkf] using hw1
-      · have hkf : k ∉ f R := by
-          intro hmem
-          rcases Finset.mem_union.mp hmem with h1 | h2
-          · exact hknotR h1
-          · obtain ⟨j', hj', hkeq⟩ := Finset.mem_image.mp h2
-            have hjeq : j' = j := hdist e hkeq
-            subst hjeq
-            exact hw1 (Finset.mem_filter.mp hj').2
-        simpa [sel, hkf] using hF_cov k hwF hw1
-    have hf_inj : Set.InjOn f ((K \ S_e).powerset : Set (Finset β)) := by
-      intro R₁ hR₁ R₂ hR₂ heq
-      dsimp only [f] at heq
-      have hR₁sub : R₁ ⊆ K \ S_e := Finset.mem_powerset.mp (Finset.mem_coe.mp hR₁)
-      have hR₂sub : R₂ ⊆ K \ S_e := Finset.mem_powerset.mp (Finset.mem_coe.mp hR₂)
-      ext x
-      constructor
-      · intro hx
-        have hxnotB : x ∉ B_pos := fun hB => (Finset.mem_sdiff.mp (hR₁sub hx)).2 (hBpos_sub hB)
-        have hxu : x ∈ R₂ ∪ B_pos := heq ▸ Finset.mem_union_left B_pos hx
-        exact (Finset.mem_union.mp hxu).resolve_right hxnotB
-      · intro hx
-        have hxnotB : x ∉ B_pos := fun hB => (Finset.mem_sdiff.mp (hR₂sub hx)).2 (hBpos_sub hB)
-        have hxu : x ∈ R₁ ∪ B_pos := heq.symm ▸ Finset.mem_union_left B_pos hx
-        exact (Finset.mem_union.mp hxu).resolve_right hxnotB
-    have hcard_le := Finset.card_le_card_of_injOn f hf_maps hf_inj
-    rw [Finset.card_powerset] at hcard_le
-    rw [Finset.card_powerset]
-    have hsdiff : (K \ S_e).card + S_e.card = K.card := Finset.card_sdiff_add_card_eq_card hSe_sub
-    rw [hSe_card] at hsdiff
-    rw [← hsdiff, pow_add]
-    have h16 : (2 : ℕ) ^ 4 = 16 := by norm_num
-    omega
-  have hsum_swap :
-      ∑ e ∈ C.attach, (K.powerset.filter (fun B => good B e)).card =
-        ∑ B ∈ K.powerset, (D B).card := by
-    simp_rw [hD_card, Finset.card_filter]
-    exact Finset.sum_comm
-  have hsum_bound :
-      C.card * K.powerset.card ≤ 16 * ∑ B ∈ K.powerset, (D B).card := by
-    calc
-      C.card * K.powerset.card
-        = C.attach.card * K.powerset.card := by rw [Finset.card_attach]
-      _ = ∑ _e ∈ C.attach, K.powerset.card := by simp
-      _ ≤ ∑ e ∈ C.attach, 16 * (K.powerset.filter (fun B => good B e)).card :=
-          Finset.sum_le_sum (fun e _ => hfiber e)
-      _ = 16 * ∑ e ∈ C.attach, (K.powerset.filter (fun B => good B e)).card := by
-          rw [Finset.mul_sum]
-      _ = 16 * ∑ B ∈ K.powerset, (D B).card := by rw [hsum_swap]
-  have hex : ∃ B ∈ K.powerset, C.card ≤ 16 * (D B).card := by
-    by_contra! hbad
-    have hlt : ∑ B ∈ K.powerset, (16 * (D B).card + 1) ≤ ∑ _B ∈ K.powerset, C.card :=
-      Finset.sum_le_sum (fun B hB => hbad B hB)
-    rw [Finset.sum_add_distrib, ← Finset.mul_sum] at hlt
-    simp only [Finset.sum_const, smul_eq_mul, mul_one] at hlt
-    rw [Nat.mul_comm K.powerset.card C.card] at hlt
-    have hpos : 0 < K.powerset.card := by
-      rw [Finset.card_powerset]
-      exact pow_pos (by decide) _
-    omega
-  obtain ⟨B, _, hB⟩ := hex
-  exact ⟨M B, hM_sub B, hM_inj B, D B, hD_sub B, hB, hD_keep B⟩
-
-end E101P54931H1
-
-theorem OMA.solution :
-    OMA.R_Erdos101_erdos_101_R1_H1_R1_H1_R1_H2_R2_H1_R2.H1 :=
-  E101P54931H1.h1_sol
