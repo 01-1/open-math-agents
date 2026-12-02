@@ -7489,6 +7489,19 @@
     "sturdy4days"
    ],
    "issue": 164696
+  },
+  "arxiv-2508.12070": {
+   "date": "2026-12-02",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/164694"
+   ],
+   "reason": "Community review (issue 164694): The statement file's own header names its source: \"*The spectral Turán problem: Characterizing spectral-consistent graphs*, Proposition 1.3\". `main` says that if some member of the family is (p+2)-colourable, then some edge-minimal decomposition member is bipartite. I read the arXiv PDF (2508.12070). Proposition 1.3 there reads \"Let H be a graph family with p(H) = p ≥ 2. Then, there must exist bipartite members in M(H).\" A complete five-line proof follows it directly: take H with χ(H) = p+1, let M₀ = H[V₁ ∪ V₂], embed the other p−1 colour classes into T_{p−1}, and take a minimal M ⊆ M₀. The authors call it \"a direct consequence of this definition\". So `main` restates a proposition that the source paper proves, as a preliminary observation rather than an open problem.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "hermitokatt",
+    "sturdy4days"
+   ],
+   "issue": 164694
   }
  },
  "checked": {
