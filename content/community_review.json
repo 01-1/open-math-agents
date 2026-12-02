@@ -7650,6 +7650,34 @@
     "cole-dexter"
    ],
    "issue": 137160
+  },
+  "mo-172723": {
+   "date": "2026-12-02",
+   "evidence": [
+    "https://mathoverflow.net/questions/172723",
+    "https://github.com/lefttosolve2/open-math-agents/issues/127094"
+   ],
+   "reason": "Community review (issue 127094): **Statement fidelity: faithful.** I compared `statements/mo-172723.lean` with https://mathoverflow.net/questions/172723 (Scott Aaronson, 2014-06-26): - Score: s(O) = 2^(−n) Σ_{x∈{−1,1}^n} |∏_i (Ox)_i|. Lean: `cubeScore O = (∑ x : Fin n → Bool, |∏ i, (O.mulVec (fun j = if x j then 1 else -1)) i|) / 2^n`. Same. - Question: \"If s(O) is non-negligibly large (say, ≥ n^{−O(1)}), then must O be 'close' to a product of reflections and permutations\", where close means \"O contains some diagonal whose product is at least n^{−O(1)} in absolute value\". Lean: `∀ C 0, ∃ D 0, ∀ n ≥ 2, ∀ O, Oᵀ O = 1 → n^(−C) ≤ cubeScore O → ∃ σ, n^(−D) ≤ |∏ i, O i (σ i)|`. - This is the standard uniform reading of the two n^{−O(1)}. The negation, which is what was proved, gives a sequence of orthogonal matrices with s(O) ≥ 1/n whose diagonal products are all smaller than any fixed power of 1/n. So it answers the question as asked (\"no\"), not a quantifier artifact. `n ≥ 2` and real orthogonal `O` match the source: the question is about real orthogonal matrices, and the complex case is only mentioned in the update. I found no degenerate case or loophole. **What the disproof shows (PR #30041, @marcusbuffett, opened 20…",
+   "reporter": "dereksix",
+   "confirmed_by": [
+    "hermitokatt",
+    "sturdy4days"
+   ],
+   "issue": 127094
+  },
+  "mo-342194": {
+   "date": "2026-12-02",
+   "evidence": [
+    "https://mathoverflow.net/questions/342194",
+    "https://github.com/lefttosolve2/open-math-agents/issues/127235"
+   ],
+   "reason": "Community review (issue 127235): **Statement fidelity: faithful.** I compared `statements/mo-342194.lean` with https://mathoverflow.net/questions/342194 (Sebastien Palcoux, 2019-09-21) and its comments: - States: φ : ℤ² → {b, w, e}, finite, and admissible when every connected component has at least one liberty (corrected to \"at least\" in the comments). Lean: `Position := Point → Option Bool`, where `none` is empty. `AdmissiblePosition` requires finite support and `∀ p, position p ≠ none → hasLiberty position p`. `hasLiberty` asks for a point reachable from p in the same-colour graph with an empty grid neighbour. `neighbors` is the 4-neighbourhood of ℤ². - Moves: if φ(g) ≠ e then B_g(φ) = φ. Otherwise put a black stone at g, remove white components without liberty, then remove black components without liberty (suicide allowed). Lean: `play color p` returns the position unchanged if `p` is occupied. Otherwise it does `removeCaptured (removeCaptured placed (!color)) color`. W_g is the same with the colours swapped. The statement quantifies over both colours. - Space and operators: H = ℓ²(F). Lean: `lp (fun _ : AdmissiblePosition = ℂ) 2`. The statement asks for a move map on F that agrees with `play`, and for bounded…",
+   "reporter": "dereksix",
+   "confirmed_by": [
+    "hermitokatt",
+    "sturdy4days"
+   ],
+   "issue": 127235
   }
  }
 }
