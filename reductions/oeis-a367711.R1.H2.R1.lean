@@ -70,8 +70,7 @@ lemma next_mem (k : ℕ) (hk : 2 ≤ a (k+1)) :
     have := mem_le_sum _ _ hm
     have hb := Nat.mul_le_mul_right ((terms k).sum + 1) (by omega : 1 ≤ g)
     omega
-  · change 1 < Nat.gcd (g * _) g
-    rw [Nat.gcd_eq_right (Dvd.intro _ rfl)]
+  · rw [Nat.gcd_eq_right (Dvd.intro _ rfl)]
     omega
 
 lemma value_ge_two (k : ℕ) : 2 ≤ a (k+1) := by
@@ -79,6 +78,7 @@ lemma value_ge_two (k : ℕ) : 2 ≤ a (k+1) := by
   | zero => rw [at_index]; decide
   | succ k ih =>
     obtain ⟨hpos, _, hg⟩ := next_mem k ih
+    change 2 ≤ a (k+2)
     by_contra! h
     have he : a (k+2) = 1 := by omega
     rw [he, Nat.gcd_one_left] at hg
