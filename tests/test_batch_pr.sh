@@ -292,6 +292,30 @@ unset -f sleep; rm -f "$fx/origin.git/hooks/pre-receive" "$fx/search.txt"
 [[ $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" ]] || fail "a failed group changed main"
 [[ ! -e $fx/closed ]] || fail "a failed group closed a pull request: $(cat "$fx/closed")"
 git -C "$fx/seed" checkout -q batch
+# 12d2. A pass ends after BATCH_PASS_MINUTES once it has taken a batch (here at once): its group lands, the queue is
+# read again, and the author's second batch (#8, Alice) is taken in the next pass, before a later author's (#9, Bob)
+# that the first pass would otherwise have reached first.
+setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main); rm -f "$fx/comment.8.json"
+git -C "$fx/seed" checkout -q -b batch8c main
+echo "eight" > "$fx/seed/statements/eight.lean"
+git -C "$fx/seed" add -A && git -C "$fx/seed" commit -qm batch8c && git -C "$fx/seed" push -q "file://$fx/origin.git" "HEAD:refs/pull/8/head"
+head8=$(git -C "$fx/seed" rev-parse HEAD)
+jq -n --arg h "$head8" '{number: 8, state: "open", title: "[batch] eight", user: {login: "Alice"}, base: {ref: "main"}, head: {sha: $h}, html_url: "https://github.com/o/r/pull/8", created_at: "2026-12-01T00:00:00Z", body: ""}' > "$fx/pr8.json"
+printf '7 Alice\n8 Alice\n9 Bob\n' > "$fx/search.txt"
+WS="$fx/ws" BC="$fx/bc" BATCH_LOOP_SECONDS=12 BATCH_IDLE_SLEEP=1 BATCH_PUSH_GAP=0 BATCH_PASS_SECONDS=0 \
+  bash "$fx/repo/tools/batch_pr.sh" --loop > "$fx/out" 2> "$fx/err" || fail "pass loop: $(tail -5 "$fx/err")"
+rm -f "$fx/search.txt"
+tip=$(git --git-dir="$fx/origin.git" rev-parse main)
+git --git-dir="$fx/origin.git" cat-file -e "$tip:statements/eight.lean" || fail "pass: the author's second batch did not land: $(tail -8 "$fx/err")"
+git --git-dir="$fx/origin.git" cat-file -e "$tip:statements/new.lean" || fail "pass: the first batch did not land"
+grep -q 'pass ended after' "$fx/err" || fail "pass: no pass ended"
+l7=$(grep -n '#7 checked' "$fx/err" | head -1 | cut -d: -f1); l8=$(grep -n '#8 checked' "$fx/err" | head -1 | cut -d: -f1)
+l9=$(grep -n 'cannot read pull request #9' "$fx/err" | head -1 | cut -d: -f1)
+[[ -n $l7 && -n $l8 && -n $l9 ]] && (( l7 < l8 && l8 < l9 )) || fail "pass: order of the batches taken: #7 ${l7:-none}, #8 ${l8:-none}, #9 ${l9:-none}"
+# the first pass landed #7 before #8 was taken: two landings, #8's on top of #7's
+[[ $(git --git-dir="$fx/origin.git" rev-list --first-parent --count "$main0..main") == 2 &&
+   $(git --git-dir="$fx/origin.git" rev-parse "$tip^2") == "$head8" ]] || fail "pass: landings: $(git --git-dir="$fx/origin.git" log --format='%h %s' -3 main)"
+git -C "$fx/seed" checkout -q batch
 # 12e. Filing order with single pull requests: an earlier open one from another author keeps its problem's file out of
 # the batch; the same author's, or a later one, does not; without the site's list nothing is checked (tried later).
 setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)

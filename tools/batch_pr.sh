@@ -112,7 +112,12 @@ case "${1:-}" in
            # BATCH_RETRY_MINUTES. Landings are at least BATCH_PUSH_GAP seconds apart, across jobs too (the last batch
            # commit on main): every push to main costs GitHub work on every open pull request. With BATCH_SHARDS jobs at
            # once, this one takes the batches whose number modulo BATCH_SHARDS is BATCH_SHARD; shard 0 also sweeps.
+           # A pass (the queue and the map read once, one batch per author) ends after BATCH_PASS_MINUTES (45) once it
+           # has taken a batch: the queue and the map are read again and every author gets another turn (a pass over
+           # the whole queue takes longer than a run, so otherwise an author got one batch per run).
     end=$(( $(date +%s) + ${BATCH_LOOP_SECONDS:-$(( ${BATCH_LOOP_MINUTES:-200} * 60 ))} ))
+    pass_len=${BATCH_PASS_SECONDS:-$(( ${BATCH_PASS_MINUTES:-45} * 60 ))}
+    [[ $pass_len =~ ^[0-9]+$ ]] || pass_len=2700
     export BATCH_PUSH_GAP="${BATCH_PUSH_GAP:-150}" BATCH_PUSH_STAMP="$BC.last-push" BATCH_MOVED_DIR="$BC.moved"
     # the sweep (credit still owed, see --sweep) at the start and then every BATCH_SWEEP_MINUTES, in shard 0
     last_sweep=0
@@ -134,6 +139,7 @@ case "${1:-}" in
     [[ $shards =~ ^[1-9][0-9]*$ && $shard =~ ^[0-9]+$ ]] && (( shard < shards )) || { echo "bad BATCH_SHARD/BATCH_SHARDS" >&2; exit 2; }
     while (( $(date +%s) < end )); do
       maybe_sweep
+      pass_start=$(date +%s)
       list_open_batches "$BC.queue" 2>/dev/null || : > "$BC.queue"
       # every open batch's files (one git fetch), for the filing order between batches: an earlier batch from someone
       # else with the same file goes first. Unreadable: the batches of this pass wait (BATCH_OPEN_PATHS=unavailable).
@@ -147,6 +153,10 @@ case "${1:-}" in
         [[ -z ${author:-} || -z ${this_pass[${author,,}]:-} ]] || continue
         [[ -z ${author:-} ]] || this_pass[${author,,}]=1
         (( $(date +%s) < end )) || break
+        # the pass is over (BATCH_PASS_MINUTES, once a batch was taken): the group lands, the queue is read again
+        if (( did && $(date +%s) - pass_start >= pass_len )); then
+          echo "$(date -u +%H:%M:%S) pass ended after $(( $(date +%s) - pass_start ))s: the open batches are read again" >&2; break
+        fi
         maybe_sweep   # between batches too: a busy shard 0 still sweeps
         tried[$n]=$(date +%s); did=1
         rm -rf "$BC.$n"; rc=0; BC="$BC.$n" BATCH_DEFER=1 bash "$0" "$n" || rc=$?
