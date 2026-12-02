@@ -1,146 +1,78 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R3_H2_R3_H1_R3_H2_R4
+import Mathlib
 
-/-!
-# Tripling bound r_4(3M) ≤ 3 r_4(M)
+/-! Arithmetic covers with multiplicity. The positions of a progression in a free set
+form another free set. Counting incidences gives the bound for any finite collection
+of progressions. Equal adjacent blocks give the tripling inequality of this step.
+The affine fiber argument extends the translation used in the earlier proof by
+@Louis454545 (#63064). @MartinFoxy provided the first proof of this step (#53907). -/
+namespace Erdos142Cover
+open Finset Erdos142
 
-The covering lemmas are those of the merged proof of step lower.R1.H2.R2.H1.R1.H1.R2.H1
-(credit below); only the final specialization q = 3, N = 3M is new.
--/
+private theorem fiber {S : Finset ℕ} {k : ℕ} (free : (S : Set ℕ).IsAPOfLengthFree k)
+    (a d L : ℕ) (pos : 0 < d) :
+    ((Icc 1 L).filter (fun t => a+d*t∈S)).card ≤ r k L := by
+  let f := fun t : ℕ => a+d*t
+  have inj : Function.Injective f := fun _ _ e => Nat.eq_of_mul_eq_mul_left pos (Nat.add_left_cancel e)
+  apply le_csSup
+  · refine ⟨L,?_⟩
+    rintro _ ⟨T,sub,_,rfl⟩
+    simpa using card_le_card sub
+  · refine ⟨_,filter_subset _ _,?_,rfl⟩
+    rintro T sub ⟨b,e,sz,eq⟩
+    apply free (f '' T) (by rintro _ ⟨x,h,rfl⟩; exact (mem_filter.mp (sub h)).2)
+    refine ⟨f b,d*e,?_,?_⟩
+    · rwa [ENat.card_image_of_injective _ _ inj]
+    · rw [eq]
+      ext x
+      simp only [Set.mem_image,Set.mem_ofPred_eq,nsmul_eq_mul]
+      constructor
+      · rintro ⟨_,⟨i,hi,rfl⟩,rfl⟩
+        exact ⟨i,hi,by dsimp [f]; ring⟩
+      · rintro ⟨i,hi,rfl⟩
+        exact ⟨_,⟨i,hi,rfl⟩,by dsimp [f]; ring⟩
 
--- Credit: @DPS0340
+/-- Each covered point has at least m incidences, counted with the index of its progression. -/
+theorem progression_cover {ι : Type*} (J : Finset ι) (a d L : ι → ℕ) (k N m : ℕ)
+    (hm : 0 < m) (hd : ∀ i∈J, 0 < d i)
+    (covered : ∀ x∈Icc 1 N, m≤((J.sigma (fun i => Icc 1 (L i))).filter
+      (fun p => a p.1 + d p.1 * p.2 = x)).card) :
+    r k N * m ≤ ∑ i∈J, r k (L i) := by
+  apply (Nat.le_div_iff_mul_le hm).mp
+  apply csSup_le'
+  rintro _ ⟨S,sub,free,rfl⟩
+  apply (Nat.le_div_iff_mul_le hm).mpr
+  let U := J.sigma (fun i => Icc 1 (L i))
+  let f := fun p : (i : ι) × ℕ => a p.1+d p.1*p.2
+  calc
+    S.card*m = ∑ _x∈S, m := by simp
+    _ ≤ ∑ x∈S, (U.filter (fun p => f p=x)).card := sum_le_sum (fun x hx => covered x (sub hx))
+    _ = (U.filter (fun p => f p∈S)).card := sum_card_fiberwise_eq_card_filter _ _ _
+    _ = ∑ i∈J, ((Icc 1 (L i)).filter (fun t => a i+d i*t∈S)).card := by
+      simp only [U,f,filter_sigma,card_sigma]
+    _ ≤ _ := sum_le_sum (fun i hi => fiber free _ _ _ (hd i hi))
 
-namespace A
-
-open Erdos142 Finset
-
-lemma af {A : Set ℕ} {k : ℕ} (hk : 1 < k) :
-    A.IsAPOfLengthFree k ↔ ¬ ∃ a d : ℕ, 0 < d ∧ ∀ i < k, a + i * d ∈ A := by
-  have hk' : (1 : ℕ∞) < (k : ℕ∞) := by exact_mod_cast hk
-  constructor
-  · rintro hA ⟨a, d, hd, tt⟩
-    let f (i : ℕ) := a + i * d
-    let T := (range k).image f
-    have hf : Function.Injective f := fun i j hij =>
-      Nat.eq_of_mul_eq_mul_right hd (Nat.add_left_cancel hij)
-    have hT : ((T : Finset ℕ) : Set ℕ) = {a + n • d | (n : ℕ) (_ : n < (k : ℕ∞))} := by
-      ext x; simp [T, f]
-    have zc : T.card = k := by simp [T, card_image_of_injective _ hf]
-    have zs : (T : Set ℕ) ⊆ A := by
-      intro x hx
-      obtain ⟨i, hi, rfl⟩ := mem_image.1 hx
-      exact tt i (mem_range.1 hi)
-    exact hk'.not_ge (hA _ zs ⟨a, d, by simp [zc], hT⟩)
-  · intro hno T zs hT
-    obtain ⟨a, d, zc, tt⟩ := hT
-    have zm (i : ℕ) (hi : i < k) : a + i * d ∈ T := by
-      rw [tt]; exact ⟨i, by exact_mod_cast hi, by simp⟩
-    have hd : 0 < d := by
-      by_contra! h
-      have he : d = 0 := Nat.eq_zero_of_le_zero h
-      have hs : T = {a} := by
-        apply Set.Subset.antisymm
-        · rw [tt, he]; rintro _ ⟨i, -, rfl⟩; simp
-        · apply Set.singleton_subset_iff.2; simpa using zm 0 (by omega)
-      rw [hs] at zc
-      exact hk'.ne (by simpa using zc)
-    exact (hno ⟨a, d, hd, fun i hi => zs (zm i hi)⟩).elim
-
-lemma em {k : ℕ} (hk : 1 < k) (N : ℕ) :
-    ∃ S : Finset ℕ, S ⊆ Icc 1 N ∧ (S : Set ℕ).IsAPOfLengthFree k ∧
-      r k N = S.card := by
-  let C : Set ℕ := {m | ∃ S : Finset ℕ, ∃ _ : S ⊆ Icc 1 N,
-    ∃ _ : (S : Set ℕ).IsAPOfLengthFree k, S.card = m}
-  have hz : 0 ∈ C := by
-    refine ⟨∅, empty_subset _, (af hk).2 ?_, rfl⟩
-    rintro ⟨a, d, -, h⟩
-    simpa using h 0 (by omega)
-  have hb : BddAbove C := by
-    refine ⟨N, ?_⟩
-    rintro _ ⟨S, hS, -, rfl⟩
-    simpa using card_le_card hS
-  obtain ⟨S, hS, hf, he⟩ := Nat.sSup_mem ⟨0, hz⟩ hb
-  exact ⟨S, hS, hf, he.symm⟩
-
-lemma cr {k N : ℕ} {S : Finset ℕ} (hS : S ⊆ Icc 1 N)
-    (hf : (S : Set ℕ).IsAPOfLengthFree k) : S.card ≤ r k N := by
-  unfold r Set.IsAPOfLengthFree.maxCard
-  refine le_csSup ?_ ⟨S, hS, hf, rfl⟩
-  refine ⟨N, ?_⟩
-  rintro _ ⟨U, hU, -, rfl⟩
-  simpa using card_le_card hU
-
-lemma rm {k : ℕ} (hk : 1 < k) : Monotone (r k) := by
-  intro M N hMN
-  obtain ⟨S, hS, hf, zc⟩ := em hk M
-  rw [zc]
-  exact cr (hS.trans (Icc_subset_Icc_right hMN)) hf
-
-lemma ra {k : ℕ} (hk : 1 < k) (M N : ℕ) :
-    r k (M + N) ≤ r k M + r k N := by
-  classical
-  obtain ⟨S, hS, hf, zc⟩ := em hk (M + N)
-  let L := S.filter (· ≤ M)
-  let R := S.filter (fun x => ¬ x ≤ M)
-  let U := (Icc 1 N).filter (fun x => M + x ∈ S)
-  have hL : L.card ≤ r k M := by
-    apply cr
-    · intro x hx
-      obtain ⟨hxS, hxM⟩ := mem_filter.1 hx
-      exact mem_Icc.2 ⟨(mem_Icc.1 (hS hxS)).1, hxM⟩
-    · exact fun T hT hAP => hf T (hT.trans (filter_subset _ _)) hAP
-  have hU : U.card ≤ r k N := by
-    apply cr (filter_subset _ _)
-    rw [af hk] at hf ⊢
-    rintro ⟨a, d, hd, h⟩
-    refine hf ⟨M + a, d, hd, fun i hi => ?_⟩
-    have hm := (mem_filter.1 (h i hi)).2
-    simpa [Nat.add_assoc] using hm
-  have hRU : R.card ≤ U.card := by
-    have hinj : Set.InjOn (fun x : ℕ => x - M) (R : Set ℕ) := by
-      intro x hx y hy hxy
-      dsimp at hxy
-      have hxM : ¬ x ≤ M := (mem_filter.1 hx).2
-      have hyM : ¬ y ≤ M := (mem_filter.1 hy).2
-      omega
-    rw [← card_image_of_injOn hinj]
-    apply card_le_card
-    intro z hz
-    obtain ⟨x, hxR, rfl⟩ := mem_image.1 hz
-    obtain ⟨hxS, hxM⟩ := mem_filter.1 hxR
-    have hxI := mem_Icc.1 (hS hxS)
-    refine mem_filter.2 ⟨mem_Icc.2 ⟨by omega, by omega⟩, ?_⟩
-    have hadd : M + (x - M) = x := by omega
-    rwa [hadd]
-  have zp : S.card = L.card + R.card :=
-    (card_filter_add_card_filter_not (· ≤ M)).symm
-  omega
-
-theorem rl {k q M N : ℕ} (hk : 2 ≤ k) (hN : N ≤ q * M) :
-    r k N ≤ q * r k M := by
-  have hk1 : 1 < k := by omega
-  have zq : ∀ m : ℕ, r k (m * M) ≤ m * r k M := by
-    intro m
-    induction m with
-    | zero =>
-      simp
-      obtain ⟨S, hS, -, zc⟩ := em hk1 0
-      have hemp : S = ∅ := by
-        ext x
-        simp only [notMem_empty, iff_false]
-        intro hx
-        have := mem_Icc.1 (hS hx)
-        omega
-      rw [zc, hemp]
-      rfl
-    | succ m ih =>
-      calc
-        r k ((m + 1) * M) = r k (m * M + M) := by ring
-        _ ≤ r k (m * M) + r k M := ra hk1 (m * M) M
-        _ ≤ m * r k M + r k M := Nat.add_le_add_right ih _
-        _ = (m + 1) * r k M := by ring
-  exact (rm hk1 hN).trans (zq q)
-
-end A
+theorem equal_blocks (k b M : ℕ) : r k (b*M)≤b*r k M := by
+  have cover := progression_cover (range b) (·*M) (fun _ => 1) (fun _ => M) k (b*M) 1
+    (by decide) (by simp)
+  simp only [Nat.mul_one,sum_const,card_range,nsmul_eq_mul] at cover
+  apply cover
+  intro x hx
+  obtain ⟨lo,hi⟩ := mem_Icc.mp hx
+  have pos : 0<M := by by_contra! h; simp [show M=0 by omega] at hi; omega
+  let j := (x-1)/M
+  let t := (x-1)%M+1
+  have h := Nat.div_add_mod (x-1) M
+  have rem := Nat.mod_lt (x-1) pos
+  apply card_pos.mpr
+  refine ⟨⟨j,t⟩,mem_filter.mpr ⟨mem_sigma.mpr ⟨mem_range.mpr ?_,mem_Icc.mpr ?_⟩,?_⟩⟩
+  · exact (Nat.div_lt_iff_lt_mul pos).mpr (by omega)
+  · dsimp [t]
+    omega
+  · dsimp [j,t]
+    rw [Nat.mul_comm M] at h
+    omega
+end Erdos142Cover
 
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R3_H2_R3_H1_R3_H2_R4.H2 :=
-  fun M => A.rl (k := 4) (by omega) (le_refl (3 * M))
+  Erdos142Cover.equal_blocks 4 3
