@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a192252
 import Mathlib
 
+open OMA.S_oeis_a192252
+
 namespace A192252Aux
 
 open Polynomial in
@@ -29,9 +31,9 @@ lemma c_rec (k : ℕ) : c (k + 2) = c (k + 1) + c k := by
   simp
 
 open Polynomial in
-lemma a_succ (n : ℕ) : OMA.S_oeis_a192252.a (n + 1) =
-    OMA.S_oeis_a192252.a n + ((n + 1).factorial : ℤ) * c (n + 1) := by
-  unfold OMA.S_oeis_a192252.a OMA.S_oeis_a192252.p c q
+lemma a_succ (n : ℕ) : a (n + 1) =
+    a n + ((n + 1).factorial : ℤ) * c (n + 1) := by
+  unfold a p c q
   rw [Finset.sum_range_succ, add_modByMonic, ← smul_eq_C_mul, smul_modByMonic, coeff_add,
     coeff_smul]
   simp
@@ -53,9 +55,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a192252.main := by
   rw [f3] at h3
   simp only [show m + 3 - 1 = m + 2 by omega, show m + 3 - 2 = m + 1 by omega,
     show m + 3 - 3 = m by omega]
-  have e3 : OMA.S_oeis_a192252.a (m + 3) = OMA.S_oeis_a192252.a (m + 2) +
+  have e3 : a (m + 3) = a (m + 2) +
       ((m : ℤ) + 3) * (((m : ℤ) + 2) * ((m + 1).factorial : ℤ)) * A192252Aux.c (m + 3) := h3
-  have e2 : OMA.S_oeis_a192252.a (m + 2) = OMA.S_oeis_a192252.a (m + 1) +
+  have e2 : a (m + 2) = a (m + 1) +
       ((m : ℤ) + 2) * ((m + 1).factorial : ℤ) * A192252Aux.c (m + 2) := h2
   have ec : A192252Aux.c (m + 3) = A192252Aux.c (m + 2) + A192252Aux.c (m + 1) := hc
   rw [e3, ec, e2, h1]
