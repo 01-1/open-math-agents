@@ -36,6 +36,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a096913.main := by
       · have := Nat.digits_lt_base (by norm_num : 1 < 10) hx
         omega
       · exact Nat.digits_ne_nil_iff_ne_zero.mpr hk
+  have key : ∀ {u m : ℕ} (p e : ℕ), p.Prime → p ^ e = u * (u + 2 * m) → ∃ i ≤ e, u = p ^ i :=
+    fun _ _ hp hc => (Nat.dvd_prime_pow hp).mp (Dvd.intro _ hc.symm)
   ext k
   simp only [Set.mem_setOf_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
   constructor
@@ -76,79 +78,47 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a096913.main := by
       · rw [one_pow] at hc
         omega
     · interval_cases E
-      · have hu : u ∣ 2 ^ 1 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
-        · omega
-        · omega
-      · have hu : u ∣ 2 ^ 2 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
-        · omega
-        · omega
-        · omega
+      · obtain ⟨i, hi, rfl⟩ := key 2 1 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> omega
+      · obtain ⟨i, hi, rfl⟩ := key 2 2 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> omega
     · interval_cases E
-      · have hu : u ∣ 3 ^ 1 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 3 1 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 1 := by omega
           revert hD hE
           decide +kernel
-        · omega
-      · have hu : u ∣ 3 ^ 2 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 3 2 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 4 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-      · have hu : u ∣ 3 ^ 3 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 3 3 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 13 := by omega
           revert hD hE
           decide +kernel
         · obtain rfl : m = 3 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
     · interval_cases E
-      · have hu : u ∣ 2 ^ 2 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
-        · omega
-        · omega
-        · omega
-      · have hu : u ∣ 2 ^ 4 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
-        · omega
+      · obtain ⟨i, hi, rfl⟩ := key 2 2 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> omega
+      · obtain ⟨i, hi, rfl⟩ := key 2 4 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 3 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
-      · have hu : u ∣ 2 ^ 6 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
-        · omega
+      · obtain ⟨i, hi, rfl⟩ := key 2 6 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 15 := by omega
           revert hD hE
           decide +kernel
         · obtain rfl : m = 6 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
-        · omega
-      · have hu : u ∣ 2 ^ 8 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
-        · omega
+      · obtain ⟨i, hi, rfl⟩ := key 2 8 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 63 := by omega
           revert hD hE
           decide +kernel
@@ -158,53 +128,35 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a096913.main := by
         · obtain rfl : m = 12 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
     · interval_cases E
-      · have hu : u ∣ 5 ^ 1 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 5 1 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 2 := by omega
           revert hD hE
           decide +kernel
-        · omega
-      · have hu : u ∣ 5 ^ 2 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 5 2 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 12 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-      · have hu : u ∣ 5 ^ 3 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 5 3 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 62 := by omega
           revert hD hE
           decide +kernel
         · obtain rfl : m = 10 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-      · have hu : u ∣ 5 ^ 4 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 5 4 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 312 := by omega
           revert hD hE
           decide +kernel
         · obtain rfl : m = 60 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
-      · have hu : u ∣ 5 ^ 5 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 5 5 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 1562 := by omega
           revert hD hE
           decide +kernel
@@ -214,9 +166,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a096913.main := by
         · obtain rfl : m = 50 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
     · interval_cases E
       · have hu : u ∣ 2 ^ 1 * 3 ^ 1 := Dvd.intro _ (hc.symm.trans (by norm_num))
         obtain ⟨x, y, hx, hy, rfl⟩ := (Nat.dvd_mul).mp hu
@@ -497,47 +446,34 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a096913.main := by
           · omega
           · omega
     · interval_cases E
-      · have hu : u ∣ 7 ^ 1 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 7 1 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 3 := by omega
           revert hD hE
           decide +kernel
-        · omega
-      · have hu : u ∣ 7 ^ 2 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 7 2 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 24 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-      · have hu : u ∣ 7 ^ 3 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 7 3 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 171 := by omega
           revert hD hE
           decide +kernel
         · obtain rfl : m = 21 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-      · have hu : u ∣ 7 ^ 4 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 7 4 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 1200 := by omega
           revert hD hE
           decide +kernel
         · obtain rfl : m = 168 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
-      · have hu : u ∣ 7 ^ 5 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 7 5 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 8403 := by omega
           revert hD hE
           decide +kernel
@@ -547,12 +483,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a096913.main := by
         · obtain rfl : m = 147 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
-      · have hu : u ∣ 7 ^ 6 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 7 6 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 58824 := by omega
           revert hD hE
           decide +kernel
@@ -562,13 +494,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a096913.main := by
         · obtain rfl : m = 1176 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
-        · omega
-      · have hu : u ∣ 7 ^ 7 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 7 7 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 411771 := by omega
           revert hD hE
           decide +kernel
@@ -581,38 +508,22 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a096913.main := by
         · obtain rfl : m = 1029 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
-        · omega
     · interval_cases E
-      · have hu : u ∣ 2 ^ 3 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
-        · omega
+      · obtain ⟨i, hi, rfl⟩ := key 2 3 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 1 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-      · have hu : u ∣ 2 ^ 6 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
-        · omega
+      · obtain ⟨i, hi, rfl⟩ := key 2 6 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 15 := by omega
           revert hD hE
           decide +kernel
         · obtain rfl : m = 6 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
-        · omega
-      · have hu : u ∣ 2 ^ 9 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
-        · omega
+      · obtain ⟨i, hi, rfl⟩ := key 2 9 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 127 := by omega
           revert hD hE
           decide +kernel
@@ -625,15 +536,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a096913.main := by
         · obtain rfl : m = 8 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-      · have hu : u ∣ 2 ^ 12 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
-        · omega
+      · obtain ⟨i, hi, rfl⟩ := key 2 12 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 1023 := by omega
           revert hD hE
           decide +kernel
@@ -649,17 +553,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a096913.main := by
         · obtain rfl : m = 48 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-      · have hu : u ∣ 2 ^ 15 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
-        · omega
+      · obtain ⟨i, hi, rfl⟩ := key 2 15 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 8191 := by omega
           revert hD hE
           decide +kernel
@@ -681,18 +576,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a096913.main := by
         · obtain rfl : m = 64 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-      · have hu : u ∣ 2 ^ 18 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
-        · omega
+      · obtain ⟨i, hi, rfl⟩ := key 2 18 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 65535 := by omega
           revert hD hE
           decide +kernel
@@ -717,20 +602,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a096913.main := by
         · obtain rfl : m = 384 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-      · have hu : u ∣ 2 ^ 21 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
-        · omega
+      · obtain ⟨i, hi, rfl⟩ := key 2 21 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 524287 := by omega
           revert hD hE
           decide +kernel
@@ -761,21 +634,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a096913.main := by
         · obtain rfl : m = 512 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-      · have hu : u ∣ 2 ^ 24 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
-        · omega
+      · obtain ⟨i, hi, rfl⟩ := key 2 24 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 4194303 := by omega
           revert hD hE
           decide +kernel
@@ -809,43 +669,22 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a096913.main := by
         · obtain rfl : m = 3072 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
     · interval_cases E
-      · have hu : u ∣ 3 ^ 2 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 3 2 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 4 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-      · have hu : u ∣ 3 ^ 4 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 3 4 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 40 := by omega
           revert hD hE
           decide +kernel
         · obtain rfl : m = 12 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
-      · have hu : u ∣ 3 ^ 6 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 3 6 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 364 := by omega
           revert hD hE
           decide +kernel
@@ -855,13 +694,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a096913.main := by
         · obtain rfl : m = 36 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
-        · omega
-      · have hu : u ∣ 3 ^ 8 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 3 8 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 3280 := by omega
           revert hD hE
           decide +kernel
@@ -874,14 +708,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a096913.main := by
         · obtain rfl : m = 108 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-      · have hu : u ∣ 3 ^ 10 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 3 10 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 29524 := by omega
           revert hD hE
           decide +kernel
@@ -897,15 +725,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a096913.main := by
         · obtain rfl : m = 324 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-      · have hu : u ∣ 3 ^ 12 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 3 12 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 265720 := by omega
           revert hD hE
           decide +kernel
@@ -924,16 +745,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a096913.main := by
         · obtain rfl : m = 972 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-      · have hu : u ∣ 3 ^ 14 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 3 14 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 2391484 := by omega
           revert hD hE
           decide +kernel
@@ -955,17 +768,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a096913.main := by
         · obtain rfl : m = 2916 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-      · have hu : u ∣ 3 ^ 16 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 3 16 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 21523360 := by omega
           revert hD hE
           decide +kernel
@@ -990,18 +794,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a096913.main := by
         · obtain rfl : m = 8748 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-      · have hu : u ∣ 3 ^ 18 := Dvd.intro _ (hc.symm.trans (by norm_num))
-        obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by norm_num)).mp hu
-        interval_cases i
+      · obtain ⟨i, hi, rfl⟩ := key 3 18 (by norm_num) (.trans (by norm_num) hc)
+        interval_cases i <;> try omega
         · obtain rfl : m = 193710244 := by omega
           revert hD hE
           decide +kernel
@@ -1029,16 +823,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a096913.main := by
         · obtain rfl : m = 26244 := by omega
           revert hD hE
           decide +kernel
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
-        · omega
   · rintro (rfl | rfl)
     · exact ⟨⟨0, rfl⟩, ⟨1, by decide⟩⟩
     · exact ⟨⟨62, by norm_num⟩, ⟨66, by decide +kernel⟩⟩
