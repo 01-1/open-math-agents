@@ -28,7 +28,7 @@ noncomputable def blocks (c n : ℕ) : Finset (Finset ℕ) := by
 
 noncomputable def extremum (c n d : ℕ) : ℕ := by
   classical
-  exact ((blocks c n).powerset.filter fun a =>
+  exact ((blocks c n).powerset.filter fun a : Finset (Finset ℕ) =>
     (a : Set (Finset ℕ)).Pairwise fun s t => (s ∩ t).card ≤ d).sup Finset.card
 
 noncomputable def conflicts (c n d : ℕ) : Finset (Finset (Finset ℕ)) := by
