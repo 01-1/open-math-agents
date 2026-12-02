@@ -29,7 +29,7 @@ private theorem succ_dvd_of_odd {b n : ℕ} (hn : Odd n) (hb : b ∣ n) :
   rw [hj,pow_mul]
   simpa only [one_pow] using oddj.nat_add_dvd_pow_add_pow (2^b) 1
 
-theorem lifted_shift {r d m k t : ℕ} (rp : r.Prime) (r2 : r ≠ 2) (hm : 0<m)
+theorem lifted_shift {r d m k t : ℕ} (rp : r.Prime) (r2 : r ≠ 2) (hm : 0 < m)
     (ht : 0<t) (hit : r^m ∣ 2^d+1) (mult : d*r^k ∣ 2^t-1) :
     r^(m+k) ∣ (2^(2^t)+1)+1 := by
   have : Fact r.Prime := ⟨rp⟩
@@ -58,13 +58,13 @@ theorem depth_test {a c : ℕ} {S : Finset ℕ} (ha : 0<a) (hc : Odd c)
       (∏ q∈S, (1+q))=(2*(2^a*c))*(∏ q∈S,q))
     (ht : 0<padicValNat 2 a) (fp : (2^(2^padicValNat 2 a)+1).Prime)
     (fc : c<2^(2^padicValNat 2 a)+1) :
-    (∀ r d m k : ℕ, r.Prime → r ≠ 2 → 0<d → d<r → 0<m → 0<k →
+    (∀ r d m k : ℕ, r.Prime → r ≠ 2 → 0<d → d<r → 0 < m → 0<k →
       r^m ∣ 2^d+1 → d*r^k ∣ 2^(padicValNat 2 a)-1 → r^(m+k) ∣ c) := by
   intro r d m k rp r2 _ _ hm hk hit mult
   exact power_in_fermat_successor_dvd_core ha hc hs bal fp fc rp r2 (by omega)
       (lifted_shift rp r2 hm ht hit mult)
 
-theorem three_at_even_depth {c t : ℕ} (test : (∀ r d m k : ℕ, r.Prime → r ≠ 2 → 0<d → d<r → 0<m → 0<k →
+theorem three_at_even_depth {c t : ℕ} (test : (∀ r d m k : ℕ, r.Prime → r ≠ 2 → 0<d → d<r → 0 < m → 0<k →
       r^m ∣ 2^d+1 → d*r^k ∣ 2^(t)-1 → r^(m+k) ∣ c)) (ev : Even t) (ht : 0<t) :
     3^(padicValNat 3 t+2) ∣ c := by
   letI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -72,10 +72,10 @@ theorem three_at_even_depth {c t : ℕ} (test : (∀ r d m k : ℕ, r.Prime → 
   have eq : t=2*j := by omega
   have jp : j ≠ 0 := by omega
   have eqv : padicValNat 3 t = padicValNat 3 j := by
-    rw [eq,padicValNat.mul (by decide) jp, show padicValNat 3 2=0 by decide,zero_add]
+    rw [eq,padicValNat.mul (by decide) jp, show padicValNat 3 2 = 0 from padicValNat.eq_zero_of_not_dvd (by decide),zero_add]
   have lift := padicValNat.pow_sub_pow (p:=3) (x:=4) (y:=1)
     (by decide) (by decide) (by decide) (by decide) jp
-  simp only [one_pow,show 4-1=(3:ℕ) by decide,show padicValNat 3 3=1 by decide] at lift
+  simp only [one_pow,show 4-1=(3:ℕ) by decide,padicValNat_self] at lift
   have gp : 1<4^j := one_lt_pow₀ (by decide : 1<(4:ℕ)) jp
   have divides : 3^(padicValNat 3 j+1) ∣ 4^j-1 :=
     (padicValNat_dvd_iff_le (by omega : 4^j-1≠0)).mpr (by omega)
@@ -86,7 +86,7 @@ theorem three_at_even_depth {c t : ℕ} (test : (∀ r d m k : ℕ, r.Prime → 
   exact res
 
 theorem excluded_progression {c t : ℕ} (hc : c ≠ 0) (ht : 0<t)
-    (test : (∀ r d m k : ℕ, r.Prime → r ≠ 2 → 0<d → d<r → 0<m → 0<k →
+    (test : (∀ r d m k : ℕ, r.Prime → r ≠ 2 → 0<d → d<r → 0 < m → 0<k →
       r^m ∣ 2^d+1 → d*r^k ∣ 2^(t)-1 → r^(m+k) ∣ c)) : ¬ (2*3^(padicValNat 3 c-1)) ∣ t := by
   intro h
   have even_t : Even t := even_iff_two_dvd.mpr ((dvd_mul_right 2 _).trans h)
@@ -95,7 +95,7 @@ theorem excluded_progression {c t : ℕ} (hc : c ≠ 0) (ht : 0<t)
   have low := (padicValNat_dvd_iff_le ht.ne').mp hpow
   omega
 
-theorem period_examples {c t : ℕ} (test : (∀ r d m k : ℕ, r.Prime → r ≠ 2 → 0<d → d<r → 0<m → 0<k →
+theorem period_examples {c t : ℕ} (test : (∀ r d m k : ℕ, r.Prime → r ≠ 2 → 0<d → d<r → 0 < m → 0<k →
       r^m ∣ 2^d+1 → d*r^k ∣ 2^(t)-1 → r^(m+k) ∣ c)) :
     (18∣t → 19^2∣c) ∧ (20∣t → 11^2∣c) ∧ (42∣t → 43^2∣c) := by
   constructor
@@ -119,7 +119,7 @@ def H1 : Prop :=
       5 ≤ a → 4 ≤ S.card → K < S.card → T < t →
       S ⊆ Finset.Icc 3 u → (∀ q ∈ S, q.Prime ∧ ¬ q ∣ b) →
       u * (∏ q ∈ S, (1 + q)) = (2 * b) * (∏ q ∈ S, q) →
-      (∀ r d m k : ℕ, r.Prime → r ≠ 2 → 0<d → d<r → 0<m → 0<k →
+      (∀ r d m k : ℕ, r.Prime → r ≠ 2 → 0<d → d<r → 0 < m → 0<k →
       r^m ∣ 2^d+1 → d*r^k ∣ 2^(t)-1 → r^(m+k) ∣ c)
 
 def H2 : Prop :=
@@ -131,7 +131,7 @@ def H2 : Prop :=
       5 ≤ a → 4 ≤ S.card → K < S.card → T < padicValNat 2 a →
       S ⊆ Finset.Icc 3 u → (∀ q ∈ S, q.Prime ∧ ¬ q ∣ b) →
       u * (∏ q ∈ S, (1 + q)) = (2 * b) * (∏ q ∈ S, q) →
-      (∀ r d m k : ℕ, r.Prime → r ≠ 2 → 0<d → d<r → 0<m → 0<k →
+      (∀ r d m k : ℕ, r.Prime → r ≠ 2 → 0<d → d<r → 0 < m → 0<k →
       r^m ∣ 2^d+1 → d*r^k ∣ 2^(padicValNat 2 a)-1 → r^(m+k) ∣ c) → ¬ F.Prime → F.minFac ≤ D
 
 theorem reverse (sol : OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R1_H1_R1_H1_R1.H1) : H1 ∧ H2 := by
