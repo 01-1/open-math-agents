@@ -3,8 +3,8 @@ import OMAReductions.R_OeisA218585_conjecture_1_R1
 -- Step OeisA218585.conjecture_1.R1.H1: hypothesis H1 of reduction OeisA218585.conjecture_1.R1
 -- Credit: @dogaozden
 
-theorem OMA.A218585.key (n x : ℕ) (h1 : 1 ≤ x) (h2 : x ≤ n / 2)
-    (hp : Nat.Prime (x ^ 2 + x * (n - x) + (n - x) ^ 2)) : 0 < OeisA218585.a n := by
+theorem OMA.A218585.key (n x : ℕ) (h1 : 1 ≤ x := by norm_num) (h2 : x ≤ n / 2 := by norm_num)
+    (hp : Nat.Prime (x ^ 2 + x * (n - x) + (n - x) ^ 2) := by norm_num) : 0 < OeisA218585.a n := by
   unfold OeisA218585.a
   apply Finset.sum_pos' (fun _ _ => Nat.zero_le _)
   exact ⟨x, Finset.mem_Icc.2 ⟨h1, h2⟩, by dsimp only; rw [if_pos hp]; norm_num⟩
@@ -12,302 +12,302 @@ theorem OMA.A218585.key (n x : ℕ) (h1 : 1 ≤ x) (h2 : x ≤ n / 2)
 theorem OMA.solution : OMA.R_OeisA218585_conjecture_1_R1.H1 := by
   intro n hy0 hy1 hN
   interval_cases n
-  · exact OMA.A218585.key 2 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 3 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 4 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 5 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 6 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 7 1 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A218585.key 2 1
+  · exact OMA.A218585.key 3 1
+  · exact OMA.A218585.key 4 1
+  · exact OMA.A218585.key 5 2
+  · exact OMA.A218585.key 6 1
+  · exact OMA.A218585.key 7 1
   · exact absurd rfl hy1
-  · exact OMA.A218585.key 9 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 10 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 11 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 12 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 13 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 14 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 15 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 16 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 17 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 18 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 19 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 20 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 21 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 22 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 23 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 24 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 25 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 26 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 27 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 28 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 29 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 30 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 31 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 32 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 33 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 34 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 35 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 36 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 37 4 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 38 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 39 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 40 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 41 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 42 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 43 4 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 44 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 45 4 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 46 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 47 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 48 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 49 4 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 50 9 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 51 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 52 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 53 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 54 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 55 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 56 9 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 57 4 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 58 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 59 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 60 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 61 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 62 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 63 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 64 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 65 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 66 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 67 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 68 9 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 69 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 70 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 71 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 72 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 73 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 74 11 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 75 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 76 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 77 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 78 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 79 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 80 11 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 81 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 82 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 83 6 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 84 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 85 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 86 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 87 4 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 88 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 89 12 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 90 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 91 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 92 9 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 93 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 94 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 95 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 96 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 97 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 98 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 99 4 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 100 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 101 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 102 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 103 10 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 104 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 105 13 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 106 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 107 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 108 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 109 10 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 110 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 111 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 112 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 113 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 114 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 115 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 116 11 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 117 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 118 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 119 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 120 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 121 4 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 122 17 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 123 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 124 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 125 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 126 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 127 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 128 9 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 129 4 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 130 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 131 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 132 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 133 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 134 9 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 135 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 136 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 137 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 138 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 139 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 140 11 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 141 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 142 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 143 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 144 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 145 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 146 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 147 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 148 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 149 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 150 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 151 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 152 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 153 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 154 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 155 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 156 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 157 6 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 158 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 159 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 160 13 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 161 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 162 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 163 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 164 21 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 165 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 166 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 167 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 168 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 169 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 170 21 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 171 4 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 172 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 173 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 174 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 175 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 176 9 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 177 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 178 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 179 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 180 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 181 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 182 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 183 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 184 15 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 185 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 186 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 187 10 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 188 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 189 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 190 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 191 9 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 192 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 193 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 194 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 195 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 196 13 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 197 6 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 198 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 199 4 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 200 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 201 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 202 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 203 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 204 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 205 4 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 206 35 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 207 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 208 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 209 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 210 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 211 6 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 212 9 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 213 4 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 214 9 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 215 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 216 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 217 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 218 11 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 219 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 220 21 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 221 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 222 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 223 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 224 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 225 4 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 226 9 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 227 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 228 11 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 229 9 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 230 17 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 231 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 232 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 233 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 234 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 235 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 236 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 237 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 238 9 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 239 9 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 240 19 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 241 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 242 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 243 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 244 13 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 245 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 246 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 247 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 248 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 249 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 250 9 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 251 8 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 252 13 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 253 9 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 254 9 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 255 13 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 256 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 257 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 258 17 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 259 6 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 260 21 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 261 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 262 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 263 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 264 17 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 265 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 266 9 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 267 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 268 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 269 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 270 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 271 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 272 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 273 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 274 15 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 275 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 276 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 277 9 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 278 21 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 279 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 280 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 281 8 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 282 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 283 6 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 284 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 285 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 286 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 287 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 288 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 289 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 290 11 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 291 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 292 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 293 3 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 294 1 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 295 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 296 5 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 297 4 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 298 7 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 299 2 (by norm_num) (by norm_num) (by norm_num)
-  · exact OMA.A218585.key 300 13 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A218585.key 9 1
+  · exact OMA.A218585.key 10 3
+  · exact OMA.A218585.key 11 2
+  · exact OMA.A218585.key 12 5
+  · exact OMA.A218585.key 13 1
+  · exact OMA.A218585.key 14 3
+  · exact OMA.A218585.key 15 1
+  · exact OMA.A218585.key 16 1
+  · exact OMA.A218585.key 17 5
+  · exact OMA.A218585.key 18 1
+  · exact OMA.A218585.key 19 3
+  · exact OMA.A218585.key 20 3
+  · exact OMA.A218585.key 21 1
+  · exact OMA.A218585.key 22 1
+  · exact OMA.A218585.key 23 2
+  · exact OMA.A218585.key 24 7
+  · exact OMA.A218585.key 25 1
+  · exact OMA.A218585.key 26 3
+  · exact OMA.A218585.key 27 5
+  · exact OMA.A218585.key 28 1
+  · exact OMA.A218585.key 29 2
+  · exact OMA.A218585.key 30 7
+  · exact OMA.A218585.key 31 3
+  · exact OMA.A218585.key 32 3
+  · exact OMA.A218585.key 33 7
+  · exact OMA.A218585.key 34 1
+  · exact OMA.A218585.key 35 3
+  · exact OMA.A218585.key 36 7
+  · exact OMA.A218585.key 37 4
+  · exact OMA.A218585.key 38 5
+  · exact OMA.A218585.key 39 1
+  · exact OMA.A218585.key 40 3
+  · exact OMA.A218585.key 41 3
+  · exact OMA.A218585.key 42 1
+  · exact OMA.A218585.key 43 4
+  · exact OMA.A218585.key 44 5
+  · exact OMA.A218585.key 45 4
+  · exact OMA.A218585.key 46 3
+  · exact OMA.A218585.key 47 5
+  · exact OMA.A218585.key 48 5
+  · exact OMA.A218585.key 49 4
+  · exact OMA.A218585.key 50 9
+  · exact OMA.A218585.key 51 1
+  · exact OMA.A218585.key 52 3
+  · exact OMA.A218585.key 53 2
+  · exact OMA.A218585.key 54 5
+  · exact OMA.A218585.key 55 1
+  · exact OMA.A218585.key 56 9
+  · exact OMA.A218585.key 57 4
+  · exact OMA.A218585.key 58 1
+  · exact OMA.A218585.key 59 3
+  · exact OMA.A218585.key 60 1
+  · exact OMA.A218585.key 61 3
+  · exact OMA.A218585.key 62 5
+  · exact OMA.A218585.key 63 1
+  · exact OMA.A218585.key 64 7
+  · exact OMA.A218585.key 65 2
+  · exact OMA.A218585.key 66 5
+  · exact OMA.A218585.key 67 1
+  · exact OMA.A218585.key 68 9
+  · exact OMA.A218585.key 69 5
+  · exact OMA.A218585.key 70 1
+  · exact OMA.A218585.key 71 2
+  · exact OMA.A218585.key 72 1
+  · exact OMA.A218585.key 73 3
+  · exact OMA.A218585.key 74 11
+  · exact OMA.A218585.key 75 2
+  · exact OMA.A218585.key 76 1
+  · exact OMA.A218585.key 77 2
+  · exact OMA.A218585.key 78 1
+  · exact OMA.A218585.key 79 1
+  · exact OMA.A218585.key 80 11
+  · exact OMA.A218585.key 81 1
+  · exact OMA.A218585.key 82 7
+  · exact OMA.A218585.key 83 6
+  · exact OMA.A218585.key 84 5
+  · exact OMA.A218585.key 85 7
+  · exact OMA.A218585.key 86 5
+  · exact OMA.A218585.key 87 4
+  · exact OMA.A218585.key 88 3
+  · exact OMA.A218585.key 89 12
+  · exact OMA.A218585.key 90 1
+  · exact OMA.A218585.key 91 1
+  · exact OMA.A218585.key 92 9
+  · exact OMA.A218585.key 93 2
+  · exact OMA.A218585.key 94 3
+  · exact OMA.A218585.key 95 2
+  · exact OMA.A218585.key 96 5
+  · exact OMA.A218585.key 97 3
+  · exact OMA.A218585.key 98 3
+  · exact OMA.A218585.key 99 4
+  · exact OMA.A218585.key 100 1
+  · exact OMA.A218585.key 101 3
+  · exact OMA.A218585.key 102 1
+  · exact OMA.A218585.key 103 10
+  · exact OMA.A218585.key 104 3
+  · exact OMA.A218585.key 105 13
+  · exact OMA.A218585.key 106 1
+  · exact OMA.A218585.key 107 2
+  · exact OMA.A218585.key 108 5
+  · exact OMA.A218585.key 109 10
+  · exact OMA.A218585.key 110 3
+  · exact OMA.A218585.key 111 1
+  · exact OMA.A218585.key 112 1
+  · exact OMA.A218585.key 113 2
+  · exact OMA.A218585.key 114 5
+  · exact OMA.A218585.key 115 3
+  · exact OMA.A218585.key 116 11
+  · exact OMA.A218585.key 117 7
+  · exact OMA.A218585.key 118 1
+  · exact OMA.A218585.key 119 5
+  · exact OMA.A218585.key 120 1
+  · exact OMA.A218585.key 121 4
+  · exact OMA.A218585.key 122 17
+  · exact OMA.A218585.key 123 2
+  · exact OMA.A218585.key 124 3
+  · exact OMA.A218585.key 125 3
+  · exact OMA.A218585.key 126 5
+  · exact OMA.A218585.key 127 7
+  · exact OMA.A218585.key 128 9
+  · exact OMA.A218585.key 129 4
+  · exact OMA.A218585.key 130 3
+  · exact OMA.A218585.key 131 2
+  · exact OMA.A218585.key 132 1
+  · exact OMA.A218585.key 133 3
+  · exact OMA.A218585.key 134 9
+  · exact OMA.A218585.key 135 2
+  · exact OMA.A218585.key 136 3
+  · exact OMA.A218585.key 137 3
+  · exact OMA.A218585.key 138 5
+  · exact OMA.A218585.key 139 1
+  · exact OMA.A218585.key 140 11
+  · exact OMA.A218585.key 141 2
+  · exact OMA.A218585.key 142 1
+  · exact OMA.A218585.key 143 3
+  · exact OMA.A218585.key 144 1
+  · exact OMA.A218585.key 145 3
+  · exact OMA.A218585.key 146 3
+  · exact OMA.A218585.key 147 2
+  · exact OMA.A218585.key 148 1
+  · exact OMA.A218585.key 149 5
+  · exact OMA.A218585.key 150 7
+  · exact OMA.A218585.key 151 1
+  · exact OMA.A218585.key 152 5
+  · exact OMA.A218585.key 153 5
+  · exact OMA.A218585.key 154 1
+  · exact OMA.A218585.key 155 2
+  · exact OMA.A218585.key 156 1
+  · exact OMA.A218585.key 157 6
+  · exact OMA.A218585.key 158 3
+  · exact OMA.A218585.key 159 2
+  · exact OMA.A218585.key 160 13
+  · exact OMA.A218585.key 161 2
+  · exact OMA.A218585.key 162 1
+  · exact OMA.A218585.key 163 1
+  · exact OMA.A218585.key 164 21
+  · exact OMA.A218585.key 165 1
+  · exact OMA.A218585.key 166 3
+  · exact OMA.A218585.key 167 3
+  · exact OMA.A218585.key 168 1
+  · exact OMA.A218585.key 169 1
+  · exact OMA.A218585.key 170 21
+  · exact OMA.A218585.key 171 4
+  · exact OMA.A218585.key 172 3
+  · exact OMA.A218585.key 173 2
+  · exact OMA.A218585.key 174 1
+  · exact OMA.A218585.key 175 3
+  · exact OMA.A218585.key 176 9
+  · exact OMA.A218585.key 177 1
+  · exact OMA.A218585.key 178 3
+  · exact OMA.A218585.key 179 2
+  · exact OMA.A218585.key 180 7
+  · exact OMA.A218585.key 181 7
+  · exact OMA.A218585.key 182 3
+  · exact OMA.A218585.key 183 7
+  · exact OMA.A218585.key 184 15
+  · exact OMA.A218585.key 185 3
+  · exact OMA.A218585.key 186 7
+  · exact OMA.A218585.key 187 10
+  · exact OMA.A218585.key 188 5
+  · exact OMA.A218585.key 189 1
+  · exact OMA.A218585.key 190 1
+  · exact OMA.A218585.key 191 9
+  · exact OMA.A218585.key 192 7
+  · exact OMA.A218585.key 193 1
+  · exact OMA.A218585.key 194 5
+  · exact OMA.A218585.key 195 1
+  · exact OMA.A218585.key 196 13
+  · exact OMA.A218585.key 197 6
+  · exact OMA.A218585.key 198 5
+  · exact OMA.A218585.key 199 4
+  · exact OMA.A218585.key 200 3
+  · exact OMA.A218585.key 201 7
+  · exact OMA.A218585.key 202 7
+  · exact OMA.A218585.key 203 3
+  · exact OMA.A218585.key 204 1
+  · exact OMA.A218585.key 205 4
+  · exact OMA.A218585.key 206 35
+  · exact OMA.A218585.key 207 1
+  · exact OMA.A218585.key 208 3
+  · exact OMA.A218585.key 209 3
+  · exact OMA.A218585.key 210 1
+  · exact OMA.A218585.key 211 6
+  · exact OMA.A218585.key 212 9
+  · exact OMA.A218585.key 213 4
+  · exact OMA.A218585.key 214 9
+  · exact OMA.A218585.key 215 3
+  · exact OMA.A218585.key 216 1
+  · exact OMA.A218585.key 217 3
+  · exact OMA.A218585.key 218 11
+  · exact OMA.A218585.key 219 1
+  · exact OMA.A218585.key 220 21
+  · exact OMA.A218585.key 221 3
+  · exact OMA.A218585.key 222 7
+  · exact OMA.A218585.key 223 3
+  · exact OMA.A218585.key 224 5
+  · exact OMA.A218585.key 225 4
+  · exact OMA.A218585.key 226 9
+  · exact OMA.A218585.key 227 3
+  · exact OMA.A218585.key 228 11
+  · exact OMA.A218585.key 229 9
+  · exact OMA.A218585.key 230 17
+  · exact OMA.A218585.key 231 2
+  · exact OMA.A218585.key 232 1
+  · exact OMA.A218585.key 233 5
+  · exact OMA.A218585.key 234 5
+  · exact OMA.A218585.key 235 7
+  · exact OMA.A218585.key 236 5
+  · exact OMA.A218585.key 237 1
+  · exact OMA.A218585.key 238 9
+  · exact OMA.A218585.key 239 9
+  · exact OMA.A218585.key 240 19
+  · exact OMA.A218585.key 241 3
+  · exact OMA.A218585.key 242 3
+  · exact OMA.A218585.key 243 2
+  · exact OMA.A218585.key 244 13
+  · exact OMA.A218585.key 245 2
+  · exact OMA.A218585.key 246 1
+  · exact OMA.A218585.key 247 1
+  · exact OMA.A218585.key 248 5
+  · exact OMA.A218585.key 249 2
+  · exact OMA.A218585.key 250 9
+  · exact OMA.A218585.key 251 8
+  · exact OMA.A218585.key 252 13
+  · exact OMA.A218585.key 253 9
+  · exact OMA.A218585.key 254 9
+  · exact OMA.A218585.key 255 13
+  · exact OMA.A218585.key 256 7
+  · exact OMA.A218585.key 257 2
+  · exact OMA.A218585.key 258 17
+  · exact OMA.A218585.key 259 6
+  · exact OMA.A218585.key 260 21
+  · exact OMA.A218585.key 261 5
+  · exact OMA.A218585.key 262 3
+  · exact OMA.A218585.key 263 3
+  · exact OMA.A218585.key 264 17
+  · exact OMA.A218585.key 265 3
+  · exact OMA.A218585.key 266 9
+  · exact OMA.A218585.key 267 1
+  · exact OMA.A218585.key 268 7
+  · exact OMA.A218585.key 269 3
+  · exact OMA.A218585.key 270 7
+  · exact OMA.A218585.key 271 7
+  · exact OMA.A218585.key 272 5
+  · exact OMA.A218585.key 273 1
+  · exact OMA.A218585.key 274 15
+  · exact OMA.A218585.key 275 2
+  · exact OMA.A218585.key 276 5
+  · exact OMA.A218585.key 277 9
+  · exact OMA.A218585.key 278 21
+  · exact OMA.A218585.key 279 1
+  · exact OMA.A218585.key 280 1
+  · exact OMA.A218585.key 281 8
+  · exact OMA.A218585.key 282 5
+  · exact OMA.A218585.key 283 6
+  · exact OMA.A218585.key 284 3
+  · exact OMA.A218585.key 285 7
+  · exact OMA.A218585.key 286 7
+  · exact OMA.A218585.key 287 2
+  · exact OMA.A218585.key 288 1
+  · exact OMA.A218585.key 289 1
+  · exact OMA.A218585.key 290 11
+  · exact OMA.A218585.key 291 1
+  · exact OMA.A218585.key 292 7
+  · exact OMA.A218585.key 293 3
+  · exact OMA.A218585.key 294 1
+  · exact OMA.A218585.key 295 7
+  · exact OMA.A218585.key 296 5
+  · exact OMA.A218585.key 297 4
+  · exact OMA.A218585.key 298 7
+  · exact OMA.A218585.key 299 2
+  · exact OMA.A218585.key 300 13
