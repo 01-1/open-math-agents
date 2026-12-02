@@ -2239,6 +2239,33 @@
     "R-Dson"
    ],
    "issue": 132970
+  },
+  "oeis-a152959": {
+   "date": "2026-12-02",
+   "evidence": [
+    "https://oeis.org/A152959",
+    "https://github.com/lefttosolve2/open-math-agents/issues/164526"
+   ],
+   "reason": "Community review (issue 164526): **The source** (https://oeis.org/A152959) conjectures that a(m) = b(m, 4), where b(m, q) is the number of correlation classes of pairs of distinct q-ary words of length m. **The formal statement** (statements/oeis-a152959.lean, current main) defines `a` as a literal table of the 12 listed terms, then **defines** `b (m q : ℕ) : ℕ := a m` and states `main : ∀ m, a m = b m 4`. Since b is defined as a, `main` is `a m = a m`. `aesop` proves it outright against the statement file (I compiled that locally). No words, correlations or classes appear anywhere, so the statement is vacuous.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "hermitokatt"
+   ],
+   "issue": 164526
+  },
+  "oeis-a160468": {
+   "date": "2026-12-02",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/164531"
+   ],
+   "reason": "Community review (issue 164531): **The formal statement** (statements/oeis-a160468.lean, current main) defines `terms` as the literal list of the 37 listed entries of A160468 and `a n := terms.getD (n − 1) 0`. It then states `main : (List.range 37).map (fun i = a (i + 1)) = terms`, the list read back through its own index. The docstring says the \"conjecture\" is \"the data section of the entry, read as a flat sequence\". `decide` and `aesop` prove `main` outright against the statement file (I compiled that locally). The entry's actual content, the triangle of coefficients related to the o.g.f.s of the RES1 polynomials, and any conjecture about it, is not formalized. The statement is vacuous.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "sturdy4days"
+   ],
+   "issue": 164531
   }
  },
  "known": {
@@ -7678,6 +7705,32 @@
     "sturdy4days"
    ],
    "issue": 127235
+  },
+  "Erdos1032.erdos_1032.variants.five": {
+   "date": "2026-12-02",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/115565"
+   ],
+   "reason": "Community review (issue 115565): **Statement against source.** `main` is the formal-conjectures statement `Erdos1032.erdos_1032.variants.five`, unchanged and still `@[category research open]` on google-deepmind/formal-conjectures main (commit 04b019a, 2026-11-29): `∃ c 0, ∃ᶠ n in atTop, ∃ G : SimpleGraph (Fin n), IsKCritical G 5 ∧ c * n ≤ G.minDegree`. Here `IsKCritical G k := G.IsCritical k ∧ ∀ e ∈ G.edgeSet, G.IsCriticalEdge e`, i.e. χ(G) = k, every vertex is critical, and every edge deletion lowers χ. This matches erdosproblems.com/1032 (\"Is there, for arbitrarily large n, a 5-chromatic critical graph on n vertices with minimum degree ≫ n? … also open for 5-chromatic critical graphs\"). The quantifiers fit: c is fixed and the n are unbounded. Degenerate cases are excluded because the construction needs t ≥ 3 and n = 12t + 6. **What the proof does** (I read it). It builds an explicit graph `G' t` on `Fin 4 ⊕ Fin (4t+1) ⊕ Fin (4t+1) ⊕ (Fin 4 × Fin t)` (12t + 6 vertices) and proves: - `not_colorable_G'`: G' t is not 4-colourable; - `all_edges_critical`: G' t minus any edge is 4-colourable; - `degree_ge`: every vertex has degree ≥ t + 3. `isKCritical5_of_edge_critical` derives `IsKCritical _ 5` from these: χ = 5 bec…",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "hermitokatt",
+    "tox5tox5"
+   ],
+   "issue": 115565
+  },
+  "Erdos387.erdos_387.variants.schinzel": {
+   "date": "2026-12-02",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/115600"
+   ],
+   "reason": "Community review (issue 115600): **Statement against source.** `main` is exactly the formal-conjectures declaration `Erdos387.erdos_387.variants.schinzel`, still `@[category research open, question]` on google-deepmind/formal-conjectures main (04b019a, 2026-11-29): `∀ᶠ k in atTop, ¬ IsPrimePow k → ∃ n : ℕ, ∀ i k, ¬ n - i ∣ n.choose k`. This is Schinzel's expectation (Guy's *Unsolved Problems*, B31 [Gu04]; Colloq. Math. P 217): for all large non-prime-power k there is an n such that none of n, n−1, …, n−k+1 divides C(n, k). The quantifiers fit, and the omitted n ≥ 2k is harmless (the property is true for n 2k, as the proof's Scope section notes). Mathlib counting 1 as a non-prime-power is irrelevant for large k. **What the proof does** (I read the outline and the top-level structure of the 2982-line file). For each prime p ≤ k it chooses residue classes covering [1, k], then gets n by CRT plus Lucas's congruence. The fresh primes come from Chebyshev/Størmer, a weighting argument (Rankin's bound) handles the low levels, and a second-moment/pigeonhole choice of an auxiliary prime p₀ handles the top levels. It is kernel-checked with only the standard axioms. The final theorem has exactly the upstream type, with no ext…",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "hermitokatt",
+    "tox5tox5"
+   ],
+   "issue": 115600
   }
  }
 }
