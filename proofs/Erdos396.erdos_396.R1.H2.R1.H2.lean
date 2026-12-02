@@ -1,9 +1,8 @@
 import OMAReductions.R_Erdos396_erdos_396_R1_H2_R1
 import Mathlib
 
--- Step Erdos396.erdos_396.R1.H2.R1.H2: an explicit n with n (n-1) ... (n-17) dividing C(2n, n).
--- Credit: @Salofe
-/-! A checked factorization and direct Kummer carry count for the length-18 witness. -/
+/-! The length-18 witness and its factor certificates come from merged PR #58665. Lucas tests
+use binary exponentiation in the residue ring of each candidate prime. -/
 
 namespace OMA.Helpers
 
@@ -20,53 +19,10 @@ lemma kummer396_carries (p n : ℕ) (hp : p.Prime) :
   intro j _
   rw [h2, two_mul]
 
--- Binary modular exponentiation with fuel: erdos396_pm m a f e = a ^ e % m when e < 2 ^ f.
-private def erdos396_pm (m a : ℕ) : ℕ → ℕ → ℕ
-  | 0, _ => 1 % m
-  | f + 1, e => if e = 0 then 1 % m else
-      ((erdos396_pm m a f (e / 2)) ^ 2 % m) * (if e % 2 = 1 then a else 1) % m
-
-private lemma erdos396_pm_eq (m a : ℕ) : ∀ f e : ℕ, e < 2 ^ f → erdos396_pm m a f e = a ^ e % m := by
-  intro f
-  induction f with
-  | zero =>
-    intro e he
-    have h0 : e = 0 := by simpa using he
-    subst h0
-    simp [erdos396_pm]
-  | succ f ih =>
-    intro e he
-    have he2 : e / 2 < 2 ^ f := by
-      have : 2 ^ (f + 1) = 2 * 2 ^ f := by ring
-      omega
-    by_cases h0 : e = 0
-    · subst h0
-      simp [erdos396_pm]
-    · have hstep : erdos396_pm m a (f + 1) e =
-          ((erdos396_pm m a f (e / 2)) ^ 2 % m) * (if e % 2 = 1 then a else 1) % m := by
-        simp [erdos396_pm, h0]
-      rw [hstep, ih _ he2, ← Nat.pow_mod]
-      by_cases h1 : e % 2 = 1
-      · have hk : e = 2 * (e / 2) + 1 := by omega
-        rw [if_pos h1, Nat.mod_mul_mod]
-        conv_rhs => rw [hk, pow_succ, pow_mul']
-      · have hk : e = 2 * (e / 2) := by omega
-        rw [if_neg h1, mul_one, Nat.mod_mod]
-        conv_rhs => rw [hk, pow_mul']
-
-private lemma erdos396_lucas (p a : ℕ) (hp1 : 1 < p) (hp2 : p - 1 < 2 ^ 64)
-    (ha : erdos396_pm p a 64 (p - 1) = 1)
-    (hd : ∀ q : ℕ, q.Prime → q ∣ p - 1 → erdos396_pm p a 64 ((p - 1) / q) ≠ 1) : p.Prime := by
-  have h1 : (1 : ℕ) % p = 1 := Nat.mod_eq_of_lt hp1
-  refine lucas_primality p (a : ZMod p) ?_ ?_
-  · have h : ((a ^ (p - 1) : ℕ) : ZMod p) = ((1 : ℕ) : ZMod p) := by
-      rw [ZMod.natCast_eq_natCast_iff', ← erdos396_pm_eq p a 64 (p - 1) hp2, ha, h1]
-    simpa using h
-  · intro q hq hqd h
-    apply hd q hq hqd
-    have h3 : ((a ^ ((p - 1) / q) : ℕ) : ZMod p) = ((1 : ℕ) : ZMod p) := by simpa using h
-    rw [ZMod.natCast_eq_natCast_iff', h1] at h3
-    rw [erdos396_pm_eq p a 64 _ (lt_of_le_of_lt (Nat.div_le_self _ _) hp2), h3]
+private lemma binaryPower_eq {M : Type*} [Monoid M] (n : ℕ) (a : M) : npowBinRec n a = a ^ n := by
+  induction n with
+  | zero => rw [npowBinRec_zero, pow_zero]
+  | succ n ih => rw [npowBinRec_succ, ih, pow_succ]
 
 private def smallPrimes : List ℕ :=
   [2, 3, 5, 7, 11, 13, 17, 19, 23, 29,
@@ -120,21 +76,21 @@ private def factorProduct (factors : List (ℕ × ℕ)) : ℕ :=
   (factors.map fun (p, e) => p^e).prod
 
 private def lucasCheck (known : List ℕ) (p a : ℕ) (factors : List (ℕ × ℕ)) : Bool :=
-  decide (1 < p ∧ p - 1 < 2 ^ 64 ∧ p - 1 = factorProduct factors ∧
-    erdos396_pm p a 64 (p - 1) = 1) &&
-  factors.all (fun (q, _) => decide (q ∈ known ∧ erdos396_pm p a 64 ((p - 1) / q) ≠ 1))
+  decide (p - 1 = factorProduct factors ∧ npowBinRec (p - 1) (a : ZMod p) = 1) &&
+  factors.all (fun (q, _) => decide (q ∈ known ∧ npowBinRec ((p - 1) / q) (a : ZMod p) ≠ 1))
 
 private theorem lucasCheck_prime {known : List ℕ} (hk : ∀ p ∈ known, p.Prime)
     {p a : ℕ} {factors : List (ℕ × ℕ)} (h : lucasCheck known p a factors = true) : p.Prime := by
   obtain ⟨conditions, tests⟩ := Bool.and_eq_true_iff.mp h
-  obtain ⟨hp, size, factor, full⟩ := of_decide_eq_true conditions
-  refine erdos396_lucas p a hp size full (fun q hq hdiv => ?_)
+  obtain ⟨factor, full⟩ := of_decide_eq_true conditions
+  refine lucas_primality p (a : ZMod p) (by simpa only [binaryPower_eq] using full) ?_
+  intro q hq hdiv
   rw [factor] at hdiv
   obtain ⟨_, hm, hd⟩ := (Prime.dvd_prod_iff hq.prime).mp hdiv
   obtain ⟨⟨r, e⟩, hr, rfl⟩ := List.mem_map.mp hm
   obtain ⟨mem, remainder⟩ := of_decide_eq_true (List.all_eq_true.mp tests (r, e) hr)
   obtain rfl := (Nat.prime_dvd_prime_iff_eq hq (hk r mem)).mp (hq.dvd_of_dvd_pow hd)
-  exact remainder
+  simpa only [binaryPower_eq] using remainder
 
 private def extendPrimes (known : List ℕ) : List (ℕ × ℕ × List (ℕ × ℕ)) → List ℕ
   | [] => known
