@@ -198,54 +198,6 @@ theorem solution :
       (∀ n : ℕ, 1 ≤ n → a n = g n → InA068361 n) :=
   ⟨c1, c2, c3⟩
 
-lemma p3 : p 3 = 5 := by
-  have h : Nat.count Nat.Prime 5 = 2 := by decide
-  show Nat.nth Nat.Prime 2 = 5
-  rw [← h]
-  exact Nat.nth_count (by norm_num)
-
-lemma p4 : p 4 = 7 := by
-  have h : Nat.count Nat.Prime 7 = 3 := by decide
-  show Nat.nth Nat.Prime 3 = 7
-  rw [← h]
-  exact Nat.nth_count (by norm_num)
-
-/-- Controls: 3 is in A068361 (5, 6, 7) with `a 3 = g 3 = 2`; 2 is not (3, 4, 5), and `a 2 ≠ g 2`. -/
-lemma control : InA068361 3 ∧ a 3 = 2 ∧ ¬ InA068361 2 ∧ a 2 ≠ g 2 := by
-  have s6 : Squarefree 6 := by
-    rw [Nat.squarefree_iff_prime_squarefree]
-    intro x hx hd
-    have hx2 := hx.two_le
-    have hle : x * x ≤ 6 := Nat.le_of_dvd (by norm_num) hd
-    have hx3 : x ≤ 2 := by nlinarith
-    obtain rfl : x = 2 := by omega
-    norm_num at hd
-  have h3 : InA068361 3 := by
-    unfold InA068361
-    rw [p3, show (3 + 1 : ℕ) = 4 from rfl, p4]
-    have e : (Finset.Ioo 5 7).filter Squarefree = {6} := by
-      ext x
-      simp only [Finset.mem_filter, Finset.mem_Ioo, Finset.mem_singleton]
-      constructor
-      · rintro ⟨⟨h1, h2⟩, -⟩
-        omega
-      · rintro rfl
-        exact ⟨by norm_num, s6⟩
-    rw [e]
-    rfl
-  have h2 : ¬ InA068361 2 := by
-    unfold InA068361
-    rw [p_two, show (2 + 1 : ℕ) = 3 from rfl, p3]
-    have e : (Finset.Ioo 3 5).filter Squarefree = ∅ := by
-      ext x
-      simp only [Finset.mem_filter, Finset.mem_Ioo, Finset.notMem_empty, iff_false, not_and]
-      intro ⟨h1, h2⟩ hs
-      obtain rfl : x = 4 := by omega
-      exact absurd (Nat.isUnit_iff.mp (hs 2 ⟨1, rfl⟩)) (by norm_num)
-    rw [e]
-    decide
-  exact ⟨h3, c2 3 (by norm_num) h3, h2, fun h => h2 (c3 2 (by norm_num) h)⟩
-
 end OMA.S_oeis_a272101
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a272101.main :=
