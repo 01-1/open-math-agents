@@ -357,36 +357,6 @@ lemma cb_sq (p : ℕ) : (Nat.centralBinom p : ℝ) ^ 2 * (2 * p + 1) ≤ 16 ^ p 
       _ ≤ 4 * (16 ^ p * (4 * ((p : ℝ) + 1) ^ 2)) := by linarith
       _ = 16 ^ (p + 1) * ((p : ℝ) + 1) ^ 2 := by rw [pow_succ]; ring
 
-/-- lower bound `16^p ≤ 4 p c_p^2` for `p ≥ 1`. -/
-lemma cb_sq_low (p : ℕ) (hp : 1 ≤ p) : (16 : ℝ) ^ p ≤ 4 * p * (Nat.centralBinom p : ℝ) ^ 2 := by
-  induction p, hp using Nat.le_induction with
-  | base => rw [show Nat.centralBinom 1 = 2 by rfl]; norm_num
-  | succ p hp ih =>
-    have h := Nat.succ_mul_centralBinom_succ p
-    have hc : (Nat.centralBinom (p + 1) : ℝ) = 2 * (2 * p + 1) * Nat.centralBinom p / (p + 1) := by
-      rw [eq_div_iff (by positivity)]
-      have : ((p + 1 : ℕ) : ℝ) * Nat.centralBinom (p + 1) = 2 * (2 * p + 1) * Nat.centralBinom p := by
-        exact_mod_cast h
-      push_cast at this; linarith
-    rw [hc]
-    have hp1 : (0 : ℝ) < (p : ℝ) + 1 := by positivity
-    have e : 4 * ((p + 1 : ℕ) : ℝ) * (2 * (2 * p + 1) * Nat.centralBinom p / (p + 1)) ^ 2
-        = 16 * (2 * (p : ℝ) + 1) ^ 2 / (p + 1) * (Nat.centralBinom p : ℝ) ^ 2 := by
-      push_cast; field_simp; ring
-    rw [e, pow_succ]
-    have key : 4 * (p : ℝ) ≤ (2 * (p : ℝ) + 1) ^ 2 / (p + 1) * (p : ℝ)⁻¹ * (p:ℝ) * (p + 1) / (p + 1) := by
-      have hp0 : (0 : ℝ) < p := by exact_mod_cast hp
-      rw [mul_assoc ((2 * (p : ℝ) + 1) ^ 2 / (p + 1)), inv_mul_cancel₀ hp0.ne', mul_one,
-        mul_div_assoc, div_self hp1.ne', mul_one, le_div_iff₀ hp1]
-      nlinarith
-    have hp0 : (0 : ℝ) < p := by exact_mod_cast hp
-    have hc0 : (0 : ℝ) ≤ (Nat.centralBinom p : ℝ) ^ 2 := by positivity
-    have : (2 * (p : ℝ) + 1) ^ 2 / (p + 1) ≥ 4 * p := by
-      rw [ge_iff_le, le_div_iff₀ hp1]; nlinarith
-    calc (16 : ℝ) ^ p * 16 ≤ (4 * p * (Nat.centralBinom p : ℝ) ^ 2) * 16 := by linarith
-      _ ≤ 16 * (2 * (p : ℝ) + 1) ^ 2 / (p + 1) * (Nat.centralBinom p : ℝ) ^ 2 := by
-        rw [mul_div_assoc]; nlinarith
-
 /-- `C(h, ⌈h/2⌉)` -/
 def cc (h : ℕ) : ℕ := h.choose ((h + 1) / 2)
 
@@ -419,70 +389,9 @@ lemma cc_upper (h : ℕ) : (cc h : ℝ) ^ 2 * (h + 1) ≤ 4 ^ h := by
     have : (0 : ℝ) ≤ (Nat.centralBinom (p + 1) : ℝ) ^ 2 := by positivity
     nlinarith
 
-lemma cc_lower (h : ℕ) : (4 : ℝ) ^ h ≤ 2 * (h + 1) * (cc h : ℝ) ^ 2 := by
-  obtain ⟨p, rfl | rfl⟩ := Nat.even_or_odd' h
-  · rw [cc_even]
-    rcases Nat.eq_zero_or_pos p with hp | hp
-    · subst hp; simp
-    · have := cb_sq_low p hp
-      have h16 : (4 : ℝ) ^ (2 * p) = 16 ^ p := by rw [pow_mul]; norm_num
-      rw [h16]; push_cast
-      have : (0 : ℝ) ≤ (Nat.centralBinom p : ℝ) ^ 2 := by positivity
-      nlinarith
-  · rw [cc_odd]
-    have := cb_sq_low (p + 1) (by omega)
-    have h16 : (4 : ℝ) ^ (2 * p + 1) = 16 ^ (p + 1) / 4 := by
-      rw [pow_succ, pow_mul, pow_succ]; ring
-    rw [h16]; push_cast at this ⊢
-    nlinarith
-
 lemma N2_origin' (L : ℕ) : (N2 L 0 0 : ℝ) =
     ∑ h ∈ range (L + 1), (L.choose h : ℝ) * ((cc h : ℝ) * (cc (L - h) : ℝ)) := by
   rw [N2_origin]; push_cast; rfl
-
-theorem N2_lower (L : ℕ) : (4 : ℝ) ^ L / (L + 2) ≤ N2 L 0 0 := by
-  rw [N2_origin']
-  have hL : (0 : ℝ) < L + 2 := by positivity
-  have each : ∀ h ∈ range (L + 1), (L.choose h : ℝ) * (2 ^ L / (L + 2)) ≤
-      (L.choose h : ℝ) * ((cc h : ℝ) * (cc (L - h) : ℝ)) := by
-    intro h hh
-    rw [mem_range] at hh
-    apply mul_le_mul_of_nonneg_left _ (by positivity)
-    have a := cc_lower h
-    have b := cc_lower (L - h)
-    have hLh : ((L - h : ℕ) : ℝ) = L - h := by rw [Nat.cast_sub (by omega)]
-    rw [hLh] at b
-    set x := (cc h : ℝ)
-    set y := (cc (L - h) : ℝ)
-    have hx : 0 ≤ x := by positivity
-    have hy : 0 ≤ y := by positivity
-    -- (x y)^2 ≥ 4^L / (4 (h+1)(L-h+1)) ≥ 4^L/(L+2)^2
-    have h4 : (4 : ℝ) ^ L = 4 ^ h * 4 ^ (L - h) := by rw [← pow_add]; congr 1; omega
-    have hh0 : (0 : ℝ) ≤ h := by positivity
-    have hh1 : (h : ℝ) ≤ L := by exact_mod_cast (by omega : h ≤ L)
-    have prod : (4 : ℝ) ^ L ≤ (L + 2) ^ 2 * (x * y) ^ 2 := by
-      have amgm : 4 * ((h : ℝ) + 1) * (L - h + 1) ≤ (L + 2) ^ 2 := by
-        nlinarith [sq_nonneg (((h : ℝ) + 1) - (L - h + 1))]
-      have := mul_le_mul a b (by positivity) (by positivity)
-      rw [h4]
-      calc (4 : ℝ) ^ h * 4 ^ (L - h) ≤ 2 * (h + 1) * x ^ 2 * (2 * ((L : ℝ) - h + 1) * y ^ 2) := this
-        _ = (4 * ((h : ℝ) + 1) * (L - h + 1)) * (x * y) ^ 2 := by ring
-        _ ≤ (L + 2) ^ 2 * (x * y) ^ 2 := by
-          apply mul_le_mul_of_nonneg_right amgm (by positivity)
-    have h2 : ((2 : ℝ) ^ L) ^ 2 = 4 ^ L := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
-    rw [div_le_iff₀ hL]
-    have hxy : 0 ≤ x * y * (L + 2) := by positivity
-    have : ((2 : ℝ) ^ L) ^ 2 ≤ (x * y * (L + 2)) ^ 2 := by rw [h2]; nlinarith
-    have := (pow_le_pow_iff_left₀ (by positivity) hxy two_ne_zero).mp this
-    linarith
-  have := sum_le_sum each
-  rw [← sum_mul] at this
-  have hs : ∑ h ∈ range (L + 1), (L.choose h : ℝ) = 2 ^ L := by
-    exact_mod_cast Nat.sum_range_choose L
-  rw [hs] at this
-  calc (4 : ℝ) ^ L / (L + 2) = 2 ^ L * (2 ^ L / (L + 2)) := by
-        rw [show (4 : ℝ) ^ L = 2 ^ L * 2 ^ L by rw [← mul_pow]; norm_num]; ring
-    _ ≤ _ := this
 
 /-- `∑ C(L,h)/(h+1) ≤ 2^(L+1)/(L+1)`. -/
 lemma sum_choose_div (L : ℕ) :
@@ -501,61 +410,6 @@ lemma sum_choose_div (L : ℕ) :
     simp
   calc _ ≤ _ := this
     _ = 2 ^ (L + 1) := by exact_mod_cast Nat.sum_range_choose (L + 1)
-
-theorem N2_upper (L : ℕ) : (N2 L 0 0 : ℝ) ≤ 2 * 4 ^ L / (L + 1) := by
-  rw [N2_origin']
-  have each : ∀ h ∈ range (L + 1), (L.choose h : ℝ) * ((cc h : ℝ) * (cc (L - h) : ℝ)) ≤
-      2 ^ L * ((L.choose h : ℝ) / (h + 1) + ((L.choose (L - h)) : ℝ) / ((L - h : ℕ) + 1)) / 2 := by
-    intro h hh
-    rw [mem_range] at hh
-    have a := cc_upper h
-    have b := cc_upper (L - h)
-    set x := (cc h : ℝ)
-    set y := (cc (L - h) : ℝ)
-    set A := (h : ℝ) + 1
-    set B := ((L - h : ℕ) : ℝ) + 1
-    have hA : 0 < A := by positivity
-    have hB : 0 < B := by positivity
-    have hsym : (L.choose (L - h) : ℝ) = L.choose h := by rw [Nat.choose_symm (by omega)]
-    rw [hsym]
-    have h4 : (4 : ℝ) ^ L = 4 ^ h * 4 ^ (L - h) := by rw [← pow_add]; congr 1; omega
-    have h2 : ((2 : ℝ) ^ L) ^ 2 = 4 ^ L := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
-    -- (x y)^2 A B ≤ 4^L, hence x y ≤ 2^L / sqrt(A B) ≤ 2^L (1/A + 1/B)/2
-    have hxy2 : (x * y) ^ 2 * (A * B) ≤ ((2 : ℝ) ^ L) ^ 2 := by
-      rw [h2, h4]
-      have := mul_le_mul a b (by positivity) (by positivity)
-      calc (x * y) ^ 2 * (A * B) = x ^ 2 * A * (y ^ 2 * B) := by ring
-        _ ≤ _ := this
-    have hx : 0 ≤ x := by positivity
-    have hy : 0 ≤ y := by positivity
-    have hc : (0 : ℝ) ≤ L.choose h := by positivity
-    have key : x * y ≤ 2 ^ L * (1 / A + 1 / B) / 2 := by
-      -- 2 xy ≤ 2^L (A+B)/(AB) since 2 sqrt(AB) ≤ A + B
-      have hAB : 0 < A * B := by positivity
-      have s1 : (x * y * (A * B)) ^ 2 ≤ ((2 : ℝ) ^ L) ^ 2 * (A * B) := by nlinarith
-      have s2 : (2 * x * y * (A * B)) ^ 2 ≤ ((2 : ℝ) ^ L * (A + B)) ^ 2 := by
-        have : 4 * (A * B) ≤ (A + B) ^ 2 := by nlinarith [sq_nonneg (A - B)]
-        nlinarith
-      have s3 : 2 * x * y * (A * B) ≤ (2 : ℝ) ^ L * (A + B) := by
-        exact (pow_le_pow_iff_left₀ (by positivity) (by positivity) two_ne_zero).mp s2
-      rw [show (2 : ℝ) ^ L * (1 / A + 1 / B) / 2 = (2 : ℝ) ^ L * (A + B) / (2 * (A * B)) by
-        field_simp; ring]
-      rw [le_div_iff₀ (by positivity)]; linarith
-    calc (L.choose h : ℝ) * (x * y) ≤ (L.choose h : ℝ) * (2 ^ L * (1 / A + 1 / B) / 2) :=
-          mul_le_mul_of_nonneg_left key hc
-      _ = _ := by ring
-  have := sum_le_sum each
-  rw [← sum_div, ← mul_sum, sum_add_distrib] at this
-  have s1 := sum_choose_div L
-  have s2 : ∑ h ∈ range (L + 1), ((L.choose (L - h)) : ℝ) / ((L - h : ℕ) + 1) =
-      ∑ h ∈ range (L + 1), (L.choose h : ℝ) / (h + 1) := by
-    exact sum_range_reflect (fun h => (L.choose h : ℝ) / (h + 1)) (L + 1)
-  rw [s2] at this
-  calc _ ≤ _ := this
-    _ ≤ 2 ^ L * (2 ^ (L + 1) / (L + 1) + 2 ^ (L + 1) / (L + 1)) / 2 := by
-        gcongr
-    _ = 2 * 4 ^ L / (L + 1) := by
-        rw [show (4 : ℝ) ^ L = 2 ^ L * 2 ^ L by rw [← mul_pow]; norm_num, pow_succ]; ring
 
 end E521
 
@@ -702,8 +556,6 @@ def Uc {L : ℕ} (q : Fin L → Bool × Bool) (j : ℕ) : ℤ :=
 def Vc {L : ℕ} (q : Fin L → Bool × Bool) (j : ℕ) : ℤ :=
   ∑ i ∈ range j, if h : i < L then dV (q ⟨i, h⟩) else 0
 
-lemma st_sq (b : Bool) : st b * st b = 1 := by cases b <;> simp [st]
-
 lemma aS_even {L : ℕ} (q : Fin L → Bool × Bool) (j : ℕ) (hj : j < L) :
     aS q (2 * j) = st (q ⟨j, hj⟩).1 := by
   unfold aS
@@ -801,14 +653,6 @@ lemma good2_iff : ∀ (L : ℕ) (u v : ℤ) (q : Fin L → Bool × Bool),
       have := h (j + 1) (by omega)
       rw [hU, hV] at this
       constructor <;> linarith [this.1, this.2]
-
-lemma weakP_good2 {L : ℕ} (q : Fin L → Bool × Bool) (h : weakP L q) : good2 L 0 0 q := by
-  rw [good2_iff]
-  intro j hj
-  have := h (2 * j) (by omega)
-  obtain ⟨e1, e2⟩ := Tk_even q j hj
-  rw [e1, e2] at this
-  constructor <;> linarith [this.1, this.2]
 
 end E521
 
@@ -1280,158 +1124,6 @@ lemma cb_sq (p : ℕ) : (Nat.centralBinom p : ℝ) ^ 2 * (2 * p + 1) ≤ 16 ^ p 
       _ ≤ 4 * (16 ^ p * (4 * ((p : ℝ) + 1) ^ 2)) := by linarith
       _ = 16 ^ (p + 1) * ((p : ℝ) + 1) ^ 2 := by rw [pow_succ]; ring
 
-lemma choose_half_sq (M : ℕ) : ((M.choose (M / 2) : ℕ) : ℝ) ^ 2 * M ≤ 4 ^ M := by
-  obtain ⟨p, rfl | rfl⟩ := Nat.even_or_odd' M
-  · have h2 : 2 * p / 2 = p := by omega
-    rw [h2, ← Nat.centralBinom_eq_two_mul_choose]
-    have := cb_sq p
-    have h16 : (4 : ℝ) ^ (2 * p) = 16 ^ p := by rw [pow_mul]; norm_num
-    rw [h16]; push_cast
-    have : (0 : ℝ) ≤ (Nat.centralBinom p : ℝ) ^ 2 := by positivity
-    nlinarith
-  · have h2 : (2 * p + 1) / 2 = p := by omega
-    rw [h2]
-    have hsum : Nat.centralBinom (p + 1) = 2 * (2 * p + 1).choose p := by
-      rw [Nat.centralBinom_eq_two_mul_choose, show 2 * (p + 1) = (2 * p + 1) + 1 by ring,
-        Nat.choose_succ_succ, Nat.choose_symm_of_eq_add (show 2 * p + 1 = (p + 1) + p by omega)]
-      ring
-    have := cb_sq (p + 1)
-    have hc : ((2 * p + 1).choose p : ℝ) = Nat.centralBinom (p + 1) / 2 := by
-      rw [hsum]; push_cast; ring
-    rw [hc]
-    have h16 : (4 : ℝ) ^ (2 * p + 1) = 16 ^ (p + 1) / 4 := by
-      rw [pow_succ, pow_mul, pow_succ]; ring
-    rw [h16]; push_cast at this ⊢
-    have : (0 : ℝ) ≤ (Nat.centralBinom (p + 1) : ℝ) ^ 2 := by positivity
-    nlinarith
-
-/-- The antichain step: with the outside signs fixed, the inside sign patterns giving a sum in
-`[t, t + 2)` form an antichain. -/
-lemma lo_fiber {κ : Type*} [Fintype κ] [DecidableEq κ] (a : κ → ℝ) (ha : ∀ i, 1 ≤ |a i|)
-    (c t : ℝ) :
-    ((univ.filter fun ε : κ → ℤˣ => t ≤ c + ssum ε a ∧ c + ssum ε a < t + 2).card)
-      ≤ (Fintype.card κ).choose (Fintype.card κ / 2) := by
-  classical
-  -- sign of each weight
-  set s : κ → ℤˣ := fun i => if 0 ≤ a i then 1 else -1 with hs
-  have hsa : ∀ i, ((s i : ℤ) : ℝ) * a i = |a i| := by
-    intro i; simp only [hs]; split_ifs with h
-    · simp [abs_of_nonneg h]
-    · simp [abs_of_neg (not_le.mp h)]
-  set T : (κ → ℤˣ) → Finset κ := fun ε => univ.filter fun i => ε i = s i with hT
-  have hval : ∀ (ε : κ → ℤˣ) i, ε i = s i ∨ ε i = -s i := by
-    intro ε i
-    rcases Int.units_eq_one_or (ε i) with h | h <;> rcases Int.units_eq_one_or (s i) with h' | h' <;>
-      simp [h, h']
-  have hTinj : Function.Injective T := by
-    intro ε ε' h
-    funext i
-    have hi := congrArg (fun F => i ∈ F) h
-    simp only [hT, mem_filter, mem_univ, true_and, eq_iff_iff] at hi
-    rcases hval ε i with h1 | h1 <;> rcases hval ε' i with h2 | h2
-    · rw [h1, h2]
-    · exfalso; have := hi.mp h1; rw [this] at h2
-      exact absurd h2 (by rcases Int.units_eq_one_or (s i) with h | h <;> simp [h])
-    · exfalso; have := hi.mpr h2; rw [this] at h1
-      exact absurd h1 (by rcases Int.units_eq_one_or (s i) with h | h <;> simp [h])
-    · rw [h1, h2]
-  -- sum formula: ssum ε a = 2 ∑_{T ε} |a| - ∑ |a|
-  have hsum : ∀ ε : κ → ℤˣ, ssum ε a = 2 * ∑ i ∈ T ε, |a i| - ∑ i, |a i| := by
-    intro ε
-    unfold ssum
-    have : ∀ i, ((ε i : ℤ) : ℝ) * a i = 2 * (if ε i = s i then |a i| else 0) - |a i| := by
-      intro i
-      rcases hval ε i with h | h
-      · rw [if_pos h, h, hsa]; ring
-      · rw [if_neg (by rw [h]; rcases Int.units_eq_one_or (s i) with h' | h' <;> simp [h']), h]
-        push_cast; rw [neg_mul, hsa]; ring
-    simp_rw [this]
-    rw [Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_ite, Finset.sum_const_zero, add_zero]
-  set F := univ.filter fun ε : κ → ℤˣ => t ≤ c + ssum ε a ∧ c + ssum ε a < t + 2 with hF
-  have hanti : IsAntichain (· ⊆ ·) (SetLike.coe (F.image T)) := by
-    intro A hA B hB hAB hsub
-    simp only [coe_image, Set.mem_image, mem_coe] at hA hB
-    obtain ⟨ε, hε, rfl⟩ := hA
-    obtain ⟨ε', hε', rfl⟩ := hB
-    have hne : T ε ⊂ T ε' := Finset.ssubset_iff_subset_ne.mpr ⟨hsub, hAB⟩
-    obtain ⟨j, hj', hj⟩ := Finset.exists_of_ssubset hne
-    have hdiff : ∑ i ∈ T ε', |a i| - ∑ i ∈ T ε, |a i| ≥ 1 := by
-      rw [← Finset.sum_sdiff hsub]
-      have : |a j| ≤ ∑ i ∈ T ε' \ T ε, |a i| :=
-        Finset.single_le_sum (f := fun i => |a i|) (fun i _ => abs_nonneg _)
-          (Finset.mem_sdiff.mpr ⟨hj', hj⟩)
-      linarith [ha j]
-    simp only [hF, mem_filter, mem_univ, true_and] at hε hε'
-    rw [hsum] at hε hε'
-    linarith [hε.1, hε'.2]
-  have := hanti.sperner
-  rwa [Finset.card_image_of_injective _ hTinj] at this
-
-/-- **Erdős's Littlewood–Offord bound.** -/
-theorem lo_interval {ι : Type*} [Fintype ι] [DecidableEq ι] (a : ι → ℝ) (I : Finset ι)
-    (hI : ∀ i ∈ I, 1 ≤ |a i|) (hIne : I.Nonempty) (t : ℝ) :
-    ((univ.filter fun ε : ι → ℤˣ => t ≤ ssum ε a ∧ ssum ε a < t + 2).card : ℝ)
-      ≤ 2 ^ Fintype.card ι / √(I.card) := by
-  classical
-  set p : ι → Prop := fun i => i ∈ I
-  let e := Equiv.piEquivPiSubtypeProd p (fun _ => ℤˣ)
-  let κ := {i // p i}
-  let ν := {i // ¬ p i}
-  have hsplit : ∀ ε : ι → ℤˣ, ssum ε a = (∑ j : ν, (((e ε).2 j : ℤ) : ℝ) * a j)
-      + ssum (e ε).1 (fun i : κ => a i) := by
-    intro ε
-    unfold ssum
-    rw [add_comm]
-    convert (Fintype.sum_subtype_add_sum_subtype p (fun i => ((ε i : ℤ) : ℝ) * a i)).symm <;> rfl
-  -- count via the equivalence
-  have hcount : ((univ.filter fun ε : ι → ℤˣ => t ≤ ssum ε a ∧ ssum ε a < t + 2).card : ℝ)
-      = ∑ o : ν → ℤˣ, ((univ.filter fun ε : κ → ℤˣ =>
-          t ≤ (∑ j : ν, ((o j : ℤ) : ℝ) * a j) + ssum ε (fun i : κ => a i) ∧
-          (∑ j : ν, ((o j : ℤ) : ℝ) * a j) + ssum ε (fun i : κ => a i) < t + 2).card : ℝ) := by
-    rw [Finset.card_filter]
-    push_cast
-    rw [← e.symm.sum_comp, Fintype.sum_prod_type, Finset.sum_comm]
-    refine Finset.sum_congr rfl (fun o _ => ?_)
-    rw [Finset.card_filter]; push_cast
-    refine Finset.sum_congr rfl (fun ε _ => ?_)
-    simp only [hsplit, Equiv.apply_symm_apply]
-  have hfib : ∀ o : ν → ℤˣ, ((univ.filter fun ε : κ → ℤˣ =>
-          t ≤ (∑ j : ν, ((o j : ℤ) : ℝ) * a j) + ssum ε (fun i : κ => a i) ∧
-          (∑ j : ν, ((o j : ℤ) : ℝ) * a j) + ssum ε (fun i : κ => a i) < t + 2).card : ℝ)
-        ≤ (Fintype.card κ).choose (Fintype.card κ / 2) := by
-    intro o
-    exact_mod_cast lo_fiber (fun i : κ => a i) (fun i => hI i i.2) _ t
-  have hκ : Fintype.card κ = I.card := by
-    simp only [κ, p]; exact Fintype.card_coe I
-  have hν : Fintype.card (ν → ℤˣ) * 2 ^ I.card = 2 ^ Fintype.card ι := by
-    rw [Fintype.card_fun, Fintype.card_units_int, ← hκ, ← pow_add]
-    congr 1
-    rw [add_comm, Fintype.card_subtype_compl]
-    have := Fintype.card_subtype_le p
-    show Fintype.card {x // p x} + _ = _
-    omega
-  rw [hcount]
-  have hM : (0 : ℝ) < I.card := by exact_mod_cast hIne.card_pos
-  calc _ ≤ ∑ _o : ν → ℤˣ, (((Fintype.card κ).choose (Fintype.card κ / 2) : ℕ) : ℝ) :=
-        Finset.sum_le_sum (fun o _ => hfib o)
-    _ = Fintype.card (ν → ℤˣ) * ((I.card.choose (I.card / 2) : ℕ) : ℝ) := by
-        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hκ]
-    _ ≤ 2 ^ Fintype.card ι / √(I.card) := by
-        rw [le_div_iff₀ (Real.sqrt_pos.mpr hM)]
-        have h1 := choose_half_sq I.card
-        have hsq : ((I.card.choose (I.card / 2) : ℕ) : ℝ) * √(I.card) ≤ 2 ^ I.card := by
-          have h0 : 0 ≤ ((I.card.choose (I.card / 2) : ℕ) : ℝ) * √(I.card) := by positivity
-          have : (((I.card.choose (I.card / 2) : ℕ) : ℝ) * √(I.card)) ^ 2 ≤ (2 ^ I.card) ^ 2 := by
-            rw [mul_pow, Real.sq_sqrt hM.le, ← pow_mul, mul_comm I.card 2, pow_mul]; norm_num
-            linarith
-          exact (pow_le_pow_iff_left₀ h0 (by positivity) (by norm_num)).mp this
-        have hν' : (Fintype.card (ν → ℤˣ) : ℝ) * 2 ^ I.card = 2 ^ Fintype.card ι := by
-          exact_mod_cast hν
-        calc (Fintype.card (ν → ℤˣ) : ℝ) * ((I.card.choose (I.card / 2) : ℕ) : ℝ) * √(I.card)
-            = (Fintype.card (ν → ℤˣ) : ℝ) * (((I.card.choose (I.card / 2) : ℕ) : ℝ) * √(I.card)) := by ring
-          _ ≤ (Fintype.card (ν → ℤˣ) : ℝ) * 2 ^ I.card := by gcongr
-          _ = _ := hν'
-
 end R522
 
 end S_RR0
@@ -1475,9 +1167,6 @@ lemma EE_const (c : ℝ) : EE (ι := ι) (fun _ => c) = c := by
 lemma EE_add (f g : (ι → ℤˣ) → ℝ) : EE (fun ε => f ε + g ε) = EE f + EE g := by
   unfold EE; rw [Finset.sum_add_distrib, add_div]
 
-lemma EE_sub (f g : (ι → ℤˣ) → ℝ) : EE (fun ε => f ε - g ε) = EE f - EE g := by
-  unfold EE; rw [Finset.sum_sub_distrib, sub_div]
-
 lemma EE_smul (c : ℝ) (f : (ι → ℤˣ) → ℝ) : EE (fun ε => c * f ε) = c * EE f := by
   unfold EE; rw [← Finset.mul_sum, mul_div_assoc]
 
@@ -1517,29 +1206,6 @@ lemma PP_or_le (S T : (ι → ℤˣ) → Prop) : PP (fun ε => S ε ∨ T ε) �
   rw [← EE_add]
   exact EE_mono (fun ε => by split_ifs <;> simp_all)
 
-lemma PP_exists_le {κ : Type*} (s : Finset κ) (S : κ → (ι → ℤˣ) → Prop) :
-    PP (fun ε => ∃ k ∈ s, S k ε) ≤ ∑ k ∈ s, PP (S k) := by
-  classical
-  unfold PP
-  rw [← EE_sum]
-  refine EE_mono (fun ε => ?_)
-  split_ifs with h
-  · obtain ⟨k, hk, hS⟩ := h
-    calc (1 : ℝ) = if S k ε then 1 else 0 := by rw [if_pos hS]
-      _ ≤ ∑ j ∈ s, if S j ε then (1 : ℝ) else 0 :=
-          Finset.single_le_sum (f := fun j => if S j ε then (1 : ℝ) else 0)
-            (fun j _ => by split_ifs <;> norm_num) hk
-  · exact Finset.sum_nonneg (fun j _ => by split_ifs <;> norm_num)
-
-lemma PP_compl (S : (ι → ℤˣ) → Prop) : PP (fun ε => ¬ S ε) = 1 - PP S := by
-  classical
-  unfold PP
-  have key : ∀ g : (ι → ℤˣ) → ℝ, (∀ ε, g ε = 1 - (if S ε then 1 else 0)) →
-      EE g = 1 - EE (fun ε => if S ε then (1 : ℝ) else 0) := by
-    intro g hg
-    rw [show g = fun ε => 1 - (if S ε then (1 : ℝ) else 0) from funext hg, EE_sub, EE_const]
-  exact key _ (fun ε => by by_cases h : S ε <;> simp [h])
-
 /-- Markov. -/
 lemma markov {f : (ι → ℤˣ) → ℝ} (hf : ∀ ε, 0 ≤ f ε) {t : ℝ} (ht : 0 < t) :
     PP (fun ε => t ≤ f ε) ≤ EE f / t := by
@@ -1549,173 +1215,13 @@ lemma markov {f : (ι → ℤˣ) → ℝ} (hf : ∀ ε, 0 ≤ f ε) {t : ℝ} (h
   rw [mul_comm, ← EE_smul]
   exact EE_mono (fun ε => by split_ifs with h <;> nlinarith [hf ε])
 
-/-- Markov with indicators bounded above by a function. -/
-lemma PP_le_EE {S : (ι → ℤˣ) → Prop} {f : (ι → ℤˣ) → ℝ} (hf : ∀ ε, 0 ≤ f ε)
-    (h : ∀ ε, S ε → 1 ≤ f ε) : PP S ≤ EE f := by
-  classical
-  unfold PP
-  exact EE_mono (fun ε => by split_ifs with hs; exacts [h ε hs, hf ε])
 
-/-- Chebyshev. -/
-lemma chebyshev (f : (ι → ℤˣ) → ℝ) {t : ℝ} (ht : 0 < t) :
-    PP (fun ε => t ≤ |f ε|) ≤ EE (fun ε => f ε ^ 2) / t ^ 2 := by
-  have h := markov (f := fun ε => f ε ^ 2) (fun ε => sq_nonneg _) (pow_pos ht 2)
-  refine (PP_mono (fun ε hε => ?_)).trans h
-  have : t ^ 2 ≤ |f ε| ^ 2 := pow_le_pow_left₀ ht.le hε 2
-  rwa [sq_abs] at this
 
-/-! ### Flips and first moments -/
 
-/-- Flip coordinate `i`. -/
-def flipAt (i : ι) (ε : ι → ℤˣ) : ι → ℤˣ := Function.update ε i (-ε i)
 
-lemma flipAt_invol (i : ι) : Function.Involutive (flipAt i) := by
-  intro ε; funext j; unfold flipAt
-  by_cases h : j = i
-  · subst h; simp
-  · simp [Function.update_of_ne h]
 
-lemma sum_flip {M : Type*} [AddCommMonoid M] (i : ι) (f : (ι → ℤˣ) → M) :
-    ∑ ε, f (flipAt i ε) = ∑ ε, f ε :=
-  Equiv.sum_comp (flipAt_invol i).toPerm f
 
-lemma EE_coord (i : ι) : EE (ι := ι) (fun ε => ((ε i : ℤ) : ℝ)) = 0 := by
-  unfold EE
-  have h := sum_flip i (fun ε => ((ε i : ℤ) : ℝ))
-  simp only [flipAt, Function.update_self, Units.val_neg, Int.cast_neg, Finset.sum_neg_distrib] at h
-  have : ∑ ε : ι → ℤˣ, ((ε i : ℤ) : ℝ) = 0 := by linarith
-  rw [this, zero_div]
 
-lemma EE_coord_mul (i j : ι) (hij : i ≠ j) :
-    EE (ι := ι) (fun ε => ((ε i : ℤ) : ℝ) * ((ε j : ℤ) : ℝ)) = 0 := by
-  unfold EE
-  have h := sum_flip i (fun ε => ((ε i : ℤ) : ℝ) * ((ε j : ℤ) : ℝ))
-  simp only [flipAt, Function.update_self, Function.update_of_ne hij.symm, Units.val_neg,
-    Int.cast_neg, neg_mul, Finset.sum_neg_distrib] at h
-  have : ∑ ε : ι → ℤˣ, ((ε i : ℤ) : ℝ) * ((ε j : ℤ) : ℝ) = 0 := by linarith
-  rw [this, zero_div]
-
-lemma unit_sq (u : ℤˣ) : ((u : ℤ) : ℝ) * ((u : ℤ) : ℝ) = 1 := by
-  rcases Int.units_eq_one_or u with h | h <;> simp [h]
-
-/-- Second mixed moment of signed sums. -/
-lemma EE_ssum_mul (c d : ι → ℝ) :
-    EE (fun ε => ssum ε c * ssum ε d) = ∑ i, c i * d i := by
-  unfold ssum
-  have : ∀ ε : ι → ℤˣ, (∑ i, ((ε i : ℤ) : ℝ) * c i) * (∑ j, ((ε j : ℤ) : ℝ) * d j)
-      = ∑ i, ∑ j, (c i * d j) * (((ε i : ℤ) : ℝ) * ((ε j : ℤ) : ℝ)) := by
-    intro ε; rw [Finset.sum_mul_sum]; refine Finset.sum_congr rfl (fun i _ =>
-      Finset.sum_congr rfl (fun j _ => by ring))
-  simp_rw [this]
-  rw [EE_sum]
-  refine Finset.sum_congr rfl (fun i _ => ?_)
-  rw [EE_sum, Finset.sum_eq_single i]
-  · rw [EE_smul]
-    simp_rw [unit_sq]; rw [EE_const, mul_one]
-  · intro j _ hj; rw [EE_smul, EE_coord_mul i j (Ne.symm hj), mul_zero]
-  · simp
-
-lemma EE_ssum_sq (c : ι → ℝ) : EE (fun ε => ssum ε c ^ 2) = ∑ i, c i ^ 2 := by
-  have := EE_ssum_mul c c
-  simp_rw [sq]; exact this
-
-/-- Chebyshev for signed sums. -/
-lemma cheb_ssum (c : ι → ℝ) {t : ℝ} (ht : 0 < t) :
-    PP (fun ε => t ≤ |ssum ε c|) ≤ (∑ i, c i ^ 2) / t ^ 2 := by
-  have := chebyshev (fun ε => ssum ε c) ht
-  rwa [EE_ssum_sq] at this
-
-/-- Weighted Cauchy–Schwarz: if `E X_j² ≤ μ_j²` then `E (∑ w_j |X_j|)² ≤ (∑ w_j μ_j)²`. -/
-lemma EE_wsum_sq {κ : Type*} (s : Finset κ) (w μ : κ → ℝ) (X : κ → (ι → ℤˣ) → ℝ)
-    (hw : ∀ k ∈ s, 0 ≤ w k) (hμ : ∀ k ∈ s, 0 < μ k) (hX : ∀ k ∈ s, EE (fun ε => X k ε ^ 2) ≤ μ k ^ 2) :
-    EE (fun ε => (∑ k ∈ s, w k * |X k ε|) ^ 2) ≤ (∑ k ∈ s, w k * μ k) ^ 2 := by
-  set W := ∑ k ∈ s, w k * μ k with hW
-  have hW0 : 0 ≤ W := Finset.sum_nonneg (fun k hk => mul_nonneg (hw k hk) (hμ k hk).le)
-  have hpt : ∀ ε, (∑ k ∈ s, w k * |X k ε|) ^ 2 ≤ W * ∑ k ∈ s, w k * (X k ε ^ 2 / μ k) := by
-    intro ε
-    have := Finset.sum_mul_sq_le_sq_mul_sq s (fun k => √(w k * μ k)) (fun k => √(w k / μ k) * |X k ε|)
-    have e1 : ∀ k ∈ s, √(w k * μ k) * (√(w k / μ k) * |X k ε|) = w k * |X k ε| := by
-      intro k hk
-      rw [← mul_assoc, ← Real.sqrt_mul (mul_nonneg (hw k hk) (hμ k hk).le)]
-      have : w k * μ k * (w k / μ k) = w k ^ 2 := by field_simp [(hμ k hk).ne']
-      rw [this, Real.sqrt_sq (hw k hk)]
-    have e2 : ∀ k ∈ s, √(w k * μ k) ^ 2 = w k * μ k := fun k hk =>
-      Real.sq_sqrt (mul_nonneg (hw k hk) (hμ k hk).le)
-    have e3 : ∀ k ∈ s, (√(w k / μ k) * |X k ε|) ^ 2 = w k * (X k ε ^ 2 / μ k) := by
-      intro k hk
-      rw [mul_pow, Real.sq_sqrt (div_nonneg (hw k hk) (hμ k hk).le), sq_abs]; ring
-    rw [Finset.sum_congr rfl e1, Finset.sum_congr rfl e2, Finset.sum_congr rfl e3] at this
-    exact this
-  calc EE (fun ε => (∑ k ∈ s, w k * |X k ε|) ^ 2)
-      ≤ EE (fun ε => W * ∑ k ∈ s, w k * (X k ε ^ 2 / μ k)) := EE_mono hpt
-    _ = W * ∑ k ∈ s, w k * (EE (fun ε => X k ε ^ 2) / μ k) := by
-        rw [EE_smul, EE_sum]; congr 1
-        refine Finset.sum_congr rfl (fun k _ => ?_)
-        rw [show (fun ε => w k * (X k ε ^ 2 / μ k)) = (fun ε => (w k / μ k) * X k ε ^ 2) by
-          ext ε; ring, EE_smul]; ring
-    _ ≤ W * ∑ k ∈ s, w k * (μ k ^ 2 / μ k) := by
-        gcongr with k hk
-        · exact hw k hk
-        · exact (hμ k hk).le
-        · exact hX k hk
-    _ = W ^ 2 := by
-        rw [sq, hW]; congr 1
-        refine Finset.sum_congr rfl (fun k hk => ?_)
-        field_simp [(hμ k hk).ne']
-
-/-! ### Independence of disjoint coordinate sets -/
-
-/-- `f` only depends on the coordinates in `A`. -/
-def DepOn (A : Finset ι) (f : (ι → ℤˣ) → ℝ) : Prop :=
-  ∀ ε ε' : ι → ℤˣ, (∀ i ∈ A, ε i = ε' i) → f ε = f ε'
-
-lemma EE_mul_indep (A : Finset ι) (f g : (ι → ℤˣ) → ℝ) (hf : DepOn A f)
-    (hg : DepOn Aᶜ g) : EE (fun ε => f ε * g ε) = EE f * EE g := by
-  classical
-  set p : ι → Prop := fun i => i ∈ A
-  let e := Equiv.piEquivPiSubtypeProd p (fun _ => ℤˣ)
-  -- glue two partial sign vectors
-  let glue : ({i // p i} → ℤˣ) → ({i // ¬ p i} → ℤˣ) → (ι → ℤˣ) := fun α β => e.symm (α, β)
-  have hglue1 : ∀ α β, ∀ i (hi : p i), glue α β i = α ⟨i, hi⟩ := by
-    intro α β i hi; simp [glue, e, Equiv.piEquivPiSubtypeProd, hi]
-  have hglue2 : ∀ α β, ∀ i (hi : ¬ p i), glue α β i = β ⟨i, hi⟩ := by
-    intro α β i hi; simp [glue, e, Equiv.piEquivPiSubtypeProd, hi]
-  -- choose a reference point
-  let β0 : {i // ¬ p i} → ℤˣ := fun _ => 1
-  let α0 : {i // p i} → ℤˣ := fun _ => 1
-  have hf' : ∀ α β, f (glue α β) = f (glue α β0) := by
-    intro α β; apply hf; intro i hi
-    rw [hglue1 α β i hi, hglue1 α β0 i hi]
-  have hg' : ∀ α β, g (glue α β) = g (glue α0 β) := by
-    intro α β; apply hg; intro i hi
-    have hi' : ¬ p i := by simpa [p] using hi
-    rw [hglue2 α β i hi', hglue2 α0 β i hi']
-  have hsum : ∀ F : (ι → ℤˣ) → ℝ, ∑ ε, F ε = ∑ α, ∑ β, F (glue α β) := by
-    intro F
-    rw [← e.symm.sum_comp, Fintype.sum_prod_type]
-  have hcard : (2 : ℝ) ^ Fintype.card ι
-      = (2 : ℝ) ^ Fintype.card {i // p i} * (2 : ℝ) ^ Fintype.card {i // ¬ p i} := by
-    rw [← pow_add, Fintype.card_subtype_compl]
-    congr 1; have := Fintype.card_subtype_le p; omega
-  have hA : ∑ ε, f ε = (∑ α, f (glue α β0)) * 2 ^ Fintype.card {i // ¬ p i} := by
-    rw [hsum]; simp_rw [hf']
-    rw [Finset.sum_mul]; congr 1; ext α
-    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_comm]
-    congr 1
-    rw [Fintype.card_fun, Fintype.card_units_int]; push_cast; rfl
-  have hB : ∑ ε, g ε = (∑ β, g (glue α0 β)) * 2 ^ Fintype.card {i // p i} := by
-    rw [hsum, Finset.sum_comm]; simp_rw [hg']
-    rw [Finset.sum_mul]; congr 1; ext β
-    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_comm]
-    congr 1
-    rw [Fintype.card_fun, Fintype.card_units_int]; push_cast; rfl
-  have hAB : ∑ ε, f ε * g ε = (∑ α, f (glue α β0)) * (∑ β, g (glue α0 β)) := by
-    rw [hsum]
-    simp_rw [hf', hg']
-    rw [Finset.sum_mul_sum]
-  unfold EE
-  rw [hAB, hA, hB, hcard]
-  field_simp
 
 end R522
 
@@ -1770,9 +1276,6 @@ lemma integrable_mom (k : ℕ) (ψ : SchwartzMap ℝ ℂ) :
 
 lemma mom_nonneg (k : ℕ) (ψ : SchwartzMap ℝ ℂ) : 0 ≤ Mom k ψ :=
   integral_nonneg (fun u => by positivity)
-
-lemma mom_zero (ψ : SchwartzMap ℝ ℂ) : Mom 0 ψ = ∫ u : ℝ, ‖𝓕 (ψ : ℝ → ℂ) u‖ := by
-  simp [Mom]
 
 /-! ### The sign-vector side -/
 
@@ -2127,84 +1630,6 @@ lemma gk_le_one (ρ : ℝ) (hρ : ρ ^ 2 ≤ 1) (u v : ℝ) : |gk ρ u v| ≤ 1 
     nlinarith [sq_nonneg (u + ρ * v), sq_nonneg v]
   positivity
 
-/-- **Two-point CLT.** -/
-theorem clt_two {ι : Type*} [Fintype ι] [DecidableEq ι] (ψ₁ ψ₂ : SchwartzMap ℝ ℂ)
-    (a b : ι → ℝ) (ρ : ℝ) (ha : ∑ i, a i ^ 2 = 1) (hb : ∑ i, b i ^ 2 = 1)
-    (hab : ∑ i, a i * b i = ρ) :
-    ‖(∑ ε : ι → ℤˣ, ψ₁ (ssum ε a) * ψ₂ (ssum ε b)) / 2 ^ Fintype.card ι
-      - ∫ u : ℝ, ∫ v : ℝ, 𝓕 (ψ₁ : ℝ → ℂ) u * 𝓕 (ψ₂ : ℝ → ℂ) v * (gk ρ u v : ℂ)‖
-      ≤ 16 * (2 * π) ^ 4 * (Mom 4 ψ₁ * Mom 0 ψ₂ * ∑ i, a i ^ 4 + Mom 0 ψ₁ * Mom 4 ψ₂ * ∑ i, b i ^ 4) := by
-  rw [avg_two]
-  have hρ := abs_rho_le a b ρ ha hb hab
-  obtain ⟨Kc, hKc⟩ : ∃ K : ℝ → ℝ → ℂ, K = fun u v => ∏ i, (Real.cos (2 * π * (u * a i + v * b i)) : ℂ) :=
-    ⟨_, rfl⟩
-  obtain ⟨Kg, hKg⟩ : ∃ K : ℝ → ℝ → ℂ, K = fun u v => (gk ρ u v : ℂ) := ⟨_, rfl⟩
-  have eC : ∀ u v, (∏ i, (Real.cos (2 * π * (u * a i + v * b i)) : ℂ)) = Kc u v := by
-    intro u v; rw [hKc]
-  have eG : ∀ u v, ((gk ρ u v : ℝ) : ℂ) = Kg u v := by intro u v; rw [hKg]
-  simp_rw [eC, eG]
-  have hKc1 : ∀ u v, ‖Kc u v‖ ≤ 1 := by
-    intro u v; rw [hKc]; simp only [norm_prod]
-    exact Finset.prod_le_one (fun i _ => norm_nonneg _) (fun i _ => by
-      rw [Complex.norm_real, Real.norm_eq_abs]; exact Real.abs_cos_le_one _)
-  have hKg1 : ∀ u v, ‖Kg u v‖ ≤ 1 := by
-    intro u v; rw [hKg]; simp only [Complex.norm_real, Real.norm_eq_abs]
-    exact gk_le_one ρ hρ u v
-  have cKc : Continuous (Function.uncurry Kc) := by
-    rw [hKc]; exact continuous_finsetProd _ (fun i _ => by fun_prop)
-  have cKg : Continuous (Function.uncurry Kg) := by
-    rw [hKg]; simp only [gk]; fun_prop
-  have hdiff : ∀ u v, ‖Kc u v - Kg u v‖
-      ≤ 16 * (2 * π) ^ 4 * ((∑ i, a i ^ 4) * u ^ 4 + (∑ i, b i ^ 4) * v ^ 4) := by
-    intro u v
-    rw [hKc, hKg]; simp only
-    rw [← Complex.ofReal_prod, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
-    exact kernel_diff a b ρ ha hb hab u v
-  set F₁ := 𝓕 (ψ₁ : ℝ → ℂ)
-  set F₂ := 𝓕 (ψ₂ : ℝ → ℂ)
-  have iC := int_kernel ψ₁ ψ₂ Kc cKc hKc1
-  have iG := int_kernel ψ₁ ψ₂ Kg cKg hKg1
-  have iCu := int_kernel_u ψ₁ ψ₂ Kc (fun u => cKc.comp (Continuous.prodMk_right u)) hKc1
-  have iGu := int_kernel_u ψ₁ ψ₂ Kg (fun u => cKg.comp (Continuous.prodMk_right u)) hKg1
-  have iC' : Integrable (fun u => ∫ v, F₁ u * F₂ v * Kc u v) := iC.integral_prod_left
-  have iG' : Integrable (fun u => ∫ v, F₁ u * F₂ v * Kg u v) := iG.integral_prod_left
-  rw [← integral_sub iC' iG']
-  have : ∀ u, (∫ v, F₁ u * F₂ v * Kc u v) - ∫ v, F₁ u * F₂ v * Kg u v
-      = ∫ v, F₁ u * F₂ v * (Kc u v - Kg u v) := by
-    intro u; rw [← integral_sub (iCu u) (iGu u)]; congr 1; ext v; ring
-  simp_rw [this]
-  set A4 := ∑ i, a i ^ 4
-  set B4 := ∑ i, b i ^ 4
-  set C0 := 16 * (2 * π) ^ 4
-  have hA : 0 ≤ A4 := Finset.sum_nonneg (fun i _ => by positivity)
-  have hB : 0 ≤ B4 := Finset.sum_nonneg (fun i _ => by positivity)
-  have hC0 : 0 ≤ C0 := by positivity
-  let fa : Fin 2 → ℝ → ℝ := ![fun u => C0 * A4 * (|u| ^ 4 * ‖F₁ u‖), fun u => C0 * B4 * (|u| ^ 0 * ‖F₁ u‖)]
-  let fb : Fin 2 → ℝ → ℝ := ![fun v => |v| ^ 0 * ‖F₂ v‖, fun v => |v| ^ 4 * ‖F₂ v‖]
-  have ia : ∀ i, Integrable (fa i) := by
-    intro i; fin_cases i
-    · exact (integrable_mom 4 ψ₁).const_mul _
-    · exact (integrable_mom 0 ψ₁).const_mul _
-  have ib : ∀ i, Integrable (fb i) := by
-    intro i; fin_cases i
-    · exact integrable_mom 0 ψ₂
-    · exact integrable_mom 4 ψ₂
-  have key := norm_iter_le (k := 2) (fun u v => F₁ u * F₂ v * (Kc u v - Kg u v)) fa fb ia ib (by
-    intro u v
-    simp only [fa, fb, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, pow_zero, one_mul]
-    rw [norm_mul, norm_mul]
-    have hu4 : |u| ^ 4 = u ^ 4 := by rw [← abs_pow]; exact abs_of_nonneg (by positivity)
-    have hv4 : |v| ^ 4 = v ^ 4 := by rw [← abs_pow]; exact abs_of_nonneg (by positivity)
-    rw [hu4, hv4]
-    calc ‖F₁ u‖ * ‖F₂ v‖ * ‖Kc u v - Kg u v‖
-        ≤ ‖F₁ u‖ * ‖F₂ v‖ * (C0 * (A4 * u ^ 4 + B4 * v ^ 4)) := by
-          gcongr; exact hdiff u v
-      _ = _ := by ring)
-  refine key.trans (le_of_eq ?_)
-  simp only [fa, fb, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
-  rw [integral_const_mul, integral_const_mul]
-  unfold Mom
-  ring
 
 end R522
 
@@ -2258,153 +1683,11 @@ lemma φφ_polar (r θ : ℝ) : φ (r * Real.cos θ) * φ (r * Real.sin θ)
           Real.exp (-(r * Real.sin θ) ^ 2 / 2)) := by ring
     _ = _ := by rw [h1, h2]
 
-/-- Angular description of the wedge. -/
-lemma wedge_angle {ρ : ℝ} (hρ1 : -1 < ρ) (hρ2 : ρ < 1) {r θ : ℝ} (hr : 0 < r)
-    (hθ : θ ∈ Set.Ioo (-π) π) :
-    (0 < r * Real.cos θ ∧ ρ * (r * Real.cos θ) + √(1 - ρ ^ 2) * (r * Real.sin θ) < 0)
-      ↔ θ ∈ Set.Ioo (-(π / 2)) (Real.arccos ρ - π / 2) := by
-  set α := Real.arccos ρ with hα
-  have hα0 : 0 < α := Real.arccos_pos.2 hρ2
-  have hαπ : α < π := Real.arccos_lt_pi.2 hρ1
-  have hcos : Real.cos α = ρ := Real.cos_arccos hρ1.le hρ2.le
-  have hsin : Real.sin α = √(1 - ρ ^ 2) := Real.sin_arccos ρ
-  have hexp : ρ * (r * Real.cos θ) + √(1 - ρ ^ 2) * (r * Real.sin θ) = r * Real.cos (θ - α) := by
-    rw [Real.cos_sub, hcos, hsin]; ring
-  rw [hexp]
-  have hpos : 0 < r * Real.cos θ ↔ θ ∈ Set.Ioo (-(π / 2)) (π / 2) := by
-    rw [mul_pos_iff_of_pos_left hr]
-    constructor
-    · intro h
-      by_contra hn
-      simp only [Set.mem_Ioo, not_and_or, not_lt] at hn
-      rcases hn with h1 | h1
-      · have : Real.cos θ ≤ 0 := by
-          rw [← Real.cos_neg]
-          exact Real.cos_nonpos_of_pi_div_two_le_of_le (by linarith) (by linarith [hθ.1])
-        linarith
-      · have : Real.cos θ ≤ 0 :=
-          Real.cos_nonpos_of_pi_div_two_le_of_le h1 (by linarith [hθ.2])
-        linarith
-    · intro h; exact Real.cos_pos_of_mem_Ioo h
-  rw [hpos, mul_neg_iff]
-  simp only [Set.mem_Ioo]
-  constructor
-  · rintro ⟨⟨h1, h2⟩, h3⟩
-    rcases h3 with ⟨_, h3⟩ | ⟨h3, _⟩
-    · refine ⟨h1, ?_⟩
-      by_contra hn; push Not at hn
-      have : 0 ≤ Real.cos (θ - α) := Real.cos_nonneg_of_mem_Icc ⟨by linarith, by linarith⟩
-      linarith
-    · linarith
-  · rintro ⟨h1, h2⟩
-    refine ⟨⟨h1, by linarith⟩, Or.inl ⟨hr, ?_⟩⟩
-    rw [← Real.cos_neg]
-    exact Real.cos_neg_of_pi_div_two_lt_of_lt (by linarith) (by linarith)
 
-/-- **The Gaussian wedge.** -/
-theorem wedge {ρ : ℝ} (hρ1 : -1 < ρ) (hρ2 : ρ < 1) :
-    (γ.prod γ) {z : ℝ × ℝ | 0 < z.1 ∧ ρ * z.1 + √(1 - ρ ^ 2) * z.2 < 0}
-      = ENNReal.ofReal (Real.arccos ρ / (2 * π)) := by
-  set W := {z : ℝ × ℝ | 0 < z.1 ∧ ρ * z.1 + √(1 - ρ ^ 2) * z.2 < 0} with hW
-  have hWm : MeasurableSet W := by
-    apply MeasurableSet.inter
-    · exact measurableSet_lt measurable_const measurable_fst
-    · exact measurableSet_lt (f := fun z : ℝ × ℝ => ρ * z.1 + √(1 - ρ ^ 2) * z.2)
-        (g := fun _ => (0 : ℝ)) (by fun_prop) measurable_const
-  rw [γγ_eq, withDensity_apply _ hWm, ← lintegral_indicator hWm,
-    ← lintegral_comp_polarCoord_symm]
-  set α := Real.arccos ρ
-  have hα0 : 0 < α := Real.arccos_pos.2 hρ2
-  have hαπ : α < π := Real.arccos_lt_pi.2 hρ1
-  -- the integrand on the target
-  have hpt : ∀ p ∈ polarCoord.target, ENNReal.ofReal p.1 •
-      W.indicator (fun z => φ z.1 * φ z.2) (polarCoord.symm p)
-      = ENNReal.ofReal (p.1 * ((2 * π)⁻¹ * Real.exp (-p.1 ^ 2 / 2))) *
-          (Set.Ioo (-(π / 2)) (α - π / 2)).indicator 1 p.2 := by
-    rintro ⟨r, θ⟩ ⟨hr, hθ⟩
-    simp only [Set.mem_Ioi] at hr
-    simp only [smul_eq_mul, polarCoord, OpenPartialHomeomorph.coe_mk_symm, PartialEquiv.coe_symm_mk]
-    by_cases hin : θ ∈ Set.Ioo (-(π / 2)) (α - π / 2)
-    · have hmem : (r * Real.cos θ, r * Real.sin θ) ∈ W := (wedge_angle hρ1 hρ2 hr hθ).2 hin
-      rw [Set.indicator_of_mem hmem, Set.indicator_of_mem hin, Pi.one_apply, mul_one, φφ_polar,
-        ← ENNReal.ofReal_mul hr.le]
-    · have hmem : (r * Real.cos θ, r * Real.sin θ) ∉ W := fun h => hin ((wedge_angle hρ1 hρ2 hr hθ).1 h)
-      rw [Set.indicator_of_notMem hmem, Set.indicator_of_notMem hin, mul_zero, mul_zero]
-  rw [setLIntegral_congr_fun polarCoord.open_target.measurableSet hpt]
-  have htarget : polarCoord.target = Set.Ioi (0 : ℝ) ×ˢ Set.Ioo (-π) π := rfl
-  rw [htarget, Measure.volume_eq_prod, ← Measure.prod_restrict]
-  rw [lintegral_prod_mul (f := fun r => ENNReal.ofReal (r * ((2 * π)⁻¹ * Real.exp (-r ^ 2 / 2))))
-    (g := (Set.Ioo (-(π / 2)) (α - π / 2)).indicator 1)
-    ((ENNReal.measurable_ofReal.comp (by fun_prop)).aemeasurable)
-    ((measurable_one.indicator measurableSet_Ioo).aemeasurable)]
-  -- radial part
-  have hrad : ∫⁻ r in Set.Ioi (0 : ℝ), ENNReal.ofReal (r * ((2 * π)⁻¹ * Real.exp (-r ^ 2 / 2)))
-      = ENNReal.ofReal ((2 * π)⁻¹) := by
-    have hint : IntegrableOn (fun r : ℝ => r * ((2 * π)⁻¹ * Real.exp (-r ^ 2 / 2))) (Set.Ioi 0) := by
-      have := (integrable_mul_exp_neg_mul_sq (b := 1 / 2) (by norm_num)).integrableOn (s := Set.Ioi 0)
-      refine IntegrableOn.congr_fun (this.const_mul (2 * π)⁻¹) (fun r _ => ?_) measurableSet_Ioi
-      ring_nf
-    rw [← ofReal_integral_eq_lintegral_ofReal hint (ae_restrict_of_forall_mem measurableSet_Ioi
-      (fun r hr => by simp only [Pi.zero_apply]; have : (0 : ℝ) < r := hr; positivity))]
-    · congr 1
-      have hc := integral_mul_cexp_neg_mul_sq (b := (1 / 2 : ℂ)) (by norm_num)
-      have : ∫ r in Set.Ioi (0 : ℝ), r * Real.exp (-r ^ 2 / 2) = 1 := by
-        have h2 : (∫ r in Set.Ioi (0 : ℝ), ((r * Real.exp (-r ^ 2 / 2) : ℝ) : ℂ)) = 1 := by
-          rw [show (2 * (1 / 2 : ℂ))⁻¹ = 1 by norm_num] at hc
-          rw [← hc]
-          refine setIntegral_congr_fun measurableSet_Ioi (fun r _ => ?_)
-          push_cast; congr 2; ring
-        rw [integral_complex_ofReal] at h2
-        exact_mod_cast h2
-      rw [show (fun r : ℝ => r * ((2 * π)⁻¹ * Real.exp (-r ^ 2 / 2)))
-          = fun r => (2 * π)⁻¹ * (r * Real.exp (-r ^ 2 / 2)) by ext r; ring,
-        integral_const_mul, this, mul_one]
-  have hang : ∫⁻ θ in Set.Ioo (-π) π, (Set.Ioo (-(π / 2)) (α - π / 2)).indicator 1 θ
-      = ENNReal.ofReal α := by
-    rw [lintegral_indicator_one measurableSet_Ioo, Measure.restrict_apply measurableSet_Ioo,
-      Set.inter_eq_left.mpr (Set.Ioo_subset_Ioo (by linarith [Real.pi_pos]) (by linarith)),
-      Real.volume_Ioo]
-    congr 1; ring
-  rw [hrad, hang, ← ENNReal.ofReal_mul (by positivity)]
-  congr 1; ring
 
 lemma map_neg_γ : γ.map (fun x => -x) = γ := by
   rw [gaussianReal_map_neg, neg_zero]
 
-/-- The opposite wedge. -/
-theorem wedge' {ρ : ℝ} (hρ1 : -1 < ρ) (hρ2 : ρ < 1) :
-    (γ.prod γ) {z : ℝ × ℝ | z.1 < 0 ∧ 0 < ρ * z.1 + √(1 - ρ ^ 2) * z.2}
-      = ENNReal.ofReal (Real.arccos ρ / (2 * π)) := by
-  have hW : MeasurableSet {z : ℝ × ℝ | 0 < z.1 ∧ ρ * z.1 + √(1 - ρ ^ 2) * z.2 < 0} := by
-    apply MeasurableSet.inter
-    · exact measurableSet_lt measurable_const measurable_fst
-    · exact measurableSet_lt (f := fun z : ℝ × ℝ => ρ * z.1 + √(1 - ρ ^ 2) * z.2)
-        (g := fun _ => (0 : ℝ)) (by fun_prop) measurable_const
-  have hm : Measurable (Prod.map (fun x : ℝ => -x) (fun x : ℝ => -x)) := by fun_prop
-  have hmap : (γ.prod γ).map (Prod.map (fun x : ℝ => -x) (fun x : ℝ => -x)) = γ.prod γ := by
-    rw [← Measure.map_prod_map γ γ (by fun_prop) (by fun_prop), map_neg_γ]
-  rw [← wedge hρ1 hρ2, ← hmap, Measure.map_apply hm hW]
-  congr 1
-  ext z
-  simp only [Set.mem_ofPred_eq, Set.mem_preimage, Prod.map_fst, Prod.map_snd]
-  constructor
-  · rintro ⟨h1, h2⟩; exact ⟨by linarith, by linarith⟩
-  · rintro ⟨h1, h2⟩; exact ⟨by linarith, by linarith⟩
-
-/-- The law of `ρ z₁ + σ z₂`. -/
-theorem law_Y (ρ σ : ℝ) (h : ρ ^ 2 + σ ^ 2 = 1) :
-    (γ.prod γ).map (fun z : ℝ × ℝ => ρ * z.1 + σ * z.2) = γ := by
-  have e : (fun z : ℝ × ℝ => ρ * z.1 + σ * z.2)
-      = (fun p : ℝ × ℝ => p.1 + p.2) ∘ Prod.map (fun x : ℝ => ρ * x) (fun x : ℝ => σ * x) := by
-    ext z; rfl
-  rw [e, ← Measure.map_map (by fun_prop) (by fun_prop),
-    ← Measure.map_prod_map γ γ (by fun_prop) (by fun_prop), gaussianReal_map_const_mul,
-    gaussianReal_map_const_mul]
-  change Measure.conv _ _ = _
-  rw [gaussianReal_conv_gaussianReal]
-  congr 1
-  · simp
-  · ext; simp [h]
 
 lemma φ_le (x : ℝ) : φ x ≤ ENNReal.ofReal ((√(2 * π))⁻¹) := by
   rw [φ_apply]
@@ -2428,57 +1711,10 @@ theorem gauss_strip (a b : ℝ) (hab : a ≤ b) : γ.real (Set.Icc a b) ≤ (b -
   calc _ ≤ (√(2 * π))⁻¹ * (b - a) := this
     _ = _ := by ring
 
-/-- Gaussian tails. -/
-theorem gauss_tail {R : ℝ} (hR : 0 < R) : γ.real {x | R ≤ |x|} ≤ 1 / R ^ 2 := by
-  have h := meas_ge_le_variance_div_sq (μ := γ) (X := id) (memLp_id_gaussianReal 2) hR
-  have e1 : ∫ x, id x ∂γ = 0 := integral_id_gaussianReal
-  have e2 : Var[id; γ] = 1 := by rw [variance_id_gaussianReal]; simp
-  rw [e1, e2] at h
-  simp only [id, sub_zero] at h
-  rw [measureReal_def]
-  have := ENNReal.toReal_mono ENNReal.ofReal_ne_top h
-  rwa [ENNReal.toReal_ofReal (by positivity)] at this
 
-lemma wedge_real {ρ : ℝ} (hρ1 : -1 < ρ) (hρ2 : ρ < 1) :
-    (γ.prod γ).real {z : ℝ × ℝ | 0 < z.1 ∧ ρ * z.1 + √(1 - ρ ^ 2) * z.2 < 0}
-      = Real.arccos ρ / (2 * π) := by
-  rw [measureReal_def, wedge hρ1 hρ2, ENNReal.toReal_ofReal]
-  have := Real.arccos_nonneg ρ; positivity
 
-lemma wedge'_real {ρ : ℝ} (hρ1 : -1 < ρ) (hρ2 : ρ < 1) :
-    (γ.prod γ).real {z : ℝ × ℝ | z.1 < 0 ∧ 0 < ρ * z.1 + √(1 - ρ ^ 2) * z.2}
-      = Real.arccos ρ / (2 * π) := by
-  rw [measureReal_def, wedge' hρ1 hρ2, ENNReal.toReal_ofReal]
-  have := Real.arccos_nonneg ρ; positivity
 
-/-- Strips for the second coordinate. -/
-theorem strip_Y (ρ σ : ℝ) (h : ρ ^ 2 + σ ^ 2 = 1) (a b : ℝ) (hab : a ≤ b) :
-    (γ.prod γ).real {z : ℝ × ℝ | ρ * z.1 + σ * z.2 ∈ Set.Icc a b} ≤ (b - a) / √(2 * π) := by
-  have hm : Measurable (fun z : ℝ × ℝ => ρ * z.1 + σ * z.2) := by fun_prop
-  have := map_measureReal_apply hm (μ := γ.prod γ) measurableSet_Icc (s := Set.Icc a b)
-  rw [law_Y ρ σ h] at this
-  rw [show {z : ℝ × ℝ | ρ * z.1 + σ * z.2 ∈ Set.Icc a b}
-      = (fun z : ℝ × ℝ => ρ * z.1 + σ * z.2) ⁻¹' Set.Icc a b from rfl, ← this]
-  exact gauss_strip a b hab
 
-theorem strip_X (a b : ℝ) (hab : a ≤ b) :
-    (γ.prod γ).real {z : ℝ × ℝ | z.1 ∈ Set.Icc a b} ≤ (b - a) / √(2 * π) := by
-  have := strip_Y 1 0 (by norm_num) a b hab
-  simpa using this
-
-theorem tail_Y (ρ σ : ℝ) (h : ρ ^ 2 + σ ^ 2 = 1) {R : ℝ} (hR : 0 < R) :
-    (γ.prod γ).real {z : ℝ × ℝ | R ≤ |ρ * z.1 + σ * z.2|} ≤ 1 / R ^ 2 := by
-  have hm : Measurable (fun z : ℝ × ℝ => ρ * z.1 + σ * z.2) := by fun_prop
-  have hs : MeasurableSet {x : ℝ | R ≤ |x|} := measurableSet_le measurable_const (by fun_prop)
-  have := map_measureReal_apply hm (μ := γ.prod γ) hs
-  rw [law_Y ρ σ h] at this
-  rw [show {z : ℝ × ℝ | R ≤ |ρ * z.1 + σ * z.2|}
-      = (fun z : ℝ × ℝ => ρ * z.1 + σ * z.2) ⁻¹' {x | R ≤ |x|} from rfl, ← this]
-  exact gauss_tail hR
-
-theorem tail_X {R : ℝ} (hR : 0 < R) : (γ.prod γ).real {z : ℝ × ℝ | R ≤ |z.1|} ≤ 1 / R ^ 2 := by
-  have := tail_Y 1 0 (by norm_num) hR
-  simpa using this
 
 end R522
 
@@ -2534,38 +1770,6 @@ def Sb (p q w : ℝ) (hpq : p < q) (hw : 0 < w) : SchwartzMap ℝ ℂ :=
 lemma Sb_apply (p q w : ℝ) (hpq : p < q) (hw : 0 < w) (x : ℝ) :
     Sb p q w hpq hw x = ((bb p q w hpq hw x : ℝ) : ℂ) := rfl
 
-/-- The CLT for bumps, in real form. -/
-theorem clt_bb {ι : Type*} [Fintype ι] [DecidableEq ι] {p₁ q₁ w₁ p₂ q₂ w₂ : ℝ}
-    (h₁ : p₁ < q₁) (k₁ : 0 < w₁) (h₂ : p₂ < q₂) (k₂ : 0 < w₂)
-    (a b : ι → ℝ) (ρ : ℝ) (ha : ∑ i, a i ^ 2 = 1) (hb : ∑ i, b i ^ 2 = 1)
-    (hab : ∑ i, a i * b i = ρ) :
-    |EE (fun ε => bb p₁ q₁ w₁ h₁ k₁ (ssum ε a) * bb p₂ q₂ w₂ h₂ k₂ (ssum ε b))
-      - ∫ z, bb p₁ q₁ w₁ h₁ k₁ z.1 * bb p₂ q₂ w₂ h₂ k₂ (ρ * z.1 + √(1 - ρ ^ 2) * z.2) ∂(γ.prod γ)|
-      ≤ 16 * (2 * π) ^ 4 * (Mom 4 (Sb p₁ q₁ w₁ h₁ k₁) * Mom 0 (Sb p₂ q₂ w₂ h₂ k₂) * ∑ i, a i ^ 4
-          + Mom 0 (Sb p₁ q₁ w₁ h₁ k₁) * Mom 4 (Sb p₂ q₂ w₂ h₂ k₂) * ∑ i, b i ^ 4) := by
-  have hρ := abs_rho_le a b ρ ha hb hab
-  have h := clt_two (Sb p₁ q₁ w₁ h₁ k₁) (Sb p₂ q₂ w₂ h₂ k₂) a b ρ ha hb hab
-  have hσ : √(1 - ρ ^ 2) ^ 2 = 1 - ρ ^ 2 := Real.sq_sqrt (by linarith)
-  have hG := gauss_two (Sb p₁ q₁ w₁ h₁ k₁) (Sb p₂ q₂ w₂ h₂ k₂) ρ (√(1 - ρ ^ 2))
-  have hk : ∀ u v : ℝ, Complex.exp (-(2 * π ^ 2 * ((u + ρ * v) ^ 2 + √(1 - ρ ^ 2) ^ 2 * v ^ 2) : ℝ))
-      = (gk ρ u v : ℂ) := by
-    intro u v; unfold gk; rw [hσ, Complex.ofReal_exp]; congr 1; push_cast; ring
-  simp_rw [hk] at hG
-  rw [← hG] at h
-  simp only [Sb_apply] at h
-  have e1 : (∑ ε : ι → ℤˣ, ((bb p₁ q₁ w₁ h₁ k₁ (ssum ε a) : ℝ) : ℂ) *
-      ((bb p₂ q₂ w₂ h₂ k₂ (ssum ε b) : ℝ) : ℂ)) / 2 ^ Fintype.card ι
-      = ((EE (fun ε => bb p₁ q₁ w₁ h₁ k₁ (ssum ε a) * bb p₂ q₂ w₂ h₂ k₂ (ssum ε b)) : ℝ) : ℂ) := by
-    unfold EE; push_cast; rfl
-  have e2 : ∫ z, ((bb p₁ q₁ w₁ h₁ k₁ z.1 : ℝ) : ℂ) *
-      ((bb p₂ q₂ w₂ h₂ k₂ (ρ * z.1 + √(1 - ρ ^ 2) * z.2) : ℝ) : ℂ) ∂(γ.prod γ)
-      = ((∫ z, bb p₁ q₁ w₁ h₁ k₁ z.1 * bb p₂ q₂ w₂ h₂ k₂ (ρ * z.1 + √(1 - ρ ^ 2) * z.2)
-          ∂(γ.prod γ) : ℝ) : ℂ) := by
-    rw [← integral_complex_ofReal]; push_cast; rfl
-  rw [e1, e2, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs] at h
-  exact h
-
-/-- Integrals of `[0, 1]`-valued functions vs. measures of sets. -/
 lemma integral_le_of_supp {f : ℝ × ℝ → ℝ} (hf : Continuous f) (h0 : ∀ z, 0 ≤ f z)
     (h1 : ∀ z, f z ≤ 1) {A : Set (ℝ × ℝ)} (hA : MeasurableSet A) (hfA : ∀ z, z ∉ A → f z = 0) :
     ∫ z, f z ∂(γ.prod γ) ≤ (γ.prod γ).real A := by
@@ -2577,220 +1781,8 @@ lemma integral_le_of_supp {f : ℝ × ℝ → ℝ} (hf : Continuous f) (h0 : ∀
   · rw [Set.indicator_of_mem hz]; exact h1 z
   · rw [Set.indicator_of_notMem hz, hfA z hz]
 
-lemma integral_ge_of_one {f : ℝ × ℝ → ℝ} (hf : Continuous f) (h0 : ∀ z, 0 ≤ f z)
-    (h1 : ∀ z, f z ≤ 1) {B : Set (ℝ × ℝ)} (hB : MeasurableSet B) (hfB : ∀ z, z ∈ B → f z = 1) :
-    (γ.prod γ).real B ≤ ∫ z, f z ∂(γ.prod γ) := by
-  rw [← integral_indicator_one hB]
-  refine integral_mono ((integrable_const (1 : ℝ)).indicator hB)
-    (Integrable.mono' (integrable_const (1 : ℝ)) hf.aestronglyMeasurable
-    (Filter.Eventually.of_forall (fun z => by rw [Real.norm_eq_abs, abs_of_nonneg (h0 z)]; exact h1 z)))
-    (fun z => ?_)
-  by_cases hz : z ∈ B
-  · rw [Set.indicator_of_mem hz, hfB z hz]; rfl
-  · rw [Set.indicator_of_notMem hz]; exact h0 z
 
-/-- The constant of the quadrant bounds. -/
-def Cq (p₁ q₁ w₁ p₂ q₂ w₂ : ℝ) (h₁ : p₁ < q₁) (k₁ : 0 < w₁) (h₂ : p₂ < q₂) (k₂ : 0 < w₂) : ℝ :=
-  16 * (2 * π) ^ 4 * (Mom 4 (Sb p₁ q₁ w₁ h₁ k₁) * Mom 0 (Sb p₂ q₂ w₂ h₂ k₂)
-    + Mom 0 (Sb p₁ q₁ w₁ h₁ k₁) * Mom 4 (Sb p₂ q₂ w₂ h₂ k₂))
 
-lemma clt_bb' {ι : Type*} [Fintype ι] [DecidableEq ι] {p₁ q₁ w₁ p₂ q₂ w₂ : ℝ}
-    (h₁ : p₁ < q₁) (k₁ : 0 < w₁) (h₂ : p₂ < q₂) (k₂ : 0 < w₂)
-    (a b : ι → ℝ) (ρ : ℝ) (ha : ∑ i, a i ^ 2 = 1) (hb : ∑ i, b i ^ 2 = 1)
-    (hab : ∑ i, a i * b i = ρ) :
-    |EE (fun ε => bb p₁ q₁ w₁ h₁ k₁ (ssum ε a) * bb p₂ q₂ w₂ h₂ k₂ (ssum ε b))
-      - ∫ z, bb p₁ q₁ w₁ h₁ k₁ z.1 * bb p₂ q₂ w₂ h₂ k₂ (ρ * z.1 + √(1 - ρ ^ 2) * z.2) ∂(γ.prod γ)|
-      ≤ Cq p₁ q₁ w₁ p₂ q₂ w₂ h₁ k₁ h₂ k₂ * (∑ i, a i ^ 4 + ∑ i, b i ^ 4) := by
-  refine (clt_bb h₁ k₁ h₂ k₂ a b ρ ha hb hab).trans ?_
-  unfold Cq
-  have m1 := mom_nonneg 4 (Sb p₁ q₁ w₁ h₁ k₁)
-  have m2 := mom_nonneg 0 (Sb p₂ q₂ w₂ h₂ k₂)
-  have m3 := mom_nonneg 0 (Sb p₁ q₁ w₁ h₁ k₁)
-  have m4 := mom_nonneg 4 (Sb p₂ q₂ w₂ h₂ k₂)
-  have hA : 0 ≤ ∑ i, a i ^ 4 := Finset.sum_nonneg (fun i _ => by positivity)
-  have hB : 0 ≤ ∑ i, b i ^ 4 := Finset.sum_nonneg (fun i _ => by positivity)
-  have hc : (0 : ℝ) ≤ 16 * (2 * π) ^ 4 := by positivity
-  have key : Mom 4 (Sb p₁ q₁ w₁ h₁ k₁) * Mom 0 (Sb p₂ q₂ w₂ h₂ k₂) * ∑ i, a i ^ 4
-      + Mom 0 (Sb p₁ q₁ w₁ h₁ k₁) * Mom 4 (Sb p₂ q₂ w₂ h₂ k₂) * ∑ i, b i ^ 4
-      ≤ (Mom 4 (Sb p₁ q₁ w₁ h₁ k₁) * Mom 0 (Sb p₂ q₂ w₂ h₂ k₂)
-        + Mom 0 (Sb p₁ q₁ w₁ h₁ k₁) * Mom 4 (Sb p₂ q₂ w₂ h₂ k₂)) * (∑ i, a i ^ 4 + ∑ i, b i ^ 4) := by
-    nlinarith [mul_nonneg (mul_nonneg m1 m2) hB, mul_nonneg (mul_nonneg m3 m4) hA]
-  calc _ ≤ 16 * (2 * π) ^ 4 * ((Mom 4 (Sb p₁ q₁ w₁ h₁ k₁) * Mom 0 (Sb p₂ q₂ w₂ h₂ k₂)
-        + Mom 0 (Sb p₁ q₁ w₁ h₁ k₁) * Mom 4 (Sb p₂ q₂ w₂ h₂ k₂)) * (∑ i, a i ^ 4 + ∑ i, b i ^ 4)) :=
-        mul_le_mul_of_nonneg_left key hc
-    _ = _ := by ring
-
-/-- **Upper quadrant bound.** -/
-theorem quad_up {ι : Type*} [Fintype ι] [DecidableEq ι] (a b : ι → ℝ) (ρ : ℝ)
-    (ha : ∑ i, a i ^ 2 = 1) (hb : ∑ i, b i ^ 2 = 1) (hab : ∑ i, a i * b i = ρ)
-    (hρ1 : -1 < ρ) (hρ2 : ρ < 1) {R w : ℝ} (hR : 0 < R) (hw : 0 < w) :
-    PP (fun ε => 0 < ssum ε a ∧ ssum ε b < 0)
-      ≤ Real.arccos ρ / (2 * π) + 2 * w / √(2 * π) + 2 / R ^ 2
-        + Cq 0 R w (-R) 0 w hR hw (by linarith) hw * (∑ i, a i ^ 4 + ∑ i, b i ^ 4) := by
-  classical
-  have hR' : -R < 0 := by linarith
-  have hclt := clt_bb' hR hw hR' hw a b ρ ha hb hab
-  set f₁ := bb 0 R w hR hw
-  set f₂ := bb (-R) 0 w hR' hw
-  set σ := √(1 - ρ ^ 2) with hσdef
-  have hσ : ρ ^ 2 + σ ^ 2 = 1 := by rw [hσdef, Real.sq_sqrt (by nlinarith)]; ring
-  -- pointwise
-  have hpt : ∀ ε : ι → ℤˣ, (if 0 < ssum ε a ∧ ssum ε b < 0 then (1 : ℝ) else 0)
-      ≤ f₁ (ssum ε a) * f₂ (ssum ε b) + (if R ≤ |ssum ε a| then 1 else 0)
-        + (if R ≤ |ssum ε b| then 1 else 0) := by
-    intro ε
-    have n1 := bb_nonneg 0 R w hR hw (ssum ε a)
-    have n2 := bb_nonneg (-R) 0 w (by linarith) hw (ssum ε b)
-    split_ifs with h hA hB hB <;> try nlinarith
-    push Not at hA hB
-    rw [abs_lt] at hA hB
-    rw [bb_one hR hw ⟨h.1.le, by linarith⟩, bb_one (by linarith) hw ⟨by linarith, h.2.le⟩]
-    norm_num
-  have hP : PP (fun ε => 0 < ssum ε a ∧ ssum ε b < 0)
-      ≤ EE (fun ε => f₁ (ssum ε a) * f₂ (ssum ε b)) + PP (fun ε => R ≤ |ssum ε a|)
-        + PP (fun ε => R ≤ |ssum ε b|) := by
-    rw [PP_eq, PP_eq, PP_eq, ← EE_add, ← EE_add]
-    exact EE_mono hpt
-  have t1 := cheb_ssum a hR
-  have t2 := cheb_ssum b hR
-  rw [ha] at t1; rw [hb] at t2
-  -- the Gaussian integral
-  have hint : ∫ z, f₁ z.1 * f₂ (ρ * z.1 + σ * z.2) ∂(γ.prod γ)
-      ≤ Real.arccos ρ / (2 * π) + 2 * w / √(2 * π) := by
-    set A := {z : ℝ × ℝ | z.1 ∈ Set.Ioo (0 - w) (R + w) ∧ ρ * z.1 + σ * z.2 ∈ Set.Ioo (-R - w) (0 + w)}
-    have hA : MeasurableSet A := by
-      apply MeasurableSet.inter
-      · exact measurableSet_Ioo.preimage measurable_fst
-      · exact measurableSet_Ioo.preimage (by fun_prop)
-    have h1 := integral_le_of_supp (f := fun z : ℝ × ℝ => f₁ z.1 * f₂ (ρ * z.1 + σ * z.2))
-      ((f₁.continuous.comp continuous_fst).mul (f₂.continuous.comp (by fun_prop))) (fun z => mul_nonneg (bb_nonneg _ _ _ _ _ _) (bb_nonneg _ _ _ _ _ _))
-      (fun z => mul_le_one₀ (bb_le_one _ _ _ _ _ _) (bb_nonneg _ _ _ _ _ _) (bb_le_one _ _ _ _ _ _))
-      hA (fun z hz => by
-        simp only [A, Set.mem_ofPred_eq, not_and_or] at hz
-        rcases hz with hz | hz
-        · rw [bb_zero hR hw hz, zero_mul]
-        · rw [bb_zero (by linarith) hw hz, mul_zero])
-    refine h1.trans ?_
-    have hsub : A ⊆ {z : ℝ × ℝ | 0 < z.1 ∧ ρ * z.1 + σ * z.2 < 0} ∪
-        {z : ℝ × ℝ | z.1 ∈ Set.Icc (-w) 0} ∪ {z : ℝ × ℝ | ρ * z.1 + σ * z.2 ∈ Set.Icc 0 w} := by
-      intro z hz
-      simp only [A, Set.mem_ofPred_eq, Set.mem_Ioo] at hz
-      simp only [Set.mem_union, Set.mem_ofPred_eq, Set.mem_Icc]
-      by_cases h1 : 0 < z.1
-      · by_cases h2 : ρ * z.1 + σ * z.2 < 0
-        · exact Or.inl (Or.inl ⟨h1, h2⟩)
-        · exact Or.inr ⟨by linarith, by linarith⟩
-      · exact Or.inl (Or.inr ⟨by linarith, by linarith⟩)
-    calc (γ.prod γ).real A
-        ≤ (γ.prod γ).real ({z : ℝ × ℝ | 0 < z.1 ∧ ρ * z.1 + σ * z.2 < 0} ∪
-            {z : ℝ × ℝ | z.1 ∈ Set.Icc (-w) 0} ∪ {z : ℝ × ℝ | ρ * z.1 + σ * z.2 ∈ Set.Icc 0 w}) :=
-          measureReal_mono hsub
-      _ ≤ (γ.prod γ).real {z : ℝ × ℝ | 0 < z.1 ∧ ρ * z.1 + σ * z.2 < 0}
-          + (γ.prod γ).real {z : ℝ × ℝ | z.1 ∈ Set.Icc (-w) 0}
-          + (γ.prod γ).real {z : ℝ × ℝ | ρ * z.1 + σ * z.2 ∈ Set.Icc 0 w} := by
-          refine (measureReal_union_le _ _).trans ?_
-          gcongr
-          exact measureReal_union_le _ _
-      _ ≤ Real.arccos ρ / (2 * π) + (0 - -w) / √(2 * π) + (w - 0) / √(2 * π) := by
-          gcongr
-          · rw [hσdef, wedge_real hρ1 hρ2]
-          · exact strip_X (-w) 0 (by linarith)
-          · exact strip_Y ρ σ hσ 0 w hw.le
-      _ = _ := by ring
-  have hc := (abs_le.mp hclt).2
-  have final : PP (fun ε => 0 < ssum ε a ∧ ssum ε b < 0)
-      ≤ Real.arccos ρ / (2 * π) + 2 * w / √(2 * π) + 2 / R ^ 2
-        + Cq 0 R w (-R) 0 w hR hw hR' hw * (∑ i, a i ^ 4 + ∑ i, b i ^ 4) := by
-    have e : (2 : ℝ) / R ^ 2 = 1 / R ^ 2 + 1 / R ^ 2 := by ring
-    linarith
-  exact final
-
-/-- **Lower quadrant bound (with margin `τ`).** -/
-theorem quad_low {ι : Type*} [Fintype ι] [DecidableEq ι] (a b : ι → ℝ) (ρ : ℝ)
-    (ha : ∑ i, a i ^ 2 = 1) (hb : ∑ i, b i ^ 2 = 1) (hab : ∑ i, a i * b i = ρ)
-    (hρ1 : -1 < ρ) (hρ2 : ρ < 1) {τ R w : ℝ} (hτ : 0 ≤ τ) (hw : 0 < w) (hR : τ + 2 * w < R) :
-    Real.arccos ρ / (2 * π) - 2 * (τ + 2 * w) / √(2 * π) - 2 / R ^ 2
-        - Cq (τ + 2 * w) R w (-R) (-τ - 2 * w) w hR hw (by linarith) hw
-          * (∑ i, a i ^ 4 + ∑ i, b i ^ 4)
-      ≤ PP (fun ε => τ < ssum ε a ∧ ssum ε b < -τ) := by
-  classical
-  have hR0 : 0 < R := by linarith
-  have hR' : -R < -τ - 2 * w := by linarith
-  have hclt := clt_bb' hR hw hR' hw a b ρ ha hb hab
-  set f₁ := bb (τ + 2 * w) R w hR hw
-  set f₂ := bb (-R) (-τ - 2 * w) w hR' hw
-  set σ := √(1 - ρ ^ 2) with hσdef
-  have hσ : ρ ^ 2 + σ ^ 2 = 1 := by rw [hσdef, Real.sq_sqrt (by nlinarith)]; ring
-  have hpt : ∀ ε : ι → ℤˣ, f₁ (ssum ε a) * f₂ (ssum ε b)
-      ≤ if τ < ssum ε a ∧ ssum ε b < -τ then (1 : ℝ) else 0 := by
-    intro ε
-    split_ifs with h
-    · exact mul_le_one₀ (bb_le_one _ _ _ _ _ _) (bb_nonneg _ _ _ _ _ _) (bb_le_one _ _ _ _ _ _)
-    · rw [not_and_or, not_lt, not_lt] at h
-      rcases h with h | h
-      · rw [bb_zero (p := τ + 2 * w) (q := R) (x := ssum ε a) hR hw
-          (by simp only [Set.mem_Ioo, not_and_or, not_lt]; left; linarith), zero_mul]
-      · rw [bb_zero (p := -R) (q := -τ - 2 * w) (x := ssum ε b) (by linarith) hw
-          (by simp only [Set.mem_Ioo, not_and_or, not_lt]; right; linarith), mul_zero]
-  have hP : EE (fun ε => f₁ (ssum ε a) * f₂ (ssum ε b))
-      ≤ PP (fun ε => τ < ssum ε a ∧ ssum ε b < -τ) := by rw [PP_eq]; exact EE_mono hpt
-  have hint : Real.arccos ρ / (2 * π) - 2 * (τ + 2 * w) / √(2 * π) - 2 / R ^ 2
-      ≤ ∫ z, f₁ z.1 * f₂ (ρ * z.1 + σ * z.2) ∂(γ.prod γ) := by
-    set B := {z : ℝ × ℝ | z.1 ∈ Set.Icc (τ + 2 * w) R ∧ ρ * z.1 + σ * z.2 ∈ Set.Icc (-R) (-τ - 2 * w)}
-    have hB : MeasurableSet B := by
-      apply MeasurableSet.inter
-      · exact measurableSet_Icc.preimage measurable_fst
-      · exact measurableSet_Icc.preimage (by fun_prop)
-    have h1 := integral_ge_of_one (f := fun z : ℝ × ℝ => f₁ z.1 * f₂ (ρ * z.1 + σ * z.2))
-      ((f₁.continuous.comp continuous_fst).mul (f₂.continuous.comp (by fun_prop))) (fun z => mul_nonneg (bb_nonneg _ _ _ _ _ _) (bb_nonneg _ _ _ _ _ _))
-      (fun z => mul_le_one₀ (bb_le_one _ _ _ _ _ _) (bb_nonneg _ _ _ _ _ _) (bb_le_one _ _ _ _ _ _))
-      hB (fun z hz => by
-        simp only [B, Set.mem_ofPred_eq] at hz
-        simp only [f₁, f₂]
-        rw [bb_one hR hw hz.1, bb_one (by linarith) hw hz.2, mul_one])
-    refine le_trans ?_ h1
-    have hsub : {z : ℝ × ℝ | 0 < z.1 ∧ ρ * z.1 + σ * z.2 < 0} ⊆ B ∪
-        {z : ℝ × ℝ | z.1 ∈ Set.Icc 0 (τ + 2 * w)} ∪
-        {z : ℝ × ℝ | ρ * z.1 + σ * z.2 ∈ Set.Icc (-τ - 2 * w) 0} ∪ {z : ℝ × ℝ | R ≤ |z.1|} ∪
-        {z : ℝ × ℝ | R ≤ |ρ * z.1 + σ * z.2|} := by
-      intro z ⟨h1, h2⟩
-      simp only [B, Set.mem_union, Set.mem_ofPred_eq, Set.mem_Icc]
-      by_cases c1 : z.1 ≤ τ + 2 * w
-      · left; left; left; right; exact ⟨h1.le, c1⟩
-      by_cases c2 : -τ - 2 * w ≤ ρ * z.1 + σ * z.2
-      · left; left; right; exact ⟨c2, h2.le⟩
-      by_cases c3 : R ≤ |z.1|
-      · left; right; exact c3
-      by_cases c4 : R ≤ |ρ * z.1 + σ * z.2|
-      · right; exact c4
-      left; left; left; left
-      push Not at c1 c2 c3 c4
-      rw [abs_lt] at c3 c4
-      exact ⟨⟨c1.le, c3.2.le⟩, ⟨c4.1.le, c2.le⟩⟩
-    have hW := wedge_real hρ1 hρ2
-    rw [← hσdef] at hW
-    have s1 := strip_X 0 (τ + 2 * w) (by linarith)
-    have s2 := strip_Y ρ σ hσ (-τ - 2 * w) 0 (by linarith)
-    have t1 := tail_X hR0
-    have t2 := tail_Y ρ σ hσ hR0
-    have hmono := measureReal_mono (μ := γ.prod γ) hsub
-    have u1 := measureReal_union_le (μ := γ.prod γ) (B ∪ {z : ℝ × ℝ | z.1 ∈ Set.Icc 0 (τ + 2 * w)} ∪
-        {z : ℝ × ℝ | ρ * z.1 + σ * z.2 ∈ Set.Icc (-τ - 2 * w) 0} ∪ {z : ℝ × ℝ | R ≤ |z.1|})
-        {z : ℝ × ℝ | R ≤ |ρ * z.1 + σ * z.2|}
-    have u2 := measureReal_union_le (μ := γ.prod γ) (B ∪ {z : ℝ × ℝ | z.1 ∈ Set.Icc 0 (τ + 2 * w)} ∪
-        {z : ℝ × ℝ | ρ * z.1 + σ * z.2 ∈ Set.Icc (-τ - 2 * w) 0}) {z : ℝ × ℝ | R ≤ |z.1|}
-    have u3 := measureReal_union_le (μ := γ.prod γ) (B ∪ {z : ℝ × ℝ | z.1 ∈ Set.Icc 0 (τ + 2 * w)})
-        {z : ℝ × ℝ | ρ * z.1 + σ * z.2 ∈ Set.Icc (-τ - 2 * w) 0}
-    have u4 := measureReal_union_le (μ := γ.prod γ) B {z : ℝ × ℝ | z.1 ∈ Set.Icc 0 (τ + 2 * w)}
-    have e1 : (τ + 2 * w - 0) / √(2 * π) + (0 - (-τ - 2 * w)) / √(2 * π)
-        = 2 * (τ + 2 * w) / √(2 * π) := by ring
-    have e2 : 1 / R ^ 2 + 1 / R ^ 2 = 2 / R ^ 2 := by ring
-    linarith
-  have hc := (abs_le.mp hclt).1
-  have final : Real.arccos ρ / (2 * π) - 2 * (τ + 2 * w) / √(2 * π) - 2 / R ^ 2
-        - Cq (τ + 2 * w) R w (-R) (-τ - 2 * w) w hR hw hR' hw * (∑ i, a i ^ 4 + ∑ i, b i ^ 4)
-      ≤ PP (fun ε => τ < ssum ε a ∧ ssum ε b < -τ) := by linarith
-  exact final
 
 end R522
 
@@ -2816,10 +1808,6 @@ namespace R522
 def Kc {ι : Type*} [Fintype ι] (a b : ι → ℝ) (u v : ℝ) : ℝ :=
   ∏ i, Real.cos (2 * π * (u * a i + v * b i))
 
-lemma Kc_abs_le_one {ι : Type*} [Fintype ι] (a b : ι → ℝ) (u v : ℝ) : |Kc a b u v| ≤ 1 := by
-  unfold Kc; rw [Finset.abs_prod]
-  exact Finset.prod_le_one (fun i _ => abs_nonneg _) (fun i _ => Real.abs_cos_le_one _)
-
 /-- Fourier tail mass. -/
 def Tail (ψ : SchwartzMap ℝ ℂ) (U : ℝ) : ℝ :=
   ∫ u, Set.indicator {u : ℝ | U < |u|} (fun u => ‖𝓕 (ψ : ℝ → ℂ) u‖) u
@@ -2840,9 +1828,6 @@ lemma integral_ind_le (c R : ℝ) (hR : 0 ≤ R) :
 lemma integrable_ind_gt (ψ : SchwartzMap ℝ ℂ) (U : ℝ) :
     Integrable (Set.indicator {u : ℝ | U < |u|} (fun u => ‖𝓕 (ψ : ℝ → ℂ) u‖)) :=
   (fourier_integrable ψ).norm.indicator (measurableSet_lt measurable_const measurable_abs)
-
-lemma integrable_ind_le_f (ψ : SchwartzMap ℝ ℂ) (U c : ℝ) :
-    Integrable (Set.indicator {u : ℝ | |u| ≤ U} (fun _ => c)) := integrable_ind_le c U
 
 /-- **Two-point local estimate.** -/
 theorem llt_two {ι : Type*} [Fintype ι] [DecidableEq ι] (ψ₁ ψ₂ : SchwartzMap ℝ ℂ)
@@ -5491,10 +4476,6 @@ def signEquiv (n : ℕ) : (range n → Bool) ≃ (Fin n → ℤˣ) where
     simp only [ofSigns, toSigns]
     rcases units_eq (ε j) with h | h <;> simp [h]
 
-lemma toSigns_val (n : ℕ) (r : range n → Bool) (j : Fin n) :
-    (((toSigns n r j : ℤˣ) : ℤ) : ℝ) = if r ⟨j, mem_range.mpr j.2⟩ then 1 else -1 := by
-  unfold toSigns; split_ifs <;> simp
-
 /-- the forward signs of a pattern. -/
 def extR (n : ℕ) (r : range n → Bool) (j : ℕ) : ℝ :=
   if h : j < n then (if r ⟨j, mem_range.mpr h⟩ then 1 else -1) else 0
@@ -5604,26 +4585,6 @@ section S_P5
 open Finset MeasureTheory
 
 namespace E521
-
-/-- `μ (|∑_{j<l} ε_j| ≥ x) ≤ 2 exp (-x²/(2l))`. -/
-lemma block_hoeffding (l : ℕ) (hl : 1 ≤ l) {x : ℝ} (hx : 0 < x) :
-    μS.real {ω | x ≤ |∑ j ∈ range l, eR ω j|} ≤ 2 * Real.exp (-(x ^ 2 / (2 * l))) := by
-  classical
-  have hcyl : {ω | x ≤ |∑ j ∈ range l, eR ω j|} =
-      rs (range l) ⁻¹' {r | x ≤ |∑ j ∈ range l, extR l r j|} := by
-    ext ω; simp only [Set.mem_setOf_eq, Set.mem_preimage]
-    congr! 2
-    apply sum_congr rfl; intro j hj; rw [mem_range] at hj; rw [extR_rs _ _ hj]
-  rw [hcyl, μS_range_bridge]
-  have e : ∀ ε : Fin l → ℤˣ, ∑ j ∈ range l, extR l (ofSigns l ε) j = R522.ssum ε (fun _ => (1 : ℝ)) := by
-    intro ε
-    unfold R522.ssum
-    rw [Fin.sum_univ_eq_sum_range (fun j => extR l (ofSigns l ε) j) l |>.symm]
-    apply Fintype.sum_congr; intro j; rw [extR_ofSigns _ ε j j.2]; ring
-  simp_rw [e]
-  have h := R522.hoeffding (ι := Fin l) (fun _ => (1 : ℝ)) hx
-  simp only [one_pow, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one] at h
-  exact h
 
 end E521
 
@@ -5999,17 +4960,6 @@ lemma DN_ne_zero (N : ℕ) : DN N ≠ 0 := by
   · simp at this
   · intro b _ hb; rw [if_neg (Ne.symm hb)]
   · intro h0; exact absurd (mem_range.mpr (by omega)) h0
-
-lemma DN_pos_roots (N : ℕ) : (DN N * DN N).roots.countP (0 < ·) = 0 := by
-  rw [Multiset.countP_eq_zero]
-  intro x hx hx0
-  have hr := isRoot_of_mem_roots hx
-  rw [IsRoot, eval_mul, mul_self_eq_zero] at hr
-  unfold DN at hr
-  rw [eval_finset_sum] at hr
-  have : 0 < ∑ i ∈ range (N + 1), eval x (X ^ i : ℝ[X]) := by
-    apply sum_pos (fun i _ => by rw [eval_pow, eval_X]; exact pow_pos hx0 i) ⟨0, by simp⟩
-  linarith
 
 /-- **Positive roots** of `f = ∑_{j≤n} e_j X^j`: at most `#{k < p : Ip(c_k, c_{k+1})} + 1`, when
 the forward partial sums are `≥ 1` on `[p, n]`, the backward two-fold sums are `≥ 0`, and `N ≥ n²+n+1`. -/
