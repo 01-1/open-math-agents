@@ -48,6 +48,5 @@ theorem OMA.solution : type_of% @OMA.S_mse_5129856.main := by
     Finset.card_singleton, Finset.card_univ, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
   · rw [Finset.disjoint_left]
     rintro ⟨v, x, y⟩ h1 h2
-    simp only [Finset.mem_product, Finset.mem_univ, true_and, Finset.mem_insert,
-      Finset.mem_singleton, Prod.mk.injEq] at h1 h2
+    simp [true_and] at h1 h2
     rcases h1 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp at h2
