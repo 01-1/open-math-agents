@@ -12,26 +12,34 @@ Nobody who authored the proof file counts for a check. It writes only two small 
 
 An issue titled "Review: ..." made with the form is applied when
   - its problem id is in the catalogue and not already reviewed by a maintainer (content/open_review.json);
-  - at least CONFIRMS other people posted a comment line "/confirm", each with a GitHub account at least
-    MIN_ACCOUNT_DAYS old and a merged pull request in this repository (or write access), none of them the reporter;
-  - no such person's latest command is "/object" (an objection blocks until that person posts /confirm);
+  - at least CONFIRMS other people posted a comment line "/confirm", each qualified to vote (tools/proposal_vote.py
+    qualifies(): an account at least MIN_ACCOUNT_DAYS old with pull requests merged here on MIN_MERGED_DAYS different
+    days, the first MIN_FIRST_MERGE_DAYS ago, or a maintainer, or listed in .github/trusted-reviewers), none of them
+    the reporter;
+  - no person qualified to object has "/object" as their latest command (an objection blocks until that person posts
+    /confirm). Objecting needs only the lighter rule, qualifies(login, strict=False): one merged pull request here is
+    enough, so the stricter rule for confirmations never lets a contested report through;
   - it has been open at least MIN_OPEN_HOURS, and has no "review-hold" label (maintainer veto).
 Reporter and confirmers are credited in the entry. The bot comments a tally on each issue and closes applied ones.
 
-Env: GH_TOKEN, REPO. Optional: DRY_RUN=1, CONFIRMS (2), MIN_ACCOUNT_DAYS (60), MIN_OPEN_HOURS (24),
+Env: GH_TOKEN, REPO. Optional: DRY_RUN=1, CONFIRMS (2), MIN_ACCOUNT_DAYS (60), MIN_MERGED_DAYS (2),
+MIN_FIRST_MERGE_DAYS (3) (both read by tools/proposal_vote.py), MIN_OPEN_HOURS (24),
 REVIEW_VOTE_STATE (a JSON file kept between passes: reports unchanged since the last pass are skipped),
 REVISIT_HOURS (6: re-read an unchanged report anyway, e.g. a confirmer's account got old enough),
 WRITE_GAP (1.0 s between two writes), MAX_WRITES (200 writes per pass; GitHub's secondary limit on content
 creation is about 500 per hour, shared by everything that uses the token) and MAX_SECONDS (0 = none: stop the pass
-cleanly after that many seconds, before an outer time limit kills it), FLUSH_EVERY (25) and FLUSH_SECONDS (300).
+cleanly after that many seconds, before an outer time limit kills it), FLUSH_EVERY (0 = no count limit: commit after
+that many waiting findings) and FLUSH_SECONDS (commit what waited that long; 0 = off. Default: off when MAX_SECONDS is
+set, so a time-bound pass makes ONE commit at its end; 900 otherwise).
 
 Recorded findings are written to main together (1 Dec: one commit per finding made ~90 pushes an hour, and every push
 to main makes GitHub recompute the test merge of every open pull request): a finding that meets every condition waits
-in the pass, and up to FLUSH_EVERY of them (or what FLUSH_SECONDS gathered, or what is left at the end of the pass) go
-into ONE commit (Git Data API: one tree, one commit, one fast-forward of main; if main moved, the files are read
-again and the findings applied to them again). Only then is each report told and closed. A pass cut before that
-records nothing of what waited: the next pass decides those reports again. A report whose finding is already on main
-under its own issue number (a pass cut between the commit and the close) is told and closed.
+in the pass, and what is left at the end of the pass (or FLUSH_EVERY of them, or what FLUSH_SECONDS gathered, when
+set) goes into ONE commit (Git Data API: one tree, one commit, one fast-forward of main; if main moved, the files are
+read again and the findings applied to them again). Main moves 10-130 times an hour, so that retry is common: the writes
+for all COMMIT_ATTEMPTS attempts are kept from the moment a finding waits. Only then is each report told and closed. A
+pass cut before that records nothing of what waited: the next pass decides those reports again. A report whose finding
+is already on main under its own issue number (a pass cut between the commit and the close) is told and closed.
 
 Order of a pass (30 Nov: passes inside the merger were cut by their time limit and a report that had met every
 condition at 12:13 waited for its turn in a ~2,000-report round-robin): first the reports that can be decided now
@@ -67,9 +75,19 @@ REVISIT_HOURS = float(os.environ.get("REVISIT_HOURS", "6"))
 WRITE_GAP = float(os.environ.get("WRITE_GAP", "1.0"))
 MAX_WRITES = int(os.environ.get("MAX_WRITES", "200"))
 MAX_SECONDS = float(os.environ.get("MAX_SECONDS", "0"))
-FLUSH_EVERY = int(os.environ.get("FLUSH_EVERY", "25"))
-FLUSH_SECONDS = float(os.environ.get("FLUSH_SECONDS", "300"))
+# 1 Dec, second round: FLUSH_EVERY=25 and FLUSH_SECONDS=300 still allowed ~4-5 commits per 20-minute merger pass. The
+# merger (MAX_SECONDS=1200, every 30 min) and proposals.yml (MAX_SECONDS=900) are time-bound and stop early enough to
+# commit (see main), so by default a pass makes one commit at its end: at most 2 an hour from the merger. The write
+# budget (MAX_WRITES, with 3 per commit attempt + 2 per waiting finding reserved) bounds how many findings one commit
+# can hold.
+FLUSH_EVERY = int(os.environ.get("FLUSH_EVERY", "0"))
+FLUSH_SECONDS = float(os.environ.get("FLUSH_SECONDS", "0" if MAX_SECONDS else "900"))
 SAVE_EVERY = 25  # reports processed between two saves of the state
+# Tries at the one commit (tree, commit, ref: 3 writes each). Main moves 10-130 times an hour (the merger, [batch]
+# pushes, people), so the ref update often finds main moved and the commit is redone at the new head. The writes for
+# every attempt are reserved while findings wait: a pass that ends on its write budget can still use all of them,
+# instead of dropping everything it gathered on the first conflict.
+COMMIT_ATTEMPTS = 4
 
 
 class WriteBudget(Exception):
@@ -184,15 +202,40 @@ def comment(num, body, cs=None, reserved=False):
         write(f"repos/{REPO}/issues/{num}/comments", "POST", {"body": body}, reserved)
 
 
-def file_at(path, ref):
-    """The JSON of a small file at a commit, or {} when it does not exist there."""
-    try:
-        r = api(f"repos/{REPO}/contents/{urllib.parse.quote(path)}?ref={ref}")
-    except RuntimeError as e:
-        if "404" in str(e) or "Not Found" in str(e):
-            return {}
-        raise
-    return json.loads(base64.b64decode(r["content"]).decode("utf-8"))
+def files_in(tree, paths):
+    """{path: its JSON} for the given small files in the git tree `tree` ({} for a file that tree does not have). Whether
+    a file exists is read from the tree itself (the trees of its directories), never inferred from a 404: a spurious
+    404 used to read as "absent", and the commit then wrote a fresh file over the real one, wiping its flags and
+    reviewer credits. Any error raises, and the attempt is made again."""
+    listings, out = {}, {}
+
+    def entries(sha):
+        if sha not in listings:
+            t = api(f"repos/{REPO}/git/trees/{sha}")
+            if not isinstance(t, dict) or not isinstance(t.get("tree"), list) or t.get("truncated"):
+                raise RuntimeError(f"tree {sha}: unreadable or truncated")
+            listings[sha] = {e["path"]: e for e in t["tree"]}
+        return listings[sha]
+
+    for path in paths:
+        sha, data, parts = tree, {}, path.split("/")
+        for i, name in enumerate(parts):
+            e = entries(sha).get(name)
+            if e is None:
+                break   # not in this tree: the file does not exist yet
+            if i < len(parts) - 1:
+                if e.get("type") != "tree":
+                    raise RuntimeError(f"{'/'.join(parts[:i + 1])} is not a directory")
+                sha = e["sha"]
+            else:
+                if e.get("type") != "blob":
+                    raise RuntimeError(f"{path} is not a file")
+                b = api(f"repos/{REPO}/git/blobs/{e['sha']}")
+                data = json.loads(base64.b64decode(b["content"]).decode("utf-8"))
+                if not isinstance(data, dict):
+                    raise RuntimeError(f"{path} is not a JSON object")
+        out[path] = data
+    return out
 
 
 def own_entry(e, f):
@@ -238,8 +281,9 @@ def commit_findings(found):
     """ONE commit on main holding the findings in `found` (Git Data API, a fast-forward of main, never forced). If main
     moved meanwhile, the files are read again at the new head and the findings applied again. Returns the findings that
     stand on main under their own issue afterwards (none when the commit failed). An attempt after the first is made
-    only while the write budget still holds it and the comments and closes owed."""
-    for attempt in range(4):
+    only while the write budget still holds it and the comments and closes owed; process() reserves the writes of all
+    COMMIT_ATTEMPTS attempts, so that holds for each of them."""
+    for attempt in range(COMMIT_ATTEMPTS):
         if attempt and _writes["n"] + 3 + 2 * len(found) > MAX_WRITES:
             print(f"write budget: no further attempt to commit {len(found)} findings (decided again next pass)")
             return []
@@ -247,8 +291,10 @@ def commit_findings(found):
             head = api(f"repos/{REPO}/git/ref/heads/main")["object"]["sha"]
             tree = api(f"repos/{REPO}/git/commits/{head}")["tree"]["sha"]
             entries, standing, added = [], [], []
-            for path in sorted({f["path"] for f in found}):
-                data, changed = file_at(path, head), False
+            paths = sorted({f["path"] for f in found})
+            current = files_in(tree, paths)   # read from the very tree the commit is built on
+            for path in paths:
+                data, changed = current[path], False
                 for f in found:
                     if f["path"] != path:
                         continue
@@ -269,8 +315,9 @@ def commit_findings(found):
             write(f"repos/{REPO}/git/refs/heads/main", "PATCH", {"sha": new, "force": False}, True)
             return standing
         except Exception as e:  # main moved (not a fast-forward) or GitHub failed: read again, apply again
-            print(f"commit of {len(found)} findings, attempt {attempt + 1}: {e}")
-            time.sleep(5 * (attempt + 1))
+            print(f"commit of {len(found)} findings, attempt {attempt + 1} of {COMMIT_ATTEMPTS}: {e}")
+            if attempt + 1 < COMMIT_ATTEMPTS:
+                time.sleep(5 * (attempt + 1))
     return []
 
 
@@ -319,7 +366,7 @@ def process(issue, ids, reviewed):
     finding = sec.get("finding", "").lower()
     evidence = sec.get("evidence", "")
     head = [MARK, "**Community check of this review report**\n"]
-    how = ("How it works: established contributors (GitHub account at least 60 days old with a merged pull request here, "
+    how = (f"How it works: established contributors ({pv.rule_text()}; "
            "other than the reporter) check the evidence and post a comment whose line starts with `/confirm` (then what you "
            "checked), or `/object` with a reason. Open reports needing a check: https://github.com/" + REPO +
            "/issues?q=is%3Aissue+is%3Aopen+in%3Atitle+%22Review%3A%22 . "
@@ -387,7 +434,8 @@ def process(issue, ids, reviewed):
         if login.lower() in authors:
             ignored.append(f"@{login} (authored the proof)")
             continue
-        ok, why = pv.qualifies(login)
+        # an /object needs only the lighter rule: a stricter rule must not let a contested report through
+        ok, why = pv.qualifies(login, strict=cmd == "/confirm")
         if not ok:
             ignored.append(f"@{login} ({why})")
         elif cmd == "/confirm":
@@ -476,12 +524,13 @@ def process(issue, ids, reviewed):
         finish(num, told, allc)
         print(f"#{num}: {pid} was already recorded under this report: told and closed")
         return True
-    # its commit (with the others waiting), comment and close together, never a recorded finding left open
-    if _writes["n"] + _writes["reserve"] + 2 + (0 if PENDING else 3) > MAX_WRITES:
+    # its commit (with the others waiting; every attempt of it), comment and close together, never a recorded finding
+    # left open
+    if _writes["n"] + _writes["reserve"] + 2 + (0 if PENDING else 3 * COMMIT_ATTEMPTS) > MAX_WRITES:
         raise WriteBudget()
     PENDING.append({"num": num, "pid": pid, "path": path, "state": state, "entry": entry, "what": what,
                     "done_text": told, "allc": allc})
-    _writes["reserve"] = 3 + 2 * len(PENDING)
+    _writes["reserve"] = 3 * COMMIT_ATTEMPTS + 2 * len(PENDING)
     print(f"#{num}: {pid} {what} (waits for the next commit)")
     return "pending"
 
@@ -624,10 +673,11 @@ def main():
 
     try:
         for k, it in enumerate(found):
-            if PENDING and time.monotonic() - first_wait >= FLUSH_SECONDS:
+            if PENDING and FLUSH_SECONDS and time.monotonic() - first_wait >= FLUSH_SECONDS:
                 commit_waiting()
-            # stop in time to commit, tell and close what waits (about 4 s a finding, 30 s for the commit)
-            reserve = (30 + 4 * len(PENDING)) if PENDING else 0
+            # stop in time to commit, tell and close what waits (about 4 s a finding, 60 s for the commit and its
+            # retries: 5 + 10 + 15 s of backoff between the attempts)
+            reserve = (60 + 4 * len(PENDING)) if PENDING else 0
             if MAX_SECONDS and time.monotonic() - start > MAX_SECONDS - reserve:
                 print(f"time budget of {MAX_SECONDS:.0f} s reached after {k} reports: the rest waits for the next pass")
                 break
@@ -641,7 +691,7 @@ def main():
             if r == "pending":
                 waiting[it["number"]] = it
                 first_wait = first_wait or time.monotonic()
-                if len(PENDING) >= FLUSH_EVERY:
+                if FLUSH_EVERY and len(PENDING) >= FLUSH_EVERY:
                     commit_waiting()
                 continue
             wrote += r is True

@@ -1,169 +1,98 @@
 import OMAReductions.R_Kourovka_20_51_kourovka_20_51_R2_H1_R1
 import Mathlib
 
-/-!
-# Step H2 of the Kourovka 20.51 reduction
+-- Step Kourovka.20.51.kourovka_20_51.R2.H1.R1.H2: hypothesis H2 of reduction Kourovka.20.51.kourovka_20_51.R2.H1.R1
+-- Credit: @ehsanmok
 
-For `d N : ℕ` with `1 < d`, `1 < N` and `d ∣ r - 1` for every prime `r ∣ N`, there is a
-`d`-th root of unity `u` in `ZMod N` such that every `1 - u ^ i` (`0 < i < d`) is a unit.
+namespace KH2
 
-Strategy: `ZMod N ≃+* ∏ p : N.primeFactors, ZMod (p ^ N.factorization p)` (Chinese remainder),
-and in each factor `(ZMod (p ^ k))ˣ` is cyclic of order `p ^ (k-1) * (p - 1)`, which is divisible
-by `d`; a generator raised to the power `φ(p^k) / d` has order exactly `d`.
--/
+theorem unit_of_not_dvd {p n : ℕ} (hp : p.Prime) (x : ZMod (p ^ n))
+    (hx : ¬ (p : ZMod (p ^ n)) ∣ x) : IsUnit x := by
+  have : NeZero (p ^ n) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  have hxv : ((x.val : ℕ) : ZMod (p ^ n)) = x := ZMod.natCast_zmod_val x
+  rw [← hxv, ZMod.isUnit_iff_coprime]
+  apply Nat.Coprime.pow_right
+  rw [Nat.coprime_comm, hp.coprime_iff_not_dvd]
+  rintro ⟨k, hk⟩
+  apply hx
+  refine ⟨(k : ZMod (p ^ n)), ?_⟩
+  rw [← hxv, hk]
+  push_cast
+  ring
 
-open scoped Nat
-
-namespace OMA.KourovkaH2
-
-/-- In a product monoid an element is a unit iff all of its components are units. -/
-private lemma isUnit_pi_iff {ι : Type*} {R : ι → Type*} [∀ i, Monoid (R i)] {f : Π i, R i} :
-    IsUnit f ↔ ∀ i, IsUnit (f i) := by
-  refine ⟨fun h i => h.map (Pi.evalMonoidHom R i),
-    fun h => ⟨⟨f, fun i => ↑(h i).unit⁻¹, ?_, ?_⟩, rfl⟩⟩
-  · funext i
-    exact IsUnit.mul_val_inv (h i)
-  · funext i
-    exact IsUnit.val_inv_mul (h i)
-
-/-- For an odd prime `p` and `1 < d` with `d ∣ p - 1`, the ring `ZMod (p ^ k)` contains a
-`d`-th root of unity whose `i`-th powers (`0 < i < d`) are all different from `1` in a unit sense. -/
-private lemma exists_root_prime_pow {p k d : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk : 0 < k)
-    (hd : 1 < d) (hdp : d ∣ p - 1) :
-    ∃ w : ZMod (p ^ k), w ^ d = 1 ∧ ∀ i : ℕ, 0 < i → i < d → IsUnit (1 - w ^ i) := by
-  haveI : NeZero (p ^ k) := ⟨pow_ne_zero k hp.ne_zero⟩
-  haveI hcyc : IsCyclic (ZMod (p ^ k))ˣ := ZMod.isCyclic_units_of_prime_pow p hp hp2 k
-  obtain ⟨M, hM⟩ : ∃ M : ℕ, M = Nat.card (ZMod (p ^ k))ˣ := ⟨_, rfl⟩
-  have hcard : M = p ^ (k - 1) * (p - 1) := by
-    rw [hM, Nat.card_eq_fintype_card, ZMod.card_units_eq_totient,
-      Nat.totient_prime_pow hp hk]
-  have hMpos : 0 < M := by
-    rw [hcard]
-    exact Nat.mul_pos (pow_pos hp.pos _) (by have := hp.two_le; omega)
-  have hdM : d ∣ M := by
-    rw [hcard]
-    exact dvd_mul_of_dvd_right hdp _
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := (ZMod (p ^ k))ˣ)
-  have hgM : orderOf g = M := by rw [hg, ← hM]
-  obtain ⟨e, he⟩ : ∃ e : ℕ, e = M / d := ⟨_, rfl⟩
-  have hepos : 0 < e := by
-    rw [he]
-    exact Nat.div_pos (Nat.le_of_dvd hMpos hdM) (by omega)
-  have hMe : d * e = M := by
-    rw [he]
-    exact Nat.mul_div_cancel' hdM
-  -- the root itself: a generator raised to the power `M / d`
-  have hword : orderOf (g ^ e) = d := by
-    rw [orderOf_pow' g (by omega), hgM]
-    have hgcd : M.gcd e = e := Nat.gcd_eq_right ⟨d, by rw [mul_comm, hMe]⟩
-    rw [hgcd, ← hMe]
-    exact Nat.mul_div_cancel d hepos
-  have hwd : ((g ^ e : (ZMod (p ^ k))ˣ) : ZMod (p ^ k)) ^ d = 1 := by
-    have h1 : (g ^ e) ^ d = 1 := by
-      rw [← orderOf_dvd_iff_pow_eq_one, hword]
-    rw [← Units.val_pow_eq_pow_val, h1, Units.val_one]
-  refine ⟨((g ^ e : (ZMod (p ^ k))ˣ) : ZMod (p ^ k)), hwd, ?_⟩
-  intro i hi0 hid
-  obtain ⟨y, hy⟩ : ∃ y : ZMod (p ^ k), y = ((g ^ e : (ZMod (p ^ k))ˣ) : ZMod (p ^ k)) ^ i :=
-    ⟨_, rfl⟩
-  have hw' : orderOf ((g ^ e : (ZMod (p ^ k))ˣ) : ZMod (p ^ k)) = d :=
-    (orderOf_injective (Units.coeHom (ZMod (p ^ k))) Units.val_injective (g ^ e)).trans hword
-  have hwy : orderOf y ∣ d := by
-    have h1 : orderOf y = orderOf ((g ^ e) ^ i) := by
-      rw [hy, ← Units.val_pow_eq_pow_val]
-      exact orderOf_injective (Units.coeHom (ZMod (p ^ k))) Units.val_injective ((g ^ e) ^ i)
-    rw [h1]
-    have h2 : orderOf ((g ^ e) ^ i) ∣ orderOf (g ^ e) := orderOf_pow_dvd i
-    rwa [hword] at h2
-  rw [← hy]
-  by_contra hnu
-  -- `1 - y` is not a unit, hence `p ∣ (1 - y).val`, hence `y` is `1` modulo `p`
-  have hcval : (((1 - y).val : ℕ) : ZMod (p ^ k)) = 1 - y := ZMod.natCast_zmod_val _
-  have hncop : ¬ (((1 - y).val : ℕ).Coprime (p ^ k)) := by
-    rw [← ZMod.isUnit_iff_coprime, hcval]
-    exact hnu
-  have hpdvd : p ∣ (1 - y).val := by
-    by_contra h
-    apply hncop
-    rw [Nat.coprime_pow_right_iff hk, Nat.coprime_comm]
-    exact (hp.coprime_iff_not_dvd).mpr h
-  obtain ⟨t, ht⟩ : ∃ t : ZMod (p ^ k), 1 - y = (p : ZMod (p ^ k)) * t := by
-    refine ⟨(((1 - y).val / p : ℕ) : ZMod (p ^ k)), ?_⟩
-    conv_lhs => rw [← hcval]
-    rw [← Nat.cast_mul, Nat.mul_div_cancel' hpdvd]
-  -- write `y = 1 + p * a` and use the binomial expansion of a `p`-power
-  have hy' : y = 1 + (p : ZMod (p ^ k)) * (-t) := by
-    have h1 : 1 - (p : ZMod (p ^ k)) * t = y := by rw [← ht]; ring
-    rw [← h1]; ring
-  have hpuv : ((p : ℕ) : ZMod (p ^ k)) * (p : ZMod (p ^ k)) * 1 ∣ (p : ZMod (p ^ k)) ^ p := by
-    refine ⟨(p : ZMod (p ^ k)) ^ (p - 2), ?_⟩
-    rw [mul_one, ← pow_two, ← pow_add, Nat.add_sub_cancel' hp.two_le]
-  obtain ⟨zc, hz⟩ := ZMod.exists_one_add_mul_pow_prime_pow_eq (u := (p : ZMod (p ^ k)))
-    (v := 1) hp (one_dvd _) hpuv (-t) (k - 1)
-  have hpk : p ^ (k - 1) * p = p ^ k := by
-    rw [mul_comm, ← pow_succ', Nat.sub_add_cancel (by omega)]
-  have hone : (1 + (p : ZMod (p ^ k)) * (-t)) ^ (p ^ (k - 1)) = 1 := by
-    rw [hz, show (p : ZMod (p ^ k)) ^ (k - 1) * (p : ZMod (p ^ k)) = 0 from by
-      rw [← pow_succ, Nat.sub_add_cancel (by omega), ← Nat.cast_pow, ZMod.natCast_self]]
-    ring
-  have hypow : y ^ (p ^ (k - 1)) = 1 := by rw [hy']; exact hone
-  have hydvd : orderOf y ∣ p ^ (k - 1) := orderOf_dvd_iff_pow_eq_one.mpr hypow
-  -- `d` is coprime to `p ^ (k-1)` because `d ∣ p - 1`
-  have hcop : d.Coprime (p ^ (k - 1)) := by
-    have hgcd : Nat.gcd d p = 1 := by
-      have h1 : Nat.gcd d p ∣ p - 1 := (Nat.gcd_dvd_left d p).trans hdp
-      have h2 : Nat.gcd d p ∣ p := Nat.gcd_dvd_right d p
-      have h3 : Nat.gcd d p ∣ p - (p - 1) := Nat.dvd_sub h2 h1
-      exact Nat.dvd_one.mp (by rwa [show p - (p - 1) = 1 by have := hp.two_le; omega] at h3)
-    exact (Nat.coprime_iff_gcd_eq_one.mpr hgcd).pow_right (k - 1)
-  have hordone : orderOf y = 1 := by
-    have h2 : orderOf y ∣ Nat.gcd d (p ^ (k - 1)) := Nat.dvd_gcd hwy hydvd
-    rw [hcop.gcd_eq_one] at h2
-    exact Nat.dvd_one.mp h2
-  have hy1 : y = 1 := orderOf_eq_one_iff.mp hordone
-  have hWi : ((g ^ e : (ZMod (p ^ k))ˣ) : ZMod (p ^ k)) ^ i = 1 := by
-    rw [← hy]; exact hy1
-  have hdi : d ∣ i := by
-    rw [← hw', orderOf_dvd_iff_pow_eq_one]
-    exact hWi
-  have := Nat.le_of_dvd hi0 hdi
-  omega
-
-end OMA.KourovkaH2
-
-/-- Step H2 of the Kourovka 20.51 reduction: a primitive `d`-th root of unity in `ZMod N`. -/
-theorem OMA.solution : OMA.R_Kourovka_20_51_kourovka_20_51_R2_H1_R1.H2 := by
-  intro d N hd hN hres
-  have hN0 : N ≠ 0 := by omega
-  haveI : NeZero N := ⟨hN0⟩
-  -- every prime divisor of `N` is odd: otherwise `d ∣ 1`
-  have hoddp : ∀ p : N.primeFactors, (p : ℕ) ≠ 2 := by
-    rintro ⟨p, hpN⟩ hp2
-    have hp : p.Prime := (Nat.mem_primeFactors.mp hpN).1
-    have hpdvd : p ∣ N := (Nat.mem_primeFactors.mp hpN).2.1
-    have h1 : d ∣ p - 1 := hres p hp hpdvd
-    have hp2' : p = 2 := by simpa using hp2
-    rw [hp2'] at h1
-    have h2 : d ≤ 1 := Nat.le_of_dvd (by norm_num) h1
-    omega
-  -- the construction in each prime-power component
-  have key : ∀ p : N.primeFactors, ∃ w : ZMod ((p : ℕ) ^ N.factorization (p : ℕ)),
-      w ^ d = 1 ∧ ∀ i : ℕ, 0 < i → i < d → IsUnit (1 - w ^ i) := by
-    rintro ⟨p, hpN⟩
-    have hp : p.Prime := (Nat.mem_primeFactors.mp hpN).1
-    have hpdvd : p ∣ N := (Nat.mem_primeFactors.mp hpN).2.1
-    exact OMA.KourovkaH2.exists_root_prime_pow hp (hoddp ⟨p, hpN⟩)
-      (Nat.Prime.factorization_pos_of_dvd hp hN0 hpdvd) hd (hres p hp hpdvd)
-  choose w hw1 hw2 using key
-  -- assemble with the Chinese remainder theorem
-  refine ⟨(ZMod.equivPi N hN0).symm (fun p => w p), ?_, ?_⟩
-  · apply (ZMod.equivPi N hN0).injective
-    rw [map_pow, RingEquiv.apply_symm_apply]
-    funext p
-    simpa using hw1 p
+theorem prime_pow_case {d p n : ℕ} (hd : 1 < d) (hp : p.Prime) (hn : 0 < n) (hdp : d ∣ p - 1) :
+    ∃ u : ZMod (p ^ n), u ^ d = 1 ∧ ∀ i : ℕ, 0 < i → i < d → IsUnit (1 - u ^ i) := by
+  have hp1 : 1 < p := hp.one_lt
+  have hdle : d ≤ p - 1 := Nat.le_of_dvd (by omega) hdp
+  have hp2 : p ≠ 2 := by omega
+  have hpd : ¬ p ∣ d := fun h => by have := Nat.le_of_dvd (by omega) h; omega
+  have hcop : Nat.Coprime d (p ^ (n - 1)) :=
+    Nat.Coprime.pow_right _ (Nat.coprime_comm.mp ((hp.coprime_iff_not_dvd).mpr hpd))
+  have : NeZero (p ^ n) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  have := ZMod.isCyclic_units_of_prime_pow p hp hp2 n
+  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := (ZMod (p ^ n))ˣ)
+  have hcard : Nat.card (ZMod (p ^ n))ˣ = p ^ (n - 1) * (p - 1) := by
+    rw [Nat.card_eq_fintype_card, ZMod.card_units_eq_totient, Nat.totient_prime_pow hp hn]
+  have hdg : d ∣ orderOf g := by rw [hg, hcard]; exact Dvd.dvd.mul_left hdp _
+  have hg0 : orderOf g ≠ 0 := (orderOf_pos g).ne'
+  have hvo : orderOf (g ^ (orderOf g / d)) = d := orderOf_pow_orderOf_div hg0 hdg
+  set v := g ^ (orderOf g / d) with hv
+  refine ⟨(v : ZMod (p ^ n)), ?_, ?_⟩
+  · rw [← Units.val_pow_eq_pow_val, ← hvo, pow_orderOf_eq_one, Units.val_one]
   · intro i hi0 hid
-    have hmap : IsUnit ((ZMod.equivPi N hN0) (1 - (ZMod.equivPi N hN0).symm (fun p => w p) ^ i)) := by
-      rw [map_sub, map_one, map_pow, RingEquiv.apply_symm_apply]
-      rw [OMA.KourovkaH2.isUnit_pi_iff]
-      exact fun p => hw2 p i hi0 hid
-    simpa using hmap.map (ZMod.equivPi N hN0).symm
+    apply unit_of_not_dvd hp
+    intro hdiv
+    have hsub : (p : ZMod (p ^ n)) ∣ (v : ZMod (p ^ n)) ^ i - 1 := by
+      rw [← dvd_neg, neg_sub]; exact hdiv
+    have key := dvd_sub_pow_of_dvd_sub hsub (n - 1)
+    rw [Nat.sub_add_cancel hn] at key
+    have h0 : ((p : ZMod (p ^ n)) ^ n) = 0 := by
+      rw [← Nat.cast_pow, ZMod.natCast_self]
+    rw [h0, zero_dvd_iff, one_pow, sub_eq_zero] at key
+    have h2 : (v ^ i) ^ p ^ (n - 1) = 1 := by
+      ext
+      simp only [Units.val_pow_eq_pow_val, Units.val_one]
+      exact key
+    have hA : orderOf (v ^ i) ∣ d := by
+      apply orderOf_dvd_of_pow_eq_one
+      rw [← pow_mul, mul_comm, pow_mul, ← hvo, pow_orderOf_eq_one, one_pow]
+    have hB : orderOf (v ^ i) ∣ p ^ (n - 1) := orderOf_dvd_of_pow_eq_one h2
+    have h1 : orderOf (v ^ i) = 1 := by
+      have := Nat.dvd_gcd hA hB
+      rw [hcop.gcd_eq_one] at this
+      exact Nat.dvd_one.mp this
+    rw [orderOf_eq_one_iff] at h1
+    have : d ∣ i := by rw [← hvo]; exact orderOf_dvd_of_pow_eq_one h1
+    have := Nat.le_of_dvd hi0 this
+    omega
+
+theorem stronger (d : ℕ) (hd : 1 < d) : ∀ N : ℕ, 0 < N → (∀ r : ℕ, r.Prime → r ∣ N → d ∣ r - 1) →
+    ∃ u : ZMod N, u ^ d = 1 ∧ ∀ i : ℕ, 0 < i → i < d → IsUnit (1 - u ^ i) := by
+  intro N
+  induction N using Nat.recOnPosPrimePosCoprime with
+  | prime_pow p n hp hn =>
+    intro _ h
+    exact prime_pow_case hd hp hn (h p hp (dvd_pow_self p hn.ne'))
+  | zero => intro h; omega
+  | one => intro _ _; exact ⟨1, one_pow _, fun i _ _ => isUnit_of_subsingleton _⟩
+  | coprime a b ha hb hab iha ihb =>
+    intro _ h
+    obtain ⟨x, hx1, hx2⟩ := iha (by omega) (fun r hr hra => h r hr (dvd_mul_of_dvd_left hra b))
+    obtain ⟨y, hy1, hy2⟩ := ihb (by omega) (fun r hr hrb => h r hr (dvd_mul_of_dvd_right hrb a))
+    let e := ZMod.chineseRemainder hab
+    refine ⟨e.symm (x, y), ?_, ?_⟩
+    · rw [← map_pow, Prod.pow_mk, hx1, hy1]
+      exact map_one _
+    · intro i hi0 hid
+      have : (1 : ZMod (a * b)) - e.symm (x, y) ^ i = e.symm (1 - (x, y) ^ i) := by
+        rw [map_sub, map_pow, map_one]
+      rw [this]
+      apply IsUnit.map
+      exact Prod.isUnit_iff.mpr ⟨by simpa using hx2 i hi0 hid, by simpa using hy2 i hi0 hid⟩
+
+
+end KH2
+
+theorem OMA.solution : OMA.R_Kourovka_20_51_kourovka_20_51_R2_H1_R1.H2 := by
+  intro d N hd hN h
+  exact KH2.stronger d hd N (by omega) h

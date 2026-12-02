@@ -224,6 +224,57 @@ release_submitted_lease() {
   [ "$lease" = none ] || curl -sS -m 30 -o /dev/null -X POST "$SITE/api/desk/release?lease=$lease&reason=$reason" || true
   rm -f "$STATE/leases/$target"
 }
+# --- filing order: someone else's earlier open pull request (advisory) -------------------------------------------------
+# The merger takes the earliest open pull request for a problem first, so a file another author already has waiting in
+# an EARLIER open pull request would only be rejected later, after costing GitHub one more pull request. The site's list
+# of open pull requests (the merger publishes it every 15 minutes; /api/pending?view=earliest, as tools/batch_pr.sh)
+# says which. Advisory: when the site cannot answer (network error, 10 s timeout, not 200, unreadable), nothing is held
+# back and the file is sent as before. OMA_ORDER_CHECK=0 skips the question.
+# earlier_open <your handle> <file>...: one "<file>\t<pull request>\t<author>" line per file another author has waiting.
+earlier_open() {
+  local by=$1 q json; shift
+  [[ ${OMA_ORDER_CHECK:-1} != 0 && $by =~ ^[A-Za-z0-9][A-Za-z0-9-]{0,38}$ ]] || return 0
+  (( $# > 0 )) || return 0
+  # many files per question; URLs of at most ~6,000 characters and 200 files (Cloudflare refuses URLs over 16 KB)
+  python3 -I -c 'import re, sys, urllib.parse
+ok = re.compile(r"^(proofs|reductions|statements)/[A-Za-z0-9_.\x27-]{1,200}\.lean$")
+q, n = "", 0
+for p in dict.fromkeys(a for a in sys.argv[1:] if ok.match(a)):
+    e = urllib.parse.quote(p, safe="")
+    if n and (len(q) + len(e) + 1 > 6000 or n >= 200): print(q); q, n = "", 0
+    q, n = (q + "," + e if q else e), n + 1
+if n: print(q)' "$@" 2>/dev/null | while IFS= read -r q; do
+    json=$(curl -sS -m "${OMA_ORDER_TIMEOUT:-10}" --fail "$SITE/api/pending?view=earliest&paths=$q&by=$by" 2>/dev/null) || continue
+    # keyed by the file asked about (or, from an older site, by its problem id); never your own pull request
+    printf '%s' "$json" | python3 -I -c 'import json, re, sys
+me, asked = sys.argv[1].lower(), sys.argv[2:]
+who = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]{0,38}(\[bot\])?$")
+d = json.load(sys.stdin)
+e = d.get("earliest") if isinstance(d, dict) else None
+if not isinstance(e, dict): sys.exit(0)
+ids = {}
+for p in asked: ids.setdefault(p.split("/", 1)[1][:-5].lower(), []).append(p)
+for k, v in e.items():
+    if not isinstance(v, dict): continue
+    pr, by = v.get("pr"), v.get("by")
+    if not (isinstance(pr, int) and not isinstance(pr, bool) and pr > 0 and isinstance(by, str) and who.match(by)): continue
+    if by.lower() == me: continue
+    for p in ([k] if k in asked else ids.get(str(k).lower(), [])): print("%s\t%d\t%s" % (p, pr, by))' "$by" "$@" 2>/dev/null || true
+  done || true
+  return 0
+}
+order_note() {  # <file> <pull request> <author>
+  echo "oma: left out $1: @$3 already has it waiting in #$2 (filed earlier, it goes first). If #$2 is rejected, send yours again."
+  echo "     (https://github.com/$UPSTREAM_REPO/pull/$2; the site's list drops a closed pull request within 15 minutes, OMA_ORDER_CHECK=0 sends without asking)"
+}
+order_skip() {  # <your handle> <file>: true (and says so) when another author's earlier open pull request has <file>
+  local hit f pr by
+  hit=$(earlier_open "$1" "$2" | head -n 1) || true
+  [[ -n $hit ]] || return 1
+  IFS=$'\t' read -r f pr by <<< "$hit"
+  [[ $f == "$2" && $pr =~ ^[1-9][0-9]*$ && -n $by ]] || return 1
+  order_note "$2" "$pr" "$by"
+}
 recover_merged_submission() {
   local branch="$1" file="$2" lease="$3" target="$4" submitted="$5" ref tip blob owner= receipt status pr changed_file seen=
   # Only a previously prepared commit containing this checked file can have a receipt.
@@ -330,8 +381,11 @@ batch_auto_send() {  # on submit and next: a batch that is due goes out, in its 
   else date +%s > "$BATCH_DIR/failed-at"; echo "oma: your batch was not sent yet; it is kept and tried again in 10 minutes (or now: tools/oma.sh send)"; fi
 }
 batch_send() (
-  batch_lock; trap 'rm -f "${idx:-}"; batch_unlock' EXIT
+  batch_lock; trap 'rm -f "${idx:-}"; [ -z "${sending:-}" ] || rm -f "$sending.pushed" "$sending.order"; batch_unlock' EXIT
   sending="$BATCH_DIR/sending.tsv"
+  # The files of an unconfirmed send already pushed (its pull request may exist, before a later one of someone else's)
+  : > "$sending.pushed" || die "could not write your batch"
+  if [ -s "$BATCH_DIR/commit" ] && [ -s "$sending" ]; then cut -f2 "$sending" > "$sending.pushed" || true; fi
   # What waits: an unconfirmed send first, then the queue; one line per file, the latest version of each.
   { cat "$sending" "$BATCH_DIR/queue.tsv" 2>/dev/null || true; } | awk -F'\t' 'NF >= 5 { if (!($2 in last)) order[++n] = $2; last[$2] = $0 }
     END { for (i = 1; i <= n; i++) print last[order[i]] }' > "$sending.tmp" || die "could not read your batch"
@@ -350,6 +404,11 @@ batch_send() (
   base=$(git rev-parse --verify 'FETCH_HEAD^{commit}') || die "could not read upstream main; run tools/oma.sh send again"
   pattern="^(proofs|reductions|statements)/[A-Za-z0-9_.'-]+\\.lean\$"
   : > "$sending.kept" && : > "$sending.held" || die "could not write your batch"
+  # Filing order (advisory): the files another author already has waiting in an earlier open pull request, one question
+  # to the site for the whole batch (none for the files of a send already pushed).
+  ask=(); while IFS= read -r f; do ask+=("$f"); done < <(cut -f2 "$sending" | grep -vxF -f "$sending.pushed" || true)
+  earlier_open "$owner" ${ask[@]+"${ask[@]}"} > "$sending.order" 2>/dev/null || : > "$sending.order"
+  rm -f "$sending.pushed"
   while IFS=$'\t' read -r at file blob problem lease; do
     if [[ ! $file =~ $pattern ]]; then echo "oma: left out $file: not a submission path"; continue; fi
     # the kept copy restores a checked version git pruned meanwhile
@@ -361,6 +420,11 @@ batch_send() (
       if [[ $on_main == "$blob" ]]; then echo "oma: left out $file: already on upstream main"; continue; fi
       if [[ $file != proofs/* ]]; then echo "oma: left out $file: upstream main already has a different $file"; continue; fi
     fi   # a different proof on main: sent as a shorter replacement (the batch job applies the shortest-proof rule)
+    # Another author has it waiting in an earlier open pull request: it goes first, this copy would only be rejected.
+    if IFS=$'\t' read -r _ o_pr o_by < <(awk -F'\t' -v f="$file" '$1 == f { print; exit }' "$sending.order") &&
+        [[ $o_pr =~ ^[1-9][0-9]*$ && -n $o_by ]]; then
+      order_note "$file" "$o_pr" "$o_by"; continue
+    fi
     # Its statement or reduction went out in an earlier batch and is not on main yet: it waits for it (a proof sent
     # before its statement is merged is rejected), at most a day.
     if pre=$(prereq_of "$file") && ! git cat-file -e "$base:$pre" 2>/dev/null && ! cut -f2 "$sending" | grep -qxF -- "$pre" &&
@@ -375,6 +439,7 @@ batch_send() (
     fi
     printf '%s\t%s\t%s\t%s\t%s\n' "$at" "$file" "$blob" "$problem" "$lease" >> "$sending.kept" || die "could not write your batch"
   done < "$sending"
+  rm -f "$sending.order"
   # At most BATCH_SEND_LIMIT files per pull request, a file's statement or reduction in the same one; the rest waits.
   python3 -I -c 'import re, sys
 rows = [l.rstrip("\n").split("\t") for l in open(sys.argv[1], encoding="utf-8") if l.strip()]
@@ -637,6 +702,12 @@ submit)
       echo "     To send it again anyway (say its statement's review flag was cleared): OMA_BATCH_RESEND=1 tools/oma.sh submit $ID"
       exit 0
     fi
+    # Another author has it waiting in an earlier open pull request (advisory: asked again when the batch goes out)
+    if [[ ${OMA_ORDER_CHECK:-1} != 0 ]] && ME=$(gh api user --jq .login 2>/dev/null) && order_skip "$ME" "$FILE"; then
+      release_submitted_lease "$L" "$TARGET" "$FILE"
+      echo "oma: take the next problem now: tools/oma.sh next"
+      exit 0
+    fi
     [[ "$(git hash-object -w --path="$FILE" -- "$FILE")" == "$SUBMITTED" ]] || die "the candidate changed; check it again"
     batch_add "$FILE" "$SUBMITTED" "$TARGET" "$L"
     release_submitted_lease "$L" "$TARGET" "$FILE"   # the desk stops handing it out: it is sent
@@ -661,10 +732,19 @@ Uses: $USES   (teammates' lemmas from the task board that this proof uses: credi
   if [[ -n "$TIP" ]]; then
     EXISTING=$(open_submission_pr "$OWNER" "$BR" "$TIP" "$FILE") || die "could not verify the open pull request; try again"
   fi
+  # Another author has it waiting in an earlier open pull request (advisory). Your own open pull request is finished, and
+  # a shorter replacement is never skipped: the merger takes a later single pull request that beats main's proof.
+  if [[ -z "$EXISTING" && "$RULE" != shorter ]] && order_skip "$OWNER" "$FILE"; then
+    release_submitted_lease "$L" "$TARGET" "$FILE"
+    echo "oma: take the next problem now: tools/oma.sh next"
+    exit 0
+  fi
   if [ "$RULE" = shorter ]; then
     push_shorter_proof "$FILE" "$BR" "$TIP" "$ID" "$SUBMITTED"
   else
-    git fetch -q --no-tags origin 2>/dev/null || true
+    # Only the fork's main (the base below), not every branch of the fork. No --depth: a shallow fetch would cut this
+    # clone's history, which the merge-base checks below, resubmit and git pull --ff-only need.
+    git fetch -q --no-tags origin main 2>/dev/null || true
     BASE=$(git rev-parse --verify 'origin/HEAD^{commit}' 2>/dev/null || git rev-parse --verify 'origin/main^{commit}')
     LOCAL=$(git rev-parse --verify "refs/heads/$BR^{commit}" 2>/dev/null) || LOCAL=""
     RESUME=""; MERGED=false
