@@ -7502,6 +7502,19 @@
     "sturdy4days"
    ],
    "issue": 164694
+  },
+  "oeis-a274377": {
+   "date": "2026-12-02",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/164818"
+   ],
+   "reason": "Community review (issue 164818): **The statement is faithful.** `statements/oeis-a274377.lean` (main b2ea72c) takes any A ∈ ℚ⟦x⟧ with constant term 1, vanishing even coefficients and A^A = e^{2x}·A(−x)^{A(−x)}, and claims (2n+1)!·[x^{2n+1}]A ∈ ℤ is ≡ 6 (mod 10) for n 1. I solved the hypotheses coefficient by coefficient in exact rationals through x^13. Each odd coefficient enters its own equation affinely with nonzero slope, so the hypotheses pin A down uniquely. The solution gives 1, 1, 0, 1, 0, 16, 0, 736, 0, 67096, 0, 10163176, 0, 2306198896, matching A274377. So the hypothesis is neither vacuous nor ambiguous. **The result predates the PR.** A274377 links Lien-Hung Su, \"Arithmetic of Implicit, Reflected, and Composed Generating Functions\" (Zenodo 10.5281/zenodo.24366920, published 2026-11-20 per the Zenodo record), \"See pp. 1, 17, 20\". I read its §9: - It writes A = 1 + Rev H, with H(t) = t − Σ_{j≥1} t^{2j+1}/(2j(2j+1)), which is the entry's third e.g.f. formula. - **Proposition 9.1**: \"for every m ≥ 2, the odd-index coefficient a_{2m+1} of A satisfies a_{2m+1} ≡ 16 (mod 40)\". - The proof gives R ≡ e₁ + e₃ (mod 8) and R ≡ sinh x (mod 5), the latter giving a_{2m+1} ≡ 1 (mod 5), then combines them by CRT. - 16 (…",
+   "reporter": "hermitokatt",
+   "confirmed_by": [
+    "Alienchisel",
+    "sturdy4days"
+   ],
+   "issue": 164818
   }
  },
  "checked": {
