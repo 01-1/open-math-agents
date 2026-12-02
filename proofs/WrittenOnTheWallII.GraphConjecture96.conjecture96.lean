@@ -3,6 +3,8 @@ import FormalConjectures.WrittenOnTheWallII.GraphConjecture96
 /-!
 An independent proof of the pointwise bound for Graffiti.pc Conjecture 96.
 Rhett previously proved and formalized this theorem in October 2026.
+Shortened from the previously merged proof: same argument, with the pair and insert
+independence steps taken from `Set.pairwise_pair` and `Set.pairwise_insert`.
 -/
 
 namespace OMA.W96
@@ -46,20 +48,8 @@ theorem low_case (G : SimpleGraph α) (hG : G.Connected) (L : ℕ)
     right
     by_contra hnac
     have independent : G.IsIndepSet (({a, c} : Finset α) : Set α) := by
-      intro u hu v hv huv
-      simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
-        Set.mem_singleton_iff] at hu hv
-      rcases hu with rfl | rfl <;> rcases hv with rfl | rfl
-      · exact (huv rfl).elim
-      · exact hnac
-      · exact fun h => hnac h.symm
-      · exact (huv rfl).elim
-    have hb := neighbor_bound G b {a,c} independent (by
-      intro x hx
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-      rcases hx with rfl | rfl
-      · exact hab.symm
-      · exact hbc)
+      rw [Finset.coe_pair]; exact Set.pairwise_pair.2 fun _ => ⟨hnac, fun h => hnac h.symm⟩
+    have hb := neighbor_bound G b {a,c} independent (by simp [hab.symm, hbc])
     have hcard : ({a,c} : Finset α).card = 2 := by simp [hac]
     rw [hcard] at hb
     have := hL b
@@ -153,21 +143,9 @@ theorem count_from_root (G : SimpleGraph α) (hG : G.Connected)
           rw [dist_eq_one_iff_adj.mpr ha] at htri
           omega
         have hI : G.IsIndepSet (↑(insert (pred v) F) : Set α) := by
-          intro x hx y hy hxy
-          change x ∈ insert (pred v) F at hx
-          change y ∈ insert (pred v) F at hy
-          rcases Finset.mem_insert.mp hx with rfl | hx
-          · rcases Finset.mem_insert.mp hy with rfl | hy
-            · exact fun _ => hxy rfl
-            · exact hsep hy
-          · rcases Finset.mem_insert.mp hy with rfl | hy
-            · exact fun ha => hsep hx ha.symm
-            · exact hFI hx hy hxy
-        have hN : ∀ x ∈ insert (pred v) F, G.Adj v x := by
-          intro x hx
-          rcases Finset.mem_insert.mp hx with rfl | hx
-          · exact hadj
-          · exact hFN _ hx
+          rw [Finset.coe_insert, isIndepSet_iff, Set.pairwise_insert]
+          exact ⟨hFI, fun x hx _ => ⟨hsep hx, fun h => hsep hx h.symm⟩⟩
+        have hN : ∀ x ∈ insert (pred v) F, G.Adj v x := (Finset.forall_mem_insert _ _ _).2 ⟨hadj, hFN⟩
         have hcard := (neighbor_bound G v _ hI hN).trans (hL v)
         rw [Finset.card_insert_of_notMem hnot] at hcard
         simp [hvr]
