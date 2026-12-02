@@ -93,7 +93,7 @@ theorem projected_product {n z P u t : ℕ} {D : Finset ℕ}
 theorem list_primes (q : ℕ) (hq : q ∈ ([3,5,7,19,31,223,991,1783] : List ℕ)) :
     q.Prime ∧ q ≠ 2 ∧ q < 2622 := by
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
 
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1_H3_R1_H2_R1.H1 := by
   intro finite residual z
