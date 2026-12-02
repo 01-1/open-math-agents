@@ -1,32 +1,32 @@
 import OMAReductions.R_oeis_a146126_R1
 
 /-!
-Split the six finite board counts in the existing A146126 reduction into
-separate kernel-checking workloads. The source definition and values are
-unchanged. The original reduction is due to @Mapika.
+Group widths 7 through 9 together and give each larger width its own
+kernel check. The six values are those of @Mapika's reduction. The
+grouping reflects the per-width range certificates in @galgantar's
+direct proof in PR #139330.
 -/
 
 namespace OMA.R_oeis_a146126_R1_H1_R1
 
 open OMA.S_oeis_a146126
 
-def H1 : Prop := a 7 = 43201
+def H1 : Prop := a 7 = 43201 ∧ a 8 = 125064 ∧ a 9 = 290427
 
-def H2 : Prop := a 8 = 125064
+def H2 : Prop := a 10 = 583948
 
-def H3 : Prop := a 9 = 290427
+def H3 : Prop := a 11 = 1060251
 
-def H4 : Prop := ∀ n : Nat, 10 ≤ n → n ≤ 12 →
-  a n = ([583948, 1060251, 1783944] : List Nat).getD (n - 10) 0
+def H4 : Prop := a 12 = 1783944
 
 theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a146126_R1.H1 := by
-  intro h7 h8 h9 hmore n hn hu
+  rintro ⟨h7, h8, h9⟩ h10 h11 h12 n hn hu
   interval_cases n
   · exact h7
   · exact h8
   · exact h9
-  · exact hmore 10 (by decide) (by decide)
-  · exact hmore 11 (by decide) (by decide)
-  · exact hmore 12 (by decide) (by decide)
+  · exact h10
+  · exact h11
+  · exact h12
 
 end OMA.R_oeis_a146126_R1_H1_R1
